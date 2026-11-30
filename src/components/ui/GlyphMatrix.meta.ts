@@ -8,8 +8,8 @@ export const GlyphMatrixMeta: EasyUIComponentMeta = {
   category: 'Motion',
   badges: ['Canvas', 'Background Effect', 'Interactive'],
   usageCode: `<GlyphMatrix
-  className="h-[500px] w-full rounded-2xl"
-  color="#00FF66"
+  className="h-[500px] w-full rounded-none"
+  color="#9ddf77"
   headColor="#FFFFFF"
   speed={1.2}
   interactive
@@ -21,9 +21,9 @@ export const GlyphMatrixMeta: EasyUIComponentMeta = {
 </GlyphMatrix>`,
   props: [
     { name: 'fontSize', type: 'number', default: '16', description: 'Font size in pixels for the glyph grid' },
-    { name: 'color', type: 'string', default: "'#00FF66'", description: 'Primary rain stream color' },
+    { name: 'color', type: 'string', default: "'#9ddf77'", description: 'Primary rain stream color' },
     { name: 'headColor', type: 'string', default: "'#FFFFFF'", description: 'Color of the leading head glyph in each column' },
-    { name: 'backgroundColor', type: 'string', default: "'#050505'", description: 'Background color used for trail fading' },
+    { name: 'backgroundColor', type: 'string', default: "'#1e1e1f'", description: 'Background color used for trail fading' },
     { name: 'speed', type: 'number', default: '1', description: 'Fall speed multiplier' },
     { name: 'fadeRate', type: 'number', default: '0.06', description: 'Decay rate per frame for phosphor trails' },
     { name: 'interactive', type: 'boolean', default: 'true', description: 'Whether mouse proximity disturbs and accelerates glyph streams' },

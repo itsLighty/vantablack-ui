@@ -2,9 +2,10 @@
 
 import React, { useState, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Clock, AlertCircle, Loader2, GitCommit, Copy, CheckCheck, ChevronDown } from 'lucide-react';
+import { Check, Clock, AlertCircle, GitCommit, Copy, CheckCheck, ChevronDown, ChevronUp, UserRound } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { OreSpinner } from '../../lib/mc';
 
 export type TimelineStatus = 'completed' | 'in-progress' | 'pending' | 'failed';
 
@@ -35,6 +36,9 @@ export interface InteractiveTimelineProps extends React.HTMLAttributes<HTMLDivEl
   className?: string;
   collapsible?: boolean;
 }
+
+/** Ore tag primitive (stone face by default). */
+const tagBase = 'mc-tag shrink-0';
 
 export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
   items = [],
@@ -77,48 +81,50 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
     setTimeout(() => setCopiedHash(null), 2000);
   };
 
+  // Status nodes: Ore tiles. Completed = Ore green face + pixel check;
+  // in-progress = the Ore 7×7 spinner; failed / pending = pixel glyphs.
   const getStatusIcon = (status: TimelineStatus) => {
     switch (status) {
       case 'completed':
-        return <Check className="w-3.5 h-3.5 text-white" />;
+        return <Check className="size-6 text-mc-50" />;
       case 'in-progress':
-        return <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />;
+        return <OreSpinner cell={4} label="In progress" className="text-mc-yellow" />;
       case 'failed':
-        return <AlertCircle className="w-3.5 h-3.5 text-rose-400" />;
+        return <AlertCircle className="size-6 text-mc-red" />;
       case 'pending':
       default:
-        return <Clock className="w-3.5 h-3.5 text-[#606060]" />;
+        return <Clock className="size-6 text-mc-300" />;
     }
   };
 
+  // Status shown as an Ore tag: green / gold / red / stone.
   const getStatusBadgeStyle = (status: TimelineStatus) => {
     switch (status) {
       case 'completed':
-        return 'bg-white/10 text-white border-white/20';
+        return 'mc-tag-green';
       case 'in-progress':
-        return 'bg-white/15 text-white border-white/30 shadow-[0_0_12px_rgba(255,255,255,0.15)]';
+        return 'mc-tag-gold';
       case 'failed':
-        return 'bg-rose-500/10 text-rose-300 border-rose-500/30';
+        return 'mc-tag-red';
       case 'pending':
       default:
-        return 'bg-[#141414] text-[#6B6B6B] border-[#1F1F1F]';
+        return '';
     }
   };
 
-  const getStatusNodeStyle = (status: TimelineStatus, isSelected: boolean) => {
-    switch (status) {
-      case 'completed':
-        return 'bg-[#141414] border-[#3B82F6] text-[#3B82F6] ring-1 ring-[#3B82F6]/20';
-      case 'in-progress':
-        return 'bg-[#141414] border-[#3B82F6] text-[#3B82F6] shadow-xs ring-2 ring-[#3B82F6]/30';
-      case 'failed':
-        return 'bg-rose-500/10 border-rose-500 text-rose-400 ring-1 ring-rose-500/30';
-      case 'pending':
-      default:
-        return isSelected
-          ? 'bg-[#141414] border-[#4A4A4A] text-[#A1A1A1]'
-          : 'bg-[#0E0E0E] border-[#1F1F1F] text-[#6B6B6B]';
-    }
+  // Node tile faces (Ore selectable tile; completed = Ore green).
+  const nodeStyle = (status: TimelineStatus): React.CSSProperties =>
+    status === 'completed'
+      ? ({ '--ore-v-bg': '#387e24', '--ore-v-bg-h': '#275b1a', '--ore-v-st': '#50913d', '--ore-v-st-h': '#6b935f', '--ore-v-sh': '#1d4d13' } as React.CSSProperties)
+      : status === 'failed'
+        ? ({ '--ore-v-bg': '#c93636', '--ore-v-bg-h': '#c02d2d', '--ore-v-st': '#d04a4b', '--ore-v-st-h': '#d98180', '--ore-v-sh': '#ad1d1d' } as React.CSSProperties)
+        : {};
+
+  const statusLabel: Record<TimelineStatus, string> = {
+    completed: 'Completed',
+    'in-progress': 'In progress',
+    pending: 'Pending',
+    failed: 'Failed',
   };
 
   // Calculate completed count for progress line indicator
@@ -135,26 +141,23 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
     <div
       role="region"
       aria-label="Interactive timeline"
-      className={cn(
-        'w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-3.5 sm:p-5 text-[#FAFAFA]',
-        className
-      )}
+      className={cn('mc-popup w-full p-0 text-mc-50 sm:p-2', className)}
       {...props}
     >
       <div className="relative">
-        {/* Continuous Background Track Line */}
-        <div className="absolute left-[17px] top-6 bottom-6 w-[2px] bg-[#1F1F1F]" />
+        {/* Track: 2-unit sunken rail centred under the 52px node tiles */}
+        <div className="absolute left-[20px] top-[22px] bottom-[22px] w-1 bg-[#1e1e1f] sm:left-[24px] sm:top-[26px] sm:bottom-[26px]" />
 
-        {/* Animated Progress Filled Line */}
+        {/* Progress: flat Ore-green fill growing down the rail */}
         <motion.div
-          className="absolute left-[17px] top-6 w-[2px] bg-gradient-to-b from-[#3B82F6] via-[#3B82F6]/80 to-transparent origin-top"
+          className="absolute left-[20px] top-[22px] w-1 origin-top bg-[#387e24] sm:left-[24px] sm:top-[26px]"
           initial={{ height: 0 }}
           animate={{ height: `${progressPercent}%` }}
           transition={motionTransitions.springGentle}
         />
 
         {/* Timeline Items List */}
-        <div className="space-y-3 sm:space-y-4 relative" role="list">
+        <div className="relative space-y-3" role="list">
           {items.map((item) => {
             const isExpanded = expandedIds.has(item.id);
             const isSelected = selectedId === item.id;
@@ -164,71 +167,55 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
               <div
                 key={item.id}
                 role="listitem"
-                className="relative flex items-start gap-4 group"
+                className="group relative flex items-start gap-2 sm:gap-4"
               >
-                {/* Status Indicator Node */}
+                {/* Status node: an Ore tile holding the status glyph. The
+                    selection is shown on the entry row; white = focus only. */}
                 <button
                   type="button"
                   onClick={() => handleToggleExpand(item)}
                   aria-expanded={isExpanded}
                   aria-controls={itemId}
+                  style={nodeStyle(item.status)}
                   className={cn(
-                    'relative z-10 w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-200 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer',
-                    getStatusNodeStyle(item.status, isSelected)
+                    'mc-button relative z-10 flex size-11 shrink-0 cursor-pointer items-center justify-center p-0 sm:size-[52px]'
                   )}
                   title={`${item.title} - ${item.status}`}
                 >
                   {getStatusIcon(item.status)}
-                  {item.status === 'in-progress' && (
-                    <span className="absolute inset-0 rounded-full animate-ping bg-[#3B82F6]/20 -z-10" />
-                  )}
                 </button>
 
-                {/* Content Card */}
+                {/* Entry: list row; the selected one is the Ore navbar
+                    selection (#48494a, #2b2c2c top / #5a5b5c bottom rule) */}
                 <div
                   onClick={() => handleToggleExpand(item)}
                   className={cn(
-                    'flex-1 rounded-xl border transition-all duration-200 cursor-pointer overflow-hidden p-3.5 sm:p-4',
-                    isSelected
-                      ? 'bg-[#141414] border-[#4A4A4A] shadow-xs'
-                      : 'bg-[#0E0E0E] border-[#1F1F1F] hover:border-[#4A4A4A] hover:bg-[#141414]'
+                    'min-w-0 flex-1 cursor-pointer overflow-hidden px-3 py-3 sm:px-4',
+                    isSelected ? 'mc-selected' : 'hover:bg-[#424444]'
                   )}
                 >
                   {/* Item Header */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="text-xs sm:text-sm font-medium text-[#FAFAFA] truncate">
-                          {item.title}
-                        </span>
-                        {item.tag && (
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] text-[#A1A1A1]">
-                            {item.tag}
-                          </span>
-                        )}
-                        <span
-                          className={cn(
-                            'text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded border',
-                            getStatusBadgeStyle(item.status)
-                          )}
-                        >
-                          {item.status}
-                        </span>
+                    <div className="min-w-0 flex-1 text-base leading-5">
+                      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-2">
+                        <span className="mr-1 min-w-0 text-mc-50">{item.title}</span>
+                        {item.tag && <span className={cn(tagBase, 'mc-tag-dark')}>{item.tag}</span>}
+                        <span className={cn(tagBase, getStatusBadgeStyle(item.status))}>{statusLabel[item.status] ?? item.status}</span>
                       </div>
 
-                      <span className="text-[11px] font-mono text-[#6B6B6B] block">
-                        {item.timestamp}
-                      </span>
+                      <span className="block text-mc-300">{item.timestamp}</span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex shrink-0 items-center">
                       {collapsible && (
                         <motion.div
-                          animate={{ rotate: isExpanded ? 180 : 0 }}
+                          key={isExpanded ? 'up' : 'down'}
+                          initial={{ opacity: 0, y: isExpanded ? 2 : -2 }}
+                          animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.2 }}
-                          className="text-[#6B6B6B] group-hover:text-[#FAFAFA] p-1"
+                          className="flex size-6 items-center justify-center text-mc-300 group-hover:text-mc-50"
                         >
-                          <ChevronDown className="w-4 h-4" />
+                          {isExpanded ? <ChevronUp className="size-6" /> : <ChevronDown className="size-6" />}
                         </motion.div>
                       )}
                     </div>
@@ -245,41 +232,29 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                         transition={motionTransitions.springGentle}
                         className="overflow-hidden"
                       >
-                        <div className="pt-3 mt-3 border-t border-[#1F1F1F] space-y-3">
-                          {item.description && (
-                            <p className="text-xs text-[#A1A1A1] leading-relaxed">
-                              {item.description}
-                            </p>
-                          )}
+                        <div className="mc-separator-top mt-3 w-full" />
+                        <div className="mt-3 space-y-4 text-base leading-5">
+                          {item.description && <p className="text-mc-300">{item.description}</p>}
 
-                          {/* Metrics Grid */}
+                          {/* Metrics: sunken #313233 Ore tiles */}
                           {item.metrics && item.metrics.length > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                               {item.metrics.map((m, i) => (
-                                <div
-                                  key={i}
-                                  className="p-2.5 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F]"
-                                >
-                                  <span className="text-[10px] font-mono text-[#6B6B6B] block uppercase">
-                                    {m.label}
-                                  </span>
-                                  <span className="text-xs font-mono font-medium text-[#FAFAFA]">
-                                    {m.value}
-                                  </span>
+                                <div key={i} className="mc-slot min-w-0 px-3 pb-2 pt-3">
+                                  <span className="block truncate text-mc-300">{m.label}</span>
+                                  <span className="mt-1 block truncate text-mc-50">{m.value}</span>
                                 </div>
                               ))}
                             </div>
                           )}
 
                           {/* Footer Meta: Commit + Author */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] font-mono text-[#6B6B6B]">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             {item.author && (
-                              <div className="flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#6B6B6B]" />
-                                <span className="text-[#A1A1A1]">{item.author.name}</span>
-                                {item.author.role && (
-                                  <span className="text-[#6B6B6B]">({item.author.role})</span>
-                                )}
+                              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                <UserRound className="size-6 shrink-0 text-mc-300" />
+                                <span className="text-mc-50">{item.author.name}</span>
+                                {item.author.role && <span className="text-mc-300">· {item.author.role}</span>}
                               </div>
                             )}
 
@@ -287,15 +262,15 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                               <button
                                 type="button"
                                 onClick={(e) => handleCopyHash(e, item.commitHash!)}
-                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white cursor-pointer"
+                                className="mc-button inline-flex h-11 items-center gap-2 whitespace-nowrap px-[10px] text-base leading-5"
                                 title="Copy commit hash"
                               >
-                                <GitCommit className="w-3 h-3" />
+                                <GitCommit className="size-6" />
                                 <span>{item.commitHash.slice(0, 7)}</span>
                                 {copiedHash === item.commitHash ? (
-                                  <CheckCheck className="w-3 h-3 text-white" />
+                                  <CheckCheck className="size-6 text-mc-green" aria-label="Copied" />
                                 ) : (
-                                  <Copy className="w-3 h-3 text-[#6B6B6B]" />
+                                  <Copy className="size-6" />
                                 )}
                               </button>
                             )}

@@ -33,7 +33,6 @@ export default function ComponentDemo(props: DemoProps) {
           trendLabels={DASHBOARD_DAYS}
           format={money}
           period="Last 14 days"
-          color="#6d7cff"
         />
         <StatCard
           label="Active users"
@@ -43,7 +42,6 @@ export default function ComponentDemo(props: DemoProps) {
           trendLabels={DASHBOARD_DAYS}
           format={(n: number) => fullFmt.format(Math.round(n))}
           period="Last 14 days"
-          color="#34d1bf"
         />
         <StatCard
           label="Conversion"
@@ -53,7 +51,6 @@ export default function ComponentDemo(props: DemoProps) {
           trendLabels={DASHBOARD_DAYS}
           format={(n: number) => `${n.toFixed(2)}%`}
           period="Last 14 days"
-          color="#ffb44c"
         />
         <StatCard
           label="Churn"
@@ -64,7 +61,6 @@ export default function ComponentDemo(props: DemoProps) {
           format={(n: number) => `${n.toFixed(2)}%`}
           goodWhen="down"
           period="Last 14 days"
-          color="#ff6b8b"
         />
       </StatGrid>
     </div>

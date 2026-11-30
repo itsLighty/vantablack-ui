@@ -13,7 +13,7 @@ const meta: EasyUIComponentMeta = {
     'Near-black layered background preservation',
   ],
   props: [
-    { name: 'spotlightColor', type: 'string', default: "'rgba(56, 189, 248, 0.08)'", description: 'Inner ambient radial color' },
+    { name: 'spotlightColor', type: 'string', default: "'rgba(0, 170, 170, 0.08)'", description: 'Inner ambient radial color' },
     { name: 'spotlightSize', type: 'number', default: '350', description: 'Radius of spotlight effect in pixels' },
   ],
   accessibility: [

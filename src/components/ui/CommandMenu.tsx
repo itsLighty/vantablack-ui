@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Sparkles, Layout, BookOpen, Terminal, CornerDownLeft, Cpu, GitPullRequest } from 'lucide-react';
+import { Sparkles, Layout, BookOpen, Terminal, CornerDownLeft, Cpu, GitPullRequest } from 'lucide-react';
 import { GithubIcon } from '../icons/GithubIcon';
 import { cn, copyToClipboard } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
@@ -25,6 +25,14 @@ export interface CommandMenuProps {
   onNavigateDocs?: (topicId?: string) => void;
 }
 
+/** White Ore pixel magnifier (the shared Search icon is a coloured sprite). */
+const SEARCH_GLYPH = ['.XXXX...', 'X....X..', 'X....X..', 'X....X..', 'X....X..', '.XXXX...', '.....XX.', '......XX'];
+const SearchGlyph: React.FC<{ className?: string }> = ({ className }) => (
+  <svg aria-hidden viewBox="0 0 8 8" width={16} height={16} fill="currentColor" shapeRendering="crispEdges" className={className}>
+    {SEARCH_GLYPH.flatMap((r, y) => Array.from(r).map((c, x) => (c === 'X' ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)))}
+  </svg>
+);
+
 export const CommandMenu: React.FC<CommandMenuProps> = ({
   isOpen,
   onClose,
@@ -40,7 +48,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       id: comp.id,
       title: comp.name,
       category: 'Components',
-      icon: comp.category === 'Motion' ? <Sparkles className="w-4 h-4 text-[#D4D4D4]" /> : <Layout className="w-4 h-4 text-[#D4D4D4]" />,
+      icon: comp.category === 'Motion' ? <Sparkles className="size-4" /> : <Layout className="size-4" />,
       shortcut: 'C',
       onSelect: () => {
         onSelectComponent?.(comp.id);
@@ -53,7 +61,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         id: 'doc-intro',
         title: 'Docs: Introduction & Vision',
         category: 'Documentation',
-        icon: <BookOpen className="w-4 h-4 text-[#ECECEC]" />,
+        icon: <BookOpen className="size-4" />,
         shortcut: 'D',
         onSelect: () => {
           onNavigateDocs?.('introduction');
@@ -64,7 +72,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         id: 'doc-quickstart',
         title: 'Docs: Quick Start & shadcn CLI',
         category: 'Documentation',
-        icon: <Terminal className="w-4 h-4 text-[#ECECEC]" />,
+        icon: <Terminal className="size-4" />,
         shortcut: 'D',
         onSelect: () => {
           onNavigateDocs?.('quick-start');
@@ -75,7 +83,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         id: 'doc-architecture',
         title: 'Docs: Automatic Structure & Registry Engine',
         category: 'Documentation',
-        icon: <Cpu className="w-4 h-4 text-[#ECECEC]" />,
+        icon: <Cpu className="size-4" />,
         shortcut: 'D',
         onSelect: () => {
           onNavigateDocs?.('architecture');
@@ -86,7 +94,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         id: 'doc-collaboration',
         title: 'Docs: How to Collaborate & Add Components',
         category: 'Documentation',
-        icon: <GitPullRequest className="w-4 h-4 text-[#ECECEC]" />,
+        icon: <GitPullRequest className="size-4" />,
         shortcut: 'D',
         onSelect: () => {
           onNavigateDocs?.('collaboration');
@@ -100,7 +108,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         id: 'cli-add',
         title: 'Copy CLI Add Command',
         category: 'Actions',
-        icon: <Terminal className="w-4 h-4 text-[#A1A1A1]" />,
+        icon: <Terminal className="size-4" />,
         shortcut: '⌘C',
         onSelect: () => {
           copyToClipboard('npx shadcn@latest add Surajmaurya1/easyui/magnetic-button');
@@ -111,7 +119,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         id: 'github-repo',
         title: 'View GitHub Repository',
         category: 'Navigation',
-        icon: <GithubIcon className="w-4 h-4 text-[#A1A1A1]" />,
+        icon: <GithubIcon className="size-4" />,
         shortcut: 'G',
         onSelect: () => {
           window.open(GITHUB_URL, '_blank', 'noopener,noreferrer');
@@ -174,77 +182,85 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/65"
           />
 
-          {/* Palette Container */}
+          {/* Palette: Ore popup — #1e1e1f frame, header strip, searchbox,
+              joined menu rows, actions strip with the key hints. */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={motionTransitions.springSnappy}
-            className="relative w-full max-w-xl rounded-xl border border-[#1F1F1F] bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.6)] overflow-hidden z-10"
+            className="relative z-10 w-full max-w-xl overflow-hidden mc-popup-frame text-white shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]"
           >
-            {/* Search Input Bar */}
-            <div className="flex items-center px-4 py-3 border-b border-[#1F1F1F]">
-              <Search className="w-4 h-4 text-[#525252] mr-2.5 shrink-0" />
-              <input
-                autoFocus
-                type="text"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setSelectedIndex(0);
-                }}
-                placeholder="Type a command or search components, docs..."
-                className="w-full bg-transparent text-[16px] text-[#FAFAFA] placeholder-[#6B6B6B] focus:outline-none"
-              />
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#0E0E0E] border border-[#1F1F1F] text-[#6B6B6B]">
-                ESC
+            <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px] text-base leading-5">
+              <span className="min-w-0 flex-[1_0_0] truncate text-center">Command Palette</span>
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
+                <button type="button" onClick={onClose} aria-label="Close command palette" className="mc-cross-button" />
               </span>
             </div>
 
-            {/* Results List */}
-            <div className="max-h-80 overflow-y-auto p-1.5" role="listbox">
+            {/* Ore searchbox */}
+            <div className="p-[10px]">
+              <div className="mc-field flex h-[46px] items-center gap-3 px-3">
+                <SearchGlyph className="shrink-0 text-[#b1b2b5]" />
+                <input
+                  autoFocus
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSelectedIndex(0);
+                  }}
+                  placeholder="Search components, docs, actions..."
+                  aria-label="Search commands"
+                  className="w-full min-w-0 bg-transparent text-base leading-5 text-white placeholder:text-[#b1b2b5] focus:outline-none"
+                />
+                <kbd className="mc-tag shrink-0 text-base">Esc</kbd>
+              </div>
+            </div>
+
+            {/* Results: joined Ore menu rows (OreMenuButton), flush to the frame */}
+            {/* exactly six 56px rows (54px pitch, 1-unit overlap): never a half-cut row */}
+            <div className="max-h-[326px] overflow-y-auto" role="listbox" aria-label="Commands">
               {filteredItems.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#6B6B6B]">
+                <div className="py-8 px-2 text-center text-base text-[#b1b2b5]">
                   No commands or documentation matching "{query}"
                 </div>
               ) : (
-                <div className="space-y-0.5">
+                <div className="flex flex-col">
                   {filteredItems.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
                     return (
                       <button
                         key={item.id}
+                        type="button"
                         onClick={item.onSelect}
                         onMouseEnter={() => setSelectedIndex(idx)}
                         role="option"
                         aria-selected={isSelected}
+                        data-active={isSelected ? 'true' : undefined}
                         className={cn(
-                          'flex w-full items-center justify-between px-3 py-2 rounded-md text-xs transition-colors text-left',
-                          isSelected
-                            ? 'bg-[#1F1F1F] text-[#FAFAFA]'
-                            : 'text-[#A1A1A1] hover:bg-[#0E0E0E]'
+                          // content: 16px icon slot, 12px gap, 8px/10px inside the 1u gutter + 1u frame
+                          'mc-menu-row relative flex w-full min-h-[56px] items-center justify-between gap-[12px] px-[14px] py-[12px] text-base leading-5 text-left'
+                          // active row = Ore hover face (#373a39) via data-active;
+                          // white stays for :focus-visible only
                         )}
                       >
-                        <div className="flex items-center gap-2.5">
-                          {item.icon}
-                          <span className="font-normal">{item.title}</span>
-                          <span className="text-[10px] text-[#555555] ml-1">
-                            {item.category}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {isSelected && (
-                            <CornerDownLeft className="w-3 h-3 text-white" />
-                          )}
+                        <span className="flex min-w-0 items-center gap-[12px]">
+                          <span className="flex size-4 shrink-0 items-center justify-center">{item.icon}</span>
+                          <span className="truncate">{item.title}</span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-[12px]">
+                          <span className="hidden sm:inline text-[#b1b2b5]">{item.category}</span>
+                          {isSelected && <CornerDownLeft className="size-4" />}
                           {item.shortcut && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] text-[#606060]">
+                            <kbd className="mc-tag mc-tag-dark min-w-7 justify-center">
                               {item.shortcut}
-                            </span>
+                            </kbd>
                           )}
-                        </div>
+                        </span>
                       </button>
                     );
                   })}
@@ -252,17 +268,17 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
               )}
             </div>
 
-            {/* Footer status */}
-            <div className="flex items-center justify-between px-4 py-2 bg-[#141414] border-t border-[#1F1F1F] text-[11px] text-[#6B6B6B]">
-              <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1">
-                  <span className="font-mono bg-[#0E0E0E] border border-[#1F1F1F] px-1 rounded text-[10px] text-[#A1A1A1]">↑↓</span> navigate
+            {/* Footer: Ore actions strip with key hints */}
+            <div className="mc-popup-actions flex items-center justify-between gap-3 px-[12px] py-[12px] text-base leading-5 text-white">
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-2">
+                  <kbd className="mc-tag mc-tag-dark">↑↓</kbd> navigate
                 </span>
-                <span className="flex items-center gap-1">
-                  <span className="font-mono bg-[#0E0E0E] border border-[#1F1F1F] px-1 rounded text-[10px] text-[#A1A1A1]">↵</span> select
+                <span className="flex items-center gap-2">
+                  <kbd className="mc-tag mc-tag-dark">↵</kbd> select
                 </span>
               </div>
-              <span className="text-[#6B6B6B]">EasyUI</span>
+              <span className="hidden sm:inline whitespace-nowrap">{filteredItems.length} results</span>
             </div>
           </motion.div>
         </div>

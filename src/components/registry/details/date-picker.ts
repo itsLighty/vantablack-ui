@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/date-picker",
-  "installPromptHash": "f70230f2e5e0b8c4d5098eeb67622a6f35760fbe99b758c2510492caa98a1d8c",
+  "installPromptHash": "785006b320d33188f03629e8971704bba285c3547f4cb576180ff94697577732",
   "features": [
     "Popover scales from the trigger edge with a spring and flips above when space is tight",
     "Single date + date range pickers share the same Calendar underneath",

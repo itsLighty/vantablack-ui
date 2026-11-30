@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
 import { EMAIL } from '../../lib/constants';
+import { mcCrossButton, mcLink } from '../layout/mc-chrome';
 
 export const InspirationNote: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -59,7 +59,7 @@ export const InspirationNote: React.FC = () => {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="text-xs text-text-muted hover:text-text-primary transition-colors duration-200 underline-offset-4 hover:underline py-1.5 px-2 rounded focus-ring cursor-pointer"
+        className="text-base text-mc-50 hover:underline focus-visible:underline focus-visible:outline-none py-1 cursor-pointer"
       >
         A note on inspiration
       </button>
@@ -79,42 +79,42 @@ export const InspirationNote: React.FC = () => {
             }}
             role="dialog"
             aria-label="A note on inspiration"
-            className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 z-50 w-[90vw] sm:w-[440px] max-w-lg origin-top-left sm:origin-top-right"
+            className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 z-50 w-[90vw] sm:w-[480px] max-w-lg origin-top-left sm:origin-top-right"
           >
-            <div className="relative overflow-hidden rounded-2xl border border-border bg-surface-raised/95 backdrop-blur-2xl p-5 shadow-elevated text-text-secondary space-y-3">
-              {/* Subtle glass reflection highlight */}
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-text-subtle to-transparent pointer-events-none" />
+            <div className="relative bg-mc-750 text-mc-300 shadow-[0_0_0_2px_#1e1e1f]">
 
-              {/* Dialog Header - Pure text, no icons */}
-              <div className="flex items-center justify-between pb-2 border-b border-border">
-                <h3 className="text-sm font-semibold text-text-primary tracking-tight">
+              {/* Ore popup header strip: title centred left of the seamless close */}
+              <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
+                <h3 className="min-w-0 flex-[1_0_0] truncate text-center text-base font-normal text-mc-50">
                   A note on inspiration
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="p-1 text-text-subtle hover:text-text-primary rounded-md transition-colors focus-ring cursor-pointer"
-                  aria-label="Close dialog"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                <span className="inline-flex shrink-0 items-center gap-[8px]">
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className={mcCrossButton}
+                    aria-label="Close dialog"
+                  />
+                </span>
               </div>
 
+              <div className="space-y-4 p-5">
+
               {/* Full Inspiration & Attribution Note */}
-              <p className="text-xs leading-relaxed text-text-secondary">
+              <p className="text-base text-mc-300">
                 The components on EasyUI are built from scratch and are inspired by designs, interactions, and ideas found across the internet. They are created for learning, experimentation, and the UI community, and are not intended to intentionally copy or claim ownership of anyone else’s work.
               </p>
 
-              <p className="text-xs leading-relaxed text-text-secondary">
+              <p className="text-base text-mc-300">
                 If you believe a component, image, design, or other material on EasyUI belongs to you and has been used without proper credit, please reach out to us. We’re happy to review the concern and, where appropriate, provide proper attribution or remove the material.
               </p>
 
               {/* Minimal inline write us redirection */}
-              <p className="text-xs leading-relaxed text-text-secondary">
+              <p className="text-base text-mc-300">
                 For credit or removal requests,{' '}
                 <a
                   href={`mailto:${EMAIL}?subject=EasyUI%20Credit%20or%20Removal%20Request`}
-                  className="text-text-primary hover:text-accent underline underline-offset-4 decoration-text-muted hover:decoration-text-primary font-medium transition-colors cursor-pointer"
+                  className={mcLink}
                 >
                   write us
                 </a>
@@ -122,9 +122,10 @@ export const InspirationNote: React.FC = () => {
               </p>
 
               {/* Respect Footer Note */}
-              <p className="text-[11px] leading-relaxed text-text-muted pt-0.5">
+              <p className="text-base text-mc-300">
                 We respect the work of designers and developers and want EasyUI to be a place for sharing and building, not taking credit for someone else’s work.
               </p>
+              </div>
             </div>
           </motion.div>
         )}

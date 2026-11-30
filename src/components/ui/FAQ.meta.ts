@@ -30,7 +30,7 @@ const meta: EasyUIComponentMeta = {
   accessibility: [
     'aria-expanded state and aria-controls linking button headers to content regions',
     'Semantic role="region" and aria-labelledby on accordion content panels',
-    'Keyboard activation via Space and Enter with sky focus ring',
+    'Keyboard activation via Space and Enter with a white focus ring',
     'Respects prefers-reduced-motion media query',
   ],
   usageCode: `import { FAQ } from "@/components/ui/faq";

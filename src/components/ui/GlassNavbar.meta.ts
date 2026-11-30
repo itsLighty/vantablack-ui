@@ -9,7 +9,7 @@ const meta: EasyUIComponentMeta = {
   featured: true,
   createdAt: '2026-08-19',
   features: [
-    'Subtle glassmorphic blur backdrop (bg-[#050505]/85 backdrop-blur-md)',
+    'Subtle glassmorphic blur backdrop (bg-mc-950/85 backdrop-blur-md)',
     'Dual layout modes: Floating pill or full-width sticky bar',
     'Shared layout spring animations for hover spotlight & active indicators',
     'Responsive mobile menu drawer with smooth Framer Motion spring transition',
@@ -45,7 +45,7 @@ export function Demo() {
         { label: "Pricing", href: "#pricing" },
       ]}
       cta={
-        <button className="px-3.5 py-1.5 rounded-lg bg-[#FAFAFA] text-[#050505] text-xs font-medium hover:bg-white transition-colors">
+        <button className="px-3.5 py-1.5 rounded-none bg-mc-50 text-mc-950 text-xs font-medium hover:bg-white transition-colors">
           Get Started
         </button>
       }

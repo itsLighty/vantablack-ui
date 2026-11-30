@@ -3,7 +3,6 @@
 import React, { useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, MotionValue } from 'framer-motion';
 import { cn } from '../../lib/utils';
-import { motionTransitions } from '../../lib/motion-tokens';
 
 export interface DockItem {
   id: string;
@@ -19,6 +18,35 @@ export interface FloatingActionDockProps {
   activeId?: string;
 }
 
+// Ore UI edition: the dock is an Ore popup strip holding selectable icon tiles
+// (ore-ui-react OreSelectableIconButton): #515453 face, 1-unit light bevel,
+// #636562 stroke, 2-unit #59595b ledge. The active tile is sunk two units into
+// its ledge with the dark-green #1c4a12 face and a 1-unit #3c8527 border.
+// Hovering lifts the tiles near the pointer in whole Ore units (no scaling of
+// the pixel art).
+const OP = 2; // one Ore unit
+const TILE = 52;
+
+const tileVars: React.CSSProperties = {
+  ['--ore-v-bg' as string]: '#515453',
+  ['--ore-v-bg-h' as string]: '#585959',
+  ['--ore-v-bg-p' as string]: '#444545',
+  ['--ore-v-st' as string]: '#636562',
+  ['--ore-v-st-h' as string]: '#636562',
+  ['--ore-v-sh' as string]: '#59595b',
+};
+const activeVars: React.CSSProperties = {
+  ['--ore-v-bg' as string]: '#1c4a12',
+  ['--ore-v-bg-h' as string]: '#1c4a12',
+  ['--ore-v-bg-p' as string]: '#1c4a12',
+  ['--ore-v-st' as string]: '#3c8527',
+  ['--ore-v-st-h' as string]: '#3c8527',
+  ['--ore-v-lt' as string]: '#3c8527',
+  ['--ore-v-lt-h' as string]: '#3c8527',
+  ['--ore-v-p' as string]: `${2 * OP}px`,
+  ['--ore-v-s' as string]: '0px',
+};
+
 function DockIcon({
   item,
   mouseX,
@@ -28,44 +56,39 @@ function DockIcon({
   mouseX: MotionValue;
   isActive?: boolean;
 }) {
-  const ref = useRef<HTMLButtonElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   const distance = useTransform(mouseX, (val: number) => {
     const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
     return val - bounds.x - bounds.width / 2;
   });
 
-  const widthSync = useTransform(distance, [-120, 0, 120], [40, 56, 40]);
-  const width = useSpring(widthSync, { mass: 0.1, stiffness: 180, damping: 14 });
+  // Same proximity curve as the original magnification, expressed as a lift
+  // of up to 4 Ore units, snapped to whole units.
+  const liftSync = useTransform(distance, [-120, 0, 120], [0, 8, 0]);
+  const liftSpring = useSpring(liftSync, { mass: 0.1, stiffness: 180, damping: 14 });
+  const lift = useTransform(liftSpring, (v) => -Math.round(Math.max(0, v) / OP) * OP);
 
   return (
-    <motion.button
-      ref={ref}
-      style={{ width, height: width }}
-      onClick={item.onClick}
-      whileTap={{ scale: 0.88 }}
-      transition={motionTransitions.springSnappy}
-      className={cn(
-        'group relative flex items-center justify-center rounded-xl bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] hover:bg-[#171717] transition-colors focus-ring cursor-pointer',
-        isActive && 'border-[#4A4A4A] bg-[#171717]'
-      )}
-      aria-label={item.label}
-    >
-      {/* Tooltip */}
-      <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] text-[11px] text-[#FAFAFA] font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap shadow-md z-20">
+    <motion.div ref={ref} style={{ y: lift }} className="group relative shrink-0">
+      {/* Item name: Ore tooltip */}
+      <div className="mc-tooltip pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 -translate-x-1/2 whitespace-nowrap text-base opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
         {item.label}
       </div>
-
-      {/* Icon */}
-      <span className="text-[#525252] group-hover:text-[#FAFAFA] transition-colors [&>svg]:w-5 [&>svg]:h-5">
-        {item.icon}
-      </span>
-
-      {/* Active Dot */}
-      {isActive && (
-        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#FAFAFA]" />
-      )}
-    </motion.button>
+      <button
+        type="button"
+        onClick={item.onClick}
+        aria-label={item.label}
+        aria-pressed={isActive}
+        style={{ width: TILE, height: TILE, ...tileVars, ...(isActive ? activeVars : null) }}
+        className="mc-button relative flex cursor-pointer items-center justify-center p-0 text-mc-50"
+      >
+        <span className="flex size-6 items-center justify-center [&>svg]:size-6">{item.icon}</span>
+        {item.badge && (
+          <span aria-hidden="true" className="absolute right-[6px] top-[6px] size-[6px] bg-[#ffffff] shadow-[0_0_0_2px_#1e1e1f]" />
+        )}
+      </button>
+    </motion.div>
   );
 }
 
@@ -80,18 +103,11 @@ export const FloatingActionDock: React.FC<FloatingActionDockProps> = ({
     <motion.div
       onMouseMove={(e) => mouseX.set(e.clientX)}
       onMouseLeave={() => mouseX.set(Infinity)}
-      className={cn(
-        'inline-flex items-end gap-2.5 px-3 py-2.5 rounded-2xl bg-[#0E0E0E]/90 backdrop-blur-md border border-[#1F1F1F] shadow-[0_12px_32px_rgba(0,0,0,0.5)]',
-        className
-      )}
+      className={cn('mc-popup inline-flex items-end gap-2 !border-[8px]', className)}
+      role="toolbar"
     >
       {items.map((item) => (
-        <DockIcon
-          key={item.id}
-          item={item}
-          mouseX={mouseX}
-          isActive={activeId === item.id}
-        />
+        <DockIcon key={item.id} item={item} mouseX={mouseX} isActive={activeId === item.id} />
       ))}
     </motion.div>
   );

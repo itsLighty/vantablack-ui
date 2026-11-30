@@ -19,29 +19,27 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
       ref={scrollRef}
       className="w-full h-full min-h-[260px] sm:min-h-[300px] overflow-y-auto bg-transparent p-4 select-none relative scrollbar-none flex flex-col justify-center"
     >
-      <div className="space-y-2.5 pb-2">
-        <div className="sticky top-0 z-10 rounded-xl bg-[#202020] border border-[#363636] p-3.5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-[#A3A3A3]">01. ARCHITECTURE</span>
-            <span className="text-[9px] text-[#737373] font-mono">Sticky Stack</span>
+      <div className="space-y-2 pb-2">
+        <div className="sticky top-0 z-10 border-2 border-mc-900 bg-mc-750">
+          <div className="mc-popup-header flex h-9 min-h-0 items-center justify-between gap-2 px-[14px]">
+            <span className="truncate text-base text-mc-50">01. Architecture</span>
+            <span className="shrink-0 text-base text-mc-200">Sticky</span>
           </div>
-          <p className="text-xs font-semibold text-[#F5F5F5] mt-1">High-Speed Engine</p>
+          <p className="truncate px-3 py-2 text-base text-mc-300">High-Speed Engine</p>
         </div>
-
-        <div className="sticky top-2 z-20 rounded-xl bg-[#242424] border border-[#363636] p-3.5 shadow-md">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-[#A3A3A3]">02. DESIGN SYSTEM</span>
-            <span className="text-[9px] text-[#737373] font-mono">Layer Depth</span>
+        <div className="sticky top-2 z-20 border-2 border-mc-900 bg-mc-750">
+          <div className="mc-popup-header flex h-9 min-h-0 items-center justify-between gap-2 px-[14px]">
+            <span className="truncate text-base text-mc-50">02. Design</span>
+            <span className="shrink-0 text-base text-mc-200">Layered</span>
           </div>
-          <p className="text-xs font-semibold text-[#F5F5F5] mt-1">Modern Aesthetic</p>
+          <p className="truncate px-3 py-2 text-base text-mc-300">Pixel Grid</p>
         </div>
-
-        <div className="sticky top-4 z-30 rounded-xl bg-[#282828] border border-[#363636] p-3.5 shadow-lg">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-[#F5F5F5]">03. PRODUCTION</span>
-            <span className="text-[9px] text-[#A3A3A3] font-mono">Static Shadow</span>
+        <div className="sticky top-4 z-30 border-2 border-mc-900 bg-mc-750">
+          <div className="mc-popup-header flex h-9 min-h-0 items-center justify-between gap-2 px-[14px]">
+            <span className="truncate text-base text-mc-50">03. Production</span>
+            <span className="shrink-0 text-base text-mc-200">Static</span>
           </div>
-          <p className="text-xs font-semibold text-[#F5F5F5] mt-1">Zero Distortion</p>
+          <p className="truncate px-3 py-2 text-base text-mc-300">Zero Distortion</p>
         </div>
       </div>
     </div>

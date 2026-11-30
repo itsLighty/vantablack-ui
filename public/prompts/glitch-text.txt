@@ -35,8 +35,8 @@ export function Demo() {
         as="h2"
         text="CHROMATIC SPLIT"
         variant="rgb-split"
-        color1="#00f0ff"
-        color2="#ff0055"
+        color1="#89ffe1"
+        color2="#ff8a8a"
         className="text-4xl font-black tracking-tight"
       />
 
@@ -45,8 +45,8 @@ export function Demo() {
         as="h2"
         text="CYBERPUNK SLICE"
         variant="slice"
-        color1="#22c55e"
-        color2="#a855f7"
+        color1="#387e24"
+        color2="#89afff"
         className="text-4xl font-black tracking-tight"
       />
 
@@ -56,7 +56,7 @@ export function Demo() {
         text="SYSTEM BREACH DETECTED"
         variant="scramble"
         trigger="hover"
-        color1="#10b981"
+        color1="#2ccea6"
         className="text-lg font-mono text-emerald-400 cursor-pointer"
       />
     </div>
@@ -68,8 +68,8 @@ Declared props:
 - `text` (string) — The text string to animate with the cybernetic glitch effects
 - `variant` ('rgb-split' | 'slice' | 'vhs' | 'scramble' | 'pulse'); default: 'rgb-split' — Visual animation mode: chromatic aberration, horizontal slicing, VHS jitter, matrix decode, or voltage pulse
 - `trigger` ('continuous' | 'hover' | 'click'); default: 'continuous' — Interaction trigger mode governing when the glitch animation activates
-- `color1` (string); default: '#00e571' — Primary chromatic aberration color (alias: greenColor)
-- `color2` (string); default: '#8b00ff' — Secondary chromatic aberration color (alias: purpleColor)
+- `color1` (string); default: '#9ddf77' — Primary chromatic aberration color (alias: greenColor)
+- `color2` (string); default: '#89afff' — Secondary chromatic aberration color (alias: purpleColor)
 - `intensity` ('low' | 'medium' | 'high'); default: 'medium' — Glitch magnitude scaling multiplier for displacement, skew, and jitter
 - `duration` (number); default: 0.5 — Duration in seconds of an active glitch burst cycle
 - `repeatDelay` (number); default: 2.5 — Rest interval in seconds between continuous glitch bursts

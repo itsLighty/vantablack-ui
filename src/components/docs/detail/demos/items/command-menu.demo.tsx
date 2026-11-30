@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { DemoProps } from '../../demo-types';
+import { CommandMenu } from '../../../../ui/CommandMenu';
 
 
 export const meta = { id: 'command-menu', aliases: [] } as const;
@@ -9,11 +11,20 @@ export async function preload(): Promise<void> {
 
 export default function ComponentDemo(props: DemoProps) {
   void props;
-return (
-        <div className="py-10 text-center">
-          <p className="text-xs text-[#A1A1A1] mb-3">
-            Press <kbd className="px-1.5 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] font-mono text-white">⌘K</kbd> anywhere on the page to open.
+  const [open, setOpen] = useState(false);
+  return (
+        <div className="py-10 flex flex-col items-center gap-3 text-center">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="mc-button h-[52px] w-[260px] px-[10px] text-base whitespace-nowrap"
+          >
+            Open Command Palette
+          </button>
+          <p className="text-base text-[#b1b2b5]">
+            Arrow keys to move, Enter to select, Esc to close.
           </p>
+          <CommandMenu isOpen={open} onClose={() => setOpen(false)} />
         </div>
       );
 }

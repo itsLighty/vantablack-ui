@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Minimal"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pill-navigation",
-  "installPromptHash": "31ee7245b275b9daf2c85593456a11196929088121e3d5e2e5ad2b81303a385a",
+  "installPromptHash": "55e642f5b5a24b25f9e3fe1d592782efc8c2af8c46e43251d4f19d4b142089ae",
   "features": [
     "Single shared indicator preserves spatial continuity",
     "Interactive nested submenu with fluid spring entrance and layout morphing",

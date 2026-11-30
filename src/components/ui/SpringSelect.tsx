@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -36,8 +36,8 @@ export interface SpringSelectProps {
 
 /**
  * SpringSelect — The dropdown menu follows the trigger with a tiny spring.
- * On open, the menu slides down with a slight overshoot; the chevron rotates
- * a hair past 180° before settling. Closing is a smooth ease-back.
+ * On open, the menu slides down with a slight overshoot; the arrow flips
+ * (sprites are never rotated) and springs up 1 GUI px. Closing is a smooth ease-back.
  */
 export const SpringSelect: React.FC<SpringSelectProps> = ({
   options,
@@ -119,7 +119,7 @@ export const SpringSelect: React.FC<SpringSelectProps> = ({
       {label && (
         <label
           htmlFor={`${rootId}-trigger`}
-          className="block text-xs font-medium text-[var(--text-primary)] tracking-tight mb-1.5 select-none"
+          className="block text-base leading-5 text-mc-300 mb-2 select-none"
         >
           {label}
         </label>
@@ -135,75 +135,90 @@ export const SpringSelect: React.FC<SpringSelectProps> = ({
         onClick={() => !disabled && setOpen((o) => !o)}
         onKeyDown={handleTriggerKey}
         className={cn(
-          'relative w-full h-10 px-3.5 pr-9 text-xs rounded-lg border outline-none text-left flex items-center justify-between transition-colors duration-150 focus-ring',
-          'bg-[var(--surface-raised)]',
-          open
-            ? 'border-[var(--border-hover)]'
-            : error
-              ? 'border-rose-500/50 hover:border-rose-500/70'
-              : 'border-[var(--border)] hover:border-[var(--border-hover)]',
-          disabled && 'opacity-30 cursor-not-allowed',
-          currentOption ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
+          // Ore dropdown trigger: General (light stone) button, dark label + 16px pixel chevron
+          'mc-button mc-button-general relative w-full h-[52px] px-4 text-base leading-5 whitespace-nowrap text-left flex items-center justify-between gap-2',
+          open && 'mc-button-highlighted',
+          error && 'outline-2 outline-[#ce2727] outline-offset-0'
         )}
       >
-        <span className="truncate">{currentOption?.label ?? placeholder}</span>
+        <span className={cn('truncate', !currentOption && !disabled && 'text-[#58585a]')}>
+          {currentOption?.label ?? placeholder}
+        </span>
 
-        <motion.div
-          animate={{
-            rotate: open ? 192 : 0, // 192° gives a tiny past-180° before settle
-          }}
+        {/* pixel art is never rotated: the arrow swaps and springs 2px instead */}
+        <motion.span
+          animate={{ y: open ? -2 : 0 }}
           transition={motionTransitions.springSnappy}
-          className="absolute right-3 text-[var(--text-secondary)]"
+          className="flex size-4 shrink-0"
+          aria-hidden
         >
-          <ChevronDown className="w-3.5 h-3.5" />
-        </motion.div>
+          {open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+        </motion.span>
       </button>
 
       <AnimatePresence>
         {open && (
-          <motion.ul
-            role="listbox"
-            tabIndex={-1}
-            onKeyDown={handleListKey}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
             transition={motionTransitions.springSnappy}
-            // The container itself rides the spring: a tiny upward slide that
-            // "settles" with the snappy spring, plus a slight overshoot via the
-            // scale: 0.98 -> 1 motion.
-            className="absolute z-50 left-0 right-0 mt-1.5 max-h-60 overflow-auto py-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-elevated)] focus:outline-none"
+            // Ore menu popup (OreDropdown): #585959 title strip over joined
+            // OreMenuButton rows; the whole popup rides the snappy spring.
+            className="mc-popup-frame absolute z-50 left-0 right-0 mt-2 flex flex-col shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]"
           >
-            {options.map((opt, idx) => {
-              const selected = opt.value === current;
-              return (
-                <li
-                  key={opt.value}
-                  role="option"
-                  aria-selected={selected}
-                  aria-disabled={opt.disabled}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => handleSelect(opt, idx)}
-                  className={cn(
-                    'relative px-3 py-2 mx-1 rounded-md text-xs cursor-pointer flex items-center justify-between gap-2',
-                    selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]',
-                    opt.disabled && 'opacity-30 cursor-not-allowed',
-                    activeIndex === idx && !opt.disabled && 'bg-[var(--surface-raised)]'
-                  )}
-                >
-                  <span className="flex flex-col">
-                    <span className="leading-tight">{opt.label}</span>
-                    {opt.description && (
-                      <span className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                        {opt.description}
-                      </span>
+            <div className="mc-popup-header flex min-h-[47px] shrink-0 items-center gap-[8px] px-[14px] py-[6px]">
+              <span className="min-w-0 flex-[1_0_0] truncate text-center text-base leading-5 text-mc-50">{label ?? placeholder}</span>
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
+                <button
+                  type="button"
+                  aria-label="Close"
+                  className="mc-cross-button"
+                  onClick={() => {
+                    setOpen(false);
+                    triggerRef.current?.focus();
+                  }}
+                />
+              </span>
+            </div>
+            <ul
+              role="listbox"
+              tabIndex={-1}
+              aria-label={label ?? placeholder}
+              onKeyDown={handleListKey}
+              className="flex max-h-72 flex-col overflow-auto outline-none"
+            >
+              {options.map((opt, idx) => {
+                const selected = opt.value === current;
+                return (
+                  <li
+                    key={opt.value}
+                    role="option"
+                    aria-selected={selected}
+                    aria-disabled={opt.disabled}
+                    data-active={activeIndex === idx && !opt.disabled ? 'true' : undefined}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={() => handleSelect(opt, idx)}
+                    className={cn(
+                      // OreMenuButton: 1u gutter + 1u frame, content 8px/10px, min 48px
+                      'mc-menu-row relative flex min-h-[52px] items-center justify-between gap-[12px] px-[14px] py-[12px] text-base leading-5',
+                      opt.disabled ? 'cursor-not-allowed' : 'cursor-pointer'
                     )}
-                  </span>
-                  {selected && <Check className="w-3.5 h-3.5 text-[var(--text-primary)] shrink-0" />}
-                </li>
-              );
-            })}
-          </motion.ul>
+                  >
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="truncate">{opt.label}</span>
+                      {opt.description && <span className="text-mc-300">{opt.description}</span>}
+                    </span>
+                    {selected && (
+                      <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" aria-hidden className="shrink-0 text-mc-green">
+                        <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
+                      </svg>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -212,7 +227,7 @@ export const SpringSelect: React.FC<SpringSelectProps> = ({
           initial={{ opacity: 0, y: -2 }}
           animate={{ opacity: 1, y: 0 }}
           transition={motionTransitions.springSnappy}
-          className="text-[11px] text-rose-400 font-medium mt-1.5"
+          className="text-base leading-5 text-mc-red mt-2"
           role="alert"
         >
           {error}

@@ -36,7 +36,7 @@ const data = [
 
 export function Demo() {
   return (
-    <div className="w-full max-w-3xl rounded-2xl bg-white p-5 dark:bg-neutral-950">
+    <div className="w-full max-w-3xl rounded-none bg-white p-5 dark:bg-neutral-950">
       <ActivityHeatmap data={data} weekStart={1} unit="contributions" />
     </div>
   );
@@ -51,7 +51,7 @@ Declared props:
 - `weeks` (number); default: 53 — Maximum number of weeks to show in calendar mode
 - `endDate` (string | Date) — Last day displayed; defaults to the latest date in the data
 - `weekStart` (0 | 1); default: 0 — First day of the week: 0 for Sunday, 1 for Monday
-- `color` (string); default: "#34d399" — Base color mixed into the activity levels
+- `color` (string); default: "#2ccea6" — Base color mixed into the activity levels
 - `unit` (string); default: "contributions" — Plural noun used in the summary and tooltip
 - `minCell` (number); default: 11 — Smallest cell size before calendar columns are dropped
 - `animated` (boolean); default: true — Enables the staggered cell entrance animation

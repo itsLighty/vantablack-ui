@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/breadcrumb",
-  "installPromptHash": "c9e8735564defe440a3e71ae4bc9033f1783249f769cea5ceda417462fcbc6d8",
+  "installPromptHash": "02780a8b93304fc9fc8c256b6079fca3f8aad2b1e435e00817ed2ec807e6c861",
   "features": [
     "Hover pill smoothly glides between links using Framer Motion layoutId",
     "Long trails collapse the middle items into an ellipsis trigger button",

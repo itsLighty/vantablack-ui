@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Forms"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/torque-dial",
-  "installPromptHash": "ac2325f98b6e1debe63c32533aaea97f0762696e62b1e12f5e7097382fea704d",
+  "installPromptHash": "e3098cf2726cf16185cef99edb4bb8e7ae05580d36a592ed7a338ffa1ef9bbe0",
   "features": [
     "Natural angular momentum release with exponential friction deceleration decay",
     "Supports drag rotation, mouse wheel fine-tuning, keyboard arrow adjustments, and double-click centering",
@@ -77,7 +77,7 @@ const component: EasyComponentMeta = {
     "Visible focus outline around knob bounding perimeter"
   ],
   "createdAt": "2026-08-24",
-  "usageCode": "import { useState } from \"react\";\nimport { TorqueDial } from \"@/components/ui/torque-dial\";\n\nexport function Demo() {\n  const [gain, setGain] = useState(48);\n\n  return (\n    <div className=\"p-8 flex items-center justify-center bg-[#090909] rounded-2xl border border-[#1F1F1F]\">\n      <TorqueDial\n        value={gain}\n        onChange={setGain}\n        min={0}\n        max={100}\n        unit=\"%\"\n        label=\"Gain Level\"\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { useState } from \"react\";\nimport { TorqueDial } from \"@/components/ui/torque-dial\";\n\nexport function Demo() {\n  const [gain, setGain] = useState(48);\n\n  return (\n    <div className=\"p-8 flex items-center justify-center bg-mc-950 rounded-none border-2 border-mc-800\">\n      <TorqueDial\n        value={gain}\n        onChange={setGain}\n        min={0}\n        max={100}\n        unit=\"%\"\n        label=\"Gain Level\"\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

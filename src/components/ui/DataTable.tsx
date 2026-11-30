@@ -11,6 +11,7 @@ import React, {
   useState,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown, Search } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
 /*  DataTable — the other half of every dashboard.                             */
@@ -96,11 +97,9 @@ export interface DataTableProps<T extends { id: Id }> {
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
-const ring = "ring-1 ring-black/[0.07] dark:ring-white/[0.07]";
-const hairline = "border-black/[0.06] dark:border-white/[0.07]";
-const muted = "text-neutral-500";
-const focus =
-  "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-white/40";
+// Minecraft GUI: everything on a 2px (1 GUI px) grid; focus = white 2px outline.
+const muted = "text-mc-300";
+const focus = "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-mc-50";
 
 function useElementWidth<T extends HTMLElement>(initial: number) {
   const ref = useRef<T>(null);
@@ -139,39 +138,6 @@ function sortRows<T>(rows: T[], get: (row: T) => Primitive, dir: "asc" | "desc")
     .map((x) => x.row);
 }
 
-function monotonePath(p: [number, number][]): string {
-  const n = p.length;
-  if (n < 2) return "";
-  const dx: number[] = [], m: number[] = [];
-  for (let i = 0; i < n - 1; i++) {
-    dx[i] = p[i + 1][0] - p[i][0];
-    m[i] = (p[i + 1][1] - p[i][1]) / (dx[i] || 1e-9);
-  }
-  const t: number[] = new Array(n);
-  t[0] = m[0];
-  t[n - 1] = m[n - 2];
-  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
-  for (let i = 0; i < n - 1; i++) {
-    if (m[i] === 0) {
-      t[i] = 0;
-      t[i + 1] = 0;
-    } else {
-      const a = t[i] / m[i], b = t[i + 1] / m[i], s = a * a + b * b;
-      if (s > 9) {
-        const k = 3 / Math.sqrt(s);
-        t[i] = k * a * m[i];
-        t[i + 1] = k * b * m[i];
-      }
-    }
-  }
-  let d = `M${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const h = dx[i] / 3;
-    d += `C${(p[i][0] + h).toFixed(2)} ${(p[i][1] + t[i] * h).toFixed(2)} ${(p[i + 1][0] - h).toFixed(2)} ${(p[i + 1][1] - t[i + 1] * h).toFixed(2)} ${p[i + 1][0].toFixed(2)} ${p[i + 1][1].toFixed(2)}`;
-  }
-  return d;
-}
-
 /* ========================================================================== */
 /*  Cell helpers: Sparkline + DeltaPill                                       */
 /* ========================================================================== */
@@ -182,11 +148,39 @@ export interface SparklineProps {
   height?: number;
   /** Stretch to the width of its container (for mobile cards) */
   fill?: boolean;
-  /** auto: green if it ended higher than it started, red if lower */
+  /** auto: the end marker is green if it ended higher than it started, red if lower */
   trend?: "auto" | "up" | "down" | "neutral";
+  /** Line colour (default: Ore secondary grey; the end marker carries the trend colour) */
   color?: string;
   animated?: boolean;
   className?: string;
+}
+
+/** Rasterise a polyline (in 2px grid cells) Bresenham-style into one path of 2×2 squares. */
+function pixelLine(cells: [number, number][]): string {
+  const seen = new Set<string>();
+  let d = "";
+  const plot = (x: number, y: number) => {
+    const k = `${x},${y}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    d += `M${x * 2} ${y * 2}h2v2h-2z`;
+  };
+  for (let i = 0; i < cells.length - 1; i++) {
+    let [x0, y0] = cells[i];
+    const [x1, y1] = cells[i + 1];
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      plot(x0, y0);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+  return d;
 }
 
 export function Sparkline({
@@ -202,50 +196,61 @@ export function Sparkline({
   const reduce = useReducedMotion();
   const anim = animated && !reduce;
   const uid = useId().replace(/:/g, "");
+  // In fill mode measure the real width so pixels stay square (no stretching).
+  const [boxRef, boxW] = useElementWidth<HTMLDivElement>(200);
   const n = data.length;
   if (n < 2) return <span className={muted}>—</span>;
 
-  const W = fill ? 200 : width;
-  const pad = 3;
+  // Everything lives on the 2px GUI grid: one cell = one GUI pixel.
+  const W = Math.floor((fill ? boxW : width) / 2) * 2;
+  const H = Math.floor(height / 2) * 2;
+  const gw = W / 2, gh = H / 2, pad = 1;
   const min = Math.min(...data);
   const span = Math.max(...data) - min || 1;
-  const pts = data.map((v, i) => [pad + (i / (n - 1)) * (W - pad * 2), pad + (1 - (v - min) / span) * (height - pad * 2)] as [number, number]);
-  const line = monotonePath(pts);
-  const area = `${line}L${pts[n - 1][0].toFixed(2)} ${height}L${pts[0][0].toFixed(2)} ${height}Z`;
+  const cells = data.map(
+    (v, i) => [Math.round(pad + (i / (n - 1)) * (gw - 1 - pad * 2)), Math.round(pad + (1 - (v - min) / span) * (gh - 1 - pad * 2))] as [number, number],
+  );
   const dir = trend === "auto" ? (data[n - 1] >= data[0] ? "up" : "down") : trend;
-  const c = color ?? (dir === "up" ? "#10b981" : dir === "down" ? "#f43f5e" : "#a3a3a3");
+  // Ore data: neutral grey line, one accent on the end marker (up green / down red).
+  const c = color ?? "#b1b2b5";
+  const accent = dir === "up" ? "#9ddf77" : dir === "down" ? "#ff8a8a" : "#ffffff";
+  const last = cells[n - 1];
 
-  return (
+  const svg = (
     <svg
-      viewBox={`0 0 ${W} ${height}`}
-      width={fill ? "100%" : width}
-      height={height}
-      preserveAspectRatio={fill ? "none" : undefined}
+      viewBox={`0 0 ${W} ${H}`}
+      width={W}
+      height={H}
       role="img"
       aria-label={`Trend from ${data[0]} to ${data[n - 1]}`}
       className={cx("block overflow-visible", className)}
+      shapeRendering="crispEdges"
     >
       <defs>
-        <linearGradient id={`${uid}-g`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={c} stopOpacity="0.22" />
-          <stop offset="1" stopColor={c} stopOpacity="0" />
-        </linearGradient>
+        <clipPath id={`${uid}-reveal`}>
+          {/* left-to-right wipe replaces the old pathLength draw-in */}
+          <motion.rect
+            x={0}
+            y={-4}
+            height={H + 8}
+            initial={anim ? { width: 0 } : false}
+            animate={{ width: W + 4 }}
+            transition={{ duration: 0.9, ease: EASE_OUT }}
+          />
+        </clipPath>
       </defs>
-      <path d={area} fill={`url(#${uid}-g)`} />
-      <motion.path
-        d={line}
-        fill="none"
-        stroke={c}
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-        initial={anim ? { pathLength: 0 } : false}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.9, ease: EASE_OUT }}
-      />
-      {!fill && <circle cx={pts[n - 1][0]} cy={pts[n - 1][1]} r={2.2} fill={c} />}
+      <g clipPath={`url(#${uid}-reveal)`} fill={c}>
+        <path d={pixelLine(cells)} />
+        <rect x={last[0] * 2 - 2} y={last[1] * 2 - 2} width={6} height={6} fill={accent} />
+      </g>
     </svg>
+  );
+  return fill ? (
+    <div ref={boxRef} className="w-full min-w-0">
+      {svg}
+    </div>
+  ) : (
+    svg
   );
 }
 
@@ -262,23 +267,33 @@ export function DeltaPill({
 }) {
   const r = Math.round(value * 10) / 10;
   const good = r === 0 ? null : goodWhen === "up" ? r > 0 : r < 0;
+  // Coloured like an item-attribute line: green good, red bad, grey flat.
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums",
-        good === null && "bg-black/[0.05] text-neutral-500 dark:bg-white/[0.06]",
-        good === true && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-        good === false && "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+        "inline-flex items-center gap-2 whitespace-nowrap text-base tabular-nums",
+        good === null && "text-mc-300",
+        good === true && "text-mc-green",
+        good === false && "text-mc-red",
         className,
       )}
     >
-      {r !== 0 && (
-        <svg viewBox="0 0 10 10" className={cx("h-2 w-2", r < 0 && "rotate-180")} fill="currentColor" aria-hidden>
-          <path d="M5 1.5 9 7.5H1Z" />
-        </svg>
-      )}
+      {r !== 0 && <PixelArrow down={r < 0} />}
       {Math.abs(r).toFixed(1)}%
     </span>
+  );
+}
+
+
+/** 5×3 GUI-px triangle drawn on the pixel grid (10×6 CSS px); drawn, never rotated. */
+function PixelArrow({ down = false, className }: { down?: boolean; className?: string }) {
+  const rows = down ? [0, 2, 4] : [4, 2, 0];
+  return (
+    <svg viewBox="0 0 10 6" width={10} height={6} className={cx("shrink-0", className)} fill="currentColor" aria-hidden shapeRendering="crispEdges">
+      <rect x="0" y={rows[0]} width="10" height="2" />
+      <rect x="2" y={rows[1]} width="6" height="2" />
+      <rect x="4" y={rows[2]} width="2" height="2" />
+    </svg>
   );
 }
 
@@ -297,7 +312,8 @@ function Checkbox({
   onToggle: (e: React.MouseEvent) => void;
   label: string;
 }) {
-  const on = checked || !!indeterminate;
+  // Ore checkbox: 14×14 units; checked = green with the pixel tick,
+  // "mixed" = green with the centred white bar (mc-checkbox-indeterminate).
   return (
     <button
       type="button"
@@ -306,29 +322,27 @@ function Checkbox({
       aria-label={label}
       onClick={onToggle}
       className={cx(
-        "relative grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[6px] transition-[background-color,box-shadow] duration-150 [-webkit-tap-highlight-color:transparent]",
-        "before:absolute before:-inset-3 before:content-['']", // generous touch target
-        on ? "bg-neutral-900 dark:bg-white" : "bg-transparent ring-1 ring-inset ring-black/20 dark:ring-white/25",
-        focus,
+        "mc-checkbox relative shrink-0 [-webkit-tap-highlight-color:transparent]",
+        indeterminate ? "mc-checkbox-indeterminate" : checked && "mc-checkbox-checked",
       )}
-    >
-      <svg viewBox="0 0 16 16" className="h-3 w-3 text-white dark:text-neutral-900" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <motion.path
-          d={indeterminate ? "M4 8h8" : "M3.5 8.5l3 3 6-6.5"}
-          initial={false}
-          animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}
-          transition={{ duration: 0.18, ease: EASE_OUT }}
-        />
-      </svg>
-    </button>
+    />
   );
 }
 
 function SortIcon({ state }: { state: "asc" | "desc" | null }) {
+  // Two stacked pixel triangles; the active one is white, the rest dim grey.
   return (
-    <svg viewBox="0 0 12 14" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M3 5.2 6 2.2l3 3" className={cx("transition-opacity duration-150", state === "asc" ? "opacity-100" : state === "desc" ? "opacity-20" : "opacity-40")} />
-      <path d="M3 8.8l3 3 3-3" className={cx("transition-opacity duration-150", state === "desc" ? "opacity-100" : state === "asc" ? "opacity-20" : "opacity-40")} />
+    <svg viewBox="0 0 10 16" width={10} height={16} className="shrink-0" aria-hidden shapeRendering="crispEdges">
+      <g fill={state === "asc" ? "#ffffff" : "#8c8d90"}>
+        <rect x="4" y="0" width="2" height="2" />
+        <rect x="2" y="2" width="6" height="2" />
+        <rect x="0" y="4" width="10" height="2" />
+      </g>
+      <g fill={state === "desc" ? "#ffffff" : "#8c8d90"}>
+        <rect x="0" y="10" width="10" height="2" />
+        <rect x="2" y="12" width="6" height="2" />
+        <rect x="4" y="14" width="2" height="2" />
+      </g>
     </svg>
   );
 }
@@ -371,7 +385,6 @@ export function DataTable<T extends { id: Id }>({
   const [innerSort, setInnerSort] = useState<SortState>(defaultSort);
   const [innerSel, setInnerSel] = useState<Id[]>([]);
   const [limit, setLimit] = useState(pageSize);
-  const [scrolled, setScrolled] = useState(false);
   const [announce, setAnnounce] = useState("");
   const lastClicked = useRef<number | null>(null);
 
@@ -418,7 +431,7 @@ export function DataTable<T extends { id: Id }>({
   const primary = columns.find((c) => c.primary) ?? columns[0];
   const sortable = columns.filter((c) => c.sortable !== false);
 
-  const tracks = [selectable ? "44px" : null, ...cols.map((c) => c.width ?? (c === primary ? "minmax(0,1.8fr)" : "minmax(0,1fr)"))]
+  const tracks = [selectable ? "56px" : null, ...cols.map((c) => c.width ?? (c === primary ? "minmax(0,1.8fr)" : "minmax(0,1fr)"))]
     .filter(Boolean)
     .join(" ");
 
@@ -455,8 +468,10 @@ export function DataTable<T extends { id: Id }>({
   };
 
   const spring = reduce ? { duration: 0 } : ({ type: "spring", duration: 0.55, bounce: 0.04 } as const);
-  const rowPad = density === "compact" ? "py-2" : "py-3.5";
+  const rowPad = density === "compact" ? "py-1" : "py-2";
   const rowMin = density === "compact" ? "min-h-[44px]" : "min-h-[60px]";
+  // Ore list rows: 1-unit dark divider, faint hover face; selected = Ore navbar
+  // selection (#48494a, #2b2c2c top / #5a5b5c bottom rule). White = focus only.
 
   /* -------------------------------- toolbar -------------------------------- */
   const selectionBar = (
@@ -468,16 +483,12 @@ export function DataTable<T extends { id: Id }>({
       transition={{ duration: 0.2, ease: EASE_OUT }}
       className="flex h-full w-full items-center justify-between gap-3"
     >
-      <p className="text-[13px] font-medium text-neutral-900 dark:text-neutral-100" aria-live="polite">
+      <p className="truncate text-base text-[#ffffff]" aria-live="polite">
         {selectedIds.length} selected
       </p>
-      <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-2">
         {bulkActions?.(selectedIds)}
-        <button
-          type="button"
-          onClick={() => setSelected([])}
-          className={`h-9 rounded-xl px-3 text-[12.5px] font-medium text-neutral-500 transition-colors duration-150 [@media(hover:hover)]:hover:bg-black/[0.05] [@media(hover:hover)]:hover:text-neutral-900 dark:[@media(hover:hover)]:hover:bg-white/[0.07] dark:[@media(hover:hover)]:hover:text-neutral-100 ${focus}`}
-        >
+        <button type="button" onClick={() => setSelected([])} className="mc-button mc-button-general h-[52px] px-[10px] text-base">
           Clear
         </button>
       </div>
@@ -494,25 +505,22 @@ export function DataTable<T extends { id: Id }>({
       className="flex h-full w-full items-center justify-between gap-3"
     >
       {searchable ? (
-        <label className="relative flex min-w-0 max-w-[320px] flex-1 items-center">
-          <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3 h-4 w-4 text-neutral-400" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden>
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="m16 16 4 4" />
-          </svg>
+        <label className="mc-field flex h-[46px] min-w-0 max-w-[320px] flex-1 items-center gap-2 px-[12px] pt-[4px]">
+          <Search aria-hidden className="size-6 shrink-0 text-[#b1b2b5]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={searchPlaceholder}
             aria-label="Search rows"
-            className="h-10 w-full rounded-xl bg-black/[0.04] pl-9 pr-3 text-[16px] text-neutral-900 outline-none transition-shadow placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-400/50 dark:bg-white/[0.05] dark:text-neutral-100 sm:h-9 sm:text-[13.5px] dark:focus:ring-white/25 [&::-webkit-search-cancel-button]:hidden"
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-[#ffffff] outline-none placeholder:text-[#b1b2b5] [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
       ) : (
-        <span className={`text-[13px] ${muted}`}>{processed.length} rows</span>
+        <span className={`text-base ${muted}`}>{processed.length} rows</span>
       )}
       <div className="flex shrink-0 items-center gap-2">
-        {searchable && <span className={`hidden text-[12.5px] tabular-nums sm:block ${muted}`}>{processed.length} rows</span>}
+        {searchable && <span className={`hidden text-base tabular-nums sm:block ${muted}`}>{processed.length} rows</span>}
         {toolbar}
       </div>
     </motion.div>
@@ -522,86 +530,78 @@ export function DataTable<T extends { id: Id }>({
   const renderCell = (row: T, col: DataTableColumn<T>): ReactNode => {
     if (col.cell) return col.cell(row);
     const v = read(row, col);
-    return v == null ? <span className="text-neutral-400">—</span> : String(v instanceof Date ? v.toLocaleDateString() : v);
+    return v == null ? <span className="text-[#8c8d90]">—</span> : String(v instanceof Date ? v.toLocaleDateString() : v);
   };
 
   /* ------------------------------ render: header ---------------------------- */
   const header = cards ? (
-    <div className={cx("flex items-center gap-3 px-1 pb-3")}>
+    <div className="flex items-center gap-2 pb-2">
       {selectable && <Checkbox checked={allSelected} indeterminate={!allSelected && someSelected} onToggle={toggleAll} label="Select all rows" />}
-      <label className="relative ml-1 flex min-w-0 flex-1 items-center">
+      <label className="mc-button mc-button-general relative flex h-[52px] min-w-0 flex-1 items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#ffffff]">
         <span className="sr-only">Sort by</span>
         <select
           value={sort?.key ?? ""}
           onChange={(e) => setSort(e.target.value ? { key: e.target.value, dir: sort?.dir ?? "desc" } : null)}
-          className={`h-10 w-full appearance-none rounded-xl bg-black/[0.04] pl-3 pr-8 text-[16px] text-neutral-900 dark:bg-white/[0.05] dark:text-neutral-100 ${focus}`}
+          className="h-full w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent pl-[10px] pr-10 text-base text-[#1e1e20] outline-none [&>option]:bg-[#313233] [&>option]:text-[#ffffff]"
         >
-          <option value="">Sort: default order</option>
+          <option value="">Sort: default</option>
           {sortable.map((c) => (
             <option key={c.key} value={c.key}>
               Sort: {c.header}
             </option>
           ))}
         </select>
-        <svg viewBox="0 0 24 24" className="pointer-events-none absolute right-3 h-3.5 w-3.5 text-neutral-500" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-[10px] size-6 text-[#1e1e20]" />
       </label>
       <button
         type="button"
         disabled={!sort}
         aria-label={sort?.dir === "asc" ? "Sorted ascending. Switch to descending" : "Sorted descending. Switch to ascending"}
         onClick={() => sort && setSort({ key: sort.key, dir: sort.dir === "asc" ? "desc" : "asc" })}
-        className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/[0.04] text-neutral-600 transition-opacity active:scale-[0.96] disabled:opacity-40 dark:bg-white/[0.05] dark:text-neutral-300 ${focus}`}
+        className="mc-button grid h-[52px] w-[52px] shrink-0 place-items-center"
       >
         <SortIcon state={sort?.dir ?? null} />
       </button>
     </div>
   ) : (
-    <div
-      role="row"
-      className={cx(
-        "sticky top-0 z-10 grid items-center border-b bg-white/90 text-[12px] font-medium backdrop-blur dark:bg-[#0b0b0c]/90",
-        hairline,
-        scrolled && "shadow-[0_8px_16px_-12px_rgba(0,0,0,0.25)]",
-      )}
-      style={{ gridTemplateColumns: tracks }}
-    >
-      {selectable && (
-        <div role="columnheader" className="grid h-11 place-items-center">
-          <Checkbox checked={allSelected} indeterminate={!allSelected && someSelected} onToggle={toggleAll} label="Select all rows" />
-        </div>
-      )}
-      {cols.map((c) => {
-        const state = sort?.key === c.key ? sort.dir : null;
-        const can = c.sortable !== false;
-        return (
-          <div
-            key={c.key}
-            role="columnheader"
-            aria-sort={state === "asc" ? "ascending" : state === "desc" ? "descending" : can ? "none" : undefined}
-            className={cx("flex h-11 min-w-0 items-center px-3", alignClass[c.align ?? "left"])}
-          >
-            {can ? (
-              <button
-                type="button"
-                onClick={() => clickHeader(c)}
-                className={cx(
-                  "-mx-2 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 transition-colors duration-150 [-webkit-tap-highlight-color:transparent]",
-                  c.align === "right" && "flex-row-reverse",
-                  state ? "text-neutral-900 dark:text-neutral-100" : "text-neutral-500 [@media(hover:hover)]:hover:text-neutral-900 dark:[@media(hover:hover)]:hover:text-neutral-100",
-                  focus,
-                )}
-              >
-                <span className="truncate">{c.header}</span>
-                <SortIcon state={state} />
-              </button>
-            ) : (
-              <span className="truncate text-neutral-500">{c.header}</span>
-            )}
+    <div role="row" className="sticky top-0 z-10">
+      <div className="mc-popup-header grid items-center text-base" style={{ gridTemplateColumns: tracks }}>
+        {selectable && (
+          <div role="columnheader" className="grid h-[45px] place-items-center">
+            <Checkbox checked={allSelected} indeterminate={!allSelected && someSelected} onToggle={toggleAll} label="Select all rows" />
           </div>
-        );
-      })}
+        )}
+        {cols.map((c) => {
+          const state = sort?.key === c.key ? sort.dir : null;
+          const can = c.sortable !== false;
+          return (
+            <div
+              key={c.key}
+              role="columnheader"
+              aria-sort={state === "asc" ? "ascending" : state === "desc" ? "descending" : can ? "none" : undefined}
+              className={cx("flex h-[45px] min-w-0 items-center px-3", alignClass[c.align ?? "left"])}
+            >
+              {can ? (
+                <button
+                  type="button"
+                  onClick={() => clickHeader(c)}
+                  className={cx(
+                    "-mx-2 inline-flex h-8 min-w-0 items-center gap-[6px] px-2 [-webkit-tap-highlight-color:transparent]",
+                    c.align === "right" && "flex-row-reverse",
+                    state ? "text-[#ffffff]" : "text-[#e3e3e5] [@media(hover:hover)]:hover:text-[#ffffff]",
+                    focus,
+                  )}
+                >
+                  <span className="whitespace-nowrap">{c.header}</span>
+                  <SortIcon state={state} />
+                </button>
+              ) : (
+                <span className="truncate text-[#e3e3e5]">{c.header}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 
@@ -641,28 +641,24 @@ export function DataTable<T extends { id: Id }>({
           {...common}
           {...interactive}
           className={cx(
-            "rounded-2xl bg-white p-4 dark:bg-[#0b0b0c]",
-            ring,
-            isSel && "bg-neutral-50 ring-neutral-900/25 dark:bg-white/[0.04] dark:ring-white/25",
+            "p-[12px]",
+            "mc-popup-frame",
+            isSel && "mc-selected",
             onRowClick && cx("cursor-pointer", focus),
           )}
         >
           <div className="flex items-start gap-3">
-            {selectable && (
-              <div className="pt-0.5">
-                <Checkbox checked={isSel} onToggle={(e) => toggleRow(row.id, index, e)} label={`Select ${label}`} />
-              </div>
-            )}
-            <div role="cell" className="min-w-0 flex-1 text-[14px] font-medium text-neutral-900 dark:text-neutral-100">
+            {selectable && <Checkbox checked={isSel} onToggle={(e) => toggleRow(row.id, index, e)} label={`Select ${label}`} />}
+            <div role="cell" className="min-w-0 flex-1 text-base text-mc-50">
               {renderCell(row, primary)}
             </div>
           </div>
           {rest.length > 0 && (
-            <div className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-3.5 pl-0 sm:pl-0">
+            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
               {rest.map((c) => (
                 <div key={c.key} role="cell" className={cx("min-w-0", c.fullWidthOnMobile && "col-span-2")}>
-                  <p className={`mb-1 text-[11.5px] ${muted}`}>{c.mobileLabel ?? c.header}</p>
-                  <div className="text-[13.5px] text-neutral-800 dark:text-neutral-200">{renderCell(row, c)}</div>
+                  <p className={`mb-1 truncate text-base ${muted}`}>{c.mobileLabel ?? c.header}</p>
+                  <div className="text-base text-mc-50">{renderCell(row, c)}</div>
                 </div>
               ))}
             </div>
@@ -681,10 +677,9 @@ export function DataTable<T extends { id: Id }>({
         {...common}
         {...interactive}
         className={cx(
-          "grid items-center border-b bg-white transition-colors duration-150 last:border-b-0 dark:bg-[#0b0b0c]",
-          hairline,
+          "grid items-center",
           rowMin,
-          isSel ? "bg-neutral-50 dark:bg-white/[0.045]" : "[@media(hover:hover)]:hover:bg-neutral-50/70 dark:[@media(hover:hover)]:hover:bg-white/[0.025]",
+          isSel ? "mc-selected" : "shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] [@media(hover:hover)]:hover:bg-[#3e4140]",
           onRowClick && cx("cursor-pointer", focus),
         )}
         style={{ gridTemplateColumns: tracks }}
@@ -698,12 +693,7 @@ export function DataTable<T extends { id: Id }>({
           <div
             key={c.key}
             role="cell"
-            className={cx(
-              "flex min-w-0 items-center px-3 text-[13.5px]",
-              rowPad,
-              alignClass[c.align ?? "left"],
-              c === primary ? "font-medium text-neutral-900 dark:text-neutral-100" : "text-neutral-700 dark:text-neutral-300",
-            )}
+            className={cx("flex min-w-0 items-center px-3 text-base", rowPad, alignClass[c.align ?? "left"], c === primary ? "text-[#ffffff]" : "text-[#e3e3e5]")}
           >
             <div className="min-w-0 max-w-full">{renderCell(row, c)}</div>
           </div>
@@ -713,17 +703,13 @@ export function DataTable<T extends { id: Id }>({
   });
 
   const empty = (
-    <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+    <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
       {emptyState ?? (
         <>
-          <p className="text-[14px] font-medium text-neutral-900 dark:text-neutral-100">No results</p>
-          <p className={`text-[13px] ${muted}`}>{query ? `Nothing matches “${query}”.` : "There's nothing to show yet."}</p>
+          <p className="text-base text-mc-50">No results</p>
+          <p className={`text-base ${muted}`}>{query ? `Nothing matches “${query}”.` : "There's nothing to show yet."}</p>
           {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className={`h-9 rounded-xl bg-black/[0.05] px-3.5 text-[12.5px] font-medium text-neutral-700 transition-transform active:scale-[0.97] dark:bg-white/[0.07] dark:text-neutral-200 ${focus}`}
-            >
+            <button type="button" onClick={() => setQuery("")} className="mc-button mc-button-general mt-2 h-[52px] px-[10px] text-base">
               Clear search
             </button>
           )}
@@ -733,22 +719,19 @@ export function DataTable<T extends { id: Id }>({
   );
 
   return (
-    <div ref={rootRef} className={cx("w-full text-neutral-700 antialiased dark:text-neutral-300", className)}>
+    <div ref={rootRef} className={cx("w-full text-mc-50", className)}>
       {/* toolbar / selection bar (same height so nothing jumps) */}
-      <div className="relative mb-3 h-11">
+      <div className="relative mb-[12px] h-[52px]">
         <AnimatePresence mode="wait" initial={false}>
           {selectedIds.length > 0 && selectable ? selectionBar : normalBar}
         </AnimatePresence>
       </div>
 
-      <div
-        className={cx(!cards && "overflow-hidden rounded-2xl bg-white dark:bg-[#0b0b0c]", !cards && ring)}
-        style={!cards ? { boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 24px 48px -32px rgba(0,0,0,0.2)" } : undefined}
-      >
+      {/* Ore popup body: #373a39 with a 1-unit outline; header + footer strips */}
+      <div className={cx(!cards && "mc-popup-frame")}>
         {cards && header}
         <motion.div
           layoutScroll
-          onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 2)}
           className={cx(!cards && "overflow-auto overscroll-contain")}
           style={!cards ? { maxHeight } : undefined}
           tabIndex={!cards ? 0 : undefined}
@@ -759,10 +742,10 @@ export function DataTable<T extends { id: Id }>({
             aria-label={ariaLabel}
             aria-rowcount={processed.length + 1}
             aria-colcount={cols.length + (selectable ? 1 : 0)}
-            className={cx(!cards && "min-w-[560px]")}
+            className={cx(!cards && "min-w-[640px]")}
           >
             {!cards && header}
-            <div role="rowgroup" className={cx("relative", cards && "flex flex-col gap-2.5")}>
+            <div role="rowgroup" className={cx("relative", cards && "flex flex-col gap-[12px]")}>
               <AnimatePresence initial={false} mode="popLayout">
                 {rowEls}
               </AnimatePresence>
@@ -772,18 +755,16 @@ export function DataTable<T extends { id: Id }>({
         </motion.div>
 
         {processed.length > limit && (
-          <div className={cx("flex items-center justify-between gap-3 px-4 py-3 text-[12.5px]", !cards && cx("border-t", hairline), cards && "pt-4")}>
-            <span className={`tabular-nums ${muted}`}>
-              Showing {visible.length} of {processed.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setLimit((l) => l + pageSize)}
-              className={`h-9 rounded-xl bg-black/[0.05] px-3.5 text-[12.5px] font-medium text-neutral-700 transition-transform active:scale-[0.97] dark:bg-white/[0.07] dark:text-neutral-200 [@media(hover:hover)]:hover:bg-black/[0.08] dark:[@media(hover:hover)]:hover:bg-white/[0.11] ${focus}`}
-            >
-              Show {Math.min(pageSize, processed.length - limit)} more
-            </button>
-          </div>
+          <>
+            <div className={cx("flex items-center justify-between gap-3 text-base", cards ? "pt-[12px]" : "mc-popup-actions px-[12px] py-[8px]")}>
+              <span className={cx("truncate tabular-nums", cards ? muted : "text-[#e3e3e5]")}>
+                Showing {visible.length} of {processed.length}
+              </span>
+              <button type="button" onClick={() => setLimit((l) => l + pageSize)} className="mc-button mc-button-general h-[52px] shrink-0 px-[10px] text-base">
+                Show {Math.min(pageSize, processed.length - limit)} more
+              </button>
+            </div>
+          </>
         )}
       </div>
 
@@ -856,9 +837,9 @@ const DEMO_COLUMNS: DataTableColumn<Product>[] = [
     header: "Product",
     primary: true,
     cell: (r) => (
-      <span className="flex min-w-0 flex-col leading-tight">
+      <span className="flex min-w-0 flex-col">
         <span className="truncate">{r.name}</span>
-        <span className="mt-0.5 truncate text-[12px] font-normal text-neutral-500">{r.category}</span>
+        <span className="truncate text-base text-[#b1b2b5]">{r.category}</span>
       </span>
     ),
   },
@@ -869,21 +850,21 @@ const DEMO_COLUMNS: DataTableColumn<Product>[] = [
     key: "trend",
     header: "14-day trend",
     sortable: false,
-    width: "132px",
+    width: "164px",
     fullWidthOnMobile: true,
     cell: (r) => <Sparkline data={r.trend} width={104} />,
     // on mobile cards the sparkline stretches to the full card width
   },
-  { key: "change", header: "Change", align: "right", width: "96px", cell: (r) => <DeltaPill value={r.change} /> },
+  { key: "change", header: "Change", align: "right", width: "120px", cell: (r) => <DeltaPill value={r.change} /> },
 ];
 
 export function DataTableDemo() {
   return (
-    <div className="min-h-dvh bg-neutral-100 px-3 py-6 antialiased dark:bg-black sm:px-8 sm:py-10">
+    <div className="min-h-dvh bg-mc-900 px-4 py-6 sm:px-8 sm:py-10">
       <div className="mx-auto max-w-5xl">
         <div className="mb-5">
-          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-neutral-900 dark:text-neutral-50">Top products</h1>
-          <p className="mt-1 text-[13.5px] text-neutral-500">Sort any column, select rows, or search. On a phone it turns into cards.</p>
+          <h1 className="text-base font-normal text-mc-50">Top products</h1>
+          <p className="mt-1 text-base text-mc-300">Sort any column, select rows, or search. On a phone it turns into cards.</p>
         </div>
         <DataTable
           rows={PRODUCTS}
@@ -896,7 +877,7 @@ export function DataTableDemo() {
             <button
               type="button"
               onClick={() => alert(`Exporting ${ids.length} products`)}
-              className={`h-9 rounded-xl bg-neutral-900 px-3.5 text-[12.5px] font-medium text-white transition-transform active:scale-[0.97] dark:bg-white dark:text-neutral-900 ${focus}`}
+              className="mc-button mc-button-colored h-[52px] px-[10px] text-base whitespace-nowrap"
             >
               Export
             </button>

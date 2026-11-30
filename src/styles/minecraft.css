@@ -1,0 +1,1400 @@
+/* -----------------------------------------------------------------------------
+   Minecraft · Ore UI layer for EasyUI (dark monochrome variant).
+
+   Built to the "Minecraft – Ore UI Style" Figma construction (as implemented
+   1:1 by ore-ui-react, MIT):
+   - Every control = flat colour face + 1-unit dark outline (#1e1e1f) +
+     1-unit bevel (translucent light top/left, lighter stroke bottom/right) +
+     a solid 2-unit extrusion under the face. Pressing sinks the face into the
+     extrusion. Keyboard focus = 1-unit white ring outside the outline.
+   - One Ore unit = --op = 2px. Every border, bevel and gap is a multiple.
+   - No gradients, blur, rounding, noise or text shadow.
+   - Fonts: Minecraft (Seven-style body, generated from the game's glyphs) and
+     Minecraft Ten for titles.
+
+   Class names are kept from the previous layer (mc-button, mc-field, …) so all
+   components pick up the Ore look from here.
+   --------------------------------------------------------------------------- */
+
+/* Noto Sans (OFL) for Ore toast copy, as OreToast specifies. Also COLR, so
+   Windows draws it greyscale without ClearType fringes. */
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/noto-sans-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Minecraft';
+  font-style: normal;
+  font-weight: 100 599;
+  font-display: block;
+  src: url('/fonts/minecraft-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Minecraft';
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: block;
+  src: url('/fonts/minecraft-400.woff2') format('woff2'); /* Ore UI uses one weight */
+}
+
+@font-face {
+  font-family: 'Minecraft';
+  font-style: italic;
+  font-weight: 100 599;
+  font-display: block;
+  src: url('/fonts/minecraft-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Minecraft';
+  font-style: italic;
+  font-weight: 600 900;
+  font-display: block;
+  src: url('/fonts/minecraft-400-italic.woff2') format('woff2');
+}
+
+/* Ore UI title face (headers, tab-bar titles, big numbers). */
+@font-face {
+  font-family: 'Minecraft Ten';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url('/fonts/minecraft-ten.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Minecraft', ui-monospace, monospace;
+  --font-mono: 'Minecraft', ui-monospace, monospace;
+  --font-serif: 'Minecraft', ui-monospace, monospace;
+  --font-display: 'Minecraft Ten', 'Minecraft', ui-monospace, monospace;
+
+  /* Pixel font only at whole scales: 1× = 16px, 2× = 32px … */
+  --text-xs: 16px;
+  --text-xs--line-height: 20px;
+  --text-sm: 16px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 20px;
+  --text-xl: 16px;
+  --text-xl--line-height: 20px;
+  --text-2xl: 32px;
+  --text-2xl--line-height: 36px;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 32px;
+  --text-4xl--line-height: 36px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 54px;
+  --text-6xl: 64px;
+  --text-6xl--line-height: 72px;
+  --text-7xl: 64px;
+  --text-7xl--line-height: 72px;
+  --text-8xl: 64px;
+  --text-8xl--line-height: 72px;
+  --text-9xl: 64px;
+  --text-9xl--line-height: 72px;
+
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+
+  --tracking-tighter: 0em;
+  --tracking-tight: 0em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0em;
+  --tracking-wider: 0em;
+  --tracking-widest: 0em;
+
+  --blur-xs: 0px;
+  --blur-sm: 0px;
+  --blur-md: 0px;
+  --blur-lg: 0px;
+  --blur-xl: 0px;
+  --blur-2xl: 0px;
+  --blur-3xl: 0px;
+
+  /* Ore elevation: only toasts cast a hard 2-unit offset shadow. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 4px 4px 0 0 rgb(0 0 0 / 0.5);
+  --shadow-xl: 4px 4px 0 0 rgb(0 0 0 / 0.5);
+  --shadow-2xl: 4px 4px 0 0 rgb(0 0 0 / 0.5);
+  --shadow-inner: inset 0 4px 0 0 #242425;
+  --inset-shadow-2xs: inset 0 2px 0 #242425;
+  --inset-shadow-xs: inset 0 4px 0 #242425;
+  --inset-shadow-sm: inset 0 4px 0 #242425;
+  --drop-shadow-xs: 0 0 #0000;
+  --drop-shadow-sm: 0 0 #0000;
+  --drop-shadow-md: 0 0 #0000;
+  --drop-shadow-lg: 4px 4px 0 rgb(0 0 0 / 0.5);
+  --drop-shadow-xl: 4px 4px 0 rgb(0 0 0 / 0.5);
+  --drop-shadow-2xl: 4px 4px 0 rgb(0 0 0 / 0.5);
+  --text-shadow-2xs: 0 0 #0000;
+  --text-shadow-xs: 0 0 #0000;
+  --text-shadow-sm: 0 0 #0000;
+  --text-shadow-md: 0 0 #0000;
+  --text-shadow-lg: 0 0 #0000;
+}
+
+/* ------------------------------------------------------------ pixel render */
+
+html {
+  color-scheme: dark;
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+  text-underline-offset: calc(2 * var(--op));
+}
+
+:where(*) {
+  text-decoration-thickness: var(--op);
+}
+
+/* Minecraft Ten only at display sizes (≥32px); smaller it turns to blobs. */
+:is(.text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl) {
+  font-family: var(--font-display);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 400;
+}
+
+*,
+*::before,
+*::after {
+  image-rendering: pixelated;
+}
+
+svg {
+  shape-rendering: crispEdges;
+}
+
+svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+::selection {
+  background: #ffffff;
+  color: #1e1e1f;
+}
+
+::placeholder {
+  color: #b1b2b5;
+  opacity: 1;
+}
+
+/* Ore scrollbar: dark track, stone thumb with outline. */
+::-webkit-scrollbar {
+  width: calc(6 * var(--op));
+  height: calc(6 * var(--op));
+}
+
+::-webkit-scrollbar-track {
+  background: #1e1e1f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6d6d6e;
+  border: var(--op) solid #1e1e1f;
+  box-shadow: inset var(--op) var(--op) 0 rgb(255 255 255 / 0.2);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8c8d90;
+}
+
+/* ===================================================== Ore control engine
+   One element draws the whole Ore control with hard-edged background layers:
+   outline · light bevel (top/left) · stroke (right/bottom) · extrusion · face.
+   Variants only set the --ore-* colour inputs; state is driven by --_p
+   (press offset) and --_s (extrusion height). */
+
+@utility mc-button {
+  line-height: 1.2; /* Ore .ore-btn__label (text-* utilities override) */
+  /* inputs (variants override these; defaults = dark Ore) */
+  --_bg: var(--ore-v-bg, #48494a);
+  --_bg-h: var(--ore-v-bg-h, #3c3d3e);
+  --_bg-p: var(--ore-v-bg-p, #313233);
+  --_st: var(--ore-v-st, #5a5b5c);
+  --_st-h: var(--ore-v-st-h, #6d6d6e);
+  --_lt: var(--ore-v-lt, rgb(255 255 255 / 0.2));
+  --_lt-h: var(--ore-v-lt-h, rgb(255 255 255 / 0.3));
+  --_sh: var(--ore-v-sh, #313233);
+  --_tx: var(--ore-v-tx, #ffffff);
+  /* live state */
+  --_face: var(--_bg);
+  --_stroke: var(--_st);
+  --_light: var(--_lt);
+  --_p: var(--ore-v-p, 0px);
+  --_s: var(--ore-v-s, calc(2 * var(--op)));
+  --_o: var(--op);
+  --_ol: #1e1e1f;
+
+  position: relative;
+  /* Ore minimum control size (small preset 44px) */
+  min-height: calc(22 * var(--op));
+  min-width: calc(22 * var(--op));
+  border: 0;
+  outline: none;
+  color: var(--_tx) !important;
+  text-shadow: none;
+  cursor: pointer;
+  padding-top: var(--_p);
+  padding-bottom: var(--_s);
+  --_ind: var(--ore-v-ind, transparent);
+  --_fr: transparent;
+  background:
+    /* focus ring top row, just above the (possibly sunken) outline */
+    linear-gradient(var(--_fr), var(--_fr)) left 0 top calc(var(--_p) - var(--op)) / 100% var(--op) no-repeat,
+    /* selected indicator: centred 26×1-unit white bar laid over the bottom
+       outline (Ore selectable button: line margin-top -1u under the container) */
+    linear-gradient(var(--_ind), var(--_ind)) center bottom 0 / min(calc(26 * var(--op)), calc(100% - 2 * var(--op))) var(--op) no-repeat,
+    /* outline */
+    linear-gradient(var(--_ol), var(--_ol)) left 0 top var(--_p) / 100% var(--_o) no-repeat,
+    linear-gradient(var(--_ol), var(--_ol)) left 0 bottom 0 / 100% var(--_o) no-repeat,
+    linear-gradient(var(--_ol), var(--_ol)) left 0 top var(--_p) / var(--_o) calc(100% - var(--_p)) no-repeat,
+    linear-gradient(var(--_ol), var(--_ol)) right 0 top var(--_p) / var(--_o) calc(100% - var(--_p)) no-repeat,
+    /* light bevel: top + left, inside the outline */
+    linear-gradient(var(--_light), var(--_light)) left var(--_o) top calc(var(--_p) + var(--_o)) / calc(100% - 3 * var(--_o)) var(--_o) no-repeat,
+    linear-gradient(var(--_light), var(--_light)) left var(--_o) top calc(var(--_p) + 2 * var(--_o)) / var(--_o) calc(100% - var(--_p) - 4 * var(--_o) - var(--_s)) no-repeat,
+    /* stroke: right + bottom of the face */
+    linear-gradient(var(--_stroke), var(--_stroke)) right var(--_o) top calc(var(--_p) + var(--_o)) / var(--_o) calc(100% - var(--_p) - 2 * var(--_o) - var(--_s)) no-repeat,
+    linear-gradient(var(--_stroke), var(--_stroke)) left var(--_o) bottom calc(var(--_o) + var(--_s)) / calc(100% - 2 * var(--_o)) var(--_o) no-repeat,
+    /* extrusion */
+    linear-gradient(var(--_sh), var(--_sh)) left var(--_o) bottom var(--_o) / calc(100% - 2 * var(--_o)) var(--_s) no-repeat,
+    /* face */
+    linear-gradient(var(--_face), var(--_face)) left var(--_o) top calc(var(--_p) + var(--_o)) / calc(100% - 2 * var(--_o)) calc(100% - var(--_p) - 2 * var(--_o) - var(--_s)) no-repeat;
+
+  &:hover:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+    --_face: var(--_bg-h);
+    --_stroke: var(--_st-h);
+    --_light: var(--_lt-h);
+  }
+  &:active:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+    --_face: var(--_bg-p);
+    --_stroke: var(--_st-h);
+    --_light: var(--_lt-h);
+    --_p: calc(2 * var(--op));
+    --_s: 0px;
+  }
+  &:focus-visible:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+    /* 1-unit white ring outside the outline; when the face is sunk (pressed,
+       current) the ring's top follows the outline down instead of floating */
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+    --_fr: #ffffff;
+    clip-path: inset(calc(var(--_p) - var(--op)) calc(-1 * var(--op)) calc(-1 * var(--op)) calc(-1 * var(--op)));
+    z-index: 3; /* Ore: focus sits above a selected neighbour (z 1) */
+  }
+  /* Ore full-disabled: #58585a frame, #b1b2b6 face, #8c8d91 ledge, no bevel. */
+  &:disabled,
+  &[aria-disabled='true'] {
+    --_ol: #58585a;
+    --_face: #b1b2b6;
+    --_stroke: #b1b2b6;
+    --_light: transparent;
+    --_sh: #8c8d91;
+    color: var(--_dtx, #595a5c) !important;
+    cursor: not-allowed;
+  }
+  /* Ore subtly-disabled: hover face, resting bevel, no ledge (the face grows
+     into it — no press offset), 50% label */
+  &[data-subtly-disabled='true'],
+  &[data-subtly-disabled='true']:disabled,
+  &[data-subtly-disabled='true'][aria-disabled='true'] {
+    --_face: var(--_bg-h);
+    --_p: 0px;
+    --_s: 0px;
+    /* opaque 50% mix (COLR glyphs would apply a translucent colour twice) */
+    color: color-mix(in srgb, var(--_tx) 50%, var(--_bg-h)) !important;
+    --_ol: #1e1e1f;
+    --_stroke: var(--_st);
+    --_light: var(--_lt);
+    --_sh: var(--ore-v-sh, #313233);
+    cursor: not-allowed;
+  }
+}
+
+/* Variants (Ore Figma colour sets). */
+@utility mc-button-general {
+  --ore-v-bg: #d0d1d5;
+  --ore-v-bg-h: #b1b2b6;
+  --ore-v-bg-p: #b1b2b6;
+  --ore-v-st: #e3e3e5;
+  --ore-v-st-h: #e3e3e5;
+  --ore-v-lt: rgb(255 255 255 / 0.2);
+  --ore-v-lt-h: rgb(255 255 255 / 0.2);
+  --ore-v-sh: #59595b;
+  --ore-v-tx: #1e1e20;
+}
+
+@utility mc-button-colored {
+  --ore-v-bg: #387e24;
+  --ore-v-bg-h: #275b1a;
+  --ore-v-bg-p: #1c4a12;
+  --ore-v-st: #50913d;
+  --ore-v-st-h: #6b935f;
+  --ore-v-lt: rgb(255 255 255 / 0.2);
+  --ore-v-lt-h: rgb(255 255 255 / 0.4);
+  --ore-v-sh: #1d4d13;
+  --ore-v-tx: #ffffff;
+}
+
+@utility mc-button-destructive {
+  --ore-v-bg: #c93636;
+  --ore-v-bg-h: #c02d2d;
+  --ore-v-bg-p: #ad1d1d;
+  --ore-v-st: #d04a4b;
+  --ore-v-st-h: #d98180;
+  --ore-v-lt: rgb(255 255 255 / 0.2);
+  --ore-v-lt-h: rgb(255 255 255 / 0.4);
+  --ore-v-sh: #ad1d1d;
+  --ore-v-tx: #ffffff;
+}
+
+@utility mc-button-warning {
+  --ore-v-bg: #e1b922;
+  --ore-v-bg-h: #c09a0d;
+  --ore-v-bg-p: #c09a0d;
+  --ore-v-st: #e7c85b;
+  --ore-v-st-h: #e7c85b;
+  --ore-v-lt: rgb(255 255 255 / 0.2);
+  --ore-v-lt-h: rgb(255 255 255 / 0.2);
+  --ore-v-sh: #b87919;
+  --ore-v-tx: #1e1e20;
+}
+
+@utility mc-button-realms {
+  --ore-v-bg: #7345e5;
+  --ore-v-bg-h: #5d2cc6;
+  --ore-v-bg-p: #4a1cac;
+  --ore-v-st: #8e4aeb;
+  --ore-v-st-h: #9242e2;
+  --ore-v-lt: rgb(250 176 255 / 0.2);
+  --ore-v-lt-h: rgb(250 176 255 / 0.4);
+  --ore-v-sh: #4a1cac;
+  --ore-v-tx: #ffffff;
+}
+
+/* Current choice in a group (Ore selectable button): colored face sunk two
+   units into its ledge (no extrusion) with a short white underline. */
+@utility mc-button-current {
+  --ore-v-p: calc(2 * var(--op));
+  --ore-v-s: 0px;
+  --ore-v-ind: #ffffff;
+  --ore-v-bg: #387e24;
+  --ore-v-bg-h: #275b1a;
+  --ore-v-bg-p: #387e24; /* Ore: no pressed colour for the selected option */
+  --ore-v-st: #50913d;
+  --ore-v-st-h: #50913d;
+  --ore-v-lt: rgb(255 255 255 / 0.2);
+  --ore-v-lt-h: rgb(255 255 255 / 0.2);
+  --ore-v-sh: #1d4d13;
+  --ore-v-tx: #ffffff;
+  z-index: 1;
+  /* held while hovered keeps the hover face (Ore selected:hover) */
+  &:active:hover:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+    --_face: var(--_bg-h);
+  }
+}
+
+/* Force the hover look (open trigger, drag-over …). */
+@utility mc-button-highlighted {
+  --_face: var(--_bg-h) !important;
+  --_stroke: var(--_st-h) !important;
+  --_light: var(--_lt-h) !important;
+}
+
+/* ============================================================ text field
+   Ore textbox: #1e1e1f frame, #313233 sunken surface, 2-unit #242425 top
+   inner shadow, white text, #b1b2b5 hint, white ring on focus. */
+@utility mc-field {
+  min-height: calc(23 * var(--op)); /* Ore small textbox 46px */
+  border: var(--op) solid #1e1e1f;
+  background: #313233;
+  box-shadow: inset 0 calc(2 * var(--op)) 0 #242425;
+  color: #ffffff;
+  caret-color: #ffffff;
+  text-shadow: none;
+  outline: none;
+  &:focus-within,
+  &:focus {
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+    position: relative;
+    z-index: 2;
+  }
+  &:disabled,
+  &[aria-disabled='true'] {
+    background: #c2c4c6;
+    border-color: #5a5a5a;
+    box-shadow: inset 0 calc(2 * var(--op)) 0 #8f9194;
+    color: #3f4143;
+  }
+}
+
+/* Invalid textbox: red tint + #7b1515 top shadow. */
+@utility mc-field-invalid {
+  background: linear-gradient(rgb(173 29 29 / 0.2), rgb(173 29 29 / 0.2)), #313233 !important;
+  box-shadow: inset 0 calc(2 * var(--op)) 0 #7b1515 !important;
+}
+
+@utility mc-field-highlighted {
+  outline: var(--op) solid #ffffff !important;
+  outline-offset: 0;
+}
+
+/* ================================================================ slider
+   Track = sunken well; handle = light stone (general) Ore block. */
+@utility mc-slider {
+  border: var(--op) solid #1e1e1f;
+  background: #313233;
+  box-shadow: inset 0 calc(2 * var(--op)) 0 #242425;
+  color: #ffffff;
+  &:has(:focus-visible),
+  &:focus-visible {
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+  }
+}
+
+@utility mc-slider-handle {
+  --_hf: #d0d1d5;
+  --_hl: rgb(255 255 255 / 0.2);
+  --_hk: #e3e3e5;
+  --_hs: #59595b;
+  --_hsh: calc(2 * var(--op));
+  border: var(--op) solid var(--_ho, #1e1e1f);
+  background:
+    linear-gradient(var(--_hl), var(--_hl)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
+    linear-gradient(var(--_hl), var(--_hl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op) - var(--_hsh)) no-repeat,
+    linear-gradient(var(--_hk), var(--_hk)) right 0 top 0 / var(--op) calc(100% - var(--_hsh)) no-repeat,
+    linear-gradient(var(--_hk), var(--_hk)) left 0 bottom var(--_hsh) / 100% var(--op) no-repeat,
+    linear-gradient(var(--_hs), var(--_hs)) left 0 bottom 0 / 100% var(--_hsh) no-repeat;
+  background-color: var(--_hf);
+  &:hover,
+  &:focus-visible {
+    --_hf: #b1b2b6;
+  }
+}
+
+/* ============================================================== checkbox
+   14×14 unit box. Unchecked: neutral #b1b2b6 with #e3e3e5 bevel.
+   Checked: colored green with a white pixel check. */
+@utility mc-checkbox {
+  width: calc(14 * var(--op));
+  height: calc(14 * var(--op));
+  flex-shrink: 0;
+  border: var(--op) solid #1e1e1f;
+  background:
+    linear-gradient(#e3e3e5, #e3e3e5) left 0 top 0 / 100% var(--op) no-repeat,
+    linear-gradient(#e3e3e5, #e3e3e5) right 0 top 0 / var(--op) 100% no-repeat,
+    #b1b2b6;
+  cursor: pointer;
+  &:focus-visible {
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+    z-index: 2;
+  }
+  /* Ore disabled: #58585a frame, flat #b1b2b6 face, no bevel */
+  &:disabled,
+  &[aria-disabled='true'],
+  &[data-disabled] {
+    border-color: #58585a;
+    background: #b1b2b6;
+    cursor: not-allowed;
+  }
+}
+
+/* Checked: colored face, top + right stroke, bottom + left inner light,
+   7-unit pixel check. Hover = pressed face (#1c4a12), lighter strokes. */
+@utility mc-checkbox-checked {
+  --_cbs: #50913d;
+  --_cbl: rgb(255 255 255 / 0.2);
+  --_cbf: #387e24;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23ffffff'%3E%3Cpath d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat,
+    linear-gradient(var(--_cbs), var(--_cbs)) right 0 top 0 / var(--op) 100% no-repeat,
+    linear-gradient(var(--_cbs), var(--_cbs)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
+    linear-gradient(var(--_cbl), var(--_cbl)) left 0 bottom 0 / calc(100% - var(--op)) var(--op) no-repeat,
+    linear-gradient(var(--_cbl), var(--_cbl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
+    var(--_cbf);
+  &:hover:not(:disabled):not([aria-disabled='true']):not([data-disabled]) {
+    --_cbs: #6b935f;
+    --_cbl: rgb(255 255 255 / 0.4);
+    --_cbf: #1c4a12;
+  }
+  &:disabled,
+  &[aria-disabled='true'],
+  &[data-disabled] {
+    border-color: #58585a;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23595a5c'%3E%3Cpath d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat, #b1b2b6;
+  }
+}
+
+/* ================================================================== tabs
+   Ore horizontal navbar item (OreHorizontalNavbar) — the tab of a dark tab
+   row: #585959 face, #636562 stroke, light top/left, 2-unit #59595b ledge,
+   #444545 hover. Selected (mc-tab-selected) sinks 2 units into a #373a39
+   face with #4b4e4c stroke and the 26×1-unit white line on the outline;
+   white text throughout. Neighbouring tabs overlap by 1 unit. */
+@utility mc-tab {
+  /* inputs (variants override these; defaults = dark Ore) */
+  --_bg: var(--ore-v-bg, #585959);
+  --_bg-h: var(--ore-v-bg-h, #444545);
+  --_bg-p: var(--ore-v-bg-p, #585959); /* Ore hnav: :active only sinks */
+  --_st: var(--ore-v-st, #636562);
+  --_st-h: var(--ore-v-st-h, #636562);
+  --_lt: var(--ore-v-lt, rgb(255 255 255 / 0.2));
+  --_lt-h: var(--ore-v-lt-h, rgb(255 255 255 / 0.2));
+  --_sh: var(--ore-v-sh, #59595b);
+  --_tx: var(--ore-v-tx, #ffffff);
+  /* live state */
+  --_face: var(--_bg);
+  --_stroke: var(--_st);
+  --_light: var(--_lt);
+  --_p: var(--ore-v-p, 0px);
+  --_s: var(--ore-v-s, calc(2 * var(--op)));
+  --_o: var(--op);
+  --_ol: #1e1e1f;
+
+  position: relative;
+  /* Ore minimum control size (small preset 44px) */
+  min-height: calc(27 * var(--op)); /* Ore hnav item 27u */
+  min-width: calc(22 * var(--op));
+  border: 0;
+  outline: none;
+  color: var(--_tx) !important;
+  text-shadow: none;
+  cursor: pointer;
+  padding-top: var(--_p);
+  padding-bottom: var(--_s);
+  --_ind: var(--ore-v-ind, transparent);
+  --_fr: transparent;
+  background:
+    /* focus ring top row, just above the (possibly sunken) outline */
+    linear-gradient(var(--_fr), var(--_fr)) left 0 top calc(var(--_p) - var(--op)) / 100% var(--op) no-repeat,
+    /* selected indicator: centred 26×1-unit white bar laid over the bottom
+       outline (Ore selectable button: line margin-top -1u under the container) */
+    linear-gradient(var(--_ind), var(--_ind)) center bottom 0 / min(calc(26 * var(--op)), calc(100% - 2 * var(--op))) var(--op) no-repeat,
+    /* outline */
+    linear-gradient(var(--_ol), var(--_ol)) left 0 top var(--_p) / 100% var(--_o) no-repeat,
+    linear-gradient(var(--_ol), var(--_ol)) left 0 bottom 0 / 100% var(--_o) no-repeat,
+    linear-gradient(var(--_ol), var(--_ol)) left 0 top var(--_p) / var(--_o) calc(100% - var(--_p)) no-repeat,
+    linear-gradient(var(--_ol), var(--_ol)) right 0 top var(--_p) / var(--_o) calc(100% - var(--_p)) no-repeat,
+    /* light bevel: top + left, inside the outline */
+    linear-gradient(var(--_light), var(--_light)) left var(--_o) top calc(var(--_p) + var(--_o)) / calc(100% - 3 * var(--_o)) var(--_o) no-repeat,
+    linear-gradient(var(--_light), var(--_light)) left var(--_o) top calc(var(--_p) + 2 * var(--_o)) / var(--_o) calc(100% - var(--_p) - 4 * var(--_o) - var(--_s)) no-repeat,
+    /* stroke: right + bottom of the face */
+    linear-gradient(var(--_stroke), var(--_stroke)) right var(--_o) top calc(var(--_p) + var(--_o)) / var(--_o) calc(100% - var(--_p) - 2 * var(--_o) - var(--_s)) no-repeat,
+    linear-gradient(var(--_stroke), var(--_stroke)) left var(--_o) bottom calc(var(--_o) + var(--_s)) / calc(100% - 2 * var(--_o)) var(--_o) no-repeat,
+    /* extrusion */
+    linear-gradient(var(--_sh), var(--_sh)) left var(--_o) bottom var(--_o) / calc(100% - 2 * var(--_o)) var(--_s) no-repeat,
+    /* face */
+    linear-gradient(var(--_face), var(--_face)) left var(--_o) top calc(var(--_p) + var(--_o)) / calc(100% - 2 * var(--_o)) calc(100% - var(--_p) - 2 * var(--_o) - var(--_s)) no-repeat;
+
+  &:hover:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+    --_face: var(--_bg-h);
+    --_stroke: var(--_st-h);
+    --_light: var(--_lt-h);
+  }
+  &:active:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+    --_face: var(--_bg-p);
+    --_stroke: var(--_st-h);
+    --_light: var(--_lt-h);
+    --_p: calc(2 * var(--op));
+    --_s: 0px;
+  }
+  &:focus-visible:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+    /* 1-unit white ring outside the outline; when the face is sunk (pressed,
+       current) the ring's top follows the outline down instead of floating */
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+    --_fr: #ffffff;
+    clip-path: inset(calc(var(--_p) - var(--op)) calc(-1 * var(--op)) calc(-1 * var(--op)) calc(-1 * var(--op)));
+    z-index: 3; /* Ore: focus sits above a selected neighbour (z 1) */
+  }
+  /* OreHorizontalNavbar disabled: resting face, no ledge, 50% label */
+  &:disabled,
+  &[aria-disabled='true'] {
+    --_s: 0px;
+    --_p: 0px;
+    color: color-mix(in srgb, var(--_tx) 50%, var(--_bg)) !important;
+    cursor: not-allowed;
+  }
+  /* Ore subtly-disabled: hover face, resting bevel, no ledge (the face grows
+     into it — no press offset), 50% label */
+  &[data-subtly-disabled='true'],
+  &[data-subtly-disabled='true']:disabled,
+  &[data-subtly-disabled='true'][aria-disabled='true'] {
+    --_face: var(--_bg-h);
+    --_p: 0px;
+    --_s: 0px;
+    /* opaque 50% mix (COLR glyphs would apply a translucent colour twice) */
+    color: color-mix(in srgb, var(--_tx) 50%, var(--_bg-h)) !important;
+    --_ol: #1e1e1f;
+    --_stroke: var(--_st);
+    --_light: var(--_lt);
+    --_sh: var(--ore-v-sh, #59595b);
+    cursor: not-allowed;
+  }
+  /* held while hovered keeps the hover face */
+  &:active:hover:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+    --_face: var(--_bg-h);
+  }
+}
+
+@utility mc-tab-selected {
+  --ore-v-p: calc(2 * var(--op));
+  --ore-v-s: 0px;
+  --ore-v-ind: #ffffff;
+  --ore-v-bg: #373a39;
+  --ore-v-bg-h: #444545;
+  --ore-v-bg-p: #373a39;
+  --ore-v-st: #4b4e4c;
+  --ore-v-st-h: #4b4e4c;
+  z-index: 1;
+}
+
+/* Screen-level tab row (Ore tab bar strip). */
+@utility mc-tab-header {
+  background-color: rgb(0 0 0 / 0.3);
+  box-shadow: inset 0 calc(-1 * var(--op)) 0 #1e1e1f;
+}
+
+/* =============================================================== tooltip
+   Ore tooltip silhouette (OreTooltip: popout · corner column · body): the
+   body has a 1-unit #1e1e1f top/bottom outline, a 1-unit corner column whose
+   end pixels are outline, and a 2-unit popout inset 2 units from the top and
+   bottom with its own outline. Neutral #48494a face (monochrome variant). */
+@utility mc-tooltip {
+  --_tt: #48494a;
+  position: relative;
+  border: 0;
+  padding: calc(3 * var(--op)) calc(5 * var(--op));
+  background:
+    linear-gradient(var(--_tt), var(--_tt)) left calc(3 * var(--op)) top var(--op) / calc(100% - 6 * var(--op)) calc(100% - 2 * var(--op)) no-repeat,
+    linear-gradient(var(--_tt), var(--_tt)) left calc(2 * var(--op)) top calc(2 * var(--op)) / calc(100% - 4 * var(--op)) calc(100% - 4 * var(--op)) no-repeat,
+    linear-gradient(var(--_tt), var(--_tt)) left var(--op) top calc(3 * var(--op)) / calc(100% - 2 * var(--op)) calc(100% - 6 * var(--op)) no-repeat,
+    #1e1e1f;
+  clip-path: polygon(
+    calc(2 * var(--op)) 0, calc(100% - 2 * var(--op)) 0,
+    calc(100% - 2 * var(--op)) calc(2 * var(--op)), 100% calc(2 * var(--op)),
+    100% calc(100% - 2 * var(--op)), calc(100% - 2 * var(--op)) calc(100% - 2 * var(--op)),
+    calc(100% - 2 * var(--op)) 100%, calc(2 * var(--op)) 100%,
+    calc(2 * var(--op)) calc(100% - 2 * var(--op)), 0 calc(100% - 2 * var(--op)),
+    0 calc(2 * var(--op)), calc(2 * var(--op)) calc(2 * var(--op))
+  );
+  color: #ffffff;
+  line-height: 20px;
+  text-shadow: none;
+}
+
+/* ============================================================ popup/card
+   Ore popup body (#373a39) inside a 1-unit #1e1e1f frame. */
+@utility mc-popup {
+  /* 6-unit body-coloured inset (keeps layouts built on the old frame) with
+     the 1-unit #1e1e1f outline drawn just outside the box */
+  border: calc(6 * var(--op)) solid #373a39;
+  box-shadow: 0 0 0 var(--op) #1e1e1f;
+  background: #373a39;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+/* Popup header and action strips (#585959, #636562 ledge, light top edge). */
+@utility mc-popup-header {
+  min-height: 47px; /* Ore: 22.5u content + 1u bottom stroke */
+  line-height: 1.2; /* Ore .ore-popup-header__title */
+  background: #585959;
+  /* Ore draws a 1u #636562 right/bottom stroke on the header and a 1u light
+     top/left edge on its content. Both are painted as inset shadows (strokes
+     on top, so they own the corners) so neither takes layout space: the two
+     1u offsets cancel in Ore, and the content centres exactly as in Ore. */
+  box-shadow:
+    inset calc(-1 * var(--op)) 0 0 #636562,
+    inset 0 calc(-1 * var(--op)) 0 #636562,
+    inset var(--op) var(--op) 0 rgb(255 255 255 / 0.2);
+  color: #ffffff;
+}
+
+@utility mc-popup-actions {
+  background: #585959;
+  border-top: var(--op) solid rgb(255 255 255 / 0.2);
+  border-bottom: var(--op) solid #636562;
+}
+
+/* Light stone surface (Ore general panel), dark text. */
+@utility mc-panel {
+  /* light stone: 1-unit outline, 2-unit #b1b2b6 ledge as inset (no mitred
+     corners), 4-unit inner padding */
+  border: var(--op) solid #1e1e1f;
+  background: #d0d1d5;
+  box-shadow:
+    inset 0 calc(-2 * var(--op)) 0 #b1b2b6,
+    inset var(--op) var(--op) 0 rgb(255 255 255 / 0.2);
+  padding: calc(4 * var(--op));
+  color: #1e1e20;
+  text-shadow: none;
+}
+
+/* Item slot / tile well: sunken dark square. */
+@utility mc-slot {
+  border: var(--op) solid #1e1e1f;
+  background: #313233;
+  box-shadow: inset 0 calc(2 * var(--op)) 0 #242425;
+}
+
+@utility mc-slot-hover {
+  &:hover {
+    background-color: #48494a;
+  }
+}
+
+/* ================================================================ toasts
+   Ore toast: #1e1e1f surface, hard 2-unit offset shadow, white text.
+   System / info = Ore vibrant blue message; light = Ore gray message. */
+@utility mc-toast {
+  /* OreToast text: Noto Sans 14px / 1.3 (mc-toast-title too) */
+  font-family: 'Noto Sans', var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+  /* Ore toast padding 2u / 4u */
+  border-style: solid;
+  border-color: #1e1e1f;
+  border-width: calc(2 * var(--op)) calc(4 * var(--op));
+  background: #1e1e1f;
+  box-shadow: calc(2 * var(--op)) calc(2 * var(--op)) 0 0 rgb(0 0 0 / 0.5);
+  color: #ffffff;
+  text-shadow: none;
+}
+
+@utility mc-toast-system {
+  /* Ore vibrant blue message strip: flat, no frame shadow */
+  border: calc(4 * var(--op)) solid #2e6be5;
+  background: #2e6be5;
+  box-shadow: 0 0 0 var(--op) #1e1e1f;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+@utility mc-toast-light {
+  border: calc(4 * var(--op)) solid #d2d4d6;
+  background: #d2d4d6;
+  box-shadow:
+    0 0 0 var(--op) #1e1e1f,
+    calc(3 * var(--op)) calc(3 * var(--op)) 0 0 rgb(0 0 0 / 0.5);
+  color: #1e1e20;
+  text-shadow: none;
+}
+
+@utility mc-toast-title {
+  /* OreToast sets all toast text in Noto Sans 14px/1.3 */
+  color: #ffffff;
+  font-family: 'Noto Sans', var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+/* ================================================================= lists
+   Sunken list area; selected row = lifted dark face + white ring. */
+@utility mc-list {
+  background-color: rgb(0 0 0 / 0.3);
+}
+
+/* Ore navbar selected row (OreNavbar): #48494a fill, 1-unit #2b2c2c top
+   rule and #5a5b5c bottom rule. White is focus only (see :focus-visible). */
+@utility mc-selected {
+  background-color: #48494a;
+  box-shadow:
+    inset 0 var(--op) 0 #2b2c2c,
+    inset 0 calc(-1 * var(--op)) 0 #5a5b5c;
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--op) #ffffff;
+  }
+}
+
+@utility mc-selected-unfocused {
+  background-color: #48494a;
+  box-shadow:
+    inset 0 var(--op) 0 #2b2c2c,
+    inset 0 calc(-1 * var(--op)) 0 #5a5b5c;
+}
+
+/* Dividers: dark line + faint light line under it. */
+@utility mc-separator-top {
+  height: calc(2 * var(--op));
+  background:
+    linear-gradient(#1e1e1f, #1e1e1f) left 0 top 0 / 100% var(--op) no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08)) left 0 bottom 0 / 100% var(--op) no-repeat;
+}
+
+@utility mc-separator-bottom {
+  height: calc(2 * var(--op));
+  background:
+    linear-gradient(#1e1e1f, #1e1e1f) left 0 top 0 / 100% var(--op) no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08)) left 0 bottom 0 / 100% var(--op) no-repeat;
+}
+
+/* ============================================================== helpers */
+
+@utility mc-text-shadow {
+  text-shadow: var(--op) var(--op) 0 rgb(0 0 0 / 0.5);
+}
+
+@utility mc-no-shadow {
+  text-shadow: none;
+}
+
+/* Game sprite icon: <span class="mc-icon" style={{'--icon':'url(/mc/gui/sprites/icon/info.png)'}} /> */
+@utility mc-icon {
+  display: inline-block;
+  width: calc(var(--icon-w, 8) * var(--op));
+  height: calc(var(--icon-h, 8) * var(--op));
+  background: var(--icon) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Ore seamless close button: white pixel ✕, subtle hover face. */
+@utility mc-cross-button {
+  /* OreSeamlessButton icon-only: always painted 14×14 units (28px); the 44px
+     touch target is an invisible skirt (::before), so hover and focus keep
+     Ore's geometry. Size it from the outside only with positioning. */
+  position: relative;
+  display: inline-block;
+  width: calc(14 * var(--op)) !important;
+  height: calc(14 * var(--op)) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  flex-shrink: 0;
+  border: 0;
+  cursor: pointer;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(-4 * var(--op));
+  }
+  /* Ore close glyph: 7×7 units — 2×2 corner blocks, 1-unit diagonal steps,
+     1-unit centre (measured from the Ore popup header) */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23ffffff'%3E%3Cpath d='M0 0h2v2H0zM5 0h2v2H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM4 4h1v1H4zM0 5h2v2H0zM5 5h2v2H5z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat;
+  /* OreSeamlessButton: the hover tint covers only the 24×22 inner face (1u
+     button padding + the 8u icon box with 1.5u content padding, centred in the
+     14u button); keyboard focus is the 1u white outline alone (no tint) */
+  padding: calc(1.5 * var(--op)) var(--op);
+  background-clip: content-box;
+  &:hover {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+  &:focus-visible {
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+  }
+}
+
+/* Ore seamless icon button (OreSeamlessButton --icon-only, dark): painted
+   14×14 units with a 24×22 hover face and a 1u white focus ring; the 44px
+   touch target is an invisible skirt. Put a pixel icon inside. */
+@utility mc-seamless-icon {
+  position: relative;
+  display: inline-flex; /* OreSeamlessButton: flex-centred (overflowing icons stay centred) */
+  align-items: center;
+  justify-content: center;
+  width: calc(14 * var(--op)) !important;
+  height: calc(14 * var(--op)) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  flex-shrink: 0;
+  border: 0;
+  padding: calc(1.5 * var(--op)) var(--op);
+  background: transparent content-box;
+  color: #ffffff;
+  cursor: pointer;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(-4 * var(--op));
+  }
+  &:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+  &:focus-visible {
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+  }
+}
+
+/* Ore progress bar (OreProgressBar): 4-unit bar, rgba(0,0,0,.5) right/bottom
+   edge outside; inside, a #48494a track with a 1-unit #6d6d6e frame, and the
+   fill laid OVER the frame, full height from the top-left corner. */
+@utility mc-progress {
+  position: relative;
+  height: calc(4 * var(--op));
+  border-style: solid;
+  border-width: 0 var(--op) var(--op) 0;
+  border-color: rgb(0 0 0 / 0.5);
+  background: #48494a;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 var(--op) #6d6d6e;
+  padding: 0;
+  overflow: hidden;
+}
+
+@utility mc-progress-fill {
+  position: relative;
+  height: 100%;
+  background: var(--pb-fill, #387e24);
+  box-shadow: inset var(--op) var(--op) 0 rgb(255 255 255 / 0.2);
+}
+
+/* Minecraft hotbar pieces (kept as game sprites). */
+@utility mc-hotbar-slot {
+  width: calc(20 * var(--op));
+  height: calc(20 * var(--op));
+  background: url('/mc/gui/sprites/hud/hotbar.png') calc(-1 * var(--op)) calc(-1 * var(--op)) / calc(182 * var(--op)) calc(22 * var(--op)) no-repeat;
+}
+
+@utility mc-hotbar-selection {
+  position: absolute;
+  width: calc(24 * var(--op));
+  height: calc(23 * var(--op));
+  margin: calc(-2 * var(--op)) 0 0 calc(-2 * var(--op));
+  background: url('/mc/gui/sprites/hud/hotbar_selection.png') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Double-scale any primitive locally. */
+@utility mc-scale-2 {
+  --op: 4px;
+  --gp: 4px;
+}
+
+/* Ore title text (Minecraft Ten). */
+@utility mc-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* Ore menu button row (OreMenuButton): #636365 face with a 1-unit gutter,
+   then a 1-unit #999999 frame around the content; no dark outline. Stacked
+   rows overlap by one unit so neighbouring gutters merge into one. Hover
+   turns the whole row #373a39. Icon slot 8 units (16px), gap 6 units. */
+@utility mc-menu-row {
+  --_mr: #636365;
+  line-height: 1.2; /* Ore .ore-menu-btn__label */
+  min-height: calc(26 * var(--op));
+  background: var(--_mr);
+  box-shadow:
+    inset 0 0 0 var(--op) var(--_mr),
+    inset 0 0 0 calc(2 * var(--op)) #999999;
+  color: #ffffff;
+  cursor: pointer;
+  & + & {
+    margin-top: calc(-1 * var(--op));
+  }
+  &:hover:not(:disabled):not([aria-disabled='true']),
+  &[data-highlighted],
+  &[data-active='true'] {
+    --_mr: #373a39;
+  }
+  &:focus-visible {
+    position: relative;
+    z-index: 2;
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+  }
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* ================================================================ switch
+   Ore switch (OreSwitch), 25×14 units. The 12-unit track sits at the bottom
+   (2 units below the handle top): 1-unit #1e1e1f outline, 1-unit inner border
+   (#a3a4a6 off / #50913d on) around the fill (#8c8d90 off / #387e24 on), an
+   "I" (on) or "O" (off) glyph 3 units in. The 14×14 stone handle rides on top
+   and slides 11 units. Markup:
+   <button role="switch" aria-checked class="mc-switch"><span class="mc-switch-handle"/></button> */
+@utility mc-switch {
+  --_so: #1e1e1f;
+  --_sb: #a3a4a6;
+  --_sf: #8c8d90;
+  --_si: transparent;
+  --_sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' fill='%231e1e20'%3E%3Cpath d='M1 0h3v1H1zM0 1h1v3H0zM4 1h1v3H4zM1 4h3v1H1z'/%3E%3C/svg%3E");
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: calc(25 * var(--op));
+  height: calc(14 * var(--op));
+  border: 0;
+  padding: 0;
+  outline: none;
+  background:
+    /* I (on): 1×5.5 units, 3 units inside the fill */
+    linear-gradient(var(--_si), var(--_si)) left var(--_six, calc(5 * var(--op))) top calc(5.5 * var(--op)) / var(--op) calc(5.5 * var(--op)) no-repeat,
+    /* O (off): 5×5-unit ring, 3 units from the right of the fill */
+    var(--_sg) right var(--_sgx, calc(5 * var(--op))) top calc(5.5 * var(--op)) / calc(5 * var(--op)) calc(5 * var(--op)) no-repeat,
+    /* fill */
+    linear-gradient(var(--_sf), var(--_sf)) left calc(2 * var(--op)) top calc(4 * var(--op)) / calc(100% - 4 * var(--op)) calc(8 * var(--op)) no-repeat,
+    /* inner border */
+    linear-gradient(var(--_sb), var(--_sb)) left var(--op) top calc(3 * var(--op)) / calc(100% - 2 * var(--op)) calc(10 * var(--op)) no-repeat,
+    /* track outline */
+    linear-gradient(var(--_so), var(--_so)) left 0 top calc(2 * var(--op)) / 100% calc(12 * var(--op)) no-repeat;
+  cursor: pointer;
+  &[aria-checked='true'],
+  &[data-state='checked'] {
+    --_sb: #50913d;
+    --_sf: #387e24;
+    --_si: #ffffff;
+    --_sg: none;
+  }
+  &:focus-visible {
+    z-index: 2;
+  }
+  &:disabled,
+  &[aria-disabled='true'] {
+    --_so: #8c8d90;
+    --_sb: #b1b2b5;
+    /* Ore drops the inner border when disabled: glyphs sit 1u further out */
+    --_six: calc(4 * var(--op));
+    --_sgx: calc(4 * var(--op));
+    --_sf: #b1b2b5;
+    --_sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' fill='%23595a5c'%3E%3Cpath d='M1 0h3v1H1zM0 1h1v3H0zM4 1h1v3H4zM1 4h3v1H1z'/%3E%3C/svg%3E");
+    cursor: not-allowed;
+  }
+  &:disabled:is([aria-checked='true'], [data-state='checked']),
+  &[aria-disabled='true']:is([aria-checked='true'], [data-state='checked']) {
+    --_si: #595a5c;
+    --_sg: none;
+  }
+}
+
+@utility mc-switch-handle {
+  --_hf: #d0d1d5;
+  --_hl: rgb(255 255 255 / 0.2);
+  --_hk: #e3e3e5;
+  --_hs: #59595b;
+  --_hsh: calc(2 * var(--op));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(14 * var(--op));
+  height: calc(14 * var(--op));
+  border: var(--op) solid var(--_ho, #1e1e1f);
+  background:
+    linear-gradient(var(--_hl), var(--_hl)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
+    linear-gradient(var(--_hl), var(--_hl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op) - var(--_hsh)) no-repeat,
+    linear-gradient(var(--_hk), var(--_hk)) right 0 top 0 / var(--op) calc(100% - var(--_hsh)) no-repeat,
+    linear-gradient(var(--_hk), var(--_hk)) left 0 bottom var(--_hsh) / 100% var(--op) no-repeat,
+    linear-gradient(var(--_hs), var(--_hs)) left 0 bottom 0 / 100% var(--_hsh) no-repeat;
+  background-color: var(--_hf);
+  transition: translate 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  :is([aria-checked='true'], [data-state='checked']) > & {
+    translate: calc(11 * var(--op)) 0;
+  }
+  .mc-switch:hover:not(:disabled):not([aria-disabled='true']) > &,
+  button:hover > .mc-switch:not([aria-disabled='true']) > & {
+    --_hf: #b1b2b6;
+  }
+  /* Ore: the focus ring goes around the handle, not the track */
+  .mc-switch:focus-visible:not(:disabled):not([aria-disabled='true']) > &,
+  :focus-visible > .mc-switch:not([aria-disabled='true']) > & {
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+  }
+  :is(.mc-switch:disabled, .mc-switch[aria-disabled='true']) > & {
+    --_ho: #58585a;
+    --_hf: #b1b2b5;
+    --_hl: transparent;
+    --_hk: transparent;
+    --_hs: #8c8d90;
+  }
+}
+
+/* ========================================================= Ore slider
+   OreSlider: 6.5-unit raised track (1-unit #1e1e1f outline). Filled part =
+   colored face, #50913d right/bottom stroke, light top/left; empty part =
+   #98999c, #adaeb1 right/bottom stroke, faint light top. The 14.5-unit stone
+   handle stands on the track's container top (4 units above the track).
+   Set --fill (0–100%) on mc-ore-slider; the handle follows it. */
+@utility mc-ore-slider {
+  --fill: 50%;
+  --_fw: min(var(--op), var(--fill));
+  position: relative;
+  height: calc(6.5 * var(--op));
+  border: var(--op) solid #1e1e1f;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) left 0 top 0 / var(--fill) var(--op) no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) left 0 top var(--op) / var(--_fw) calc(100% - 2 * var(--op)) no-repeat,
+    linear-gradient(#50913d, #50913d) left max(0px, calc(var(--fill) - var(--op))) top 0 / var(--_fw) 100% no-repeat,
+    linear-gradient(#50913d, #50913d) left 0 bottom 0 / var(--fill) var(--op) no-repeat,
+    linear-gradient(#387e24, #387e24) left 0 top 0 / var(--fill) 100% no-repeat,
+    linear-gradient(#adaeb1, #adaeb1) right 0 top 0 / var(--op) 100% no-repeat,
+    linear-gradient(#adaeb1, #adaeb1) left 0 bottom 0 / 100% var(--op) no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
+    #98999c;
+  /* Ore disabled: the whole track is the empty colour, handle flat */
+  &[aria-disabled='true'],
+  &[data-disabled],
+  &:has(input:disabled) {
+    background:
+      linear-gradient(#adaeb1, #adaeb1) right 0 top 0 / var(--op) 100% no-repeat,
+      linear-gradient(#adaeb1, #adaeb1) left 0 bottom 0 / 100% var(--op) no-repeat,
+      linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
+      linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
+      #98999c;
+    cursor: not-allowed;
+  }
+}
+
+@utility mc-ore-slider-handle {
+  --_hf: #d0d1d5;
+  --_hl: rgb(255 255 255 / 0.2);
+  --_hk: #e3e3e5;
+  --_hs: #59595b;
+  --_hsh: calc(2 * var(--op));
+  position: absolute;
+  /* container 14.5u, track 6.5u centred in it → handle top = 4u above the
+     track's border box; offsets are whole pixels at 2px units */
+  top: calc(-5 * var(--op));
+  left: var(--fill, 50%);
+  width: calc(14.5 * var(--op));
+  height: calc(14.5 * var(--op));
+  translate: calc(-7 * var(--op)) 0;
+  border: var(--op) solid var(--_ho, #1e1e1f);
+  background:
+    linear-gradient(var(--_hl), var(--_hl)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
+    linear-gradient(var(--_hl), var(--_hl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op) - var(--_hsh)) no-repeat,
+    linear-gradient(var(--_hk), var(--_hk)) right 0 top 0 / var(--op) calc(100% - var(--_hsh)) no-repeat,
+    linear-gradient(var(--_hk), var(--_hk)) left 0 bottom var(--_hsh) / 100% var(--op) no-repeat,
+    linear-gradient(var(--_hs), var(--_hs)) left 0 bottom 0 / 100% var(--_hsh) no-repeat;
+  background-color: var(--_hf);
+  &:hover,
+  .mc-ore-slider:hover > &,
+  :has(> input[type='range']:hover:not(:disabled)) > .mc-ore-slider > &,
+  input[type='range']:hover:not(:disabled) ~ & {
+    --_hf: #b1b2b6;
+  }
+  &:focus-visible {
+    outline: var(--op) solid #ffffff;
+    outline-offset: 0;
+  }
+  /* Ore pressed (OreSlider): 2u transparent top, the outlined face drops and
+     the ledge collapses → outline box 1u lower and 13.5u tall */
+  &:active,
+  &[data-pressed],
+  .mc-ore-slider:active > &,
+  :has(> input[type='range']:active) > .mc-ore-slider > &,
+  input[type='range']:active ~ & {
+    --_hf: #b1b2b6;
+    --_hsh: 0px;
+    /* margin (not top) so inline top/left positioning keeps working */
+    margin-top: var(--op);
+    height: calc(13.5 * var(--op));
+  }
+  /* Ore disabled: no ledge, the face reaches the bottom outline */
+  :is(.mc-ore-slider[aria-disabled='true'], .mc-ore-slider[data-disabled], .mc-ore-slider:has(input:disabled)) > & {
+    --_hf: #b1b2b6;
+    --_hsh: 0px;
+    margin-top: 0;
+    height: calc(14.5 * var(--op));
+    outline: none;
+    cursor: not-allowed;
+  }
+}
+
+/* Ore message strip (inline feedback): flat vibrant face, 2u/3u padding.
+   Dark-text tones (yellow #ccb312, turquoise #2ccea6, grey, pastels) need
+   --msg-text: #1e1e20. */
+@utility mc-message {
+  border-style: solid;
+  border-color: var(--msg, #2e6be5);
+  border-width: calc(2 * var(--op)) calc(3 * var(--op));
+  background: var(--msg, #2e6be5);
+  /* Ore: flat strip, no outline; text #1e1e20 on light tones (set --msg-text) */
+  color: var(--msg-text, #ffffff);
+}
+
+/* Indeterminate checkbox: colored face, bottom/right stroke, top/left light,
+   centred 5×1-unit white bar. */
+@utility mc-checkbox-indeterminate {
+  --_cbs: #50913d;
+  --_cbl: rgb(255 255 255 / 0.2);
+  --_cbf: #387e24;
+  background:
+    linear-gradient(#ffffff, #ffffff) center / calc(5 * var(--op)) var(--op) no-repeat,
+    linear-gradient(var(--_cbs), var(--_cbs)) right 0 top 0 / var(--op) 100% no-repeat,
+    linear-gradient(var(--_cbs), var(--_cbs)) left 0 bottom 0 / 100% var(--op) no-repeat,
+    linear-gradient(var(--_cbl), var(--_cbl)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
+    linear-gradient(var(--_cbl), var(--_cbl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
+    var(--_cbf);
+  &:hover:not(:disabled):not([aria-disabled='true']):not([data-disabled]) {
+    --_cbs: #6b935f;
+    --_cbl: rgb(255 255 255 / 0.4);
+    --_cbf: #1c4a12;
+  }
+  &:disabled,
+  &[aria-disabled='true'],
+  &[data-disabled] {
+    border-color: #58585a;
+    background: linear-gradient(#595a5c, #595a5c) center / calc(5 * var(--op)) var(--op) no-repeat, #b1b2b6;
+  }
+}
+
+/* Flush Ore popup (OrePopup): 1-unit #1e1e1f frame, no inner padding, so
+   mc-popup-header / mc-popup-actions strips sit flush; put content inside
+   mc-popup-body (10-unit padding, 4-unit gaps). */
+@utility mc-popup-frame {
+  border: var(--op) solid #1e1e1f;
+  background: #373a39;
+  color: #ffffff;
+}
+
+/* OrePopup content tiers: rgba(255,255,255,.75) / .45 over the #373a39 body,
+   as opaque colours (COLR glyphs would apply a translucent colour twice). */
+@utility mc-popup-secondary {
+  color: #cdcece;
+}
+
+@utility mc-popup-tertiary {
+  color: #929392;
+}
+
+@utility mc-popup-body {
+  padding: calc(10 * var(--op));
+  line-height: 1.35; /* Ore .ore-popup-content */
+}
+
+/* Ore tag (OreTag): 1-unit #1e1e1f outline, 3u × 4.5u padding, 4u gap,
+   32px tall (16px line). Pastel palette with #1e1e20 text; dark-grey with white. */
+@utility mc-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--op));
+  border: var(--op) solid #1e1e1f;
+  background: var(--tag-bg, #d2d4d6);
+  color: var(--tag-text, #1e1e20);
+  padding: calc(3 * var(--op)) calc(4.5 * var(--op));
+  line-height: 16px !important; /* Ore line-height 1; beats text-* utilities */
+  white-space: nowrap;
+}
+
+@utility mc-tag-dark {
+  --tag-bg: #37373a;
+  --tag-text: #ffffff;
+}
+
+@utility mc-tag-gold {
+  --tag-bg: #ffec72;
+  --tag-text: #1e1e20;
+}
+
+@utility mc-tag-yellow {
+  --tag-bg: #ffec72;
+  --tag-text: #1e1e20;
+}
+
+@utility mc-tag-green {
+  --tag-bg: #9ddf77;
+  --tag-text: #1e1e20;
+}
+
+@utility mc-tag-red {
+  --tag-bg: #ff8a8a;
+  --tag-text: #1e1e20;
+}
+
+@utility mc-tag-purple {
+  --tag-bg: #ad99e7;
+  --tag-text: #1e1e20;
+}
+
+@utility mc-tag-turquoise {
+  --tag-bg: #89ffe1;
+  --tag-text: #1e1e20;
+}
+
+/* Ore horizontal-navbar badge: borderless #d2d4d6, 2u × 3.5u padding. */
+@utility mc-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #d2d4d6;
+  color: #1e1e20;
+  padding: calc(2 * var(--op)) calc(3.5 * var(--op));
+  line-height: 16px !important; /* Ore line-height 1; beats text-* utilities */
+}
+
+/* Ore popup header badge: borderless #d2d4d6 count box, 2.5u × 4u padding (OrePopup.css). */
+@utility mc-popup-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #d2d4d6;
+  color: #1e1e20;
+  padding: calc(2.5 * var(--op)) calc(4 * var(--op)); /* Ore: 2.5u × 4u */
+  line-height: 16px !important; /* Ore line-height 1; beats text-* utilities */
+}
+
+@utility mc-tag-blue {
+  --tag-bg: #89afff;
+  --tag-text: #1e1e20;
+}
+
+/* OreSelectableButton: every option of a choice group (resting and current)
+   carries mc-selectable → at least 27 units (54px) tall at rest and when
+   selected, so a group never jumps on first selection. */
+.mc-selectable {
+  min-height: calc(27 * var(--op));
+}
+
+/* OreSelectableButton disabled = subtly disabled: outline and bevel kept,
+   hover face, no ledge, 50% label. */
+.mc-selectable.mc-button:is(:disabled, [aria-disabled='true']) {
+  --_ol: #1e1e1f;
+  --_face: var(--_bg-h);
+  --_stroke: var(--_st);
+  --_light: var(--_lt);
+  --_sh: var(--ore-v-sh, #313233);
+  --_p: 0px;
+  --_s: 0px;
+  /* via a variable: the layered !important colour would beat an unlayered one */
+  --_dtx: color-mix(in srgb, var(--_tx) 50%, var(--_bg-h));
+}
+
+/* A disabled current option (OreSelectableButton :disabled + --selected):
+   keeps its 2u sink, #b1b2b6 face, the selected #50913d stroke, and the
+   white label at 50% (Ore's opacity: .5 → opaque mix, see COLR note). */
+.mc-selectable.mc-button.mc-button-current:is(:disabled, [aria-disabled='true']) {
+  --_p: calc(2 * var(--op));
+  --_face: #b1b2b6;
+  --_stroke: #50913d;
+  --_light: rgb(255 255 255 / 0.2);
+  --_dtx: color-mix(in srgb, #ffffff 50%, #b1b2b6);
+}

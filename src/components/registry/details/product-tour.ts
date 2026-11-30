@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Portal"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/product-tour",
-  "installPromptHash": "ca6e95ee30334dfb01b9dc6aaf976b5e5c4d435757b5db9d515a7bc3d0f50e43",
+  "installPromptHash": "a3eb5922c3719b8413c012eb61e02acd26214401e4fff5781c1410cac80cfebc",
   "features": [
     "Spring-animated SVG mask spotlight that smoothly transitions between target elements",
     "Automatic scroll-into-view with scroll settlement detection before positioning",

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/data-table",
-  "installPromptHash": "893616de6deb2875282bd16c96b42ae50b05b171151df92f5873df244baf0d95",
+  "installPromptHash": "d6d174114705f0abef75b522c0d88b4368ef6fecf715de69945fc1e26a4baf91",
   "features": [
     "Three-state column sorting (ascending, descending, off) with natural string comparison and nulls last",
     "Sticky header with a subtle elevation shadow once the table is scrolled",
@@ -171,7 +171,8 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-11-11",
   "usageCode": "import { DataTable, Sparkline, DeltaPill, type DataTableColumn } from \"@/components/ui/data-table\";\n\ninterface Product {\n  id: number;\n  name: string;\n  revenue: number;\n  trend: number[];\n  change: number;\n}\n\nconst columns: DataTableColumn<Product>[] = [\n  { key: \"name\", header: \"Product\", primary: true },\n  {\n    key: \"revenue\",\n    header: \"Revenue\",\n    align: \"right\",\n    cell: (row) => <span className=\"tabular-nums\">${row.revenue.toLocaleString()}</span>,\n  },\n  { key: \"trend\", header: \"Trend\", sortable: false, cell: (row) => <Sparkline data={row.trend} /> },\n  { key: \"change\", header: \"Change\", align: \"right\", cell: (row) => <DeltaPill value={row.change} /> },\n];\n\nexport function Demo() {\n  return (\n    <DataTable\n      rows={rows}\n      columns={columns}\n      getRowLabel={(row) => row.name}\n      defaultSort={{ key: \"revenue\", dir: \"desc\" }}\n      bulkActions={(ids) => <button type=\"button\">Export {ids.length}</button>}\n    />\n  );\n}",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {

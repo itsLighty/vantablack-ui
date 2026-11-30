@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface StoryCard {
@@ -132,11 +133,6 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
     if (!hasCards) return 0;
     return getWrappedIndex(virtualIndex, cards.length);
   }, [virtualIndex, cards.length, hasCards]);
-
-  const activeCard = useMemo(() => {
-    if (!hasCards) return undefined;
-    return cards[activeIndex];
-  }, [cards, activeIndex, hasCards]);
 
   /*
    * Navigate to a specific virtual or real index.
@@ -319,16 +315,16 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
       {...props}
     >
       {/* Section Header */}
-      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end justify-between sm:gap-6">
+      <div className="mb-4 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-end justify-between sm:gap-6">
         {(title || subtitle) && (
           <div className="flex-1 min-w-0">
             {title && (
-              <h2 className="text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl lg:text-3xl dark:text-white truncate">
+              <h2 className="text-2xl font-normal text-mc-50 sm:truncate">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="mt-1 text-xs text-zinc-600 sm:text-sm dark:text-zinc-400 truncate">
+              <p className="mt-2 text-base text-mc-300 truncate">
                 {subtitle}
               </p>
             )}
@@ -339,32 +335,15 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
           <div className="flex items-center justify-end gap-3 shrink-0">
             {/* Navigation Buttons */}
             {showNavigation && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 {/* Previous Button */}
                 <motion.button
                   type="button"
                   onClick={previous}
                   aria-label="Previous story"
-                  whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
-                  className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:ring-offset-zinc-950 cursor-pointer"
+                  className="mc-button flex h-11 w-[52px] items-center justify-center text-mc-50"
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                    className="sm:w-4.5 sm:h-4.5"
-                  >
-                    <path
-                      d="M19 12H5M11 18L5 12L11 6"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <ArrowLeft className="size-4" aria-hidden="true" />
                 </motion.button>
 
                 {/* Next Button */}
@@ -372,26 +351,9 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                   type="button"
                   onClick={next}
                   aria-label="Next story"
-                  whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
-                  className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:ring-offset-zinc-950 cursor-pointer"
+                  className="mc-button flex h-11 w-[52px] items-center justify-center text-mc-50"
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                    className="sm:w-4.5 sm:h-4.5"
-                  >
-                    <path
-                      d="M5 12H19M13 6L19 12L13 18"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </motion.button>
               </div>
             )}
@@ -405,7 +367,7 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
         onWheel={handleWheel}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="flex h-[320px] w-full gap-2.5 sm:gap-3 overflow-hidden sm:h-[400px] lg:h-[460px]"
+        className="flex h-[320px] w-full gap-2 sm:gap-3 overflow-hidden sm:h-[400px] lg:h-[460px]"
         role="region"
         aria-live="polite"
         aria-label={`Story ${activeIndex + 1} of ${cards.length}`}
@@ -459,8 +421,8 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
           // Collapsing margin prevents leaving an empty flex gap on the left during exit
           const marginCompensation = isExiting
             ? isMobile
-              ? '-0.625rem'
-              : '-0.75rem'
+              ? '-8px'
+              : '-12px'
             : '0rem';
 
           return (
@@ -477,7 +439,6 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                 marginRight: marginCompensation,
                 opacity: isHidden ? 0 : 1,
               }}
-              whileHover={{ scale: 1.02 }}
               transition={
                 shouldReduceMotion
                   ? { duration: 0 }
@@ -493,9 +454,12 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
               aria-label={`Story: ${card.title}`}
               aria-current={isActive ? 'true' : undefined}
               className={cn(
-                'group relative min-w-0 shrink-0 overflow-hidden rounded-xl sm:rounded-2xl text-left',
-                'border border-black/5 dark:border-white/10',
-                'focus:outline-none',
+                // 1-unit #1e1e1f outline on every story; the active one is
+                // marked by its width and caption, never by white. Grey on
+                // hover, white only for keyboard focus.
+                'group relative min-w-0 shrink-0 overflow-hidden bg-mc-900 text-left',
+                'border-2 border-mc-900 focus:outline-none focus-visible:border-mc-50',
+                !isActive && 'hover:border-mc-400',
                 isActive ? 'cursor-default' : 'cursor-pointer',
                 isHidden && 'pointer-events-none'
               )}
@@ -507,20 +471,14 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                 loading={isActive ? 'eager' : 'lazy'}
                 draggable={false}
                 className={cn(
-                  'absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out',
-                  !isActive && 'group-hover:scale-105'
+                  'absolute inset-0 h-full w-full object-cover'
                 )}
               />
 
-              {/* Ambient overlay gradient for crystal clear text readability in light and dark modes */}
-              <div
-                className={cn(
-                  'absolute inset-0 transition-opacity duration-500',
-                  isActive
-                    ? 'bg-gradient-to-t from-black/90 via-black/35 to-transparent'
-                    : 'bg-black/20 hover:bg-black/10 dark:bg-black/40 dark:hover:bg-black/20'
-                )}
-              />
+              {/* Inactive cards are dimmed with a flat black wash (no gradients) */}
+              {!isActive && (
+                <div className="absolute inset-0 bg-mc-900/60 group-hover:opacity-50" />
+              )}
 
               {/* Active Story Expanded Content */}
               <AnimatePresence mode="wait">
@@ -539,15 +497,15 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                         : { opacity: 0, y: 6 }
                     }
                     transition={{ duration: 0.28, delay: 0.05 }}
-                    className="absolute inset-x-0 bottom-0 p-4 sm:p-7 lg:p-10 pointer-events-auto"
+                    className="absolute inset-x-0 bottom-0 border-t-2 border-mc-900 bg-mc-900/85 p-4 sm:p-5 pointer-events-auto"
                   >
                     <div className="max-w-2xl">
-                      <h3 className="text-xl sm:text-2xl lg:text-4xl font-semibold tracking-tight text-white line-clamp-2">
+                      <h3 className="text-base sm:text-2xl sm:font-display font-normal text-mc-50 line-clamp-2">
                         {card.title}
                       </h3>
 
                       {card.description && (
-                        <p className="mt-2 sm:mt-3 max-w-xl text-xs sm:text-sm lg:text-base leading-relaxed text-white/90 line-clamp-2 sm:line-clamp-3">
+                        <p className="mt-2 max-w-xl text-base text-mc-300 line-clamp-2 sm:line-clamp-3">
                           {card.description}
                         </p>
                       )}
@@ -556,25 +514,10 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                         <a
                           href={card.href}
                           onClick={(e) => e.stopPropagation()}
-                          className="mt-3.5 sm:mt-5 inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-white/30 bg-white/15 px-3 py-1.5 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-white/25 active:bg-white/30"
+                          className="mc-button mc-button-colored mt-4 inline-flex h-[52px] items-center gap-2 px-[10px] text-base text-mc-50 whitespace-nowrap"
                         >
                           {card.ctaLabel ?? 'Read more'}
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            aria-hidden="true"
-                            className="sm:w-4 sm:h-4"
-                          >
-                            <path
-                              d="M5 12H19M13 6L19 12L13 18"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
+                          <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                         </a>
                       )}
                     </div>
@@ -582,47 +525,11 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                 )}
               </AnimatePresence>
 
-              {/* Inactive preview bottom gradient indicator */}
-              {!isActive && (
-                <div className="absolute inset-x-0 bottom-0 h-20 sm:h-24 bg-gradient-to-t from-black/60 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
-              )}
             </motion.div>
           );
         })}
       </div>
 
-      {/* Active story summary below cards */}
-      {activeCard?.description && (
-        <div className="mt-4 sm:mt-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <p className="max-w-3xl text-xs sm:text-sm lg:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-            {activeCard.description}
-          </p>
-
-          {activeCard.href && (
-            <a
-              href={activeCard.href}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2 sm:px-4.5 sm:py-2.5 text-xs sm:text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800/80"
-            >
-              {activeCard.ctaLabel ?? 'Read more'}
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M5 12H19M13 6L19 12L13 18"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </a>
-          )}
-        </div>
-      )}
     </section>
   );
 };

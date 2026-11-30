@@ -22,17 +22,25 @@ return (
             trigger={(open: () => void) => (
               <button
                 onClick={open}
-                className="px-5 py-2.5 rounded-xl bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#FAFAFA] transition-all cursor-pointer"
+                className="mc-button h-[52px] w-[240px] max-w-full px-[10px] text-base leading-[20px] text-mc-50 whitespace-nowrap"
               >
-                Open Morphing Dialog
+                Open Dialog...
               </button>
             )}
+            actions={(close: () => void) => (
+              <>
+                <button type="button" onClick={close} className="mc-button mc-button-general h-[52px] px-[10px] text-base leading-[20px]">
+                  Cancel
+                </button>
+                <button type="button" onClick={close} className="mc-button mc-button-colored h-[52px] px-[10px] text-base leading-[20px]">
+                  Save
+                </button>
+              </>
+            )}
           >
-            <div className="p-4 rounded-xl bg-[#141414] border border-[#1F1F1F] text-xs text-[#A1A1A1]">
-              Continuous layoutId expansion without jarring modal popping.
-            </div>
+            <p>Continuous layoutId expansion without jarring modal popping.</p>
           </MorphingDialog>
-          <p className="text-xs text-[#6B6B6B]">Click trigger to see smooth shared layout transition</p>
+          <p className="px-4 text-center text-base text-mc-300">Click trigger to see smooth shared layout transition</p>
         </div>
       );
 }

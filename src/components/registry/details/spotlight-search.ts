@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Overlays"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spotlight-search",
-  "installPromptHash": "2cb9567146bfe184911170c8eb2059f1f694c54bb1cf7458890fb489ca99767b",
+  "installPromptHash": "5771786f25beebe53241ac289c2ec379e98bb250edacadfe4fd75e6a84b07cb9",
   "features": [
     "Global keyboard listener for ⌘K / Ctrl+K and Escape dismissal",
     "Animated active highlight tracking item selection with layoutId spring physics",
@@ -63,8 +63,7 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-08-21",
   "usageCode": "import { SpotlightSearch } from \"@/components/ui/spotlight-search\";\n\nexport function Demo() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <div>\n      <button onClick={() => setOpen(true)}>Press ⌘K to search</button>\n      <SpotlightSearch open={open} onOpenChange={setOpen} />\n    </div>\n  );\n}",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {

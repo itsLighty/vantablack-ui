@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, ArrowUpRight, HeartHandshake } from 'lucide-react';
 import { Container } from '../layout/Container';
 import { SPONSOR_CONTACT_EMAIL, TALLY_FORM_URL, isSponsorContactReady, isTallyFormReady } from '../../lib/sponsor-config';
+import { mcButton, mcButtonCta, mcButtonGeneral, mcLink } from '../layout/mc-chrome';
 
 export interface SponsorSuccessPageProps {
   onNavigateHome?: () => void;
@@ -41,12 +42,12 @@ export const SponsorSuccessPage: React.FC<SponsorSuccessPageProps> = ({ onNaviga
 
   if (isFailure) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-background py-16 text-text-primary sm:py-24">
+      <main className="flex min-h-[70vh] items-center justify-center py-16 text-mc-50 sm:py-24">
         <Container size="sm">
           <div className="text-center">
-            <h1 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">Payment didn't go through</h1>
-            <p className="mt-3 text-[14px] text-text-secondary">You can return to sponsorship details and try again.</p>
-            <a href="/sponsors" className="mt-7 inline-flex rounded-full bg-text-primary px-5 py-2.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90 focus-ring">Back to sponsors</a>
+            <h1 className="text-2xl font-normal text-mc-50">Payment didn't go through</h1>
+            <p className="mt-3 text-base text-mc-300">You can return to sponsorship details and try again.</p>
+            <a href="/sponsors" className={`${mcButton} ${mcButtonCta} mt-6 w-full max-w-[400px]`}>Back to sponsors</a>
           </div>
         </Container>
       </main>
@@ -54,19 +55,19 @@ export const SponsorSuccessPage: React.FC<SponsorSuccessPageProps> = ({ onNaviga
   }
 
   return (
-    <main className="flex min-h-[70vh] justify-center bg-background pt-6 pb-12 text-text-primary sm:pt-8 sm:pb-16">
+    <main className="flex min-h-[70vh] justify-center pt-6 pb-12 text-mc-50 sm:pt-8 sm:pb-16">
       <Container size="sm">
         <header className="mx-auto max-w-lg text-center">
-          <span className="text-[10px] uppercase tracking-[0.18em] text-text-muted">Sponsor</span>
-          <h1 className="mt-3 text-[clamp(1.75rem,5vw,2.25rem)] font-semibold tracking-[-0.035em]">Thanks for supporting EasyUI</h1>
-          <p className="mx-auto mt-3 max-w-md text-[14px] leading-relaxed text-text-secondary">
+          <span className="text-base text-mc-300">Sponsor</span>
+          <h1 className="mt-2 text-2xl font-normal text-mc-50">Thanks for supporting EasyUI</h1>
+          <p className="mx-auto mt-3 max-w-md text-base text-mc-300">
             Send your brand details. We’ll review your submission and verify payment before approving your placement.
           </p>
-          <p className="mt-3 text-[12px] leading-relaxed text-text-muted">
-            <strong className="font-medium text-text-secondary">Already paid?</strong> Submit your details and we’ll email you when your placement is live.
+          <p className="mt-3 text-base text-mc-300">
+            <strong className="font-normal text-mc-50">Already paid?</strong> Submit your details and we’ll email you when your placement is live.
           </p>
-          <p className="mt-2 text-[12px] text-text-muted">
-            Questions? <a href={`mailto:${SPONSOR_CONTACT_EMAIL}`} className="underline-offset-4 hover:text-text-secondary hover:underline">{SPONSOR_CONTACT_EMAIL}</a>
+          <p className="mt-2 text-base text-mc-300">
+            Questions? <a href={`mailto:${SPONSOR_CONTACT_EMAIL}`} className={mcLink}>{SPONSOR_CONTACT_EMAIL}</a>
           </p>
         </header>
 
@@ -76,29 +77,29 @@ export const SponsorSuccessPage: React.FC<SponsorSuccessPageProps> = ({ onNaviga
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Fill out the EasyUI sponsor details form"
-            className="group mx-auto mt-7 flex aspect-[1.1/1] w-full max-w-md flex-col justify-between rounded-[24px] border border-border bg-surface p-6 transition-colors hover:border-border-hover focus-ring sm:p-7"
+            className="group mc-popup mx-auto mt-6 flex w-full max-w-md flex-col justify-between p-2 focus-visible:outline-2 focus-visible:outline-mc-50 focus-visible:outline-offset-2"
           >
-            <span className="mb-auto mt-2 flex min-h-[150px] flex-1 items-center justify-center text-text-secondary" aria-hidden="true">
-              <HeartHandshake className="h-16 w-16" strokeWidth={1.25} />
+            <span className="mb-6 flex min-h-[150px] flex-1 items-center justify-center text-mc-light-purple" aria-hidden="true">
+              <HeartHandshake className="size-24" />
             </span>
             <span className="flex min-w-0 flex-col items-start gap-2">
-              <span className="block text-[18px] font-medium tracking-[-0.02em] text-text-primary">Sponsor details</span>
-              <span className="block text-[13px] leading-relaxed text-text-muted">Company, website, and logo · SVG or PNG preferred</span>
-              <span className="mt-2 inline-flex min-h-10 items-center gap-2 rounded-full bg-text-primary px-4 text-[12px] font-medium text-background transition-opacity group-hover:opacity-80">
-                Submit sponsor details <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <span className="block text-base text-mc-50">Sponsor details</span>
+              <span className="block text-base text-mc-300">Company, website, and logo · SVG or PNG preferred</span>
+              <span className={`${mcButton} ${mcButtonCta} mt-4 w-full group-hover:mc-button-highlighted group-focus-visible:mc-button-highlighted`}>
+                Submit sponsor details <ArrowUpRight className="size-6" aria-hidden="true" />
               </span>
             </span>
           </a>
         ) : (
-          <div className="mt-7 rounded-xl border border-border bg-surface p-5 text-center sm:p-6">
-            <p className="text-[13px] text-text-secondary">The sponsor form is temporarily unavailable.</p>
-            {isSponsorContactReady && <a href={emailHref} className="mt-2 inline-block text-[12px] text-text-secondary underline-offset-4 hover:text-text-primary hover:underline">Email your logo + link to {SPONSOR_CONTACT_EMAIL}</a>}
+          <div className="mc-popup mt-6 p-2 text-center">
+            <p className="text-base text-mc-300">The sponsor form is temporarily unavailable.</p>
+            {isSponsorContactReady && <a href={emailHref} className={`${mcLink} mt-2 inline-block text-base`}>Email your logo + link to {SPONSOR_CONTACT_EMAIL}</a>}
           </div>
         )}
 
         <div className="mt-8 text-center">
-          <a href="/" onClick={handleHomeClick} className="inline-flex items-center gap-2 rounded text-[12px] text-text-secondary transition-colors hover:text-text-primary focus-ring">
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />Back to EasyUI
+          <a href="/" onClick={handleHomeClick} className={`${mcButton} ${mcButtonGeneral} w-full max-w-[400px]`}>
+            <ArrowLeft className="size-6" aria-hidden="true" />Back to EasyUI
           </a>
         </div>
       </Container>

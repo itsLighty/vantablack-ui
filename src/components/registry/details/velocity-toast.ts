@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/velocity-toast",
-  "installPromptHash": "6338ea46d7f4c06dafa2e28e5e77819be4d8571e9d426971de6f1840bb44f9ce",
+  "installPromptHash": "82f38c884479e42903e34a5317a4ba0df0ad312ba1178dd85586ef5c17406f32",
   "features": [
     "Entry animation starts further out (y: 22px) for higher perceived velocity, then springs to rest",
     "Progress indicator uses a slight ease-in (pow 1.05) so the final 10% feels decisive",

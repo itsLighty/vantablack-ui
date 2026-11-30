@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { cn } from "../../lib/utils";
 
 export interface MeteorsProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Total number of meteor streaks. Default: 20 */
   number?: number;
-  /** Primary meteor head color. Default: "#94A3B8" */
+  /** Primary meteor head color. Default: "#b1b2b5" */
   color?: string;
-  /** Tail gradient accent color. Default: "#64748B" */
+  /** Tail gradient accent color. Default: "#8c8d90" */
   trailColor?: string;
   /** Length of the meteor tail in pixels. Default: 60 */
   tailLength?: number;
@@ -28,6 +28,12 @@ export interface MeteorsProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
 }
 
+/** Minecraft port: meteors are drawn on a canvas at GUI resolution (1 canvas px
+ *  = 1 GUI px = 2 CSS px) so the head and its stepped trail stay on the pixel
+ *  grid at any angle — no rotated or sub-pixel sprites. Timing (delay,
+ *  duration, 600px travel, fade over the last 30%) matches the CSS version. */
+const TRAVEL = 600;
+
 interface MeteorStyle {
   top: string;
   left: string;
@@ -37,8 +43,8 @@ interface MeteorStyle {
 
 export const Meteors: React.FC<MeteorsProps> = ({
   number = 20,
-  color = "#94A3B8",
-  trailColor = "#64748B",
+  color = "#b1b2b5",
+  trailColor = "#8c8d90",
   tailLength = 60,
   angle = 215,
   minDelay = 0.2,
@@ -51,6 +57,7 @@ export const Meteors: React.FC<MeteorsProps> = ({
   ...props
 }) => {
   const [mounted, setMounted] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -66,6 +73,74 @@ export const Meteors: React.FC<MeteorsProps> = ({
     }));
   }, [maxDelay, maxDuration, minDelay, minDuration, number]);
 
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!mounted || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Motion is along the rotated -x axis (as rotate(angle) translateX(-600px)); the tail trails behind.
+    const rad = (angle * Math.PI) / 180;
+    const dx = -Math.cos(rad);
+    const dy = -Math.sin(rad);
+    const tail = Math.max(1, Math.round(tailLength / 2));
+    const meteors = meteorStyles.map((m) => ({
+      x0: parseFloat(m.left) / 2,
+      y0: parseFloat(m.top) / 2,
+      delay: parseFloat(m.animationDelay) * 1000,
+      dur: Math.max(0.1, parseFloat(m.animationDuration)) * 1000,
+    }));
+
+    const resize = () => {
+      const r = canvas.parentElement?.getBoundingClientRect();
+      if (!r) return;
+      const w = Math.max(1, Math.ceil(r.width / 2));
+      const h = Math.max(1, Math.ceil(r.height / 2));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        canvas.style.width = `${w * 2}px`;
+        canvas.style.height = `${h * 2}px`;
+      }
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    if (canvas.parentElement) ro.observe(canvas.parentElement);
+
+    let raf = 0;
+    const start = performance.now();
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const t = now - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const m of meteors) {
+        if (t < m.delay) continue;
+        const p = ((t - m.delay) % m.dur) / m.dur;
+        const fade = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
+        const hx = Math.round(m.x0 + dx * (TRAVEL / 2) * p);
+        const hy = Math.round(m.y0 + dy * (TRAVEL / 2) * p);
+        // Tail: one GUI px wide, fading in four flat bands.
+        ctx.fillStyle = trailColor;
+        for (let i = 1; i <= tail; i++) {
+          ctx.globalAlpha = fade * (1 - Math.floor((i / tail) * 4) / 4) * 0.9;
+          if (ctx.globalAlpha <= 0) continue;
+          ctx.fillRect(Math.round(hx - dx * i), Math.round(hy - dy * i), 1, 1);
+        }
+        // Head: a 2x2 GUI-px block.
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = color;
+        ctx.fillRect(hx - 1, hy - 1, 2, 2);
+      }
+      ctx.globalAlpha = 1;
+    };
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [mounted, meteorStyles, angle, tailLength, color, trailColor]);
+
   return (
     <div
       className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
@@ -73,59 +148,12 @@ export const Meteors: React.FC<MeteorsProps> = ({
       aria-hidden="true"
       {...props}
     >
-      <style>{`
-        @keyframes easyui-meteor-streak {
-          0% {
-            transform: rotate(${angle}deg) translateX(0);
-            opacity: 1;
-          }
-          70% {
-            opacity: 1;
-          }
-          100% {
-            transform: rotate(${angle}deg) translateX(-600px);
-            opacity: 0;
-          }
-        }
-        .easyui-meteor-item {
-          animation-name: easyui-meteor-streak;
-          animation-timing-function: linear;
-          animation-iteration-count: infinite;
-          will-change: transform, opacity;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .easyui-meteor-item {
-            animation: none !important;
-            display: none !important;
-          }
-        }
-      `}</style>
-
-      {mounted &&
-        meteorStyles.map((itemStyle, idx) => (
-          <span
-            key={`meteor-${idx}`}
-            className="easyui-meteor-item absolute top-1/2 left-1/2 h-0.5 w-0.5 rounded-full"
-            style={{
-              backgroundColor: color,
-              boxShadow: `0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 8px 1px ${color}`,
-              top: itemStyle.top,
-              left: itemStyle.left,
-              animationDelay: itemStyle.animationDelay,
-              animationDuration: itemStyle.animationDuration,
-            }}
-          >
-            {/* Luminous tail pseudo-element replacement */}
-            <span
-              className="pointer-events-none absolute top-1/2 -translate-y-1/2 block"
-              style={{
-                width: `${tailLength}px`,
-                height: "1px",
-                background: `linear-gradient(to right, ${trailColor}, transparent)`,
-              }}
-            />
-          </span>
-        ))}
+      {mounted && (
+        <canvas
+          ref={canvasRef}
+          className="absolute left-0 top-0 [image-rendering:pixelated]"
+        />
+      )}
 
       {children && (
         <div className="pointer-events-auto relative z-10 h-full w-full flex items-center justify-center">

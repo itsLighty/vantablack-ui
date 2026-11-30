@@ -8,8 +8,8 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
             <LiquidToggle
               key={hovered ? 'hovered' : 'idle'}
               defaultValue={hovered}
-              width={80}
-              height={40}
+              width={100}
+              height={56}
             />
           </div>
         );

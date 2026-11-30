@@ -7,6 +7,8 @@ import {
   Search,
   type LucideIcon,
 } from 'lucide-react';
+import { cn } from '../../lib/utils';
+import { mcRail, mcRow, mcRowHeader, mcRowSelected } from '../layout/mc-chrome';
 
 export interface DocSidebarProps {
   activeTopic: string;
@@ -24,6 +26,7 @@ interface NavSection {
   items: NavItem[];
 }
 
+/** Docs topics as an Ore nav rail: grouped 40px rows, current page on #48494a. */
 export const DocSidebar: React.FC<DocSidebarProps> = ({
   activeTopic,
   onSelectTopic,
@@ -47,48 +50,31 @@ export const DocSidebar: React.FC<DocSidebarProps> = ({
   ];
 
   return (
-    <aside className="w-full lg:w-64 shrink-0 flex flex-col select-none">
-      {/* Eyebrow label — same mono uppercase rhythm as the homepage */}
-      <span className="text-[10px] font-mono text-text-muted uppercase tracking-[0.18em] mb-4">
-        Documentation
-      </span>
+    <aside className="w-full lg:w-72 shrink-0 flex flex-col select-none">
+      <span className="text-base text-mc-300 mb-3">Documentation</span>
 
-      <div className="space-y-6">
+      <nav aria-label="Documentation topics" className={mcRail}>
         {docNavSections.map((section) => (
-          <div key={section.group} className="space-y-2">
-            <h4 className="text-[10px] font-mono text-text-subtle uppercase tracking-[0.18em]">
-              {section.group}
-            </h4>
-            <div className="space-y-0.5">
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTopic === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => onSelectTopic(item.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[13px] transition-colors text-left group ${
-                      isActive
-                        ? 'bg-surface-hover text-text-primary'
-                        : 'text-text-secondary hover:text-text-primary hover:bg-surface'
-                    }`}
-                  >
-                    <Icon
-                      className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                        isActive
-                          ? 'text-text-primary'
-                          : 'text-text-subtle group-hover:text-text-primary'
-                      }`}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+          <div key={section.group} className="flex flex-col pb-4 last:pb-0">
+            <h4 className={cn(mcRowHeader, 'font-normal')}>{section.group}</h4>
+            {section.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTopic === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => onSelectTopic(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(mcRow, isActive && mcRowSelected)}
+                >
+                  <Icon className="size-6 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         ))}
-      </div>
+      </nav>
     </aside>
   );
 };

@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 import { GITHUB_URL } from '../../lib/constants';
@@ -230,7 +229,7 @@ export const SpotlightSearch: React.FC<SpotlightSearchProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 font-sans select-none">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 select-none">
           {/* Calm backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -238,83 +237,84 @@ export const SpotlightSearch: React.FC<SpotlightSearchProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50"
           />
 
-          {/* Ultra-minimal Spotlight Container */}
+          {/* Ore popup: header strip + searchbox + list */}
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label="Spotlight Search"
-            initial={{ opacity: 0, scale: 0.98, y: -6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: -6 }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
             transition={motionTransitions.springSnappy}
             className={cn(
-              'relative w-full max-w-lg rounded-2xl border border-border bg-surface-raised shadow-elevated overflow-hidden z-10',
+              'mc-popup-frame relative z-10 flex w-full max-w-lg flex-col shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]',
               className
             )}
           >
-            {/* Top Search Input Bar with ESC */}
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-              <Search className="w-4 h-4 text-text-subtle shrink-0" />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={handleInputKeyDown}
-                placeholder={placeholder}
-                className="flex-1 bg-transparent text-[16px] text-text-primary placeholder-text-muted focus:outline-none"
-                aria-label="Search"
-              />
-              <kbd
-                onClick={handleClose}
-                className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-text-muted bg-surface border border-border rounded cursor-pointer hover:text-text-primary transition-colors shrink-0"
-              >
-                ESC
-              </kbd>
+            <div className="mc-popup-header flex min-h-[47px] shrink-0 items-center gap-[8px] px-[14px] py-[6px]">
+              <span className="min-w-0 flex-[1_0_0] truncate text-center text-base leading-5 text-mc-50">Search</span>
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
+                <button type="button" onClick={handleClose} aria-label="Close search (Esc)" className="mc-cross-button" />
+              </span>
             </div>
 
-            {/* Search Results List (Clean Names Only) */}
-            <div className="max-h-[340px] overflow-y-auto p-1.5 space-y-0.5">
-              {filteredItems.length > 0 ? (
-                filteredItems.map((item, index) => {
-                  const isSelected = index === selectedIndex;
+            <div className="mc-popup-body flex flex-col gap-4">
+              {/* Ore searchbox */}
+              <div className="mc-field flex h-[46px] min-w-0 items-center gap-3 px-3">
+                <svg viewBox="0 0 8 8" width={16} height={16} fill="currentColor" aria-hidden className="shrink-0 text-mc-300">
+                  <path d="M1 0h3v1H1zM0 1h1v3H0zM4 1h1v3H4zM1 4h3v1H1zM4 5h1v1H4zM5 6h1v1H5zM6 7h1v1H6z" />
+                </svg>
+                <input
+                  ref={inputRef}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={handleInputKeyDown}
+                  placeholder={placeholder}
+                  className="min-w-0 flex-1 bg-transparent text-base leading-5 text-[#ffffff] placeholder:text-mc-300 outline-none"
+                  aria-label="Search"
+                />
+              </div>
 
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => {
-                        item.action?.();
-                        onSelect?.(item);
-                        handleClose();
-                      }}
-                      onMouseEnter={() => setSelectedIndex(index)}
-                      className={cn(
-                        'relative flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer transition-colors text-sm',
-                        isSelected ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
-                      )}
-                    >
-                      {/* Smooth Active Highlight Pill */}
-                      {isSelected && (
-                        <motion.div
-                          layoutId={`spotlight-active-${uniqueId}`}
-                          transition={motionTransitions.springGentle}
-                          className="absolute inset-0 rounded-xl bg-surface-hover border border-border-hover z-0"
-                        />
-                      )}
+              {/* Results */}
+              <div className="mc-list max-h-[340px] overflow-y-auto shadow-[0_0_0_2px_#1e1e1f] m-[2px] p-1">
+                {filteredItems.length > 0 ? (
+                  filteredItems.map((item, index) => {
+                    const isSelected = index === selectedIndex;
 
-                      <span className="relative z-10 font-medium truncate">
-                        {item.title}
-                      </span>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="py-10 text-center text-xs text-text-muted">
-                  No results found for <span className="text-text-primary">"{query}"</span>
-                </div>
-              )}
+                    return (
+                      <div
+                        key={item.id}
+                        onClick={() => {
+                          item.action?.();
+                          onSelect?.(item);
+                          handleClose();
+                        }}
+                        onMouseEnter={() => setSelectedIndex(index)}
+                        className="relative flex min-h-10 cursor-pointer items-center justify-between gap-3 px-3 py-2 text-base leading-5 text-mc-50"
+                      >
+                        {/* Spring list-selection highlight */}
+                        {isSelected && (
+                          <motion.div
+                            layoutId={`spotlight-active-${uniqueId}`}
+                            transition={motionTransitions.springGentle}
+                            className="mc-selected absolute inset-0 z-0"
+                          />
+                        )}
+
+                        <span className="relative z-10 min-w-0 truncate">{item.title}</span>
+                        <span className="relative z-10 shrink-0 text-mc-400">{item.category}</span>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="px-3 py-10 text-center text-base leading-5 text-mc-300 break-words">
+                    No results found for <span className="text-mc-50">"{query}"</span>
+                  </div>
+                )}
+              </div>
             </div>
           </motion.div>
         </div>

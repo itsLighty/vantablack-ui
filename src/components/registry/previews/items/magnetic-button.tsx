@@ -8,12 +8,12 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   return (
           <div className="h-52 flex items-center justify-center p-4">
             <motion.div
-              animate={{ scale: hovered ? 1.08 : 1, y: hovered ? -2 : 0 }}
+              animate={{ y: hovered ? -2 : 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
-              <MagneticButton variant="primary" size="md">
+              <MagneticButton variant="primary" size="sm">
                 <span>Magnetic</span>
-                <Sparkles className="w-3.5 h-3.5 text-[#D4D4D4]" />
+                <Sparkles className="size-6 shrink-0 text-mc-50" />
               </MagneticButton>
             </motion.div>
           </div>

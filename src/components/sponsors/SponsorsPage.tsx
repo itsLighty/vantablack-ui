@@ -16,9 +16,13 @@ import { trackSponsorClick, trackSponsorCta } from '../../lib/sponsor-tracking';
 import { Reveal } from './Reveal';
 import { SponsorLogo } from './SponsorLogo';
 import { UnfoldAccordion } from '../ui/UnfoldAccordion';
+import { mcButton, mcButtonCta, mcLink, mcRail } from '../layout/mc-chrome';
 
-const CTA_CLASS =
-  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-text-primary px-6 py-2.5 text-[14px] font-medium text-background transition-opacity duration-150 hover:opacity-90 focus-ring disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-surface disabled:text-text-muted disabled:opacity-100 sm:w-auto';
+// The page's one green Ore CTA (fluid on phones).
+const CTA_CLASS = `${mcButton} ${mcButtonCta} w-full sm:w-[400px]`;
+
+// Section title (32px Minecraft Ten) and Ore secondary body copy.
+const H2 = 'text-2xl font-normal text-mc-50';
 
 const WHY_SPONSOR = [
   'Real developers, they come to copy and ship',
@@ -92,14 +96,12 @@ function SponsorSlot({ sponsor }: { sponsor: Sponsor }) {
       rel="noopener sponsored"
       aria-label={`Visit ${sponsor.name} (opens in a new tab)`}
       onClick={() => trackSponsorClick(sponsor.name, 'sponsors-page')}
-      className="group flex min-h-11 items-center gap-3 border-b border-border py-3 transition-colors duration-200 hover:text-text-primary focus-ring"
+      className="mc-slot mc-slot-hover flex aspect-square min-h-11 flex-col items-center justify-center gap-2 p-3 text-center focus-visible:outline-2 focus-visible:outline-mc-50 focus-visible:outline-offset-0"
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <SponsorLogo sponsor={sponsor} imgClassName="h-5" />
-        <div className="min-w-0">
-          <div className="truncate text-[14px] font-medium text-text-primary">{sponsor.name}</div>
-          <div className="truncate text-[12px] text-text-muted">{displayUrl(sponsor.url)}</div>
-        </div>
+      <SponsorLogo sponsor={sponsor} imgClassName="h-8 max-w-full" />
+      <div className="w-full min-w-0">
+        <div className="truncate text-base text-mc-50">{sponsor.name}</div>
+        <div className="truncate text-base text-mc-300">{displayUrl(sponsor.url)}</div>
       </div>
     </a>
   );
@@ -120,33 +122,33 @@ export const SponsorsPage: React.FC = () => {
   ];
 
   return (
-    <main className="min-h-screen bg-background pb-24 text-text-primary">
+    <main className="min-h-screen pb-24 text-mc-50">
       <Container size="lg">
         <section className="scroll-mt-28 pt-4 sm:pt-8">
           <Reveal>
             <div className="mx-auto flex max-w-[720px] flex-col items-center text-center">
-              <span className="text-[12px] uppercase tracking-[0.18em] text-text-muted">Sponsorship</span>
-              <h1 aria-label="Get your brand in front of developers" className="mt-4 max-w-[18ch] text-[clamp(2rem,6vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.04em] text-text-primary">
+              <span className="text-base text-mc-300">Sponsorship</span>
+              <h1 aria-label="Get your brand in front of developers" className="mt-2 text-2xl font-normal text-mc-50">
                 <span className="block">Get your brand in</span>
                 <span className="block">front of developers</span>
               </h1>
-              <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-text-secondary">
+              <p className="mt-4 max-w-[60ch] text-base text-mc-300">
                 <span className="block sm:inline">Reach a global community of developers</span>{' '}
                 <span className="block sm:inline">building with EasyUI</span>
               </p>
-              <div className="mt-5">{openSlots === 0 ? (
-                    <div className="flex flex-col items-center gap-3">
+              <div className="mt-6 flex w-full justify-center">{openSlots === 0 ? (
+                    <div className="flex w-full flex-col items-center gap-3">
                       <button type="button" disabled className={CTA_CLASS}>Sold out</button>
-                      <p className="max-w-[48ch] text-[13px] leading-relaxed text-text-muted">
-                        Interested in sponsoring? <a href={waitlistHref} className="text-text-secondary underline underline-offset-4 hover:text-text-primary focus-ring">Email {SPONSOR_CONTACT_EMAIL}</a> and I can discuss a future placement or waitlist.
+                      <p className="max-w-[48ch] text-base text-mc-300">
+                        Interested in sponsoring? <a href={waitlistHref} className={mcLink}>Email {SPONSOR_CONTACT_EMAIL}</a> and I can discuss a future placement or waitlist.
                       </p>
                     </div>
                   ) : paymentReady ? (
                     <a href={checkoutHref} target="_blank" rel="noopener" onClick={handleSponsorCta} className={CTA_CLASS}>Become a sponsor</a>
                   ) : (
-                    <div className="flex flex-col items-center gap-2">
+                    <div className="flex w-full flex-col items-center gap-2">
                       <button type="button" disabled className={CTA_CLASS}>Become a sponsor</button>
-                      <span className="text-[12px] text-text-muted">Sponsorships opening soon</span>
+                      <span className="text-base text-mc-300">Sponsorships opening soon</span>
                     </div>
                   )}</div>
             </div>
@@ -155,12 +157,17 @@ export const SponsorsPage: React.FC = () => {
 
         <Reveal delay={0.04} className="mt-8 sm:mt-10">
           <section id="slots" aria-labelledby="slots-heading" className="mx-auto max-w-[720px] scroll-mt-28">
-            <h2 id="slots-heading" className="text-[15px] font-medium text-text-primary">
-              Sponsors
-            </h2>
-            <p className="mt-1 text-[14px] font-medium text-text-secondary">First come, first placed · only 4 slots</p>
+            {/* Ore popup: header strip with the title, a row of four big slots */}
+            <div className="bg-mc-750 shadow-[0_0_0_2px_#1e1e1f]">
+            <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px]">
+              <h2 id="slots-heading" className="text-base font-normal text-mc-50">
+                Sponsors
+              </h2>
+            </div>
+            <div className="p-5">
+            <p className="text-base text-mc-300">First come, first placed · only 4 slots</p>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Four sponsor placements">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Four sponsor placements">
               {Array.from({ length: MAX_SLOTS }, (_, index) => {
                 const slot = index + 1;
                 const sponsor = activeSponsors.find((candidate) => candidate.slot === slot);
@@ -168,35 +175,39 @@ export const SponsorsPage: React.FC = () => {
                 return (
                   <div
                     key={slot}
-                    className="flex aspect-square min-h-11 items-center justify-center rounded-md border border-dashed border-border px-2 text-[12px] text-text-muted"
+                    className="mc-slot flex aspect-square min-h-11 items-center justify-center px-2 text-base text-mc-400"
                   >
                     Your logo
                   </div>
                 );
               })}
             </div>
+            </div>
+            </div>
           </section>
         </Reveal>
 
         <Reveal delay={0.04} className="mt-[clamp(4rem,10vw,9rem)]">
           <section aria-labelledby="numbers-heading" className="mx-auto max-w-[720px]">
-            <h2 id="numbers-heading" className="text-[15px] font-medium text-text-primary">
+            <h2 id="numbers-heading" className={H2}>
               By the numbers
             </h2>
-            <p className="mt-2 text-[15px] text-text-secondary">We’re growing every day</p>
+            <p className="mt-1 text-base text-mc-300">We’re growing every day</p>
 
-            <div className="mt-4 grid grid-cols-2 border-y border-border">
-              {numbers.map((number) => (
-                <div key={number.label} className={`py-4 sm:py-5 ${number.label === 'Visitors' ? 'border-r border-border pr-4 sm:pr-6' : 'pl-4 sm:pl-6'}`}>
-                  <div className="text-[32px] font-medium tracking-[-0.04em] text-text-primary sm:text-[40px]">
-                    {number.value}
+            <div className="mt-4">
+              <div className={`${mcRail} grid grid-cols-2`}>
+                {numbers.map((number) => (
+                  <div key={number.label} className={`px-4 py-5 sm:px-6 sm:py-6 ${number.label === 'Visitors' ? 'border-r-2 border-mc-900' : ''}`}>
+                    <div className="text-2xl sm:text-5xl font-normal text-mc-50">
+                      {number.value}
+                    </div>
+                    <div className="mt-2 text-base text-mc-300">{number.label}</div>
                   </div>
-                  <div className="mt-1 text-[14px] text-text-muted">{number.label}</div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            <p className="mt-3 text-right text-[12px] text-text-muted">
+            <p className="mt-3 text-right text-base text-mc-300">
               Last 30 days, from Tracewell. Checked Nov 2, 2026
             </p>
           </section>
@@ -204,13 +215,13 @@ export const SponsorsPage: React.FC = () => {
 
         <Reveal delay={0.08} className="mt-[clamp(4rem,10vw,9rem)]">
           <section aria-labelledby="why-heading" className="mx-auto max-w-[720px]">
-            <h2 id="why-heading" className="text-[15px] font-medium text-text-primary">
+            <h2 id="why-heading" className={H2}>
               Why sponsor
             </h2>
 
-            <ul className="mt-4 grid md:grid-cols-3">
+            <ul className="mt-4 grid gap-2 md:grid-cols-3">
               {WHY_SPONSOR.map((point) => (
-                <li key={point} className="border-t border-border py-4 text-[15px] leading-relaxed text-text-secondary md:border-t-0 md:border-r md:pr-6 md:last:border-r-0 md:pl-6 md:first:pl-0">
+                <li key={point} className={`${mcRail} p-5 text-base text-mc-50`}>
                   {point}
                 </li>
               ))}
@@ -220,15 +231,15 @@ export const SponsorsPage: React.FC = () => {
 
         <Reveal delay={0.16} className="mt-[clamp(4rem,10vw,9rem)]">
           <section aria-labelledby="process-heading" className="mx-auto max-w-[720px] scroll-mt-28">
-            <h2 id="process-heading" className="text-[20px] font-medium tracking-[-0.025em] text-text-primary">How it works</h2>
-            <ol className="relative mt-5 grid gap-5 pl-5 before:absolute before:bottom-1 before:left-[5px] before:top-1 before:w-px before:bg-border lg:grid-cols-4 lg:gap-0 lg:pl-0 lg:before:left-0 lg:before:right-0 lg:before:top-[5px] lg:before:h-px lg:before:w-auto">
+            <h2 id="process-heading" className={H2}>How it works</h2>
+            <ol className="relative mt-5 grid gap-5 pl-14 before:absolute before:bottom-4 before:left-[21px] before:top-4 before:w-0.5 before:bg-mc-700 lg:grid-cols-4 lg:gap-0 lg:pl-0 lg:before:left-0 lg:before:right-0 lg:before:top-[21px] lg:before:bottom-auto lg:before:h-0.5 lg:before:w-auto">
               {[
                 { title: 'Pay', detail: 'Secure checkout' }, { title: 'Send details', detail: 'Via the Tally form' }, { title: 'We confirm', detail: 'By email' }, { title: 'Go live in 24h', detail: 'We’ll email you' },
               ].map((step, index) => (
-                <li key={step.title} className="relative min-w-0 lg:pr-5 lg:pt-5">
-                  <span className="absolute -left-5 top-0 bg-background pr-2 text-[12px] text-text-muted lg:left-0 lg:top-0 lg:pr-3">{index + 1}</span>
-                  <h3 className="pt-5 text-[15px] font-medium text-text-primary lg:pt-0">{step.title}</h3>
-                  <p className="mt-1 text-[12px] text-text-muted">{step.detail}</p>
+                <li key={step.title} className="relative min-w-0 lg:pr-4 lg:pt-14">
+                  <span className="mc-slot absolute -left-14 top-0 flex size-11 items-center justify-center text-base text-mc-50 lg:left-0">{index + 1}</span>
+                  <h3 className="pt-3 text-base font-normal text-mc-50 lg:pt-0">{step.title}</h3>
+                  <p className="text-base text-mc-300">{step.detail}</p>
                 </li>
               ))}
             </ol>
@@ -241,27 +252,27 @@ export const SponsorsPage: React.FC = () => {
               Pricing
             </h2>
 
-            <div className="py-2">
+            <div className="mc-popup p-2 sm:p-3">
               <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.16em] text-text-muted">
+                  <p className="text-base text-mc-gold">
                     Launch offer, one month
                   </p>
 
-                  <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-[52px] font-medium leading-none tracking-[-0.045em] text-text-primary">
+                  <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-5xl font-normal text-mc-50">
                       ${SPONSOR_PRICE}
                     </span>
-                    <span className="text-[21px] font-medium text-text-muted line-through decoration-text-muted/70">
+                    <span className="text-base text-mc-300 line-through">
                       $69
                     </span>
-                    <span className="text-[13px] text-text-muted">/ month</span>
+                    <span className="text-base text-mc-300">/ month</span>
                   </div>
-                  <p className="mt-2 max-w-[48ch] text-[14px] leading-relaxed text-text-secondary">
+                  <p className="mt-2 max-w-[48ch] text-base text-mc-300">
                     One-time payment. No auto-renewal. Launch pricing may go up next month, so early sponsors get the best rate.
                   </p>
 
-                  <div className="mt-7">
+                  <div className="mt-6 [&_a]:sm:w-full [&_button]:sm:w-full">
                     {openSlots > 0 && paymentReady ? (
                       <a href={checkoutHref} target="_blank" rel="noopener" onClick={handleSponsorCta} className={CTA_CLASS}>
                         Become a sponsor
@@ -278,15 +289,15 @@ export const SponsorsPage: React.FC = () => {
                     ) : (
                       <div className="flex flex-col items-start gap-2">
                         <button type="button" disabled className={CTA_CLASS} title="Sponsorships opening soon">Become a sponsor</button>
-                        <p className="text-[12px] text-text-muted">Sponsorships opening soon</p>
+                        <p className="text-base text-mc-300">Sponsorships opening soon</p>
                       </div>
                     )}
 
                     {openSlots === 0 && isSponsorContactReady && (
-                      <p className="mt-3 max-w-[48ch] text-[12px] leading-relaxed text-text-muted">
+                      <p className="mt-3 max-w-[48ch] text-base text-mc-300">
                         Interested in sponsoring? <a
                           href={waitlistHref}
-                          className="text-text-secondary underline underline-offset-4 transition-colors hover:text-text-primary focus-ring"
+                          className={mcLink}
                         >
                           Email {SPONSOR_CONTACT_EMAIL
                         }</a> and I can discuss a future placement or waitlist.
@@ -296,14 +307,14 @@ export const SponsorsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-2 lg:pl-10">
-                  <h3 className="text-[12px] uppercase tracking-[0.16em] text-text-muted">
+                <div className="lg:pl-6">
+                  <h3 className="text-base font-normal text-mc-300">
                     What you get
                   </h3>
-                  <ul className="mt-4 space-y-3">
+                  <ul className="mt-2 space-y-2">
                     {BENEFITS.map((benefit) => (
-                      <li key={benefit} className="flex items-start gap-2.5 text-[14px] leading-relaxed text-text-secondary">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
+                      <li key={benefit} className="flex items-center gap-2 text-base text-mc-50">
+                        <Check className="size-6 shrink-0 text-mc-green" aria-hidden="true" />
                         {benefit}
                       </li>
                     ))}
@@ -317,14 +328,14 @@ export const SponsorsPage: React.FC = () => {
 
         <Reveal delay={0.24} className="mt-[clamp(4rem,10vw,9rem)]">
           <section aria-labelledby="faq-heading" className="mx-auto max-w-[720px]">
-            <h2 id="faq-heading" className="mb-4 text-[20px] font-medium tracking-[-0.025em] text-text-primary">Questions</h2>
+            <h2 id="faq-heading" className={`mb-4 ${H2}`}>Questions</h2>
             <UnfoldAccordion
               items={SPONSOR_FAQS}
-              className="rounded-none border-x-0 border-t-0 bg-transparent [&_button]:min-h-14 [&>div]:rounded-xl [&>div:has(button:hover)]:bg-surface-raised/40 [&>div:has(button:focus-visible)]:bg-surface-raised/40 [&_button]:rounded-xl [&_button]:px-3 [&_button]:py-5 [&_button:hover]:bg-transparent [&_button]:transition-colors [&_button>div>div:first-child]:text-base [&_div.overflow-hidden>div]:px-3 [&_div.overflow-hidden>div]:pb-6 [&_div.overflow-hidden>div]:text-[15px] [&_div.overflow-hidden>div]:leading-relaxed"
+              className="bg-transparent"
             />
-            <p className="mt-5 text-[12px] text-text-muted">
+            <p className="mt-4 text-base text-mc-300">
               Still have a question?{' '}
-              {isSponsorContactReady ? <a href={emailHref} className="text-text-secondary underline-offset-4 hover:text-text-primary hover:underline focus-ring">Email us</a> : 'Sponsorships opening soon'}
+              {isSponsorContactReady ? <a href={emailHref} className={mcLink}>Email us</a> : 'Sponsorships opening soon'}
             </p>
           </section>
         </Reveal>

@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -22,9 +21,6 @@ import {
   clamp,
   cx,
   defaultFormat,
-  focus,
-  muted,
-  ring,
   useDismissOutside,
   useElementWidth,
 } from "../../lib/chart-primitives";
@@ -33,13 +29,15 @@ import {
 /*  TrafficCard                                                               */
 /*                                                                            */
 /*  A compact traffic block: a big visit count, a Day / Week switcher, and a   */
-/*  stacked column chart where every channel is its own rounded capsule.       */
-/*  Hand-written SVG · light and dark · measures its own container.            */
+/*  stacked column chart where every channel is its own square block.         */
+/*  Ore UI: popup body, selectable buttons, flat tooltip, 2px Ore grid.        */
 /* -------------------------------------------------------------------------- */
 
-export const TRAFFIC_COLORS = ["#f26f6f", "#a78bfa", "#5b9dff", "#9bc8fd", "#f2c66d"];
+// Ore data palette: one accent (pastel green) for the first channel, then the
+// neutral grey ramp, light to dark.
+export const TRAFFIC_COLORS = ["#9ddf77", "#d0d1d5", "#b1b2b5", "#8c8d90", "#6d6d6e"];
 
-const TOOLTIP_W = 150;
+const TOOLTIP_W = 232;
 const HOVER_SPRING = { type: "spring", stiffness: 380, damping: 34 } as const;
 
 export interface TrafficChannel {
@@ -87,6 +85,9 @@ export interface TrafficCardProps {
   className?: string;
 }
 
+/** Snap a CSS length to the 2px Minecraft GUI pixel grid. */
+const px2 = (v: number) => Math.round(v / 2) * 2;
+
 /* --------------------------------- switch --------------------------------- */
 
 function RangeSwitch<T extends string>({
@@ -100,7 +101,6 @@ function RangeSwitch<T extends string>({
   options: { value: T; label: string }[];
   label: string;
 }) {
-  const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (dir: number) => {
     const current = options.findIndex((o) => o.value === value);
@@ -121,7 +121,7 @@ function RangeSwitch<T extends string>({
           move(-1);
         }
       }}
-      className="relative inline-flex shrink-0 rounded-full bg-black/[0.045] p-[3px] dark:bg-white/[0.07]"
+      className="relative inline-flex shrink-0 gap-0"
     >
       {options.map((o, index) => {
         const on = o.value === value;
@@ -136,21 +136,14 @@ function RangeSwitch<T extends string>({
             aria-checked={on}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.value)}
+            // Ore selectable buttons: the current choice sinks in green with
+            // the white indicator bar; neighbours fuse their outlines.
             className={cx(
-              "relative z-10 h-7 rounded-full px-3.5 text-[12px] font-medium transition-colors duration-150 [-webkit-tap-highlight-color:transparent]",
-              on
-                ? "text-neutral-900 dark:text-neutral-50"
-                : "text-neutral-500 [@media(hover:hover)]:hover:text-neutral-700 dark:[@media(hover:hover)]:hover:text-neutral-300",
-              focus,
+              "mc-button mc-selectable relative px-[10px] text-base leading-5 whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
+              index > 0 && "-ml-[2px]",
+              on ? "mc-button-current z-[1]" : "mc-button-general",
             )}
           >
-            {on && (
-              <motion.span
-                layoutId={id}
-                className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.14)] dark:bg-white/[0.14] dark:shadow-none"
-                transition={{ type: "spring", duration: 0.3, bounce: 0.12 }}
-              />
-            )}
             {o.label}
           </button>
         );
@@ -233,7 +226,7 @@ export function TrafficCard({
   const total = range?.total ?? columnTotals.reduce((sum, v) => sum + v, 0);
 
   const padTop = 6;
-  const gapY = 3;
+  const gapY = 2;
   const maxTotal = Math.max(1, ...columnTotals);
   const maxSegments = Math.max(
     1,
@@ -241,7 +234,7 @@ export function TrafficCard({
   );
   const scale = Math.max(1, height - padTop - gapY * (maxSegments - 1)) / maxTotal;
   const stepX = width / Math.max(1, n);
-  const barW = clamp(stepX * 0.44, 3, 10);
+  const barW = clamp(px2(stepX * 0.44), 4, 10);
 
   const colorOf = (channel: TrafficChannel, index: number) =>
     channel.color ?? TRAFFIC_COLORS[index % TRAFFIC_COLORS.length];
@@ -252,12 +245,12 @@ export function TrafficCard({
     channels.forEach((channel, ci) => {
       const value = valueOf(point, channel);
       if (value <= 0) return;
-      const h = Math.max(2, value * scale);
+      const h = Math.max(2, px2(value * scale));
       segments.push({ id: channel.id, y: cursor - h, h, color: colorOf(channel, ci) });
       cursor -= h + gapY;
     });
     return {
-      x: stepX * i + stepX / 2 - barW / 2,
+      x: px2(stepX * i + stepX / 2 - barW / 2),
       // Segments stack upward, so the last one drawn sits at the top.
       top: segments[segments.length - 1]?.y ?? height,
       segments,
@@ -284,9 +277,9 @@ export function TrafficCard({
     }
     const right = column.x + barW + 8;
     const target = {
-      x: column.x - 3,
-      y: column.top - 3,
-      h: height - column.top + 6,
+      x: column.x - 4,
+      y: column.top - 4,
+      h: height - column.top + 8,
       tip: right + TOOLTIP_W <= width ? right : Math.max(4, column.x - 8 - TOOLTIP_W),
     };
     if (!hovered.current) {
@@ -324,16 +317,15 @@ export function TrafficCard({
     <section
       ref={cardRef}
       aria-label={title}
-      className={`w-full min-w-0 select-none rounded-[20px] bg-white p-5 text-neutral-700 antialiased [--traffic-slab:#ffffff] dark:bg-[#0b0b0c] dark:text-neutral-300 dark:[--traffic-slab:#0b0b0c] ${ring} ${className}`}
-      style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 24px 48px -32px rgba(0,0,0,0.18)" }}
+      className={`mc-popup w-full min-w-0 select-none p-2 text-mc-300 ${className}`}
     >
       {/* header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-[14px] font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
+          <h3 className="truncate text-base font-normal text-mc-50">
             {title}
           </h3>
-          {range?.caption && <p className={`mt-0.5 truncate text-[12.5px] ${muted}`}>{range.caption}</p>}
+          {range?.caption && <p className="mt-1 truncate text-base text-mc-300">{range.caption}</p>}
         </div>
         {ranges.length > 1 && (
           <RangeSwitch
@@ -347,10 +339,10 @@ export function TrafficCard({
 
       {/* headline */}
       <p className="mt-4 flex items-baseline gap-2">
-        <span className="text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-neutral-900 dark:text-neutral-50 sm:text-[40px]">
+        <span className="text-2xl font-normal text-mc-50">
           <AnimatedNumber value={total} format={format} animated={anim} />
         </span>
-        <span className={`text-[13px] ${muted}`}>{unit}</span>
+        <span className="text-base text-mc-300">{unit}</span>
       </p>
 
       {/* chart */}
@@ -364,9 +356,10 @@ export function TrafficCard({
             tabIndex={0}
             onKeyDown={onKey}
             onBlur={() => setActive(null)}
-            className="block touch-pan-y overflow-visible rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/60 dark:focus-visible:ring-white/30"
+            shapeRendering="crispEdges"
+            className="relative z-[1] block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mc-50"
           >
-            {/* stacked capsules */}
+            {/* stacked square blocks */}
             <g key={range?.id}>
               {columns.map((column, i) => (
                 <g key={i}>
@@ -383,14 +376,13 @@ export function TrafficCard({
                         y={segment.y}
                         width={barW}
                         height={segment.h}
-                        rx={Math.min(barW / 2, segment.h / 2)}
                         fill={segment.color}
                         style={{
+                          // Dim other columns the way the game shades text: a darker copy of the colour.
                           fill:
                             active !== null && active !== i
-                              ? `color-mix(in srgb, ${segment.color} 38%, var(--traffic-slab))`
+                              ? `color-mix(in srgb, ${segment.color} 35%, #000)`
                               : segment.color,
-                          transition: "fill .18s ease",
                         }}
                       />
                     ))}
@@ -413,16 +405,15 @@ export function TrafficCard({
           </svg>
         )}
 
-        {/* ring round the hovered stack */}
+        {/* Ore hover face behind the hovered stack (white is focus only) */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute left-0 top-0 z-10 border border-black/[0.16] dark:border-white/25"
+          className="pointer-events-none absolute left-0 top-0 z-0 bg-[#4a4c4b]"
           style={{
             x: ringX,
             y: ringY,
             height: ringH,
-            width: barW + 6,
-            borderRadius: barW / 2 + 3,
+            width: barW + 8,
           }}
           initial={false}
           animate={{ opacity: active === null ? 0 : 1 }}
@@ -432,7 +423,7 @@ export function TrafficCard({
         {/* one tooltip glides beside the hovered column */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute left-0 top-0 z-20 rounded-xl bg-white/95 px-2.5 py-2 text-[11px] shadow-lg backdrop-blur ring-1 ring-black/[0.07] dark:bg-neutral-900/95 dark:ring-white/[0.07]"
+          className="mc-tooltip pointer-events-none absolute left-0 top-0 z-20 text-base"
           style={{ x: tipX, width: TOOLTIP_W }}
           initial={false}
           animate={{ opacity: active === null ? 0 : 1 }}
@@ -440,24 +431,24 @@ export function TrafficCard({
         >
           {active !== null && points[active] && (
             <>
-              <p className="flex items-baseline justify-between gap-3 font-medium text-neutral-900 dark:text-neutral-100">
+              <p className="mb-1 flex items-baseline justify-between gap-2 text-mc-50">
                 <span className="truncate">{points[active].label}</span>
-                <span className="shrink-0 tabular-nums">{format(columnTotals[active] ?? 0)}</span>
+                <span className="shrink-0">{format(columnTotals[active] ?? 0)}</span>
               </p>
-              <ul className="mt-1.5 space-y-[3px]">
+              <ul>
                 {channels.map((channel, ci) => {
                   const value = valueOf(points[active], channel);
                   if (value <= 0) return null;
                   return (
-                    <li key={channel.id} className="flex items-center justify-between gap-3">
-                      <span className="flex min-w-0 items-center gap-1.5 text-neutral-500">
+                    <li key={channel.id} className="flex items-center justify-between gap-2">
+                      <span className="flex min-w-0 items-center gap-2 text-mc-300">
                         <span
-                          className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+                          className="inline-block size-2 shrink-0"
                           style={{ background: colorOf(channel, ci) }}
                         />
                         <span className="truncate">{channel.label}</span>
                       </span>
-                      <span className="shrink-0 tabular-nums text-neutral-900 dark:text-neutral-100">
+                      <span className="shrink-0 text-mc-50">
                         {format(value)}
                       </span>
                     </li>
@@ -468,11 +459,11 @@ export function TrafficCard({
           )}
         </motion.div>
 
-        {n < 2 && <p className={`absolute inset-0 grid place-items-center text-[12.5px] ${muted}`}>Not enough data</p>}
+        {n < 2 && <p className="absolute inset-0 grid place-items-center text-base text-mc-300">Not enough data</p>}
       </div>
 
       {/* axis */}
-      <div className={`mt-3 flex items-center justify-between gap-3 text-[11.5px] tabular-nums ${muted}`}>
+      <div className="mt-2 flex items-center justify-between gap-2 text-base text-mc-300">
         <span>{points[0]?.label}</span>
         <span>{points[n - 1]?.label}</span>
       </div>

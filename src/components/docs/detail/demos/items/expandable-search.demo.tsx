@@ -13,9 +13,9 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-12 flex flex-col items-center justify-center gap-4">
+        <div className="py-12 px-4 flex flex-col items-center justify-center gap-4">
           <ExpandableSearch key={demoKey} placeholder="Search components, tokens..." />
-          <p className="text-xs text-[#6B6B6B]">Click input or focus to test smooth width expansion</p>
+          <p className="text-base text-mc-300 text-center">Click the field to expand it</p>
         </div>
       );
 }

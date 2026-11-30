@@ -9,8 +9,8 @@ const meta: EasyUIComponentMeta = {
   createdAt: '2026-08-28',
   features: [
     'Ripple originates from the actual press point',
-    'Slow secondary wave remains below the label and icon',
-    'Primary and secondary variants match EasyUI button surfaces',
+    'Stepped pixel water (2px steps) in an inset strip along the bottom of the Ore face, clear of the frame',
+    'Secondary = grey water on the dark Ore face; primary = Ore green water (the one accent)',
   ],
   props: [
     { name: 'children', type: 'ReactNode', default: "'Run interaction'", description: 'Button content' },

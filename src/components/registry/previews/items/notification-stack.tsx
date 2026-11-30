@@ -6,7 +6,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
           <div className="h-52 flex items-center justify-center p-4">
-            <motion.div animate={{ y: hovered ? -4 : 0 }}>
+            <motion.div animate={{ y: hovered ? -4 : 0 }} className="w-full max-w-[400px]">
               <NotificationStack maxVisible={2} />
             </motion.div>
           </div>

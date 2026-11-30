@@ -1,20 +1,22 @@
 import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
+/* Ore UI: a popup card with 1× text and a square lens framed by the Ore
+   selection frame (1-unit outline + white ring), showing the text at 2×. */
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-4 relative overflow-hidden">
-            <div className="w-full max-w-[220px] p-3 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] text-center pointer-events-none shadow-xs">
-              <span className="text-xs text-[#A1A1A1]">Normal Resolution</span>
-              <motion.div
-                animate={{ x: hovered ? [0, 30, -30, 0] : 0 }}
-                transition={{ duration: 3, repeat: hovered ? Infinity : 0 }}
-                className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/30 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center text-[10px] font-bold text-white shadow-2xl"
-              >
-                2x Lens
-              </motion.div>
-            </div>
-          </div>
-        );
+    <div className="relative flex h-52 items-center justify-center overflow-hidden p-4">
+      <div className="pointer-events-none relative w-full max-w-[232px] mc-popup-frame mc-popup-body text-center">
+        <span className="text-base text-[#b1b2b5]">Normal Res</span>
+        <motion.div
+          animate={{ x: hovered ? [0, 30, -30, 0] : 0 }}
+          transition={{ duration: 3, repeat: hovered ? Infinity : 0 }}
+          className="absolute top-1/2 left-1/2 -mt-10 -ml-10 grid size-20 place-items-center border-2 border-[#ffffff] bg-[#1e1e1f] text-2xl text-[#ffffff] shadow-[0_0_0_2px_#1e1e1f]"
+        >
+          2x
+        </motion.div>
+      </div>
+    </div>
+  );
 }

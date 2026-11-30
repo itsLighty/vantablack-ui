@@ -1,38 +1,31 @@
 import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
+// Mirrors StretchSwitch: Ore switch (25 × 14 units) with a stone handle that
+// stretches 2 units while it travels.
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3 pointer-events-none">
-            <div className="w-full max-w-[220px] flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[var(--text-primary)]">Reduce motion</span>
-              <div
-                className="relative inline-flex h-5 w-9 rounded-full border"
-                style={{
-                  backgroundColor: hovered ? 'var(--text-primary)' : 'var(--surface)',
-                  borderColor: hovered ? 'var(--text-primary)' : 'var(--border)',
-                  padding: '0 2px',
-                  transition: 'background-color 0.2s, border-color 0.2s',
-                }}
-              >
-                <motion.span
-                  animate={{
-                    x: hovered ? 18 : 0,
-                    scaleX: hovered ? 1.18 : 1,
-                    scaleY: hovered ? 0.86 : 1,
-                  }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  style={{ width: 14, height: 14, originY: 0.5 }}
-                  className="my-auto rounded-full shadow-xs"
-                >
-                  <span
-                    className="block w-full h-full rounded-full"
-                    style={{ backgroundColor: hovered ? 'var(--bg)' : 'var(--text-secondary)' }}
-                  />
-                </motion.span>
-              </div>
-            </div>
-          </div>
-        );
+    <div className="h-52 flex items-center justify-center p-3 pointer-events-none">
+      <div className="w-full max-w-[240px] flex items-center justify-between gap-4">
+        <span className="text-base text-mc-50 truncate">Reduce motion</span>
+        <span data-state={hovered ? 'checked' : 'unchecked'} className="mc-switch">
+          {/* Handle base = top 0 / left 0 of the 50 × 28 switch box. It
+              stretches 2 units mid-travel, then settles square at x 22. */}
+          <motion.span
+            initial={false}
+            animate={{
+              x: hovered ? [0, 10, 22] : [22, 10, 0],
+              y: [0, 2, 0],
+              width: [28, 32, 28],
+              height: [28, 24, 28],
+            }}
+            transition={{ duration: 0.32, times: [0, 0.5, 1], ease: 'easeOut' }}
+            style={{ width: 28, height: 28, translate: 'none' }}
+            className="mc-switch-handle block"
+          />
+        </span>
+      </div>
+    </div>
+  );
 }

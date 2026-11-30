@@ -19,6 +19,20 @@ export interface DensityLensProps extends React.HTMLAttributes<HTMLDivElement> {
   zoomScale?: number;
 }
 
+/** clip-path polygon for a rounded rectangle drawn in 2px steps (a pixel circle when r = w/2). */
+function steppedRoundRect(w: number, h: number, r: number): string {
+  const rows: [number, number, number][] = [];
+  for (let y = 0; y < h; y += 2) {
+    const yc = y + 1;
+    const d = yc < r ? r - yc : yc > h - r ? yc - (h - r) : 0;
+    const inset = d > 0 ? Math.round((r - Math.sqrt(Math.max(0, r * r - d * d))) / 2) * 2 : 0;
+    rows.push([y, y + 2, inset]);
+  }
+  const right = rows.flatMap(([a, b, i]) => [`${w - i}px ${a}px`, `${w - i}px ${b}px`]);
+  const left = rows.reverse().flatMap(([a, b, i]) => [`${i}px ${b}px`, `${i}px ${a}px`]);
+  return `polygon(${[...right, ...left].join(',')})`;
+}
+
 export const DensityLens: React.FC<DensityLensProps> = ({
   children,
   renderLensContent,
@@ -41,11 +55,13 @@ export const DensityLens: React.FC<DensityLensProps> = ({
     setCoords({ x, y });
   };
 
-  const shapeClasses = {
-    circle: 'rounded-full',
-    oval: 'rounded-[40px]',
-    square: 'rounded-2xl',
-  };
+  // Ore UI: the lens lives on the 2px grid. Every shape gets the Ore
+  // selection frame: a 1-unit #1e1e1f outline + a 1-unit white ring; round
+  // shapes are stepped pixel outlines, never smooth curves.
+  const size = Math.max(8, Math.round(lensSize / 2) * 2);
+  const radius = lensShape === 'circle' ? size / 2 : lensShape === 'oval' ? Math.round(size / 8) * 2 + 8 : 0;
+  const clip = (inset: number) =>
+    radius > 0 ? steppedRoundRect(size - inset * 2, size - inset * 2, Math.max(0, radius - inset)) : undefined;
 
   return (
     <div
@@ -63,14 +79,13 @@ export const DensityLens: React.FC<DensityLensProps> = ({
       <AnimatePresence>
         {isHovered && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0 }}
             animate={{
               opacity: 1,
-              scale: 1,
-              x: coords.x - lensSize / 2,
-              y: coords.y - lensSize / 2,
+              x: Math.round((coords.x - size / 2) / 2) * 2,
+              y: Math.round((coords.y - size / 2) / 2) * 2,
             }}
-            exit={{ opacity: 0, scale: 0.8 }}
+            exit={{ opacity: 0 }}
             transition={{
               type: 'spring',
               stiffness: 450,
@@ -78,35 +93,43 @@ export const DensityLens: React.FC<DensityLensProps> = ({
               mass: 0.2,
             }}
             style={{
-              width: lensSize,
-              height: lensSize,
+              width: size,
+              height: size,
             }}
-            className={cn(
-              'absolute top-0 left-0 pointer-events-none overflow-hidden z-30 shadow-[0_8px_32px_rgba(0,0,0,0.6)] bg-[#141414]/90 backdrop-blur-sm',
-              shapeClasses[lensShape],
-              showBorder && 'border border-[#1F1F1F] ring-1 ring-[#4A4A4A]'
-            )}
+            className="pointer-events-none absolute top-0 left-0 z-30"
           >
-            {/* Render magnified clone or custom higher-density overlay */}
-            {renderLensContent ? (
-              renderLensContent({ x: coords.x, y: coords.y, scale: zoomScale })
-            ) : (
-              <div
-                style={{
-                  position: 'absolute',
-                  left: -coords.x * zoomScale + lensSize / 2,
-                  top: -coords.y * zoomScale + lensSize / 2,
-                  transform: `scale(${zoomScale})`,
-                  transformOrigin: '0 0',
-                  pointerEvents: 'none',
-                }}
-              >
-                {children}
-              </div>
+            {/* pixel frame: 1-unit #1e1e1f outline + 1-unit white ring */}
+            {showBorder && (
+              <>
+                <div className="absolute inset-0 bg-[#1e1e1f]" style={{ clipPath: clip(0) }} />
+                <div className="absolute inset-[2px] bg-[#ffffff]" style={{ clipPath: clip(2) }} />
+              </>
             )}
-
-            {/* Subtle glass reflection overlay */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent pointer-events-none" />
+            <div
+              className="absolute overflow-hidden bg-[#1e1e1f]"
+              style={{
+                inset: showBorder ? 4 : 0,
+                clipPath: showBorder ? clip(4) : clip(0),
+              }}
+            >
+              {/* Render magnified clone or custom higher-density overlay */}
+              {renderLensContent ? (
+                renderLensContent({ x: coords.x, y: coords.y, scale: zoomScale })
+              ) : (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: Math.round(-coords.x * zoomScale + size / 2 - (showBorder ? 4 : 0)),
+                    top: Math.round(-coords.y * zoomScale + size / 2 - (showBorder ? 4 : 0)),
+                    transform: `scale(${zoomScale})`,
+                    transformOrigin: '0 0',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {children}
+                </div>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -35,9 +35,10 @@ const DEFAULT_GREETINGS: GreetingItem[] = [
   { text: 'Hola', lang: 'ES' },
   { text: 'Bonjour', lang: 'FR' },
   { text: 'Ciao', lang: 'IT' },
-  { text: 'こんにちは', lang: 'JA' },
-  { text: 'नमस्कार', lang: 'HI' },
+  { text: 'Hallo', lang: 'DE' },
+  { text: 'Hej', lang: 'SV' },
 ];
+// Latin-script greetings only: the Minecraft fonts carry no CJK/Devanagari.
 
 export const IntroLoader: React.FC<IntroLoaderProps> = ({
   greetings = DEFAULT_GREETINGS,
@@ -128,120 +129,132 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
       ? ((greetingIndex + 1) / normalizedGreetings.length) * 100
       : 100;
 
+  const done = stage === 'done';
+
+  // Fullscreen: the overlay itself leaves once the sequence is done.
+  // Inline: the stage stays on screen; only its content swaps, ending on a
+  // visible final card with Replay.
   return (
-    <AnimatePresence mode="wait">
-      {stage !== 'done' ? (
-        <motion.div
-          ref={containerRef}
-          key={`intro-overlay-${cycleKey}`}
-          initial={{ opacity: 1 }}
-          exit={{
-            opacity: 0,
-            scale: reducedMotion ? 1 : 1.02,
-            filter: reducedMotion ? 'none' : 'blur(12px)',
-          }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          role="dialog"
-          aria-modal={fullScreen}
-          aria-label="Welcome intro screen"
-          className={cn(
-            'flex flex-col items-center justify-center select-none overflow-hidden',
-            fullScreen
-              ? 'fixed inset-0 z-[100] bg-[#090909]'
-              : 'relative w-full h-80 sm:h-96',
-            className
-          )}
-          {...(props as any)}
-        >
-          {/* Subtle Ambient Radial Backlight */}
-          <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
-            <div className="h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-white/[0.035] blur-[80px]" />
-          </div>
+    <AnimatePresence>
+      {!(fullScreen && done) && (
+      <motion.div
+        ref={containerRef}
+        key="intro-stage"
+        initial={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        role={done ? 'region' : 'dialog'}
+        aria-modal={!done && fullScreen ? true : undefined}
+        aria-label={done ? 'Welcome intro' : 'Welcome intro screen'}
+        className={cn(
+          'flex flex-col items-center justify-center select-none overflow-hidden',
+          // The game's loading screen: plain dark stage, centred white title,
+          // Ore loading bar.
+          fullScreen
+            ? 'fixed inset-0 z-[100] bg-mc-900'
+            : 'relative w-full h-80 sm:h-96 bg-mc-900 shadow-[0_0_0_2px_#6d6d6e]',
+          className
+        )}
+        {...(props as any)}
+      >
+        {/* Screen Reader Live Announcements (WCAG AA) */}
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {done ? 'Welcome' : currentGreeting.text}
+        </div>
 
-          {/* Screen Reader Live Announcements (WCAG AA) */}
-          <div className="sr-only" aria-live="polite" aria-atomic="true">
-            {currentGreeting.text}
-          </div>
-
-          {/* Skip Action Control (Top Right) */}
-          {allowSkip && (
+        {/* Skip Action Control (Top Right) */}
+        <AnimatePresence>
+          {allowSkip && !done && (
             <motion.button
+              key="skip"
               type="button"
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
               transition={{ delay: 0.1, duration: 0.3 }}
               onClick={handleFinish}
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#181818]/90 hover:bg-[#141414] border border-[#333333] hover:border-[#4A4A4A] text-[11px] font-mono text-[#A1A1A1] hover:text-white transition-all cursor-pointer backdrop-blur-md focus-ring shadow-sm"
+              className="mc-button absolute top-4 right-4 z-20 flex h-11 items-center gap-2 px-[10px] text-base leading-5 text-mc-50 whitespace-nowrap"
               aria-label="Skip welcome sequence"
             >
               <span>Skip</span>
-              <kbd className="hidden sm:inline-block text-[9px] text-[#6B6B6B] bg-[#222222] px-1 py-0.2 rounded border border-[#1F1F1F]">
-                ESC
+              <kbd className="hidden sm:inline-block font-sans text-base leading-5 text-mc-300">
+                (Esc)
               </kbd>
-              <X className="h-3 w-3 sm:hidden" />
+              <X className="size-6 sm:hidden" />
             </motion.button>
           )}
+        </AnimatePresence>
 
-          {/* Center Stage: Multilingual Greeting */}
-          <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 max-w-lg mx-auto">
-            <motion.div
-              key={`greeting-${greetingIndex}`}
-              initial={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.94, y: 10, filter: 'blur(8px)' }
-              }
-              animate={
-                reducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }
-              }
-              exit={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 1.03, y: -10, filter: 'blur(8px)' }
-              }
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center justify-center text-center"
-            >
-              <span className="text-3xl sm:text-4xl md:text-5xl font-medium text-[#FAFAFA] tracking-tight">
-                {currentGreeting.text}
-              </span>
-            </motion.div>
-          </div>
-
-          {/* Apple-Style Hairline Progress Tracker */}
-          {showProgress && (
-            <div className="absolute bottom-6 sm:bottom-8 inset-x-8 sm:inset-x-1/3 h-[2px] rounded-full bg-white/[0.08] overflow-hidden pointer-events-none">
+        {/* Center stage: greetings, then the final card */}
+        <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 max-w-lg mx-auto">
+          <AnimatePresence mode="wait" initial={false}>
+            {!done ? (
               <motion.div
-                className="h-full bg-gradient-to-r from-white/40 via-white to-white/70 rounded-full"
+                key={`greeting-${cycleKey}-${greetingIndex}`}
+                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center justify-center text-center"
+              >
+                {/* Drawn like an in-game /title: 64px Minecraft Ten, 32px on phones. */}
+                <span className="flex flex-col items-center gap-2">
+                  <span className="text-2xl sm:text-6xl font-normal text-mc-50 whitespace-nowrap">
+                    {currentGreeting.text}
+                  </span>
+                  {showLangBadge && currentGreeting.lang && (
+                    <span className="text-base text-mc-300">{currentGreeting.lang}</span>
+                  )}
+                </span>
+              </motion.div>
+            ) : (
+              /* Final card: stays on the stage with Replay (inline only) */
+              <motion.div
+                key="final-card"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={motionTransitions.springGentle}
+                className="flex flex-col items-center gap-5"
+              >
+                <span className="flex flex-col items-center gap-2">
+                  <span className="text-2xl sm:text-6xl font-normal text-mc-50 whitespace-nowrap">Welcome</span>
+                  <span className="text-base text-mc-300">Intro complete</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={replay}
+                  className="mc-button mc-button-colored inline-flex h-[52px] min-w-52 items-center justify-center gap-2 px-[10px] text-base leading-5 text-mc-50"
+                  aria-label="Replay intro animation"
+                >
+                  <RotateCw className="size-6 text-mc-50" />
+                  <span>Replay Intro</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* OreProgressBar: #48494a track in a 1-unit #6d6d6e frame, green fill
+            laid over it (no white frame: white is keyboard focus only). */}
+        {showProgress && !done && (
+          <div className="absolute bottom-8 inset-x-8 sm:inset-x-1/4 pointer-events-none">
+            <div
+              role="progressbar"
+              aria-label="Intro progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progressPercent)}
+              className="mc-progress"
+            >
+              <motion.div
+                className="mc-progress-fill"
                 animate={{ width: `${progressPercent}%` }}
                 transition={{ ease: 'easeOut', duration: 0.22 }}
               />
             </div>
-          )}
-        </motion.div>
-      ) : (
-        !fullScreen && (
-          /* Inline Demonstration Replay Button */
-          <motion.div
-            key="replay-state"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={motionTransitions.springGentle}
-            className="flex items-center justify-center h-80 sm:h-96 w-full"
-          >
-            <button
-              type="button"
-              onClick={replay}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[#0E0E0E] px-4 py-2.5 text-xs font-medium text-white border border-[#1F1F1F] hover:bg-[#262626] hover:border-[#4A4A4A] transition-all cursor-pointer shadow-sm active:scale-95"
-              aria-label="Replay intro animation"
-            >
-              <RotateCw className="h-3.5 w-3.5 text-white" />
-              <span>Replay Intro</span>
-            </button>
-          </motion.div>
-        )
+          </div>
+        )}
+      </motion.div>
       )}
     </AnimatePresence>
   );

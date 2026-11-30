@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
 import {
   Play,
   RotateCw,
@@ -6,11 +6,12 @@ import {
   Check,
   Cpu,
   Layers,
-  MoveDown,
-  MoveUp,
   ArrowRight,
+  ArrowDown,
+  ArrowUp,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { OreSpinner } from '../../../lib/mc';
 
 // Import our new components
 import {
@@ -57,6 +58,239 @@ import {
 } from '../../ui/SparklesCore';
 
 // =============================================================================
+// SHARED ORE UI SHOWCASE CHROME
+// Ore control panel (popup body), labelled segmented choices, switches,
+// sliders and swatch tiles, plus the list-background stage.
+// =============================================================================
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Standard Ore button: dark face, 52px tall, 3-unit side padding. */
+const ORE_BUTTON =
+  'mc-button inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-3 text-base leading-5 [&_svg]:size-4 [&_svg]:shrink-0';
+
+/** Ore control panel: popup body (20px padding) holding labelled controls. */
+const OrePanel: React.FC<{ className?: string; children: React.ReactNode }> = ({
+  className,
+  children,
+}) => (
+  <div
+    className={cn(
+      'mc-popup grid w-full grid-cols-1 gap-x-6 gap-y-5 p-2 sm:grid-cols-2',
+      className
+    )}
+  >
+    {children}
+  </div>
+);
+
+/** Secondary-text label sitting above an Ore control. */
+const OreLabel: React.FC<{ id?: string; htmlFor?: string; children: React.ReactNode; trailing?: React.ReactNode }> = ({
+  id,
+  htmlFor,
+  children,
+  trailing,
+}) => (
+  <div className="flex min-h-5 items-baseline justify-between gap-4 text-base leading-5">
+    {htmlFor ? (
+      <label id={id} htmlFor={htmlFor} className="text-mc-300">
+        {children}
+      </label>
+    ) : (
+      <span id={id} className="text-mc-300">
+        {children}
+      </span>
+    )}
+    {trailing != null && <span className="text-mc-50">{trailing}</span>}
+  </div>
+);
+
+/** Ore selectable-button group: joined buttons, current = green sunk face. */
+function OreSegmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  className,
+  gridOnMobile = false,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  className?: string;
+  /** Lay the choices out 2-up below sm (outlines still fuse). */
+  gridOnMobile?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className={cn('flex min-w-0 flex-col gap-2', className)}>
+      <OreLabel id={id}>{label}</OreLabel>
+      <div
+        role="radiogroup"
+        aria-labelledby={id}
+        className={cn('min-w-0', gridOnMobile ? 'grid grid-cols-2 sm:flex' : 'flex')}
+      >
+        {options.map((o, i) => {
+          const on = o.value === value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(o.value)}
+              className={cn(
+                ORE_BUTTON,
+                'mc-selectable h-[54px] min-w-0 flex-1 px-2',
+                gridOnMobile
+                  ? cn(i % 2 === 1 && '-ml-[2px]', i > 0 && i % 2 === 0 && 'sm:-ml-[2px]', i >= 2 && 'max-sm:-mt-[2px]')
+                  : i > 0 && '-ml-[2px]',
+                on ? 'mc-button-current' : 'mc-button-general'
+              )}
+            >
+              <span className="truncate">{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Ore switch with its label above (aligned to 52px control rows). */
+const OreSwitch: React.FC<{
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  className?: string;
+}> = ({ label, checked, onChange, className }) => {
+  const id = useId();
+  return (
+    <div className={cn('flex min-w-0 flex-col gap-2', className)}>
+      <OreLabel id={id}>{label}</OreLabel>
+      <div className="flex h-[52px] items-center">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-labelledby={id}
+          onClick={() => onChange(!checked)}
+          className="mc-switch"
+        >
+          <span className="mc-switch-handle" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/** Ore slider: label + value above a raised track with green fill and a stone handle. */
+const OreSlider: React.FC<{
+  label: string;
+  display: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (v: number) => void;
+  className?: string;
+}> = ({ label, display, value, min, max, step = 1, onChange, className }) => {
+  const id = useId();
+  const p = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  return (
+    <div className={cn('flex min-w-0 flex-col gap-2', className)}>
+      <OreLabel htmlFor={id} trailing={display}>
+        {label}
+      </OreLabel>
+      {/* 52px row so sliders line up with neighbouring buttons */}
+      <div className="flex h-[52px] items-center">
+        <div className="relative h-[29px] w-full">
+          <div
+            aria-hidden="true"
+            className="mc-ore-slider absolute inset-x-0 top-[8px]"
+            style={{ '--fill': `calc(14px + ${p} * (100% - 28px))` } as React.CSSProperties}
+          />
+          <input
+            id={id}
+            type="range"
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={(e) => onChange(Number(e.target.value))}
+            aria-valuetext={display}
+            className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0"
+          />
+          <span
+            aria-hidden="true"
+            className="mc-ore-slider-handle pointer-events-none peer-hover:bg-[#b1b2b6] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-white"
+            // The handle (29px) fills the 29px wrapper top to bottom; the 13px
+            // track is centred in it (top 8px), as in OreSlider.
+            style={{ top: 0, left: `calc(${p} * (100% - 29px))`, translate: '0 0' }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** Ore swatch tiles: sunken slots; the current slot turns green (white = focus only). */
+const OreSwatches: React.FC<{
+  label: string;
+  options: readonly { value: string; label: string }[];
+  value: string;
+  onChange: (v: string) => void;
+  className?: string;
+}> = ({ label, options, value, onChange, className }) => {
+  const id = useId();
+  return (
+    <div className={cn('flex min-w-0 flex-col gap-2', className)}>
+      <OreLabel id={id} trailing={options.find((o) => o.value === value)?.label}>
+        {label}
+      </OreLabel>
+      <div role="radiogroup" aria-labelledby={id} className="flex h-[52px] items-center gap-2">
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={o.label}
+              title={o.label}
+              onClick={() => onChange(o.value)}
+              className={cn(
+                'mc-slot size-11 shrink-0 cursor-pointer p-[6px] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline',
+                on && '!bg-[#387e24] !shadow-[inset_0_2px_0_#1d4d13]'
+              )}
+            >
+              <span aria-hidden="true" className="block size-full" style={{ backgroundColor: o.value }} />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** Stage: the game's dark list background between header/footer separators. */
+const McStage = React.forwardRef<
+  HTMLDivElement,
+  { className?: string; children: React.ReactNode }
+>(({ className, children }, ref) => (
+  <div className="flex w-full flex-col">
+    <div className="mc-separator-top w-full shrink-0" />
+    <div ref={ref} className={cn('mc-list relative w-full select-none', className)}>
+      {children}
+    </div>
+    <div className="mc-separator-bottom w-full shrink-0" />
+  </div>
+));
+McStage.displayName = 'McStage';
+
+// =============================================================================
 // 1. AI RESPONSE LIVE SHOWCASE
 // =============================================================================
 
@@ -89,25 +323,48 @@ export const AIResponseLiveShowcase: React.FC = () => {
   const [modelName] = useState('Claude 3.7 Sonnet');
   const [content, setContent] = useState(SAMPLE_RESPONSE_MARKDOWN);
   const [showSources] = useState(true);
+  const timersRef = useRef<{ timeout?: number; interval?: number }>({});
+
+  const stopStream = () => {
+    window.clearTimeout(timersRef.current.timeout);
+    window.clearInterval(timersRef.current.interval);
+    timersRef.current = {};
+  };
+
+  useEffect(() => stopStream, []);
 
   const simulateStream = () => {
+    stopStream();
     setStatus('generating');
     setContent('');
-    setTimeout(() => {
+    timersRef.current.timeout = window.setTimeout(() => {
       setStatus('streaming');
       let currentLength = 0;
       const fullText = SAMPLE_RESPONSE_MARKDOWN;
-      const interval = setInterval(() => {
+      timersRef.current.interval = window.setInterval(() => {
         currentLength += 28;
         if (currentLength >= fullText.length) {
           setContent(fullText);
           setStatus('complete');
-          clearInterval(interval);
+          window.clearInterval(timersRef.current.interval);
         } else {
           setContent(fullText.slice(0, currentLength));
         }
       }, 50);
     }, 600);
+  };
+
+  const STATES: AIResponseStatus[] = ['complete', 'streaming', 'generating', 'error'];
+
+  const setState = (s: AIResponseStatus) => {
+    if (s === 'streaming') {
+      simulateStream();
+      return;
+    }
+    stopStream();
+    setStatus(s);
+    if (s === 'complete') setContent(SAMPLE_RESPONSE_MARKDOWN);
+    if (s === 'error') setContent('Rate limit exceeded: Please wait 12s before re-requesting.');
   };
 
   const sampleSources = [
@@ -135,49 +392,25 @@ export const AIResponseLiveShowcase: React.FC = () => {
   ];
 
   return (
-    <div
-      style={{ fontFamily: "var(--font-sans, 'Geist', sans-serif)" }}
-      className="w-full max-w-2xl mx-auto flex flex-col gap-4 sm:gap-6 py-2 sm:py-6 font-sans"
-    >
-      {/* Interactive Control Deck */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl border border-border/60 bg-surface/40 text-xs font-sans">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-muted-foreground font-normal">State:</span>
-          {(['complete', 'streaming', 'generating', 'error'] as AIResponseStatus[]).map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => {
-                if (s === 'streaming') simulateStream();
-                else {
-                  setStatus(s);
-                  if (s === 'complete') setContent(SAMPLE_RESPONSE_MARKDOWN);
-                  if (s === 'error') setContent('Rate limit exceeded: Please wait 12s before re-requesting.');
-                }
-              }}
-              className={cn(
-                'px-2.5 py-1 rounded-md text-xs font-normal transition-colors cursor-pointer capitalize',
-                status === s
-                  ? 'bg-foreground text-background font-medium'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
-              )}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={simulateStream}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border/70 hover:bg-surface-hover text-foreground text-xs font-medium transition-colors cursor-pointer"
-          >
-            <RotateCw className="w-3 h-3" />
-            <span>Simulate Stream</span>
-          </button>
-        </div>
-      </div>
+    <div className="w-full max-w-2xl mx-auto flex flex-col gap-6 py-2 sm:py-6">
+      {/* Ore control panel: state selector + the one green action */}
+      <OrePanel className="sm:grid-cols-1">
+        <OreSegmented
+          gridOnMobile
+          label="State"
+          options={STATES.map((s) => ({ value: s, label: capitalize(s) }))}
+          value={status}
+          onChange={setState}
+        />
+        <button
+          type="button"
+          onClick={simulateStream}
+          className={cn(ORE_BUTTON, 'mc-button-colored w-full sm:w-auto sm:justify-self-end')}
+        >
+          <Play aria-hidden="true" />
+          Simulate Stream
+        </button>
+      </OrePanel>
 
       {/* AI Response Card */}
       <AIResponse
@@ -366,13 +599,10 @@ export const AdvancedDataTableLiveShowcase: React.FC = () => {
       accessorKey: 'name',
       sortable: true,
       cell: ({ row }) => (
-        <div className="flex items-center gap-2.5">
-          <span className="font-medium text-foreground">{row.name}</span>
-          {row.status === 'New' && (
-            <span className="px-2 py-0.5 text-[11px] rounded-full bg-surface-raised/60 text-muted-foreground border border-border/50 font-normal">
-              New
-            </span>
-          )}
+        <div className="flex items-center gap-2">
+          <span className="text-mc-50">{row.name}</span>
+          {/* "New" tag: plain §e text, no pill */}
+          {row.status === 'New' && <span className="text-mc-yellow">New</span>}
         </div>
       ),
     },
@@ -389,19 +619,15 @@ export const AdvancedDataTableLiveShowcase: React.FC = () => {
         { label: 'Layout', value: 'Layout' },
         { label: 'Form', value: 'Form' },
       ],
-      cell: ({ value }) => (
-        <span className="text-muted-foreground font-normal">
-          {value}
-        </span>
-      ),
+      cell: ({ value }) => <span className="text-mc-300">{value}</span>,
     },
     {
       id: 'downloads',
-      header: 'Weekly Installs',
+      header: 'Installs',
       accessorKey: 'downloads',
       sortable: true,
       align: 'right',
-      cell: ({ value }) => <span className="tabular-nums text-foreground/85 font-normal">{value}</span>,
+      cell: ({ value }) => <span className="text-mc-50">{value}</span>,
     },
     {
       id: 'bundleSize',
@@ -409,7 +635,7 @@ export const AdvancedDataTableLiveShowcase: React.FC = () => {
       accessorKey: 'bundleSize',
       sortable: true,
       align: 'right',
-      cell: ({ value }) => <span className="tabular-nums text-muted-foreground font-normal">{value}</span>,
+      cell: ({ value }) => <span className="text-mc-300">{value}</span>,
     },
     {
       id: 'status',
@@ -422,21 +648,16 @@ export const AdvancedDataTableLiveShowcase: React.FC = () => {
         { label: 'New', value: 'New' },
         { label: 'Beta', value: 'Beta' },
       ],
-      cell: ({ value }) => {
-        const isStable = value === 'Stable';
-        const isNew = value === 'New';
-        return (
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-normal">
-            <span
-              className={cn(
-                'w-1.5 h-1.5 rounded-full',
-                isStable ? 'bg-emerald-500' : isNew ? 'bg-foreground' : 'bg-amber-500'
-              )}
-            />
-            {value}
-          </span>
-        );
-      },
+      // Meaning by §-colour only: §a stable, §e new, §6 beta.
+      cell: ({ value }) => (
+        <span
+          className={cn(
+            value === 'Stable' ? 'text-mc-green' : value === 'New' ? 'text-mc-yellow' : 'text-mc-gold'
+          )}
+        >
+          {value}
+        </span>
+      ),
     },
   ];
 
@@ -453,14 +674,19 @@ export const AdvancedDataTableLiveShowcase: React.FC = () => {
   };
 
   return (
-    <div
-      style={{ fontFamily: "var(--font-sans, 'Geist', sans-serif)" }}
-      className="w-full max-w-4xl mx-auto space-y-3 sm:space-y-4 py-2 sm:py-6 font-sans"
-    >
+    <div className="w-full max-w-4xl mx-auto space-y-4 py-2 sm:py-6">
+      {/* Ore toast: 16px pixel glyph slot, white title, secondary detail */}
       {actionMessage && (
-        <div className="p-3 rounded-lg border border-border/60 bg-surface/50 text-xs text-foreground flex items-center gap-2 font-sans">
-          <Check className="w-3.5 h-3.5 text-emerald-500" />
-          <span>{actionMessage}</span>
+        <div
+          role="status"
+          className="mc-toast mx-auto flex w-fit min-w-[min(320px,100%)] max-w-full items-start gap-2 px-1 py-1"
+        >
+          <Check className="mt-[2px] size-4 shrink-0 text-mc-green" aria-hidden="true" />
+          <div className="min-w-0">
+            {/* OreToast: pixel-font title, Noto Sans 14px body */}
+            <p className="mc-toast-title truncate">Table Updated</p>
+            <p className="mt-1 truncate [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">{actionMessage}</p>
+          </div>
         </div>
       )}
 
@@ -472,29 +698,26 @@ export const AdvancedDataTableLiveShowcase: React.FC = () => {
         onBulkDelete={handleBulkDelete}
         onBulkExport={handleBulkExport}
         renderSubComponent={(row) => (
-          <div className="p-4 rounded-xl border border-border/50 bg-surface-raised/20 space-y-3 text-xs font-sans">
-            <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
-              <span className="font-medium text-foreground">
-                {row.name} Specifications
-              </span>
-              <span className="text-xs text-muted-foreground font-normal">Author: {row.author}</span>
+          // Statistics-screen style detail: white title, §7 labels over white values, no boxes.
+          <div className="space-y-3 px-1 text-base leading-[18px]">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-mc-700 pb-2">
+              <span className="text-mc-50">{row.name} Specifications</span>
+              <span className="text-mc-300">Author: {row.author}</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              <div className="p-3 rounded-lg bg-surface/40 border border-border/40">
-                <div className="text-xs text-muted-foreground font-normal">Tree-shake efficiency</div>
-                <div className="text-sm font-medium text-foreground tabular-nums mt-1">99.4%</div>
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="min-w-0">
+                <dt className="text-mc-300">Tree-shake efficiency</dt>
+                <dd className="mt-1 text-mc-50">99.4%</dd>
               </div>
-              <div className="p-3 rounded-lg bg-surface/40 border border-border/40">
-                <div className="text-xs text-muted-foreground font-normal">Dependencies</div>
-                <div className="text-xs text-foreground/80 mt-1 truncate">
-                  {row.dependencies.join(', ')}
-                </div>
+              <div className="min-w-0">
+                <dt className="text-mc-300">Dependencies</dt>
+                <dd className="mt-1 truncate text-mc-50">{row.dependencies.join(', ')}</dd>
               </div>
-              <div className="p-3 rounded-lg bg-surface/40 border border-border/40">
-                <div className="text-xs text-muted-foreground font-normal">Verification</div>
-                <div className="text-sm font-medium text-foreground mt-1">100% Verified</div>
+              <div className="min-w-0">
+                <dt className="text-mc-300">Verification</dt>
+                <dd className="mt-1 text-mc-green">100% Verified</dd>
               </div>
-            </div>
+            </dl>
           </div>
         )}
       />
@@ -717,33 +940,28 @@ export const AIAgentActivityLiveShowcase: React.FC = () => {
   };
 
   return (
-    <div
-      style={{ fontFamily: "var(--font-sans, 'Geist', sans-serif)" }}
-      className="w-full max-w-2xl mx-auto space-y-4 sm:space-y-6 py-2 sm:py-6 font-sans"
-    >
-      {/* Control Bar */}
-      <div className="flex items-center justify-between px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl border border-border/60 bg-surface/40 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="text-muted-foreground font-normal">Status:</span>
+    <div className="w-full max-w-2xl mx-auto space-y-6 py-2 sm:py-6">
+      {/* Status line + Restart button (no box: Options-screen layout) */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="flex items-center gap-2 text-base leading-[18px]" role="status">
+          <span className="text-mc-300">Status:</span>
           {isRunning ? (
-            <span className="flex items-center gap-1.5 text-foreground font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Running trace
-            </span>
+            <>
+              <OreSpinner cell={2} className="text-mc-yellow" />
+              <span className="text-mc-yellow">Running trace</span>
+            </>
           ) : (
-            <span className="text-muted-foreground font-normal">
-              Completed
-            </span>
+            <span className="text-mc-green">Completed</span>
           )}
-        </div>
+        </p>
 
         <button
           type="button"
           onClick={handleRestart}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border/70 hover:bg-surface-hover text-foreground text-xs font-medium transition-colors cursor-pointer"
+          className={cn(ORE_BUTTON, 'min-w-[160px]')}
         >
-          <RotateCw className="w-3 h-3" />
-          <span>Restart</span>
+          <RotateCw aria-hidden="true" />
+          Restart
         </button>
       </div>
 
@@ -807,9 +1025,7 @@ export const CrossComponentLiveShowcase: React.FC = () => {
       header: 'Status',
       accessorKey: 'status',
       cell: ({ value }) => (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          {value}
-        </span>
+        <span className="text-mc-green">{value}</span>
       ),
     },
   ];
@@ -823,45 +1039,37 @@ export const CrossComponentLiveShowcase: React.FC = () => {
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-5">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-border bg-surface-raised">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h3 className="text-xs font-semibold text-text-primary">
-              Cross-Component Pipeline Demo
-            </h3>
-            <span className="px-2 py-0.5 rounded-full bg-text-primary text-background font-mono text-[9px] font-semibold">
-              E2E Flow
-            </span>
+      {/* Header strip: popup body + one green action */}
+      <div className="mc-popup flex flex-col gap-4 p-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-base leading-5 text-mc-50">Cross-Component Pipeline Demo</h3>
+            <span className="mc-tag text-base">E2E Flow</span>
           </div>
-          <p className="text-[11px] text-text-muted">
+          <p className="text-base leading-5 text-mc-300">
             Demonstrates Chat → Agent Activity → AI Response → Advanced Data Table in a cohesive unified flow.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={runPipeline}
-          className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-text-primary text-background hover:opacity-90 transition-opacity font-medium text-xs shadow-xs shrink-0 cursor-pointer"
-        >
-          <Play className="w-3.5 h-3.5" />
+        <button type="button" onClick={runPipeline} className={cn(ORE_BUTTON, 'mc-button-colored shrink-0')}>
+          <Play aria-hidden="true" />
           <span>Execute Full Pipeline</span>
         </button>
       </div>
 
       {/* Simulated Chat Message */}
       <div className="flex items-start justify-end gap-2.5">
-        <div className="rounded-2xl rounded-tr-none bg-surface-raised border border-border p-3 text-xs text-text-primary max-w-md shadow-xs">
+        <div className="rounded-none rounded-none bg-surface-raised border-2 border-border p-3 text-base text-text-primary max-w-md shadow-xs">
           Analyze the new EasyAI components and provide a structured metrics comparison.
         </div>
-        <div className="w-7 h-7 rounded-lg bg-surface-raised border border-border flex items-center justify-center text-text-primary shrink-0 text-xs">
+        <div className="w-7 h-7 rounded-none bg-surface-raised border-2 border-border flex items-center justify-center text-text-primary shrink-0 text-base">
           You
         </div>
       </div>
 
       {/* Step 1: Agent Activity */}
       <div className="space-y-2">
-        <div className="flex items-center gap-2 text-[11px] font-mono text-text-muted px-1">
+        <div className="flex items-center gap-2 text-base text-text-muted px-1">
           <Cpu className="w-3.5 h-3.5" />
           <span>1. Autonomous Agent Execution Trace</span>
         </div>
@@ -874,7 +1082,7 @@ export const CrossComponentLiveShowcase: React.FC = () => {
 
       {/* Step 2: AI Response with embedded Advanced Data Table */}
       <div className="space-y-2">
-        <div className="flex items-center gap-2 text-[11px] font-mono text-text-muted px-1">
+        <div className="flex items-center gap-2 text-base text-text-muted px-1">
           <Sparkles className="w-3.5 h-3.5" />
           <span>2. Synthesized AI Response & Embedded Data Table</span>
         </div>
@@ -927,76 +1135,43 @@ export const CrossComponentLiveShowcase: React.FC = () => {
 // =============================================================================
 
 export const DotShaderLiveShowcase: React.FC = () => {
-  const [accentColor, setAccentColor] = useState('#F5F5F5');
+  const [accentColor, setAccentColor] = useState('#ffffff');
   const [spacing, setSpacing] = useState(20);
   const [cursorRadius, setCursorRadius] = useState(160);
   const dotSize = 1.5;
   const distortionStrength = 0.4;
 
   const colorPresets = [
-    { label: 'White', value: '#F5F5F5' },
-    { label: 'Neutral Gray', value: '#A3A3A3' },
-    { label: 'Cyan Tint', value: '#00F0FF' },
-    { label: 'Emerald Tint', value: '#10B981' },
-    { label: 'Amber Tint', value: '#F59E0B' },
+    { label: 'White', value: '#ffffff' },
+    { label: 'Gray', value: '#b1b2b5' },
+    { label: 'Aqua', value: '#89ffe1' },
+    { label: 'Turquoise', value: '#2ccea6' },
+    { label: 'Gold', value: '#e1b922' },
   ];
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Control Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-[#202020] border border-[#363636] text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[#A3A3A3] font-medium text-[11px] sm:text-xs">Accent:</span>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {colorPresets.map((preset) => (
-              <button
-                key={preset.value}
-                type="button"
-                onClick={() => setAccentColor(preset.value)}
-                className={cn(
-                  'w-5 h-5 rounded-full border transition-all cursor-pointer',
-                  accentColor === preset.value
-                    ? 'scale-110 ring-2 ring-white/50 border-white'
-                    : 'border-white/20 opacity-70 hover:opacity-100'
-                )}
-                style={{ backgroundColor: preset.value }}
-                title={preset.label}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[#A3A3A3]">
-          <label className="flex items-center gap-1.5 text-[11px] sm:text-xs">
-            <span>Spacing:</span>
-            <input
-              type="range"
-              min={14}
-              max={30}
-              value={spacing}
-              onChange={(e) => setSpacing(Number(e.target.value))}
-              className="w-16 sm:w-20 accent-white cursor-pointer"
-            />
-            <span className="font-mono text-[11px] text-[#F5F5F5] w-5">{spacing}</span>
-          </label>
-
-          <label className="flex items-center gap-1.5 text-[11px] sm:text-xs">
-            <span>Radius:</span>
-            <input
-              type="range"
-              min={100}
-              max={240}
-              value={cursorRadius}
-              onChange={(e) => setCursorRadius(Number(e.target.value))}
-              className="w-16 sm:w-20 accent-white cursor-pointer"
-            />
-            <span className="font-mono text-[11px] text-[#F5F5F5] w-6">{cursorRadius}</span>
-          </label>
-        </div>
-      </div>
+      {/* Ore control panel */}
+      <OrePanel className="lg:grid-cols-3">
+        <OreSwatches
+          label="Accent"
+          options={colorPresets}
+          value={accentColor}
+          onChange={setAccentColor}
+        />
+        <OreSlider label="Spacing" display={String(spacing)} value={spacing} min={14} max={30} onChange={setSpacing} />
+        <OreSlider
+          label="Radius"
+          display={String(cursorRadius)}
+          value={cursorRadius}
+          min={100}
+          max={240}
+          onChange={setCursorRadius}
+        />
+      </OrePanel>
 
       {/* Live Interactive Canvas */}
-      <div className="relative w-full h-[380px] rounded-2xl overflow-hidden border border-[#363636] bg-[#151515] shadow-2xl">
+      <div className="relative w-full h-[380px] rounded-none overflow-hidden border-2 border-mc-700 bg-mc-900">
         <DotShader
           dotColor="rgba(255, 255, 255, 0.14)"
           accentColor={accentColor}
@@ -1008,13 +1183,13 @@ export const DotShaderLiveShowcase: React.FC = () => {
           className="h-full w-full flex items-center justify-center"
         >
           <div className="relative z-10 flex flex-col items-center justify-center text-center p-6 max-w-lg mx-auto pointer-events-none select-none">
-            <span className="text-[11px] font-mono uppercase tracking-wider px-3 py-1 rounded-md border border-[#363636] bg-[#242424]/90 text-[#A3A3A3] mb-3 backdrop-blur-md shadow-sm">
+            <span className="text-base uppercase px-3 py-1 rounded-none border-2 border-mc-700 bg-mc-750/90 text-mc-300 mb-3 shadow-sm">
               Point Primitive Dot Matrix
             </span>
-            <h3 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F5F5]">
+            <h3 className="text-2xl sm:text-4xl text-mc-50">
               Interactive Dot Shader
             </h3>
-            <p className="mt-2 text-xs sm:text-sm text-[#A3A3A3] max-w-md">
+            <p className="mt-2 text-base text-mc-300 max-w-md">
               Move your pointer across the canvas to experience magnetic cursor repulsion and proximity illumination.
             </p>
           </div>
@@ -1041,89 +1216,48 @@ export const GlitchTextLiveShowcase: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Control Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-[#202020] border border-[#363636] text-xs">
-        {/* Variant Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#242424] border border-[#363636] overflow-x-auto max-w-full scrollbar-none">
-          {variants.map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setVariant(v)}
-              className={cn(
-                'px-2 sm:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-medium whitespace-nowrap transition-all cursor-pointer',
-                variant === v
-                  ? 'bg-white text-black font-semibold shadow-sm'
-                  : 'text-[#A3A3A3] hover:text-white'
-              )}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-
-        {/* Trigger & Intensity Tabs */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#242424] border border-[#363636] overflow-x-auto scrollbar-none">
-            {triggers.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTrigger(t)}
-                className={cn(
-                  'px-2 sm:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-medium whitespace-nowrap transition-all cursor-pointer',
-                  trigger === t
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-[#A3A3A3] hover:text-white'
-                )}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-
-          {/* Intensity */}
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#242424] border border-[#363636] overflow-x-auto scrollbar-none">
-            {intensities.map((i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setIntensity(i)}
-                className={cn(
-                  'px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium uppercase whitespace-nowrap transition-all cursor-pointer',
-                  intensity === i
-                    ? 'bg-white text-black font-semibold'
-                    : 'text-[#A3A3A3] hover:text-white'
-                )}
-              >
-                {i}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Editable input */}
-      <div className="flex items-center gap-2">
-        <input
-          type="text"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Type text to animate..."
-          className="flex-1 px-3 py-2 rounded-xl bg-[#202020] border border-[#363636] text-xs sm:text-sm text-[#F5F5F5] placeholder:text-[#737373] focus:outline-none focus:ring-1 focus:ring-white"
+      {/* Ore control panel */}
+      <OrePanel>
+        <OreSegmented
+          label="Variant"
+          className="sm:col-span-2"
+          options={variants.map((v) => ({ value: v, label: v }))}
+          value={variant}
+          onChange={setVariant}
         />
-        <button
-          type="button"
-          onClick={() => setKey((k) => k + 1)}
-          className="px-2.5 sm:px-3 py-2 rounded-xl bg-[#202020] border border-[#363636] text-xs text-[#A3A3A3] hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
-        >
-          <RotateCw className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Retrigger</span>
-        </button>
-      </div>
+        <OreSegmented
+          label="Trigger"
+          options={triggers.map((t) => ({ value: t, label: capitalize(t) }))}
+          value={trigger}
+          onChange={setTrigger}
+        />
+        <OreSegmented
+          label="Intensity"
+          options={intensities.map((i) => ({ value: i, label: capitalize(i) }))}
+          value={intensity}
+          onChange={setIntensity}
+        />
+        <div className="flex min-w-0 flex-col gap-2 sm:col-span-2">
+          <OreLabel htmlFor="glitch-text-input">Text</OreLabel>
+          <div className="flex items-stretch gap-2">
+            <input
+              id="glitch-text-input"
+              type="text"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Type text to animate..."
+              className="mc-field min-w-0 flex-1 px-3 py-[6px] text-base text-mc-50 placeholder:text-mc-300"
+            />
+            <button type="button" onClick={() => setKey((k) => k + 1)} className={cn(ORE_BUTTON, 'shrink-0')}>
+              <RotateCw aria-hidden="true" />
+              <span className="hidden sm:inline">Retrigger</span>
+            </button>
+          </div>
+        </div>
+      </OrePanel>
 
       {/* Live Showcase Box */}
-      <div className="relative w-full min-h-[260px] sm:min-h-[280px] rounded-2xl overflow-hidden border border-[#363636] bg-[#151515] flex flex-col items-center justify-center p-4 sm:p-8 text-center select-none shadow-2xl">
+      <div className="relative w-full min-h-[260px] sm:min-h-[280px] rounded-none overflow-hidden border-2 border-mc-700 bg-mc-900 flex flex-col items-center justify-center p-4 sm:p-8 text-center select-none">
         <div className="relative z-10 flex flex-col items-center gap-3 sm:gap-4 max-w-full overflow-hidden">
           <GlitchText
             key={`${key}-${variant}-${trigger}-${intensity}`}
@@ -1133,27 +1267,27 @@ export const GlitchTextLiveShowcase: React.FC = () => {
             trigger={trigger}
             intensity={intensity}
             color1="#FFFFFF"
-            color2="#737373"
-            className="text-2xl sm:text-5xl font-black tracking-widest text-[#F5F5F5] font-mono break-all"
+            color2="#8c8d90"
+            className="text-2xl sm:text-5xl text-mc-50 break-all"
           />
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono text-[#A3A3A3]">
-            <span className="px-2 py-0.5 rounded bg-[#202020] border border-[#363636] text-[#F5F5F5]">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-base text-mc-300">
+            <span className="px-2 py-0.5 rounded-none bg-mc-800 border-2 border-mc-700 text-mc-50">
               variant: {variant}
             </span>
-            <span className="px-2 py-0.5 rounded bg-[#202020] border border-[#363636] text-[#F5F5F5]">
+            <span className="px-2 py-0.5 rounded-none bg-mc-800 border-2 border-mc-700 text-mc-50">
               trigger: {trigger}
             </span>
-            <span className="px-2 py-0.5 rounded bg-[#202020] border border-[#363636] text-[#F5F5F5]">
+            <span className="px-2 py-0.5 rounded-none bg-mc-800 border-2 border-mc-700 text-mc-50">
               intensity: {intensity}
             </span>
           </div>
           {trigger === 'hover' && (
-            <span className="text-[11px] sm:text-xs text-[#737373] font-mono">
+            <span className="text-base text-mc-400">
               Hover over the text to trigger glitch cycle
             </span>
           )}
           {trigger === 'click' && (
-            <span className="text-[11px] sm:text-xs text-[#737373] font-mono">
+            <span className="text-base text-mc-400">
               Click the text to trigger burst animation
             </span>
           )}
@@ -1169,63 +1303,34 @@ export const GlitchTextLiveShowcase: React.FC = () => {
 
 export const MeteorsLiveShowcase: React.FC = () => {
   const [meteorCount, setMeteorCount] = useState(25);
-  const [colorPreset, setColorPreset] = useState('#E5E5E5');
+  const [colorPreset, setColorPreset] = useState('#e3e3e5');
   const angle = 215;
 
   const presets = [
-    { label: 'Monochrome Light', head: '#E5E5E5', trail: '#525252' },
-    { label: 'Slate Blue', head: '#94A3B8', trail: '#475569' },
-    { label: 'Sky Tint', head: '#38BDF8', trail: '#0284C7' },
-    { label: 'Amber Tint', head: '#FBBF24', trail: '#D97706' },
+    { label: 'Light', head: '#e3e3e5', trail: '#6d6d6e' },
+    { label: 'Gray', head: '#b1b2b5', trail: '#6d6d6e' },
+    { label: 'Turquoise', head: '#2ccea6', trail: '#2ccea6' },
+    { label: 'Gold', head: '#e1b922', trail: '#e1b922' },
   ];
 
   const currentPreset = presets.find((p) => p.head === colorPreset) || presets[0];
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Control Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-[#202020] border border-[#363636] text-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <span className="text-[#A3A3A3] font-medium text-[11px] sm:text-xs">Palette:</span>
-          <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0 scrollbar-none">
-            {presets.map((preset) => (
-              <button
-                key={preset.head}
-                type="button"
-                onClick={() => setColorPreset(preset.head)}
-                className={cn(
-                  'px-2 sm:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-medium border whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 shrink-0',
-                  colorPreset === preset.head
-                    ? 'border-white bg-[#242424] text-[#F5F5F5] shadow-sm'
-                    : 'border-[#363636] text-[#A3A3A3] hover:text-white'
-                )}
-              >
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.head }} />
-                <span>{preset.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4 text-[#A3A3A3] shrink-0">
-          <label className="flex items-center gap-1.5 text-[11px] sm:text-xs">
-            <span>Count:</span>
-            <input
-              type="range"
-              min={10}
-              max={40}
-              value={meteorCount}
-              onChange={(e) => setMeteorCount(Number(e.target.value))}
-              className="w-16 sm:w-20 accent-white cursor-pointer"
-            />
-            <span className="font-mono text-[11px] text-[#F5F5F5] w-5">{meteorCount}</span>
-          </label>
-        </div>
-      </div>
+      {/* Ore control panel */}
+      <OrePanel>
+        <OreSwatches
+          label="Palette"
+          options={presets.map((p) => ({ value: p.head, label: p.label }))}
+          value={colorPreset}
+          onChange={setColorPreset}
+        />
+        <OreSlider label="Count" display={String(meteorCount)} value={meteorCount} min={10} max={40} onChange={setMeteorCount} />
+      </OrePanel>
 
       {/* Live Feature Cards with Meteors */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="relative rounded-2xl overflow-hidden bg-[#202020] border border-[#363636] p-6 sm:p-8 shadow-2xl min-h-[240px] sm:min-h-[260px] flex flex-col justify-between select-none">
+        <div className="relative rounded-none overflow-hidden bg-mc-800 border-2 border-mc-700 p-6 sm:p-8 min-h-[240px] sm:min-h-[260px] flex flex-col justify-between select-none">
           <Meteors
             number={meteorCount}
             color={currentPreset.head}
@@ -1234,20 +1339,20 @@ export const MeteorsLiveShowcase: React.FC = () => {
             tailLength={65}
           />
           <div className="relative z-10 flex items-center justify-between">
-            <span className="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded-md border border-[#363636] bg-[#242424]/90 text-[#A3A3A3] backdrop-blur-sm">
+            <span className="text-base uppercase px-2.5 py-1 rounded-none border-2 border-mc-700 bg-mc-750/90 text-mc-300">
               Meteors Stream
             </span>
-            <span className="h-2 w-2 rounded-full animate-ping bg-[#E5E5E5]" />
+            <span className="h-2 w-2 rounded-none animate-ping bg-mc-100" />
           </div>
           <div className="relative z-10 mt-6">
-            <h3 className="text-xl sm:text-2xl font-bold text-[#F5F5F5] tracking-tight">Meteor Stream Engine</h3>
-            <p className="text-xs sm:text-sm text-[#A3A3A3] mt-2">
+            <h3 className="text-xl sm:text-2xl text-mc-50">Meteor Stream Engine</h3>
+            <p className="text-base text-mc-300 mt-2">
               Hardware-accelerated CSS keyframe streaks streaming seamlessly across cards and hero containers.
             </p>
           </div>
         </div>
 
-        <div className="relative rounded-2xl overflow-hidden bg-[#242424] border border-[#363636] p-6 sm:p-8 shadow-2xl min-h-[240px] sm:min-h-[260px] flex flex-col justify-between select-none">
+        <div className="relative rounded-none overflow-hidden bg-mc-750 border-2 border-mc-700 p-6 sm:p-8 min-h-[240px] sm:min-h-[260px] flex flex-col justify-between select-none">
           <Meteors
             number={Math.round(meteorCount * 0.7)}
             color={currentPreset.head}
@@ -1256,16 +1361,16 @@ export const MeteorsLiveShowcase: React.FC = () => {
             tailLength={45}
           />
           <div className="relative z-10">
-            <span className="text-xs font-mono text-[#737373] uppercase tracking-wider">Card Micro-Motion</span>
-            <h4 className="text-lg sm:text-xl font-bold text-[#F5F5F5] mt-1">Zero JavaScript Runtime</h4>
-            <p className="text-xs text-[#A3A3A3] mt-2">
+            <span className="text-base text-mc-400 uppercase">Card Micro-Motion</span>
+            <h4 className="text-lg sm:text-xl text-mc-50 mt-1">Zero JavaScript Runtime</h4>
+            <p className="text-base text-mc-300 mt-2">
               Pure CSS keyframe transforms with randomized distribution and automatic prefers-reduced-motion support.
             </p>
           </div>
           <div className="relative z-10 flex items-center gap-2 pt-4">
             <button
               type="button"
-              className="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer shadow-md"
+              className={cn(ORE_BUTTON, 'mc-button-colored')}
             >
               Explore Component
             </button>
@@ -1289,77 +1394,41 @@ export const RainbowButtonLiveShowcase: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Control Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-[#202020] border border-[#363636] text-xs">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {/* Variant */}
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#242424] border border-[#363636]">
-            {(['default', 'outline'] as RainbowButtonVariant[]).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setVariant(v)}
-                className={cn(
-                  'px-2.5 sm:px-3 py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition-all cursor-pointer',
-                  variant === v
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-[#A3A3A3] hover:text-white'
-                )}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
+      {/* Ore control panel: selectable groups, switch, slider */}
+      <OrePanel>
+        <OreSegmented<RainbowButtonVariant>
+          label="Variant"
+          options={[
+            { value: 'default', label: 'Default' },
+            { value: 'outline', label: 'Outline' },
+          ]}
+          value={variant}
+          onChange={setVariant}
+        />
+        <OreSegmented<RainbowButtonSize>
+          label="Size"
+          options={[
+            { value: 'sm', label: 'Small' },
+            { value: 'default', label: 'Default' },
+            { value: 'lg', label: 'Large' },
+          ]}
+          value={size}
+          onChange={setSize}
+        />
+        <OreSwitch label="Ambient Glow" checked={glow} onChange={setGlow} />
+        <OreSlider
+          label="Speed"
+          display={`${speed}s`}
+          value={speed}
+          min={1}
+          max={6}
+          onChange={setSpeed}
+        />
+      </OrePanel>
 
-          {/* Size */}
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#242424] border border-[#363636]">
-            {(['sm', 'default', 'lg'] as RainbowButtonSize[]).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setSize(s)}
-                className={cn(
-                  'px-2 sm:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-medium uppercase transition-all cursor-pointer',
-                  size === s
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-[#A3A3A3] hover:text-white'
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[#A3A3A3]">
-          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] sm:text-xs">
-            <input
-              type="checkbox"
-              checked={glow}
-              onChange={(e) => setGlow(e.target.checked)}
-              className="rounded accent-white cursor-pointer"
-            />
-            <span>Ambient Glow</span>
-          </label>
-
-          <label className="flex items-center gap-1.5 text-[11px] sm:text-xs">
-            <span>Speed:</span>
-            <input
-              type="range"
-              min={1}
-              max={6}
-              value={speed}
-              onChange={(e) => setSpeed(Number(e.target.value))}
-              className="w-14 sm:w-16 accent-white cursor-pointer"
-            />
-            <span className="font-mono text-[11px] text-[#F5F5F5] w-4">{speed}s</span>
-          </label>
-        </div>
-      </div>
-
-      {/* Live Interactive Button Showcase */}
-      <div className="relative w-full min-h-[260px] sm:min-h-[280px] rounded-2xl overflow-hidden border border-[#363636] bg-[#151515] flex flex-col items-center justify-center p-6 sm:p-8 gap-6 shadow-2xl select-none">
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      {/* Stage */}
+      <McStage className="flex min-h-[260px] flex-col items-center justify-center gap-6 overflow-hidden p-6 sm:min-h-[280px] sm:p-8">
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <RainbowButton
             variant={variant}
             size={size}
@@ -1367,7 +1436,7 @@ export const RainbowButtonLiveShowcase: React.FC = () => {
             glow={glow}
             onClick={() => setClickCount((c) => c + 1)}
           >
-            <Sparkles className="w-4 h-4 text-white" />
+            <Sparkles className="size-4" />
             <span>Get Unlimited Access</span>
           </RainbowButton>
 
@@ -1379,16 +1448,17 @@ export const RainbowButtonLiveShowcase: React.FC = () => {
             onClick={() => setClickCount((c) => c + 1)}
           >
             <span>Explore Documentation</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="size-4" />
           </RainbowButton>
         </div>
 
         {clickCount > 0 && (
-          <span className="text-xs font-mono text-[#F5F5F5] bg-[#242424] border border-[#363636] px-3 py-1 rounded-full">
-            Clicked {clickCount} {clickCount === 1 ? 'time' : 'times'}
-          </span>
+          <p role="status" className="text-base leading-[18px] text-mc-300">
+            Clicked <span className="text-mc-50">{clickCount.toLocaleString('en-US')}</span>{' '}
+            {clickCount === 1 ? 'time' : 'times'}
+          </p>
         )}
-      </div>
+      </McStage>
     </div>
   );
 };
@@ -1416,63 +1486,49 @@ export const ScrollVelocityTextLiveShowcase: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Control Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-[#202020] border border-[#363636] text-xs">
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={scrollDown}
-            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#242424] border border-[#363636] text-[#F5F5F5] hover:bg-[#2C2C2C] transition-colors cursor-pointer flex items-center gap-1.5 font-medium text-[11px] sm:text-xs"
-          >
-            <MoveDown className="w-3.5 h-3.5 text-white" />
-            <span>Scroll Down</span>
-          </button>
-          <button
-            type="button"
-            onClick={scrollUp}
-            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#242424] border border-[#363636] text-[#F5F5F5] hover:bg-[#2C2C2C] transition-colors cursor-pointer flex items-center gap-1.5 font-medium text-[11px] sm:text-xs"
-          >
-            <MoveUp className="w-3.5 h-3.5 text-white" />
-            <span>Scroll Up</span>
-          </button>
-          <button
-            type="button"
-            onClick={resetScroll}
-            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#242424] border border-[#363636] text-[#A3A3A3] hover:text-white transition-colors cursor-pointer flex items-center gap-1 text-[11px] sm:text-xs"
-          >
-            <RotateCw className="w-3 h-3" />
-            <span>Reset</span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-4 text-[#A3A3A3] shrink-0">
-          <label className="flex items-center gap-1.5 text-[11px] sm:text-xs">
-            <span>Intensity:</span>
-            <input
-              type="range"
-              min={0.5}
-              max={2.5}
-              step={0.1}
-              value={intensity}
-              onChange={(e) => setIntensity(Number(e.target.value))}
-              className="w-16 accent-white cursor-pointer"
-            />
-            <span className="font-mono text-[11px] text-[#F5F5F5] w-6">{intensity}x</span>
-          </label>
-        </div>
-      </div>
-
-      {/* Scoped Scroll Area */}
-      <div
-        ref={containerRef}
-        className="relative w-full h-[340px] sm:h-[380px] overflow-y-auto rounded-2xl border border-[#363636] bg-[#151515] p-4 sm:p-6 shadow-2xl select-none scrollbar-thin scrollbar-thumb-zinc-800"
-      >
-        <div className="min-h-[900px] flex flex-col items-center justify-between py-8 sm:py-12 text-center">
-          <div className="sticky top-2 sm:top-4 z-20 px-2.5 sm:px-3 py-1 rounded-md bg-[#202020] border border-[#363636] text-[10px] sm:text-[11px] font-mono text-[#A3A3A3] backdrop-blur max-w-full">
-            Scroll the container down and up to observe kinetic velocity physics
+      {/* Ore control panel: scroll actions + intensity slider */}
+      <OrePanel>
+        <div className="flex min-w-0 flex-col gap-2">
+          <OreLabel>Scroll</OreLabel>
+          <div className="flex gap-2">
+            <button type="button" onClick={scrollDown} aria-label="Scroll down" className={cn(ORE_BUTTON, 'min-w-0 flex-1')}>
+              <ArrowDown aria-hidden="true" />
+              <span className="hidden truncate sm:inline">Down</span>
+            </button>
+            <button type="button" onClick={scrollUp} aria-label="Scroll up" className={cn(ORE_BUTTON, 'min-w-0 flex-1')}>
+              <ArrowUp aria-hidden="true" />
+              <span className="hidden truncate sm:inline">Up</span>
+            </button>
+            <button type="button" onClick={resetScroll} aria-label="Reset scroll" className={cn(ORE_BUTTON, 'mc-button-general min-w-0 flex-1')}>
+              <RotateCw aria-hidden="true" />
+              <span className="hidden truncate sm:inline">Reset</span>
+            </button>
           </div>
+        </div>
+        <OreSlider
+          label="Intensity"
+          display={`${intensity.toFixed(1)}x`}
+          value={intensity}
+          min={0.5}
+          max={2.5}
+          step={0.1}
+          onChange={setIntensity}
+        />
+      </OrePanel>
 
-          <div className="my-auto py-10 sm:py-16 flex flex-col items-center gap-3 w-full">
+      {/* Scroll area: list background between separators, game scroller.
+          The text block is sticky near the top, so it is visible on load and
+          stays in view while the container scrolls under it. */}
+      <McStage
+        ref={containerRef}
+        className="h-[340px] overflow-y-auto overflow-x-hidden sm:h-[380px]"
+      >
+        <div className="flex min-h-[900px] flex-col items-center px-4 pb-6 pt-4 text-center sm:px-6">
+          <p className="max-w-full text-base leading-[18px] text-mc-300">
+            Scroll this list down and up to see the velocity effect
+          </p>
+
+          <div className="sticky top-12 z-10 mt-12 flex w-full flex-col items-center gap-4 sm:top-16 sm:mt-16">
             <ScrollVelocityText
               as="h2"
               text="BUILD THE FUTURE"
@@ -1483,18 +1539,18 @@ export const ScrollVelocityTextLiveShowcase: React.FC = () => {
               maxLetterSpacing={0.6}
               maxScale={1.4}
               fadeStart={0.6}
-              className="text-2xl sm:text-6xl font-black tracking-tight text-[#F5F5F5] uppercase text-center font-mono"
+              className="text-center text-2xl font-normal uppercase text-mc-50 sm:text-5xl"
             />
-            <p className="text-xs sm:text-sm text-[#A3A3A3] max-w-sm px-2">
+            <p className="max-w-sm px-2 text-base leading-[18px] text-mc-300">
               Direction-aware letter-spacing expanding on downward momentum with zero per-frame React re-renders.
             </p>
           </div>
 
-          <div className="text-[11px] sm:text-xs font-mono text-[#737373]">
+          <p className="mt-auto text-base leading-[18px] text-mc-400">
             End of velocity track · Scroll back up to restore rest state
-          </div>
+          </p>
         </div>
-      </div>
+      </McStage>
     </div>
   );
 };
@@ -1506,74 +1562,44 @@ export const ScrollVelocityTextLiveShowcase: React.FC = () => {
 export const ShootingStarsLiveShowcase: React.FC = () => {
   const [starCount, setStarCount] = useState(120);
   const interval = 1600;
-  const [trailColor, setTrailColor] = useState('#E5E5E5');
+  const [trailColor, setTrailColor] = useState('#e3e3e5');
   const [parallax, setParallax] = useState(true);
 
   const palettes = [
-    { label: 'Neutral Light', color: '#E5E5E5' },
-    { label: 'Slate Blue', color: '#94A3B8' },
-    { label: 'Sky Tint', color: '#38BDF8' },
-    { label: 'Purple Tint', color: '#C084FC' },
+    { label: 'White', color: '#e3e3e5' },
+    { label: 'Light Gray', color: '#b1b2b5' },
+    { label: 'Turquoise', color: '#2ccea6' },
+    { label: 'Purple', color: '#ad99e7' },
   ];
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Control Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-[#202020] border border-[#363636] text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[#A3A3A3] font-medium text-[11px] sm:text-xs">Trail Tint:</span>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {palettes.map((p) => (
-              <button
-                key={p.color}
-                type="button"
-                onClick={() => setTrailColor(p.color)}
-                className={cn(
-                  'w-5 h-5 rounded-full border transition-all cursor-pointer',
-                  trailColor === p.color
-                    ? 'scale-110 ring-2 ring-white/50 border-white'
-                    : 'border-white/20 opacity-70 hover:opacity-100'
-                )}
-                style={{ backgroundColor: p.color }}
-                title={p.label}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[#A3A3A3]">
-          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] sm:text-xs">
-            <input
-              type="checkbox"
-              checked={parallax}
-              onChange={(e) => setParallax(e.target.checked)}
-              className="rounded accent-white cursor-pointer"
-            />
-            <span>Mouse Parallax</span>
-          </label>
-
-          <label className="flex items-center gap-1.5 text-[11px] sm:text-xs">
-            <span>Stars:</span>
-            <input
-              type="range"
-              min={60}
-              max={200}
-              value={starCount}
-              onChange={(e) => setStarCount(Number(e.target.value))}
-              className="w-16 accent-white cursor-pointer"
-            />
-            <span className="font-mono text-[11px] text-[#F5F5F5] w-6">{starCount}</span>
-          </label>
-        </div>
-      </div>
+      {/* Ore control panel: trail swatches, parallax switch, star slider */}
+      <OrePanel className="lg:grid-cols-3">
+        <OreSwatches
+          label="Trail Tint"
+          options={palettes.map((p) => ({ value: p.color, label: p.label }))}
+          value={trailColor}
+          onChange={setTrailColor}
+        />
+        <OreSwitch label="Mouse Parallax" checked={parallax} onChange={setParallax} />
+        <OreSlider
+          label="Stars"
+          display={String(starCount)}
+          value={starCount}
+          min={60}
+          max={200}
+          onChange={setStarCount}
+        />
+      </OrePanel>
 
       {/* Live Cosmos Canvas */}
-      <div className="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden border border-[#363636] bg-[#151515] shadow-2xl select-none">
+      <McStage className="h-[360px] overflow-hidden sm:h-[420px]">
         <ShootingStars
-          background="#151515"
+          background="transparent"
           starCount={starCount}
           interval={interval}
-          starColors={['#FFFFFF', '#E5E5E5', '#D4D4D4', '#A3A3A3']}
+          starColors={['#FFFFFF', '#e3e3e5', '#d0d1d5', '#b1b2b5']}
           trailColor={trailColor}
           headColor="#FFFFFF"
           nebula={false}
@@ -1581,22 +1607,18 @@ export const ShootingStarsLiveShowcase: React.FC = () => {
           clickToSpawn={true}
           className="w-full h-full flex items-center justify-center"
         >
-          <div className="relative z-10 flex flex-col items-center justify-center text-center p-4 sm:p-6 max-w-lg mx-auto pointer-events-none">
-            <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#A3A3A3] bg-[#242424]/90 border border-[#363636] px-2.5 sm:px-3 py-1 rounded-md mb-2 sm:mb-3 backdrop-blur-md shadow-sm">
-              Celestial Shooting Stars
-            </span>
-            <h2 className="text-2xl sm:text-5xl font-extrabold text-[#F5F5F5] tracking-tight">
-              Shooting Stars Canvas
-            </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-[#A3A3A3] max-w-md">
-              Twinkling celestial starfield, smooth linear gradients, and shooting stars with ember stardust shedding.
+          <div className="relative z-10 mx-auto flex max-w-lg flex-col items-center justify-center p-4 text-center pointer-events-none sm:p-6">
+            <span className="mb-2 text-base leading-[18px] text-mc-300">Celestial Shooting Stars</span>
+            <h2 className="text-2xl font-normal text-mc-50 sm:text-5xl">Shooting Stars Canvas</h2>
+            <p className="mt-2 max-w-md text-base leading-[18px] text-mc-300">
+              Twinkling celestial starfield and shooting stars shedding stepped stardust.
             </p>
-            <span className="mt-3 sm:mt-4 text-[10px] sm:text-[11px] font-mono text-[#A3A3A3] bg-[#202020] border border-[#363636] px-2.5 sm:px-3 py-1 rounded-md">
+            <span className="mt-4 text-base leading-[18px] text-mc-yellow">
               Click or tap anywhere to summon a meteor
             </span>
           </div>
         </ShootingStars>
-      </div>
+      </McStage>
     </div>
   );
 };
@@ -1616,85 +1638,44 @@ export const SparklesCoreLiveShowcase: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Control Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-[#202020] border border-[#363636] text-xs">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {/* Shape Tabs */}
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#242424] border border-[#363636] overflow-x-auto max-w-full scrollbar-none">
-            {shapes.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setShape(s)}
-                className={cn(
-                  'px-2 sm:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-medium uppercase whitespace-nowrap transition-all cursor-pointer',
-                  shape === s
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-[#A3A3A3] hover:text-white'
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-
-          {/* Cursor Mode */}
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#242424] border border-[#363636] overflow-x-auto max-w-full scrollbar-none">
-            {cursorModes.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setCursorMode(m)}
-                className={cn(
-                  'px-2 sm:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-medium whitespace-nowrap transition-all cursor-pointer',
-                  cursorMode === m
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-[#A3A3A3] hover:text-white'
-                )}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4 text-[#A3A3A3] shrink-0">
-          <label className="flex items-center gap-1.5 text-[11px] sm:text-xs">
-            <span>Density:</span>
-            <input
-              type="range"
-              min={50}
-              max={180}
-              value={density}
-              onChange={(e) => setDensity(Number(e.target.value))}
-              className="w-16 accent-white cursor-pointer"
-            />
-            <span className="font-mono text-[11px] text-[#F5F5F5] w-6">{density}</span>
-          </label>
-        </div>
-      </div>
+      {/* Ore control panel */}
+      <OrePanel>
+        <OreSegmented
+          label="Shape"
+          options={shapes.map((v) => ({ value: v, label: capitalize(v) }))}
+          value={shape}
+          onChange={setShape}
+        />
+        <OreSegmented
+          label="Cursor"
+          options={cursorModes.map((m) => ({ value: m, label: capitalize(m) }))}
+          value={cursorMode}
+          onChange={setCursorMode}
+        />
+        <OreSlider label="Density" display={String(density)} value={density} min={50} max={180} onChange={setDensity} />
+      </OrePanel>
 
       {/* Live Sparkles Canvas Box */}
-      <div className="relative w-full h-[340px] sm:h-[380px] rounded-2xl overflow-hidden border border-[#363636] bg-[#151515] flex items-center justify-center shadow-2xl select-none">
+      <div className="relative w-full h-[340px] sm:h-[380px] rounded-none overflow-hidden border-2 border-mc-700 bg-mc-900 flex items-center justify-center select-none">
         <SparklesCore
-          background="#151515"
+          background="#1e1e1f"
           minSize={0.6}
           maxSize={2.4}
           particleDensity={density}
           particleShape={shape}
           cursorMode={cursorMode}
           twinkleSpeed={twinkleSpeed}
-          particleColors={['#FFFFFF', '#E5E5E5', '#D4D4D4', '#A3A3A3', '#737373']}
+          particleColors={['#FFFFFF', '#e3e3e5', '#d0d1d5', '#b1b2b5', '#8c8d90']}
           className="w-full h-full"
         >
           <div className="relative z-10 flex flex-col items-center justify-center h-full px-4 sm:px-6 text-center pointer-events-none max-w-lg mx-auto">
-            <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#A3A3A3] bg-[#242424]/90 border border-[#363636] px-2.5 sm:px-3 py-1 rounded-md mb-2 sm:mb-3 backdrop-blur-md shadow-sm">
+            <span className="text-base uppercase text-mc-300 bg-mc-750/90 border-2 border-mc-700 px-2.5 sm:px-3 py-1 rounded-none mb-2 sm:mb-3 shadow-sm">
               Particle Sparkles Engine
             </span>
-            <h2 className="text-2xl sm:text-5xl font-bold text-[#F5F5F5] tracking-tight">
+            <h2 className="text-2xl sm:text-5xl text-mc-50">
               Sparkles Core
             </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-[#A3A3A3] max-w-sm">
+            <p className="mt-2 sm:mt-3 text-base text-mc-300 max-w-sm">
               Multi-shape geometry, continuous twinkling phase modulation, and cursor repulsion dynamics.
             </p>
           </div>
@@ -1712,78 +1693,78 @@ export const StickyPagesLiveShowcase: React.FC = () => {
   return (
     <div className="w-full flex flex-col gap-4">
       {/* Overview Info Header */}
-      <div className="p-2.5 sm:p-3 rounded-xl bg-[#202020] border border-[#363636] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[#A3A3A3] text-[11px] sm:text-xs">
+      <div className="p-2.5 sm:p-3 rounded-none bg-mc-800 border-2 border-mc-700 text-base flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-mc-300 text-base">
           <Layers className="w-4 h-4 text-white shrink-0" />
           <span>Pure Static CSS Stacking · Native browser scrolling with physical shadows</span>
         </div>
-        <span className="text-[10px] sm:text-[11px] font-mono text-[#737373] self-end sm:self-auto">position: sticky</span>
+        <span className="text-base text-mc-400 self-end sm:self-auto">position: sticky</span>
       </div>
 
       {/* Scoped Sticky Container Demo */}
-      <div className="relative w-full h-[400px] sm:h-[460px] overflow-y-auto rounded-2xl border border-[#363636] bg-[#151515] p-3 sm:p-4 select-none scrollbar-thin scrollbar-thumb-zinc-800">
+      <div className="relative w-full h-[400px] sm:h-[460px] overflow-y-auto rounded-none border-2 border-mc-700 bg-mc-900 p-3 sm:p-4 select-none scrollbar-thin scrollbar-thumb-zinc-800">
         <div className="space-y-4 pb-20">
           {/* Intro Card */}
-          <div className="h-40 sm:h-48 rounded-xl bg-[#202020] border border-[#363636] p-4 sm:p-6 flex flex-col justify-center items-center text-center">
-            <span className="text-xs font-mono text-[#737373] uppercase tracking-wider">Scroll Container</span>
-            <h3 className="text-lg sm:text-xl font-bold text-[#F5F5F5] mt-1">Scroll Down to Stack Pages</h3>
-            <p className="text-xs text-[#A3A3A3] mt-1 max-w-sm">
+          <div className="h-40 sm:h-48 rounded-none bg-mc-800 border-2 border-mc-700 p-4 sm:p-6 flex flex-col justify-center items-center text-center">
+            <span className="text-base text-mc-400 uppercase">Scroll Container</span>
+            <h3 className="text-lg sm:text-xl text-mc-50 mt-1">Scroll Down to Stack Pages</h3>
+            <p className="text-base text-mc-300 mt-1 max-w-sm">
               Each section locks at the top and stacks over the previous one with elevated top drop shadows.
             </p>
           </div>
 
           {/* Stacking Page 1 */}
-          <div className="sticky top-0 z-10 rounded-2xl bg-[#202020] border border-[#363636] p-5 sm:p-8 shadow-2xl min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
+          <div className="sticky top-0 z-10 rounded-none bg-mc-800 border-2 border-mc-700 p-5 sm:p-8 min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#F5F5F5] px-2.5 py-1 rounded-md bg-[#242424] border border-[#363636]">
+              <span className="text-base text-mc-50 px-2.5 py-1 rounded-none bg-mc-750 border-2 border-mc-700">
                 01. ARCHITECTURE
               </span>
-              <span className="text-xs font-mono text-[#737373]">Engine Layer</span>
+              <span className="text-base text-mc-400">Engine Layer</span>
             </div>
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#F5F5F5]">High-Performance Sub-system</h3>
-              <p className="text-xs sm:text-sm text-[#A3A3A3] mt-2 max-w-md">
+              <h3 className="text-xl sm:text-2xl text-mc-50">High-Performance Sub-system</h3>
+              <p className="text-base text-mc-300 mt-2 max-w-md">
                 Distributed architecture designed for low-latency web interactions with zero layout shifts.
               </p>
             </div>
           </div>
 
           {/* Stacking Page 2 */}
-          <div className="sticky top-4 z-20 rounded-2xl bg-[#242424] border border-[#363636] p-5 sm:p-8 shadow-2xl min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
+          <div className="sticky top-4 z-20 rounded-none bg-mc-750 border-2 border-mc-700 p-5 sm:p-8 min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#F5F5F5] px-2.5 py-1 rounded-md bg-[#2C2C2C] border border-[#363636]">
+              <span className="text-base text-mc-50 px-2.5 py-1 rounded-none bg-[#313233] border-2 border-mc-700">
                 02. DESIGN SYSTEM
               </span>
-              <span className="text-xs font-mono text-[#737373]">Visual Tokens</span>
+              <span className="text-base text-mc-400">Visual Tokens</span>
             </div>
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#F5F5F5]">Modern Monochromatic Aesthetic</h3>
-              <p className="text-xs sm:text-sm text-[#A3A3A3] mt-2 max-w-md">
+              <h3 className="text-xl sm:text-2xl text-mc-50">Modern Monochromatic Aesthetic</h3>
+              <p className="text-base text-mc-300 mt-2 max-w-md">
                 Curated typography, precision spring physics, and physical shadow depth.
               </p>
             </div>
           </div>
 
           {/* Stacking Page 3 */}
-          <div className="sticky top-8 z-30 rounded-2xl bg-[#2C2C2C] border border-[#363636] p-5 sm:p-8 shadow-2xl min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
+          <div className="sticky top-8 z-30 rounded-none bg-[#313233] border-2 border-mc-700 p-5 sm:p-8 min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#F5F5F5] px-2.5 py-1 rounded-md bg-[#363636] border border-[#4A4A4A]">
+              <span className="text-base text-mc-50 px-2.5 py-1 rounded-none bg-mc-700 border-2 border-mc-600">
                 03. PRODUCTION READY
               </span>
-              <span className="text-xs font-mono text-[#737373]">Release Flow</span>
+              <span className="text-base text-mc-400">Release Flow</span>
             </div>
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#F5F5F5]">Zero Third-Party Lock-in</h3>
-              <p className="text-xs sm:text-sm text-[#A3A3A3] mt-2 max-w-md">
+              <h3 className="text-xl sm:text-2xl text-mc-50">Zero Third-Party Lock-in</h3>
+              <p className="text-base text-mc-300 mt-2 max-w-md">
                 Direct code ownership delivered seamlessly via shadcn CLI with full typing.
               </p>
             </div>
           </div>
 
           {/* Subsequent Natural Flow Card */}
-          <div className="h-36 sm:h-40 rounded-xl bg-[#202020] border border-[#363636] p-4 sm:p-6 flex flex-col justify-center items-center text-center">
-            <span className="text-xs font-mono text-[#F5F5F5]">Natural Flow Resumes</span>
-            <p className="text-xs text-[#737373] mt-1">Normal page scrolling continues smoothly after stack release.</p>
+          <div className="h-36 sm:h-40 rounded-none bg-mc-800 border-2 border-mc-700 p-4 sm:p-6 flex flex-col justify-center items-center text-center">
+            <span className="text-base text-mc-50">Natural Flow Resumes</span>
+            <p className="text-base text-mc-400 mt-1">Normal page scrolling continues smoothly after stack release.</p>
           </div>
         </div>
       </div>

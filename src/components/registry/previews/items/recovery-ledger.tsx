@@ -1,23 +1,36 @@
 import { motion } from 'framer-motion';
+import { RotateCcw } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <div className="w-full max-w-[240px] space-y-1.5 pointer-events-none scale-100 sm:scale-100">
-              <motion.div animate={{ y: hovered ? -1 : 0 }} className="p-2 rounded-lg bg-[#0E0E0E] border border-emerald-500/30 flex items-center justify-between shadow-xs">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span className="text-[10px] text-[#FAFAFA] font-medium">Head v3</span>
-                </div>
-                <span className="text-[9px] font-mono text-[#6B6B6B]">Just now</span>
-              </motion.div>
-              <div className="p-2 rounded-lg bg-[#141414] border border-[#1F1F1F] flex items-center justify-between text-[#6B6B6B] text-[10px]">
-                <span>Snapshot v2</span>
-                <span className="text-[9px] text-[#FAFAFA] bg-white/10 px-1.5 py-0.5 rounded">Revert</span>
-              </div>
+    <div className="h-52 flex items-center justify-center p-3">
+      <div className="mc-popup-frame w-full max-w-[300px] overflow-hidden pointer-events-none">
+        <div className="mc-popup-header flex h-10 min-h-0 items-center justify-center text-base text-mc-50">Recovery Ledger</div>
+        <div className="space-y-2 p-2">
+          <motion.div
+            animate={{ y: hovered ? -2 : 0 }}
+            className="mc-selected flex items-center justify-between gap-2 px-2 py-2"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="size-3 shrink-0 border-2 border-mc-900 bg-[#387e24]" />
+              <span className="truncate text-base text-mc-50">Head v3</span>
             </div>
+            <span className="shrink-0 mc-tag mc-tag-green text-base">Current</span>
+          </motion.div>
+          <div className="flex items-center justify-between gap-2 px-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="size-3 shrink-0 border-2 border-mc-900 bg-mc-800" />
+              <span className="truncate text-base text-mc-50">Snapshot v2</span>
+            </div>
+            <span className="mc-button flex h-11 items-center gap-2 px-3 text-base">
+              <RotateCcw className="size-4" />
+              Revert
+            </span>
           </div>
-        );
+        </div>
+      </div>
+    </div>
+  );
 }

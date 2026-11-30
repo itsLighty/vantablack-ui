@@ -31,7 +31,7 @@ import { ArrowUpRight } from "lucide-react";
 export function Demo() {
   return (
     <CursorFollower size={44}>
-      <div className="flex h-full w-full items-center justify-center rounded-full bg-white text-black shadow-lg">
+      <div className="flex h-full w-full items-center justify-center rounded-none bg-white text-black shadow-lg">
         <ArrowUpRight className="h-4 w-4" />
       </div>
     </CursorFollower>

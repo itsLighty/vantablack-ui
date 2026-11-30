@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Milestones"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/rocket-party-popper",
-  "installPromptHash": "63056f69d7fe9a051bc311cadf3fa9cedafa1ad609a744436ada3b632d4bf58f",
+  "installPromptHash": "0a05c4e8c9344d04f58ea52e5dc1a6fada99e480345af9479de7de739e8aa5bc",
   "features": [
     "Sleek matte black rocket capsule with thruster ember anticipation",
     "Smooth lift-off acceleration trailing thruster flame and smoke",

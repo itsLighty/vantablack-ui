@@ -1,60 +1,52 @@
 import { motion } from 'framer-motion';
-import { ChevronRight, Check } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
+/* Ore UI: a sunken Ore well whose stone handle carries a pixel icon; on hover
+   it slides across, the track fills Ore green and confirms. */
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-    <div className="h-52 flex items-center justify-center p-4">
-      <div className="relative w-full max-w-[240px] h-11 rounded-full bg-neutral-100/90 dark:bg-[#121214] border border-neutral-200/90 dark:border-[#232327] p-1 flex items-center overflow-hidden pointer-events-none shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] transition-colors duration-200">
-        {/* Dynamic progressive fill track */}
+    <div className="flex h-52 items-center justify-center p-4">
+      <div className="pointer-events-none relative flex h-[52px] w-[252px] items-center overflow-hidden border-2 border-[#1e1e1f] bg-[#313233] shadow-[inset_0_4px_0_#242425]">
+        {/* fill */}
         <motion.div
-          animate={{
-            width: hovered ? '100%' : '36px',
-          }}
+          animate={{ width: hovered ? '100%' : '26px' }}
           transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-          className="absolute left-0 top-0 bottom-0 rounded-full bg-neutral-200/60 dark:bg-white/[0.07] border-r border-neutral-300/40 dark:border-white/10"
+          className="absolute top-0 bottom-0 left-0 bg-[#387e24] shadow-[inset_0_2px_0_rgb(255_255_255/0.2)]"
         />
 
-        {/* Text */}
-        <div className="absolute inset-0 flex items-center justify-center text-xs font-medium tracking-tight z-10 transition-colors">
+        {/* text */}
+        <div className="absolute inset-0 z-10 flex items-center justify-center pl-[52px] text-base">
           <motion.span
-            animate={{
-              opacity: hovered ? 0 : 1,
-              x: hovered ? 10 : 0,
-            }}
+            animate={{ opacity: hovered ? 0 : 1, x: hovered ? 10 : 0 }}
             transition={{ duration: 0.18 }}
-            className="text-neutral-500 dark:text-neutral-400"
+            className="text-[#ffffff]"
           >
             Slide to confirm
           </motion.span>
-          <motion.span
-            initial={false}
-            animate={{
-              opacity: hovered ? 1 : 0,
-              scale: hovered ? 1 : 0.94,
-            }}
-            transition={{ duration: 0.2 }}
-            className="absolute text-emerald-600 dark:text-emerald-400 font-semibold"
-          >
-            Confirmed ✓
-          </motion.span>
         </div>
+        <motion.span
+          initial={false}
+          animate={{ opacity: hovered ? 1 : 0 }}
+          transition={{ duration: 0.2 }}
+          className="absolute inset-0 z-10 flex items-center justify-center pr-[52px] text-base text-[#ffffff]"
+        >
+          Confirmed
+        </motion.span>
 
-        {/* Draggable thumb */}
+        {/* handle */}
         <motion.div
-          animate={{ x: hovered ? 148 : 0 }}
+          animate={{ x: hovered ? 196 : 0 }}
           transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-          className={`w-9 h-9 rounded-full flex items-center justify-center z-20 relative text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 ${
-            hovered
-              ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-neutral-950 border border-emerald-600 dark:border-emerald-500 shadow-xs'
-              : 'bg-white dark:bg-[#1C1C20] border border-neutral-200/90 dark:border-[#2C2C32] text-neutral-800 dark:text-neutral-200 shadow-xs'
-          }`}
+          className="mc-button mc-button-general absolute top-0 bottom-0 left-0 z-20 flex !min-h-0 w-[52px] items-center justify-center"
         >
           {hovered ? (
-            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+            <svg viewBox="0 0 7 7" width={14} height={14} fill="#1e1e20" aria-hidden shapeRendering="crispEdges">
+              <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
+            </svg>
           ) : (
-            <ChevronRight className="w-4 h-4 text-neutral-600 dark:text-neutral-300" />
+            <ChevronRight className="size-6" />
           )}
         </motion.div>
       </div>

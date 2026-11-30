@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Painted SVG"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/evil-eye",
-  "installPromptHash": "ebedcff1363334c3781e1030159c49621ad4aaa5ace97843b3f2fb9ac57e0b82",
+  "installPromptHash": "cc53a54279dc23f26fe7735164ed94ed59273f44d63f73c598e4fdf143ed2a4e",
   "features": [
     "Pointer position drives a normalized MotionValue pipeline (no React renders per frame)",
     "Layered secondary motion — braided cord, metallic cap, and amulet disc each swing independently",

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dependency-trace",
-  "installPromptHash": "69adf8129e10ed9959b8c9c8fc4bca1505c66c2f4bc2207db064be9381438a2b",
+  "installPromptHash": "e50cdc70e0e5e98a3e034998a2f108a4b5cc08a4b3df4ad0c388ec29a0a8029f",
   "features": [
     "Interactive bezier curve paths with animated glow pulses on hover",
     "Automatic dimming of unrelated network branches and nodes",
@@ -49,8 +49,8 @@ const component: EasyComponentMeta = {
     {
       "name": "nodeSize",
       "type": "number",
-      "default": "36",
-      "description": "Node diameter in pixels"
+      "default": "54",
+      "description": "Node tile size in pixels (Ore selectable minimum 54)"
     }
   ],
   "accessibility": [
@@ -61,7 +61,8 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-08-24",
   "usageCode": "import { DependencyTrace } from \"@/components/ui/dependency-trace\";\n\nexport function Demo() {\n  return (\n    <DependencyTrace\n      nodes={[\n        { id: 'gateway', label: 'Gateway' },\n        { id: 'auth', label: 'Auth Svc' },\n        { id: 'database', label: 'Postgres' },\n        { id: 'cache', label: 'Redis' },\n        { id: 'queue', label: 'Kafka' },\n      ]}\n      connections={[\n        { from: 'gateway', to: 'auth' },\n        { from: 'auth', to: 'database' },\n        { from: 'auth', to: 'cache' },\n        { from: 'gateway', to: 'queue' },\n      ]}\n    />\n  );\n}",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {

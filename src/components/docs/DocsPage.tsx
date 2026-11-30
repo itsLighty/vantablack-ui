@@ -8,6 +8,8 @@ import { DocQuickStart } from './sections/DocQuickStart';
 import { DocArchitecture } from './sections/DocArchitecture';
 import { DocCollaboration } from './sections/DocCollaboration';
 import { DocSEO } from './sections/DocSEO';
+import { cn } from '../../lib/utils';
+import { mcButton, mcIconButton, mcLink } from '../layout/mc-chrome';
 
 export interface DocsPageProps {
   activeTopic: string;
@@ -51,42 +53,42 @@ export const DocsPage: React.FC<DocsPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-background text-text-primary pt-2 pb-24">
+    <div className="min-h-screen text-mc-50 pt-2 pb-24">
       <Container size="xl">
         {/* Top Header & Breadcrumbs — quiet one-line rhythm, no heavy border row */}
-        <div className="flex items-center justify-between gap-3 py-3 mb-8 sm:mb-10">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-3 py-4 mb-6 sm:mb-8">
+          <div className="flex items-center gap-3 min-w-0">
             {/* Mobile Sidebar Trigger */}
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
               aria-label="Open documentation menu"
-              className="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-surface hover:bg-surface-hover border border-border text-xs font-medium text-text-secondary hover:text-text-primary transition-colors shrink-0 focus-ring cursor-pointer"
+              className={cn(mcButton, 'lg:hidden shrink-0 px-3')}
             >
-              <Menu className="w-3.5 h-3.5" />
+              <Menu className="size-6" />
               <span>Menu</span>
             </button>
 
             {/* Breadcrumbs — same quiet rhythm as the site footer */}
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1.5 text-[12px] text-text-muted truncate"
+              className="flex items-center gap-2 text-base text-mc-300 min-w-0"
             >
               <button
                 onClick={onNavigateHome}
-                className="hover:text-text-primary transition-colors shrink-0"
+                className={cn(mcLink, 'shrink-0 hidden sm:inline')}
               >
                 EasyUI
               </button>
-              <span className="text-text-subtle">/</span>
+              <span className="text-mc-400 hidden sm:inline">/</span>
               <button
                 onClick={() => handleSelectTopicWithMobileClose('introduction')}
-                className="hover:text-text-primary transition-colors shrink-0"
+                className={cn(mcLink, 'shrink-0')}
               >
                 Docs
               </button>
-              <span className="text-text-subtle">/</span>
-              <span className="text-text-primary truncate">{getBreadcrumbLabel()}</span>
+              <span className="text-mc-400">/</span>
+              <span className="text-mc-50 truncate">{getBreadcrumbLabel()}</span>
             </nav>
           </div>
 
@@ -94,16 +96,16 @@ export const DocsPage: React.FC<DocsPageProps> = ({
           <button
             onClick={onNavigateComponents}
             aria-label="Back to Components"
-            className="p-1.5 rounded-md text-text-subtle hover:text-text-primary hover:bg-surface transition-colors focus-ring cursor-pointer shrink-0"
+            className={mcIconButton}
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="size-6" />
           </button>
         </div>
 
         {/* Layout Grid: Sticky Sidebar + Centered Clean Content */}
-        <div className="flex flex-col lg:flex-row gap-10 lg:gap-14">
+        <div className="flex flex-col lg:flex-row gap-10 lg:gap-12">
           {/* Desktop Sticky Sidebar */}
-          <div className="hidden lg:block lg:w-64 shrink-0 lg:sticky lg:top-24 self-start">
+          <div className="hidden lg:block lg:w-72 shrink-0 lg:sticky lg:top-24 self-start">
             <DocSidebar
               activeTopic={activeTopic}
               onSelectTopic={handleSelectTopicWithMobileClose}
@@ -119,7 +121,7 @@ export const DocsPage: React.FC<DocsPageProps> = ({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                  className="fixed inset-0 bg-mc-950/60"
                   onClick={() => setMobileSidebarOpen(false)}
                 />
                 <motion.div
@@ -132,18 +134,18 @@ export const DocsPage: React.FC<DocsPageProps> = ({
                     damping: 32,
                     mass: 0.8,
                   }}
-                  className="relative w-72 max-w-[80vw] bg-surface-raised border-r border-border h-full p-6 overflow-y-auto z-10 shadow-2xl"
+                  className="relative w-80 max-w-[85vw] bg-[var(--bg)] border-r-2 border-mc-900 h-full p-4 overflow-y-auto z-10"
                 >
                   <div className="flex items-center justify-between mb-6">
-                    <span className="text-[10px] font-mono text-text-muted uppercase tracking-[0.18em]">
-                      Documentation
+                    <span className="text-base text-mc-50">
+                      Menu
                     </span>
                     <button
                       onClick={() => setMobileSidebarOpen(false)}
                       aria-label="Close menu"
-                      className="p-1.5 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
+                      className={mcIconButton}
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="size-6" />
                     </button>
                   </div>
                   <DocSidebar

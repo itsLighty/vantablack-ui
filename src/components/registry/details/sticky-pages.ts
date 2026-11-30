@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "New"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sticky-pages",
-  "installPromptHash": "d85f2201d9a1c1524c8672dddb06fe010eb434a404f9091df078a3dc2b7aab3e",
+  "installPromptHash": "1ec7f2ba2c28340364c1e1b7f42a3ec3f5e23d598923fd6b4af80e33d145a8ad",
   "features": [
     "Pure static stacking: zero tilting, zero rotation, zero transform distortion",
     "Native browser scrolling: zero scroll hijacking or wheel locking, built on native CSS position: sticky",
@@ -54,7 +54,7 @@ const component: EasyComponentMeta = {
       "name": "rounded",
       "type": "boolean",
       "default": "true",
-      "description": "Whether pages have rounded top corners (rounded-t-3xl) as they stack over one another"
+      "description": "Whether pages have rounded top corners (rounded-none) as they stack over one another"
     },
     {
       "name": "shadow",

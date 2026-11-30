@@ -16,11 +16,11 @@ export interface GlitchTextProps
   variant?: GlitchVariant;
   /** Glitch trigger mode. Default: "continuous" */
   trigger?: GlitchTrigger;
-  /** Primary chromatic aberration color. Default: "#00e571" */
+  /** Primary chromatic aberration color. Default: "#9ddf77" */
   color1?: string;
   /** Backward-compatible alias for color1 */
   greenColor?: string;
-  /** Secondary chromatic aberration color. Default: "#8b00ff" */
+  /** Secondary chromatic aberration color. Default: "#89afff" */
   color2?: string;
   /** Backward-compatible alias for color2 */
   purpleColor?: string;
@@ -36,7 +36,11 @@ export interface GlitchTextProps
   className?: string;
 }
 
-const GLYPH_CHARS = "!<>-_\\/[]{}—=+*^?#_0123456789ABCDEF";
+// Only glyphs the Minecraft font has (ASCII), so the scramble stays pixel-crisp.
+const GLYPH_CHARS = "!<>-_\\/[]{}=+*^?#_0123456789ABCDEF";
+
+/** Snap an offset to whole GUI pixels (2px) so glyphs never land between pixels. */
+const gp = (v: number) => Math.round(v / 2) * 2;
 
 const intensityMultipliers: Record<GlitchIntensity, number> = {
   low: 0.6,
@@ -51,9 +55,9 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
       variant = "rgb-split",
       trigger = "continuous",
       color1,
-      greenColor = "#00e571",
+      greenColor = "#9ddf77",
       color2,
-      purpleColor = "#8b00ff",
+      purpleColor = "#89afff",
       intensity = "medium",
       duration = 0.5,
       repeatDelay = 2.5,
@@ -173,11 +177,8 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           className="relative z-20 inline-block"
           animate={
             isGlitchActive
-              ? {
-                  skewX: [0, -18 * mult, 12 * mult, -4 * mult, 0],
-                  scaleX: [1, 1.08 * mult, 0.96, 1.04, 1],
-                }
-              : { skewX: 0, scaleX: 1 }
+              ? { x: [0, gp(-4 * mult), gp(4 * mult), gp(-2 * mult), 0] }
+              : { x: 0 }
           }
           transition={baseTransition}
         >
@@ -192,9 +193,9 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           animate={
             isGlitchActive
               ? {
-                  x: [0, -3 * mult, 4 * mult, -2 * mult, 3 * mult, 0],
-                  y: [0, 2 * mult, -3 * mult, 1 * mult, -2 * mult, 0],
-                  opacity: [0, 0.85, 0.3, 0.9, 0.2, 0],
+                  x: [0, gp(-4 * mult), gp(4 * mult), gp(-2 * mult), gp(4 * mult), 0],
+                  y: [0, gp(2 * mult), gp(-4 * mult), gp(2 * mult), gp(-2 * mult), 0],
+                  opacity: [0, 1, 0, 1, 0, 0],
                 }
               : { x: 0, y: 0, opacity: 0 }
           }
@@ -214,9 +215,9 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           animate={
             isGlitchActive
               ? {
-                  x: [0, 3.5 * mult, -3 * mult, 2.5 * mult, -1.5 * mult, 0],
-                  y: [0, -2 * mult, 2.5 * mult, -1 * mult, 1.5 * mult, 0],
-                  opacity: [0, 0.75, 0.4, 0.85, 0.15, 0],
+                  x: [0, gp(4 * mult), gp(-4 * mult), gp(2 * mult), gp(-2 * mult), 0],
+                  y: [0, gp(-2 * mult), gp(2 * mult), gp(-2 * mult), gp(2 * mult), 0],
+                  opacity: [0, 1, 0, 1, 0, 0],
                 }
               : { x: 0, y: 0, opacity: 0 }
           }
@@ -249,9 +250,9 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           animate={
             isGlitchActive
               ? {
-                  x: [0, -12 * mult, 8 * mult, -5 * mult, 0],
-                  y: [0, 1 * mult, -1 * mult, 0],
-                  opacity: [1, 0.9, 1, 0.85, 1],
+                  x: [0, gp(-12 * mult), gp(8 * mult), gp(-6 * mult), 0],
+                  y: [0, gp(2 * mult), gp(-2 * mult), 0],
+                  opacity: [1, 1, 1, 1, 1],
                 }
               : { x: 0, y: 0 }
           }
@@ -271,9 +272,9 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           animate={
             isGlitchActive
               ? {
-                  x: [0, 14 * mult, -10 * mult, 6 * mult, 0],
-                  y: [0, -1 * mult, 1.5 * mult, 0],
-                  opacity: [1, 0.85, 1, 0.9, 1],
+                  x: [0, gp(14 * mult), gp(-10 * mult), gp(6 * mult), 0],
+                  y: [0, gp(-2 * mult), gp(2 * mult), 0],
+                  opacity: [1, 1, 1, 1, 1],
                 }
               : { x: 0, y: 0 }
           }
@@ -297,17 +298,10 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           animate={
             isGlitchActive
               ? {
-                  y: [0, -3 * mult, 2 * mult, -1 * mult, 0],
-                  skewX: [0, 12 * mult, -8 * mult, 4 * mult, 0],
-                  filter: [
-                    "blur(0px)",
-                    "blur(1px)",
-                    "blur(0.2px)",
-                    "blur(0.8px)",
-                    "blur(0px)",
-                  ],
+                  y: [0, gp(-4 * mult), gp(2 * mult), gp(-2 * mult), 0],
+                  x: [0, gp(6 * mult), gp(-4 * mult), gp(2 * mult), 0],
                 }
-              : { y: 0, skewX: 0, filter: "blur(0px)" }
+              : { y: 0, x: 0 }
           }
           transition={baseTransition}
         >
@@ -317,13 +311,13 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
         {/* VHS Scanline Jitter Ghost */}
         <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 select-none opacity-60 mix-blend-difference"
+          className="pointer-events-none absolute inset-0 select-none mix-blend-difference"
           style={{ color: resolvedColor1 }}
           animate={
             isGlitchActive
               ? {
-                  x: [0, -4 * mult, 3 * mult, -2 * mult, 0],
-                  opacity: [0, 0.7, 0.2, 0.6, 0],
+                  x: [0, gp(-4 * mult), gp(4 * mult), gp(-2 * mult), 0],
+                  opacity: [0, 1, 0, 1, 0],
                 }
               : { x: 0, opacity: 0 }
           }
@@ -338,13 +332,13 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
     // Variant 4: Scramble (Matrix Rune Decode)
     // -------------------------------------------------------------------------
     const renderScramble = () => (
-      <span className="relative inline-block font-mono tracking-wider">
+      <span className="relative inline-block">
         <span className="relative z-10">{scrambledText}</span>
         {isGlitchActive && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 select-none blur-[1px] opacity-40"
-            style={{ color: resolvedColor1 }}
+            className="pointer-events-none absolute inset-0 select-none"
+            style={{ color: resolvedColor1, clipPath: "polygon(0 50%, 100% 50%, 100% 100%, 0 100%)" }}
           >
             {scrambledText}
           </span>
@@ -361,13 +355,14 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
         animate={
           isGlitchActive
             ? {
-                scale: [1, 1.04 * mult, 0.98, 1.03, 1],
+                y: [0, gp(-2 * mult), 0, gp(-2 * mult), 0],
+                // Hard 2-unit colour echo only while surging; Ore text has no shadow at rest.
                 textShadow: [
-                  "0 0 0px transparent",
-                  `0 0 16px ${resolvedColor1}, 0 0 32px ${resolvedColor2}`,
-                  `0 0 6px ${resolvedColor1}`,
-                  `0 0 20px ${resolvedColor2}`,
-                  "0 0 0px transparent",
+                  "0 0 0 rgba(0,0,0,0)",
+                  `4px 4px 0 ${resolvedColor2}`,
+                  "0 0 0 rgba(0,0,0,0)",
+                  `4px 4px 0 ${resolvedColor1}`,
+                  "0 0 0 rgba(0,0,0,0)",
                 ],
                 color: [
                   "inherit",
@@ -377,7 +372,7 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
                   "inherit",
                 ],
               }
-            : { scale: 1, textShadow: "none" }
+            : { y: 0, textShadow: "0 0 0 rgba(0,0,0,0)" }
         }
         transition={baseTransition}
       >
@@ -393,7 +388,7 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleClick}
         className={cn(
-          "relative inline-block font-bold select-none cursor-default",
+          "relative inline-block font-normal select-none cursor-default",
           className
         )}
         style={style}

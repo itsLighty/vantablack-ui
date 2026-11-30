@@ -72,6 +72,8 @@ export interface BookshelfProps {
 /* ========================================================================== */
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
+/** Snap to the 2px GUI-pixel grid. */
+const even = (v: number) => Math.round(v / 2) * 2;
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
@@ -87,11 +89,47 @@ function inkFor(hex: string) {
   const n = parseInt(m[1], 16);
   const lin = (c: number) => ((c / 255) <= 0.03928 ? c / 255 / 12.92 : (((c / 255) + 0.055) / 1.055) ** 2.4);
   const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  return L > 0.4 ? "#1a1713" : "#ffffff";
+  return L > 0.4 ? "#1e1e20" : "#ffffff";
 }
 
-const focusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-white/40";
+// Minecraft focus = a 1-GUI-px white frame.
+const focusRing = "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white";
+
+/** Ore construction on a cover/spine: 1-unit #1e1e1f outline, light top/left
+ *  bevel and a 2-unit darker ledge at the bottom. */
+const bevel = "inset 0 0 0 2px #1e1e1f, inset 4px 4px 0 0 rgba(255,255,255,0.2), inset 0 -6px 0 0 rgba(0,0,0,0.3)";
+const bevelFlat = "inset 4px 4px 0 0 rgba(255,255,255,0.2), inset -4px -4px 0 0 rgba(0,0,0,0.3)";
+
+/** Pixel ornaments for generated covers (one GUI pixel per cell, stepped, no curves). */
+const ORNAMENTS: string[][] = [
+  // a stepped disc
+  ["...XXXX...", ".XXXXXXXX.", ".XXXXXXXX.", "XXXXXXXXXX", "XXXXXXXXXX", "XXXXXXXXXX", "XXXXXXXXXX", ".XXXXXXXX.", ".XXXXXXXX.", "...XXXX..."],
+  // a stepped dome
+  ["..........", "..........", "..........", "...XXXX...", ".XXXXXXXX.", ".XXXXXXXX.", "XXXXXXXXXX", "XXXXXXXXXX", "XXXXXXXXXX", "XXXXXXXXXX"],
+  // three bars
+  ["..........", "XXXXXXXXX.", "XXXXXXXXX.", "..........", "XXXXXXX...", "XXXXXXX...", "..........", "XXXXXXXX..", "XXXXXXXX..", ".........."],
+];
+
+/** Pixel star (rating), 9×9 art pixels. */
+const STAR = [
+  "....X....",
+  "....X....",
+  "...XXX...",
+  "XXXXXXXXX",
+  ".XXXXXXX.",
+  "..XXXXX..",
+  "..XXXXX..",
+  ".XX...XX.",
+  ".X.....X.",
+];
+
+function PixelBitmap({ rows, className, style }: { rows: string[]; className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg viewBox={`0 0 ${rows[0].length} ${rows.length}`} className={className} style={style} fill="currentColor" shapeRendering="crispEdges" aria-hidden>
+      {rows.flatMap((r, y) => Array.from(r).map((c, x) => (c === "X" ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)))}
+    </svg>
+  );
+}
 
 function useElementWidth<T extends HTMLElement>(initial: number) {
   const ref = useRef<T>(null);
@@ -147,8 +185,9 @@ type Pose = "rest" | "hover" | "open";
 const face = (w: number, h: number) =>
   ({ position: "absolute", left: -w / 2, top: -h / 2, width: w, height: h, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }) as const;
 
+// Page edges: hard 1-GUI-px stripes (no blending).
 const PAGES_BG =
-  "repeating-linear-gradient(90deg, #f6f1e4 0 1.2px, #e2d9c4 1.2px 2.4px)";
+  "repeating-linear-gradient(90deg, #ffffff 0 2px, #d0d1d5 2px 4px)";
 
 function BookObject({
   book,
@@ -169,9 +208,10 @@ function BookObject({
 }) {
   const reduce = useReducedMotion();
   const ink = book.ink ?? inkFor(book.color);
-  const serif = (book.type ?? (["serif", "sans", "mono"] as const)[hash(book.id) % 3]) === "serif";
-  const mono = (book.type ?? (["serif", "sans", "mono"] as const)[hash(book.id) % 3]) === "mono";
-  const fam = serif ? "font-serif" : mono ? "font-mono" : "font-sans";
+  // Minecraft has one typeface; `type` is kept for API compatibility.
+  const fam = "font-sans";
+  const darkInk = ink !== "#ffffff";
+  const inkShadow = darkInk ? "none" : undefined; // dark text on light covers has no shadow (like light panels)
   const orn = hash(book.id + "o") % 3;
 
   const poses = {
@@ -190,11 +230,9 @@ function BookObject({
         : { default: sp(0.6, 0.08, closing ? 0.3 : 0), x: sp(0.55, 0.06) }; // returns after the cover has closed
 
   const coverT = pose === "open" ? sp(0.95, 0.07, 0.38) : sp(0.55, 0.04);
-  const spineGrad = `linear-gradient(90deg, color-mix(in srgb, ${book.color}, white 14%) 0%, ${book.color} 18%, ${book.color} 70%, color-mix(in srgb, ${book.color}, black 24%) 100%)`;
-  const coverBg = book.coverImage
-    ? `url(${book.coverImage}) center/cover, ${book.color}`
-    : `linear-gradient(135deg, color-mix(in srgb, ${book.color}, white 10%), ${book.color} 55%, color-mix(in srgb, ${book.color}, black 14%))`;
-  const fs = (n: number) => `${Math.round(n * s * 10) / 10}px`;
+  const coverBg = book.coverImage ? `url(${book.coverImage}) center/cover, ${book.color}` : book.color;
+  // Text exists only at 16px (1×) or 32px (2×); paddings snap to the 2px grid.
+  const pad = (n: number) => `${even(n * s)}px`;
 
   return (
     <motion.div
@@ -207,47 +245,47 @@ function BookObject({
     >
       {/* spine: what you see on the shelf */}
       <div
-        style={{ ...face(T, H), transform: `translateX(${-W / 2}px) rotateY(-90deg)`, background: spineGrad, borderRadius: 3, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.2)" }}
+        style={{ ...face(T, H), transform: `translateX(${-W / 2}px) rotateY(-90deg)`, background: book.color, boxShadow: bevel }}
       >
         <div className="flex h-full flex-col items-center justify-between py-[10%]" style={{ color: ink }}>
-          <span className="block rounded-full" style={{ width: T * 0.34, height: 2, background: ink, opacity: 0.38 }} />
+          <span className="block" style={{ width: even(T * 0.4), height: 4, background: ink, opacity: 0.5 }} />
           <span
-            className={cx("max-h-[66%] overflow-hidden text-ellipsis whitespace-nowrap font-semibold tracking-tight", fam)}
-            style={{ writingMode: "vertical-rl", fontSize: fs(clamp(T * 0.36, 10.5, 14)) }}
+            className={cx("max-h-[66%] overflow-hidden text-ellipsis whitespace-nowrap text-base leading-[18px] font-normal", fam)}
+            style={{ writingMode: "vertical-rl", textShadow: inkShadow }}
           >
             {book.title}
           </span>
-          <span className="block rounded-full" style={{ width: T * 0.22, height: T * 0.22, background: ink, opacity: 0.5 }} />
+          <span className="block" style={{ width: even(T * 0.24), height: even(T * 0.24), background: ink, opacity: 0.5 }} />
         </div>
       </div>
 
       {/* back cover, page block, top + bottom edges */}
-      <div style={{ ...face(W, H), transform: `translateZ(${-T / 2}px) rotateY(180deg)`, background: book.color, borderRadius: 4 }} />
+      <div style={{ ...face(W, H), transform: `translateZ(${-T / 2}px) rotateY(180deg)`, background: book.color, boxShadow: bevelFlat }} />
       <div style={{ ...face(T - 4, H - 6), transform: `translateX(${W / 2 - 1}px) rotateY(90deg)`, background: PAGES_BG }} />
       <div style={{ ...face(W - 2, T - 4), transform: `translateY(${-H / 2 + 3}px) rotateX(90deg)`, background: PAGES_BG }} />
       <div style={{ ...face(W - 2, T - 4), transform: `translateY(${H / 2 - 3}px) rotateX(-90deg)`, background: PAGES_BG }} />
 
       {/* title page, revealed when the cover opens */}
       <div
-        style={{ position: "absolute", left: -W / 2 + 1, top: -H / 2 + 4, width: W - 6, height: H - 8, transform: `translateZ(${T / 2 - 2}px)`, background: "#faf6ec", borderRadius: "1px 3px 3px 1px", backfaceVisibility: "hidden" }}
+        style={{ position: "absolute", left: -W / 2 + 2, top: -H / 2 + 4, width: W - 6, height: H - 8, transform: `translateZ(${T / 2 - 2}px)`, background: "#e3e3e5", boxShadow: "inset -2px -2px 0 0 #d0d1d5", backfaceVisibility: "hidden" }}
       >
         <motion.div
-          className="flex h-full flex-col justify-between"
-          style={{ padding: fs(11), color: "#2a2520" }}
+          className="mc-no-shadow flex h-full flex-col justify-between overflow-hidden text-base leading-[18px]"
+          style={{ padding: pad(10), color: "#1e1e20" }}
           initial={false}
           animate={{ opacity: pose === "open" ? 1 : 0 }}
           transition={{ duration: reduce ? 0 : 0.5, delay: pose === "open" ? 0.75 : 0 }}
         >
-          <p className="uppercase" style={{ fontSize: fs(7.5), letterSpacing: "0.22em", opacity: 0.6 }}>
+          <p className="line-clamp-2" style={{ color: "#8c8d90" }}>
             {book.author}
           </p>
           <div>
-            <p className={cx("leading-[1.1]", serif ? "font-serif" : fam)} style={{ fontSize: fs(15), fontWeight: 600, letterSpacing: "-0.01em" }}>
+            <p className={cx("font-normal line-clamp-4 [overflow-wrap:anywhere]", fam)}>
               {book.title}
             </p>
-            <span className="mt-2 block h-px w-8" style={{ background: "#2a2520", opacity: 0.35 }} />
+            <span className="mt-2 block h-0.5 w-8" style={{ background: "#8c8d90" }} />
           </div>
-          <p style={{ fontSize: fs(8), opacity: 0.5 }}>{book.year ?? ""}</p>
+          <p style={{ color: "#8c8d90" }}>{book.year ?? ""}</p>
         </motion.div>
       </div>
 
@@ -261,30 +299,24 @@ function BookObject({
         {/* outside */}
         <div
           className="overflow-hidden"
-          style={{ ...face(W, H), left: 0, top: 0, background: coverBg, borderRadius: "3px 6px 6px 3px", color: ink, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)" }}
+          style={{ ...face(W, H), left: 0, top: 0, background: coverBg, color: ink, boxShadow: bevel, textShadow: inkShadow }}
         >
           {!book.coverImage && (
             <>
-              <div className="absolute inset-0" style={{ background: "linear-gradient(115deg, rgba(255,255,255,0.16), transparent 38%, rgba(0,0,0,0.12))" }} />
-              <span className="absolute inset-y-0 block w-px" style={{ left: "7%", background: "rgba(0,0,0,0.28)", boxShadow: "1px 0 0 rgba(255,255,255,0.12)" }} />
-              <svg viewBox="0 0 100 100" className="absolute" style={{ right: "-14%", bottom: "-10%", width: "78%", opacity: 0.16 }} fill={ink} aria-hidden>
-                {orn === 0 && <circle cx="50" cy="50" r="46" />}
-                {orn === 1 && <path d="M4 96A46 46 0 0 1 96 96Z" />}
-                {orn === 2 && (
-                  <>
-                    <rect x="8" y="14" width="84" height="12" rx="6" />
-                    <rect x="8" y="38" width="64" height="12" rx="6" />
-                    <rect x="8" y="62" width="74" height="12" rx="6" />
-                  </>
-                )}
-              </svg>
-              <div className="relative flex h-full flex-col justify-between" style={{ padding: `${fs(15)} ${fs(14)} ${fs(14)} ${fs(20)}` }}>
-                <p className={cx("font-semibold leading-[1.08] tracking-[-0.02em]", fam)} style={{ fontSize: fs(clamp(19 - book.title.length * 0.18, 13, 19)) }}>
+              {/* the hinge groove: a 1-GUI-px dark line with a light line beside it */}
+              <span className="absolute inset-y-0 block w-0.5" style={{ left: even(W * 0.08), background: "rgba(0,0,0,0.35)", boxShadow: "2px 0 0 rgba(255,255,255,0.15)" }} />
+              <PixelBitmap
+                rows={ORNAMENTS[orn]}
+                className="absolute"
+                style={{ right: -even(W * 0.1), bottom: -even(W * 0.06), width: even(W * 0.07) * 10, height: even(W * 0.07) * 10, color: ink, opacity: 0.16 }}
+              />
+              <div className="relative flex h-full flex-col justify-between text-base leading-[18px]" style={{ padding: `${pad(14)} ${pad(12)} ${pad(12)} ${pad(20)}` }}>
+                <p className={cx("font-normal line-clamp-5 [overflow-wrap:anywhere]", fam)}>
                   {book.title}
                 </p>
                 <div>
-                  <span className="mb-2 block h-px w-7" style={{ background: ink, opacity: 0.4 }} />
-                  <p className="uppercase" style={{ fontSize: fs(7.5), letterSpacing: "0.2em", opacity: 0.78 }}>
+                  <span className="mb-2 block h-0.5 w-8" style={{ background: ink, opacity: 0.5 }} />
+                  <p className="line-clamp-2" style={{ opacity: darkInk ? 0.75 : 0.7 }}>
                     {book.author}
                   </p>
                 </div>
@@ -299,9 +331,8 @@ function BookObject({
             left: 0,
             top: 0,
             transform: "rotateY(180deg)",
-            borderRadius: "6px 3px 3px 6px",
-            background: `repeating-linear-gradient(135deg, color-mix(in srgb, ${book.color} 16%, #f4eedf) 0 3px, color-mix(in srgb, ${book.color} 9%, #f4eedf) 3px 6px)`,
-            boxShadow: "inset -10px 0 14px -10px rgba(0,0,0,0.25)",
+            background: `color-mix(in srgb, ${book.color} 16%, #e3e3e5)`,
+            boxShadow: "inset -4px 0 0 0 rgba(0,0,0,0.25)",
           }}
         />
       </motion.div>
@@ -347,10 +378,11 @@ export function Bookshelf({
   /* ------------------------------ geometry ------------------------------ */
   const geo = useMemo(() => {
     const s = clamp(width / 560, 0.78, 1.08);
-    const W = Math.round(132 * s), H = Math.round(192 * s), gap = Math.round(6 * s);
+    // every size snaps to the 2px GUI-pixel grid
+    const W = even(132 * s), H = even(192 * s), gap = even(6 * s);
     const items = books.map((b) => {
-      const T = Math.round((b.pages !== undefined ? clamp(b.pages / 10, 26, 58) : 28 + (hash(b.id) % 22)) * s);
-      const h = Math.round(H * (0.9 + (hash(b.id + "h") % 12) / 100));
+      const T = even((b.pages !== undefined ? clamp(b.pages / 10, 26, 58) : 28 + (hash(b.id) % 22)) * s);
+      const h = even(H * (0.9 + (hash(b.id + "h") % 12) / 100));
       return { T, h };
     });
     return { s, W, H, gap, items };
@@ -424,15 +456,15 @@ export function Bookshelf({
   const spreadX = (i: number) => {
     if (open !== null || hover === null || i === hover) return 0;
     const d = Math.abs(i - hover);
-    const amt = d === 1 ? 36 : d === 2 ? 15 : d === 3 ? 5 : 0;
-    return (i < hover ? -amt : amt) * geo.s;
+    const amt = d === 1 ? 36 : d === 2 ? 16 : d === 3 ? 6 : 0;
+    return even((i < hover ? -amt : amt) * geo.s);
   };
 
   const openBook = openIndex >= 0 ? books[openIndex] : null;
   const panelKey = openBook ? `open-${openBook.id}` : activeBook ? `peek-${activeBook.id}` : "idle";
 
   return (
-    <div ref={rootRef} className={cx("w-full text-neutral-700 antialiased dark:text-neutral-300", className)}>
+    <div ref={rootRef} className={cx("w-full text-mc-200", className)}>
       <style dangerouslySetInnerHTML={{ __html: `.bs-${uid}::-webkit-scrollbar{display:none}` }} />
 
       {/* the shelf */}
@@ -476,14 +508,14 @@ export function Bookshelf({
                   onBlur={() => setKbdFocus((k) => (k === i ? null : k))}
                   onClick={() => setOpen(isOpen ? null : b.id)}
                   onKeyDown={(e) => onKey(e, i)}
-                  className={cx("absolute inset-0 cursor-pointer rounded-[4px] [-webkit-tap-highlight-color:transparent]", focusRing)}
+                  className={cx("absolute inset-0 cursor-pointer [-webkit-tap-highlight-color:transparent]", focusRing)}
                   style={{ perspective: 900 + geo.W * 3 }}
                 >
                   {/* shadow on the shelf */}
                   <motion.span
                     aria-hidden
-                    className="pointer-events-none absolute bottom-0 left-1/2 rounded-[50%] bg-black/45 blur-[6px] dark:bg-black/70"
-                    style={{ height: 8 * geo.s, marginLeft: 0 }}
+                    className="pointer-events-none absolute bottom-0 left-1/2 bg-black/70"
+                    style={{ height: even(8 * geo.s), marginLeft: 0 }}
                     initial={false}
                     animate={{
                       width: isOpen ? geo.W * 1.9 : peek ? T + geo.W * 0.8 : T * 0.95,
@@ -501,10 +533,10 @@ export function Bookshelf({
             );
           })}
 
-          {/* the board */}
+          {/* the board: a raised Ore block (outline, light top bevel, 2-unit ledge) */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-1 bottom-0 h-[14px] rounded-[7px] bg-gradient-to-b from-neutral-200 to-neutral-300 shadow-[0_10px_20px_-8px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.7)] dark:from-neutral-700 dark:to-neutral-800 dark:shadow-[0_10px_20px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]"
+            className="pointer-events-none absolute inset-x-2 bottom-0 h-[16px] border-2 border-[#1e1e1f] bg-[#6d6d6e] shadow-[inset_0_2px_0_0_rgba(255,255,255,0.2),inset_0_-4px_0_0_#48494a]"
           />
         </div>
       </div>
@@ -514,42 +546,47 @@ export function Bookshelf({
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={panelKey}
-            initial={{ opacity: 0, y: reduce ? 0 : 8, filter: reduce ? "blur(0px)" : "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: reduce ? 0 : -6, filter: reduce ? "blur(0px)" : "blur(4px)", transition: { duration: 0.15 } }}
+            initial={{ opacity: 0, y: reduce ? 0 : 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduce ? 0 : -6, transition: { duration: 0.15 } }}
             transition={{ duration: 0.3, ease: EASE_OUT }}
             className="pb-1"
           >
             {openBook ? (
-              <div role="region" aria-label={`${openBook.title} details`} aria-live="polite">
-                <p className="text-[12.5px] text-neutral-500">
-                  {openBook.author}
-                  {openBook.year ? ` · ${openBook.year}` : ""}
-                </p>
-                <h3 className="mt-1 text-[24px] font-semibold leading-tight tracking-[-0.025em] text-neutral-900 dark:text-neutral-50">{openBook.title}</h3>
-                {(openBook.rating !== undefined || openBook.tags?.length) && (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                    {openBook.rating !== undefined && (
-                      <span className="inline-flex items-center gap-1.5" role="img" aria-label={`Rated ${openBook.rating} out of 5`}>
-                        <span className="flex gap-0.5">
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <svg key={n} viewBox="0 0 20 20" className={cx("h-3.5 w-3.5", n <= Math.round(openBook.rating!) ? "text-amber-400" : "text-black/15 dark:text-white/20")} fill="currentColor" aria-hidden>
-                              <path d="m10 1.8 2.4 5 5.4.7-4 3.8 1 5.4L10 14l-4.8 2.7 1-5.4-4-3.8 5.4-.7Z" />
-                            </svg>
-                          ))}
+              <div
+                role="region"
+                aria-label={`${openBook.title} details`}
+                aria-live="polite"
+                className="mc-popup-frame"
+              >
+                <div className="mc-popup-body">
+                  <p className="text-base text-[#b1b2b5]">
+                    {openBook.author}
+                    {openBook.year ? ` · ${openBook.year}` : ""}
+                  </p>
+                  <h3 className="mt-1 text-2xl leading-[36px] text-white break-words">{openBook.title}</h3>
+                  {(openBook.rating !== undefined || openBook.tags?.length) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                      {openBook.rating !== undefined && (
+                        <span className="inline-flex items-center gap-2" role="img" aria-label={`Rated ${openBook.rating} out of 5`}>
+                          <span className="flex gap-0.5">
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <PixelBitmap key={n} rows={STAR} className={cx("h-[18px] w-[18px]", n <= Math.round(openBook.rating!) ? "text-[#ffec72]" : "text-[#58585a]")} />
+                            ))}
+                          </span>
+                          <span className="text-base tabular-nums text-[#ffec72]">{openBook.rating.toFixed(1)}</span>
                         </span>
-                        <span className="text-[12.5px] tabular-nums text-neutral-500">{openBook.rating.toFixed(1)}</span>
-                      </span>
-                    )}
-                    {openBook.tags?.map((t) => (
-                      <span key={t} className="rounded-full bg-black/[0.05] px-2.5 py-0.5 text-[12px] text-neutral-600 dark:bg-white/[0.08] dark:text-neutral-300">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {openBook.description && <p className="mt-3.5 text-[14.5px] leading-relaxed text-neutral-600 dark:text-neutral-400">{openBook.description}</p>}
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                      )}
+                      {openBook.tags?.map((t) => (
+                        <span key={t} className="mc-tag text-base">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {openBook.description && <p className="mt-3 text-base leading-5 text-[#b1b2b5]">{openBook.description}</p>}
+                </div>
+                <div className="mc-popup-actions flex items-center gap-2 px-2 py-3">
                   {actions ? (
                     actions(openBook, () => setOpen(null))
                   ) : (
@@ -557,14 +594,14 @@ export function Bookshelf({
                       <button
                         type="button"
                         onClick={() => onRead?.(openBook)}
-                        className={`h-11 rounded-full bg-neutral-900 px-5 text-[13.5px] font-medium text-white transition-transform duration-150 active:scale-[0.97] dark:bg-white dark:text-neutral-900 ${focusRing}`}
+                        className="mc-button mc-button-colored h-[52px] flex-1 px-[10px] text-base whitespace-nowrap"
                       >
                         Read
                       </button>
                       <button
                         type="button"
                         onClick={() => setOpen(null)}
-                        className={`h-11 rounded-full bg-black/[0.05] px-5 text-[13.5px] font-medium text-neutral-700 transition-transform duration-150 active:scale-[0.97] dark:bg-white/[0.08] dark:text-neutral-200 ${focusRing}`}
+                        className="mc-button mc-button-general h-[52px] flex-1 px-[10px] text-base whitespace-nowrap"
                       >
                         Close
                       </button>
@@ -574,8 +611,8 @@ export function Bookshelf({
               </div>
             ) : activeBook ? (
               <div className="text-center" aria-hidden>
-                <p className="text-[15px] font-medium text-neutral-900 dark:text-neutral-100">{activeBook.title}</p>
-                <p className="mt-0.5 text-[13px] text-neutral-500">{activeBook.author}</p>
+                <p className="text-base text-white">{activeBook.title}</p>
+                <p className="text-base text-[#b1b2b5]">{activeBook.author}</p>
               </div>
             ) : null}
           </motion.div>

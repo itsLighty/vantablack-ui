@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Overlays"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/selection-basket",
-  "installPromptHash": "80ed9e0261c275bc0acbef442da1d87175c8fe350edb0f96c421592fee018918",
+  "installPromptHash": "94b95a767d9fd1d78be4c4d784c48dfc534e6c78d74014708328921c8c2a48e3",
   "features": [
     "Appears naturally with spring rise physics as soon as selected count > 0",
     "Responsive horizontal scrolling action container preventing mobile cutoff",

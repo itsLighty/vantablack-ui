@@ -7,18 +7,22 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           <div className="h-52 flex items-center justify-center p-3">
             <motion.div
               animate={{ y: hovered ? -2 : 0 }}
-              className="w-full max-w-[240px] p-3 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] space-y-2 pointer-events-none scale-100 sm:scale-100 shadow-xs"
+              className="mc-popup-frame w-full max-w-[260px] flex flex-col pointer-events-none"
             >
-              <div className="text-[11px] font-semibold text-[#FAFAFA]">Welcome back</div>
-              <div className="h-6 px-2 rounded-md bg-[#141414] border border-[#1F1F1F] text-[10px] text-[#6B6B6B] flex items-center">
-                <span>••••••••••••</span>
+              <div className="mc-popup-header flex h-9 min-h-0 items-center justify-center text-base text-mc-50">Welcome back</div>
+              <div className="p-3">
+                <div className="mc-field h-[46px] px-3 pt-[4px] text-base leading-5 text-mc-300 flex items-center">
+                  <span className="truncate">************</span>
+                </div>
               </div>
-              <motion.div
-                animate={{ scale: hovered ? 1.02 : 1 }}
-                className="h-6 rounded-md bg-[#FAFAFA] text-[#050505] text-[10px] font-medium flex items-center justify-center shadow"
-              >
-                Sign In →
-              </motion.div>
+              <div className="mc-popup-actions px-2 py-2">
+                <div
+                  className="mc-button mc-button-colored h-[44px] text-base leading-5 text-mc-50 flex items-center justify-center whitespace-nowrap"
+                  style={hovered ? { '--_face': 'var(--_bg-h)', '--_stroke': 'var(--_st-h)', '--_light': 'var(--_lt-h)' } as import('react').CSSProperties : undefined}
+                >
+                  Sign In
+                </div>
+              </div>
             </motion.div>
           </div>
         );

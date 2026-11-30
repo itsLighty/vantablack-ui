@@ -19,8 +19,8 @@ function DefaultPreviewFallback({ component }: { component: ComponentCatalogInde
       data-testid="default-preview-fallback"
       className="h-52 flex flex-col items-center justify-center p-4 text-center select-none"
     >
-      <span className="text-xs font-semibold text-text-primary mb-1">{component.name}</span>
-      <span className="text-[11px] text-text-muted line-clamp-2 max-w-50">
+      <span className="text-base text-mc-50 mb-1">{component.name}</span>
+      <span className="text-base text-mc-300 line-clamp-2 max-w-60">
         {component.tagline || component.description}
       </span>
     </div>

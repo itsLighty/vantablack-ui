@@ -14,6 +14,11 @@ import {
 /* -------------------------------------------------------------------------- */
 /*  Interactive Area Chart — hand-written SVG, no chart library                */
 /*  Deps: react 19, framer-motion, tailwindcss.                                */
+/*                                                                            */
+/*  Ore UI edition: the line is a stair-stepped run of 2px Ore units, the     */
+/*  area is an Ore-green 2px dither (no alpha, no gradient), markers are      */
+/*  squares, the tooltip is the Ore tooltip and the range switch is an Ore    */
+/*  selectable-button group (sunken green current choice).                    */
 /* -------------------------------------------------------------------------- */
 
 export type ChartPoint = { date: number; value: number }; // date = UTC ms
@@ -28,13 +33,19 @@ export interface InteractiveAreaChartProps {
 }
 
 const N = 72; // every dataset is resampled to N points so ranges can morph 1:1
-const PAD = { t: 48, r: 12, b: 28, l: 48 };
-const TIP_W = 124;
+const PAD = { t: 48, r: 12, b: 28, l: 72 };
+const TIP_W = 168; // Ore tooltip width
+const GP = 2; // one GUI pixel
+const COL = 2 * GP; // the line is sampled every 2 GUI px
+const snap = (v: number) => Math.round(v / GP) * GP;
+const LINE = "#9ddf77";
+const FILL = "#387e24";
+const GRID = "#373a39";
+const MUTED = "#b1b2b5";
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
-const f = (n: number) => Math.round(n * 100) / 100;
 
 /* ------------------------------- Demo data --------------------------------- */
 
@@ -105,18 +116,6 @@ function buildModel(data: AreaChartData) {
   return out;
 }
 
-function smoothPath(p: [number, number][]) {
-  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const p0 = p[i - 1] ?? p[i];
-    const p1 = p[i];
-    const p2 = p[i + 1];
-    const p3 = p[i + 2] ?? p2;
-    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
-  }
-  return d;
-}
-
 const fmtFull = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const fmtCompact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
 const fmtTip = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -171,10 +170,6 @@ export function InteractiveAreaChart({
     const a = fromRef.current[k];
     return a + (toRef.current[k] - a) * t.get();
   };
-  const points = (w: number) => {
-    const iw = Math.max(1, w - PAD.l - PAD.r);
-    return Array.from({ length: N }, (_, k) => [PAD.l + (k / (N - 1)) * iw, yPx(disp(k))] as [number, number]);
-  };
   const sampleY = (frac: number) => {
     const k = clamp(frac, 0, 1) * (N - 1);
     const i = Math.min(Math.floor(k), N - 2);
@@ -182,26 +177,37 @@ export function InteractiveAreaChart({
     return yPx(a + (disp(i + 1) - a) * (k - i));
   };
 
+  // Stair-stepped pixel line: one sample per 2 GUI px column, y snapped to the grid.
+  const stepPath = (w: number) => {
+    const iw = Math.max(COL, w - PAD.l - PAD.r);
+    const cols = Math.max(1, Math.floor(iw / COL));
+    let d = `M${PAD.l} ${snap(sampleY(0))}`;
+    for (let c = 1; c <= cols; c++) d += `H${PAD.l + c * COL}V${snap(sampleY(c / cols))}`;
+    return { d, end: PAD.l + cols * COL };
+  };
   const lineD = useTransform([t, wMV, ver], () => {
     const w = wMV.get();
-    return w ? smoothPath(points(w)) : "M0 0";
+    return w ? stepPath(w).d : "M0 0";
   });
   const areaD = useTransform([t, wMV, ver], () => {
     const w = wMV.get();
     if (!w) return "M0 0";
-    const p = points(w);
-    return `${smoothPath(p)}L${f(p[N - 1][0])} ${bottom}L${f(p[0][0])} ${bottom}Z`;
+    const { d } = stepPath(w);
+    return `${d}V${bottom}H${PAD.l}Z`;
   });
   const clipW = useTransform([reveal, wMV], ([r, w]: number[]) =>
     r >= 0.999 ? w : PAD.l + Math.max(0, w - PAD.l - PAD.r) * r,
   );
-  const leadX = useTransform([reveal, wMV], ([r, w]: number[]) => PAD.l + Math.max(0, w - PAD.l - PAD.r) * r);
-  const leadY = useTransform([reveal, t, wMV, ver], ([r]: number[]) => sampleY(r));
+  const leadX = useTransform([reveal, wMV], ([r, w]: number[]) => snap(PAD.l + Math.max(0, w - PAD.l - PAD.r) * r) - 3 * GP / 2);
+  const leadY = useTransform([reveal, t, wMV, ver], ([r]: number[]) => snap(sampleY(r)) - GP);
   const leadO = useTransform(reveal, [0, 0.02, 0.96, 1], [0, 1, 1, 0]);
   const dotY = useTransform([cxS, t, wMV, ver], ([c]: number[]) =>
-    sampleY((c - PAD.l) / Math.max(1, wMV.get() - PAD.l - PAD.r)),
+    snap(sampleY((c - PAD.l) / Math.max(1, wMV.get() - PAD.l - PAD.r))) - 4 * GP / 2 + GP / 2,
   );
-  const tipX = useTransform([cxS, wMV], ([c, w]: number[]) => clamp(c - TIP_W / 2, 0, Math.max(0, w - TIP_W)));
+  const cxSnap = useTransform(cxS, (c: number) => snap(c));
+  const dotX = useTransform(cxS, (c: number) => snap(c) - 4 * GP / 2 + GP / 2);
+  const crossX = useTransform(cxSnap, (c: number) => c - GP / 2);
+  const tipX = useTransform([cxS, wMV], ([c, w]: number[]) => snap(clamp(c - TIP_W / 2, 0, Math.max(0, w - TIP_W))));
 
   // Track width + start the intro draw once we know it
   useEffect(() => {
@@ -285,44 +291,33 @@ export function InteractiveAreaChart({
   return (
     <div className={`w-full ${className}`}>
       {/* Header */}
-      <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[13px] text-neutral-500">{title}</p>
-          <p className="mt-0.5 text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-neutral-900 dark:text-neutral-50">
+          {title && <p className="mb-1 text-base leading-5 text-mc-300">{title}</p>}
+          <p className="text-2xl font-normal text-mc-50">
             {fmtFull.format(shown.value)}
           </p>
-          <p
-            className={`mt-1 text-xs sm:text-[13px] tabular-nums ${
-              delta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
-            }`}
-          >
+          <p className={`mt-1 text-base leading-5 ${delta >= 0 ? "text-mc-green" : "text-mc-red"}`}>
             {delta >= 0 ? "+" : ""}
             {(delta * 100).toFixed(1)}%{" "}
-            <span className="text-neutral-500">
+            <span className="text-mc-300">
               {hover !== null ? fmtTip.format(shown.date) : `last ${range}`}
             </span>
           </p>
         </div>
 
-        <div role="tablist" aria-label="Range" className="flex self-start sm:self-auto shrink-0 rounded-full bg-neutral-100 p-0.5 dark:bg-neutral-900">
-          {keys.map((k) => (
+        <div role="tablist" aria-label="Range" className="flex shrink-0 self-start p-[2px]">
+          {keys.map((k, i) => (
             <button
               key={k}
               role="tab"
               type="button"
               aria-selected={k === range}
               onClick={() => changeRange(k)}
-              className={`relative z-10 rounded-full px-2.5 sm:px-3 py-1 text-xs font-medium outline-none transition-[color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-neutral-400 ${
-                k === range ? "text-neutral-900 dark:text-neutral-50" : "text-neutral-500"
+              className={`mc-button mc-selectable h-[54px] min-w-[56px] px-3 text-base leading-5 ${i > 0 ? "-ml-[2px]" : ""} ${
+                k === range ? "mc-button-current" : "mc-button-general"
               }`}
             >
-              {k === range && (
-                <motion.span
-                  layoutId={`${uid}-pill`}
-                  className="absolute inset-0 -z-10 rounded-full bg-white shadow-sm dark:bg-neutral-800"
-                  transition={{ type: "spring", duration: 0.3, bounce: 0.15 }}
-                />
-              )}
               {k}
             </button>
           ))}
@@ -339,7 +334,8 @@ export function InteractiveAreaChart({
               role="img"
               tabIndex={0}
               aria-label={`${title}, last ${range}: from ${fmtFull.format(m.pts[0].value)} to ${fmtFull.format(m.pts[len - 1].value)}. Use left and right arrow keys to inspect values.`}
-              className="block select-none text-neutral-900 outline-none dark:text-neutral-100"
+              shapeRendering="crispEdges"
+              className="block select-none text-base outline-none"
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                   e.preventDefault();
@@ -349,10 +345,11 @@ export function InteractiveAreaChart({
               onBlur={() => setHover(null)}
             >
               <defs>
-                <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="currentColor" stopOpacity={0.18} />
-                  <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
-                </linearGradient>
+                {/* 2px checkerboard dither (Ore green) instead of a translucent gradient */}
+                <pattern id={`${uid}-fill`} width={2 * GP} height={2 * GP} patternUnits="userSpaceOnUse">
+                  <rect x={0} y={0} width={GP} height={GP} fill={FILL} />
+                  <rect x={GP} y={GP} width={GP} height={GP} fill={FILL} />
+                </pattern>
                 <clipPath id={`${uid}-clip`}>
                   <motion.rect x={0} y={0} height={height} width={clipW} />
                 </clipPath>
@@ -371,20 +368,13 @@ export function InteractiveAreaChart({
                     const y = yPx((v - m.lo) / (m.hi - m.lo));
                     return (
                       <g key={v}>
-                        <line
-                          x1={PAD.l}
-                          x2={width - PAD.r}
-                          y1={y}
-                          y2={y}
-                          stroke="currentColor"
-                          className="text-neutral-200 dark:text-neutral-800"
-                        />
+                        <rect x={PAD.l} width={Math.max(0, width - PAD.l - PAD.r)} y={snap(y) - GP / 2} height={GP} fill={GRID} />
                         <text
-                          x={PAD.l - 10}
-                          y={y}
+                          x={PAD.l - 8}
+                          y={snap(y) + 6}
                           textAnchor="end"
-                          dominantBaseline="middle"
-                          className="fill-neutral-500 text-[11px] tabular-nums"
+                          fill={MUTED}
+                          style={{ color: MUTED }}
                         >
                           {fmtCompact.format(v)}
                         </text>
@@ -394,10 +384,11 @@ export function InteractiveAreaChart({
                   {xLabels.map((idx, j) => (
                     <text
                       key={idx}
-                      x={PAD.l + (idx / (len - 1)) * (width - PAD.l - PAD.r)}
+                      x={snap(PAD.l + (idx / (len - 1)) * (width - PAD.l - PAD.r))}
                       y={height - 6}
                       textAnchor={j === 0 ? "start" : j === xLabels.length - 1 ? "end" : "middle"}
-                      className="fill-neutral-500 text-[11px]"
+                      fill={MUTED}
+                      style={{ color: MUTED }}
                     >
                       {axis.format(m.pts[idx].date)}
                     </text>
@@ -411,13 +402,14 @@ export function InteractiveAreaChart({
                 <motion.path
                   d={lineD}
                   fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  stroke={LINE}
+                  strokeWidth={GP}
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
                 />
               </g>
-              <motion.circle cx={leadX} cy={leadY} r={3.5} fill="currentColor" style={{ opacity: leadO }} />
+              {/* leading "pen" while the line draws in: a 3×3 GUI px square */}
+              <motion.rect x={leadX} y={leadY} width={3 * GP} height={3 * GP} fill="#ffffff" style={{ opacity: leadO }} />
 
               {/* Crosshair + dot */}
               <motion.g
@@ -426,22 +418,22 @@ export function InteractiveAreaChart({
                 transition={{ duration: 0.15, ease: EASE_OUT }}
                 pointerEvents="none"
               >
-                <motion.line
-                  x1={cxS}
-                  x2={cxS}
-                  y1={PAD.t - 6}
-                  y2={bottom}
-                  stroke="currentColor"
-                  strokeOpacity={0.3}
-                  strokeDasharray="3 3"
+                <motion.rect
+                  x={crossX}
+                  y={PAD.t - 6}
+                  width={GP}
+                  height={bottom - PAD.t + 6}
+                  fill="#6d6d6e"
                 />
-                <motion.circle
-                  cx={cxS}
-                  cy={dotY}
-                  r={4.5}
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  className="fill-white dark:fill-neutral-950"
+                {/* marker: #1e1e1f 4×4-unit square with a white 1-unit frame */}
+                <motion.rect
+                  x={dotX}
+                  y={dotY}
+                  width={4 * GP}
+                  height={4 * GP}
+                  fill="#1e1e1f"
+                  stroke="#ffffff"
+                  strokeWidth={GP}
                 />
               </motion.g>
 
@@ -461,16 +453,14 @@ export function InteractiveAreaChart({
 
             {/* Tooltip */}
             <motion.div
-              className="pointer-events-none absolute left-0 top-0 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm dark:border-neutral-800 dark:bg-neutral-950"
+              className="mc-tooltip pointer-events-none absolute left-0 top-0 whitespace-nowrap text-base leading-5"
               style={{ x: tipX, width: TIP_W }}
               initial={false}
               animate={{ opacity: hover !== null ? 1 : 0 }}
               transition={{ duration: 0.15, ease: EASE_OUT }}
             >
-              <p className="text-[11px] leading-tight text-neutral-500">{fmtTip.format(tipPt.date)}</p>
-              <p className="text-sm font-medium tabular-nums text-neutral-900 dark:text-neutral-50">
-                {fmtFull.format(tipPt.value)}
-              </p>
+              <p className="mb-1 text-mc-50">{fmtFull.format(tipPt.value)}</p>
+              <p className="text-mc-300">{fmtTip.format(tipPt.date)}</p>
             </motion.div>
           </>
         )}

@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { cn } from '../../../../lib/utils';
 import type { ComponentPreviewProps } from '../types';
 
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
@@ -7,16 +6,23 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   return (
           <div className="h-52 flex items-center justify-center p-3">
             <motion.div
-              animate={{ y: hovered ? -2 : 0, rotate: hovered ? -1 : 0 }}
-              className="w-full max-w-[260px] rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] overflow-hidden pointer-events-none scale-100 sm:scale-100 shadow-xs"
+              animate={{ y: hovered ? -2 : 0 }}
+              className="mc-popup-frame w-full max-w-[320px] overflow-hidden pointer-events-none"
             >
-              <div className="px-2.5 py-1.5 bg-[#141414] border-b border-[#1F1F1F] flex items-center justify-between text-[10px] font-mono text-[#6B6B6B]">
-                <span>client.ts</span>
-                <span className="text-[#FAFAFA]">TypeScript</span>
+              <div className="mc-popup-header flex h-10 min-h-0 items-center px-[14px] text-base">
+                <span className="truncate">client.ts</span>
               </div>
-              <div className="p-2.5 font-mono text-[10px] text-[#A1A1A1] leading-relaxed">
-                <div><span className="text-[#FAFAFA]">import</span> &#123; EasyUI &#125; <span className="text-[#FAFAFA]">from</span> <span className="text-white/70">"@easyui/sdk"</span>;</div>
-                <div className={cn(hovered ? 'text-emerald-400' : 'text-[#6B6B6B]')}>{hovered ? '// Connected to cluster' : '// Instant completions API'}</div>
+              <div className="p-2 text-base leading-5">
+                <div className="flex items-end">
+                  <span className="mc-tab mc-tab-selected z-10 h-[54px] px-3 flex items-center text-mc-50">TypeScript</span>
+                  <span className="mc-tab -ml-[2px] h-[54px] px-3 flex items-center text-mc-50">cURL</span>
+                </div>
+                <div className="-mt-[2px] border-2 border-[#1e1e1f] bg-[#313233] shadow-[inset_0_4px_0_0_#242425] px-2 pt-2 pb-1 text-white">
+                  <div className="truncate">import &#123; EasyUI &#125; from "@easyui/sdk";</div>
+                  <div className={hovered ? 'text-[#9ddf77] truncate' : 'text-[#8c8d90] truncate'}>
+                    {hovered ? '// Connected to cluster' : '// Instant completions API'}
+                  </div>
+                </div>
               </div>
             </motion.div>
           </div>

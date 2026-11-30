@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-6 flex justify-center">
+        <div className="py-6 px-4 w-full flex justify-center">
           <NotificationStack key={demoKey} maxVisible={3} />
         </div>
       );

@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glyph-matrix",
-  "installPromptHash": "828fa228f2f5b6a8461b78cb5c108cca0fbfda093b14ed4003af060c43471016",
+  "installPromptHash": "bcfdde2fc606a0f2e6c1a1bf0e315710e7d7a3746ffe08c7e0d01a7abf61a890",
   "features": [
     "GPU-friendly HTML5 Canvas implementation running at silky 60fps",
     "Phosphor decay trails rendered via progressive alpha blending",
@@ -33,7 +33,7 @@ const component: EasyComponentMeta = {
     {
       "name": "color",
       "type": "string",
-      "default": "'#00FF66'",
+      "default": "'#9ddf77'",
       "description": "Primary rain stream color"
     },
     {
@@ -45,7 +45,7 @@ const component: EasyComponentMeta = {
     {
       "name": "backgroundColor",
       "type": "string",
-      "default": "'#050505'",
+      "default": "'#1e1e1f'",
       "description": "Background color used for trail fading"
     },
     {
@@ -97,7 +97,7 @@ const component: EasyComponentMeta = {
     "Children layered on top retain full keyboard access and standard browser focus"
   ],
   "createdAt": "2026-09-16",
-  "usageCode": "<GlyphMatrix\n  className=\"h-[500px] w-full rounded-2xl\"\n  color=\"#00FF66\"\n  headColor=\"#FFFFFF\"\n  speed={1.2}\n  interactive\n>\n  <div className=\"text-center\">\n    <h2 className=\"text-3xl font-bold text-white tracking-tight\">Wake up, Neo...</h2>\n    <p className=\"text-emerald-400/80 text-sm mt-2 font-mono\">The Matrix has you.</p>\n  </div>\n</GlyphMatrix>",
+  "usageCode": "<GlyphMatrix\n  className=\"h-[500px] w-full rounded-none\"\n  color=\"#9ddf77\"\n  headColor=\"#FFFFFF\"\n  speed={1.2}\n  interactive\n>\n  <div className=\"text-center\">\n    <h2 className=\"text-3xl font-bold text-white tracking-tight\">Wake up, Neo...</h2>\n    <p className=\"text-emerald-400/80 text-sm mt-2 font-mono\">The Matrix has you.</p>\n  </div>\n</GlyphMatrix>",
   "dependencies": [],
   "files": [
     {

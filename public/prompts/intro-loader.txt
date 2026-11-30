@@ -2,7 +2,7 @@
 
 Install and integrate the EasyUI Intro Loader component into my project.
 
-An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles localized greetings with fluid blur transitions, progress tracking, and accessible skip controls.
+An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles Latin-script greetings (Minecraft fonts) with stepped slide transitions, an Ore loading bar, and accessible skip controls.
 
 Category: Overlays.
 
@@ -42,7 +42,7 @@ export function Demo() {
   }
 
   return (
-    <main className="min-h-screen bg-[#050505] text-[#FAFAFA] p-8">
+    <main className="min-h-screen bg-mc-950 text-mc-50 p-8">
       <h1>Welcome to the Application</h1>
     </main>
   );
@@ -50,10 +50,10 @@ export function Demo() {
 ```
 
 Declared props:
-- `greetings` ((string | GreetingItem)[]); default: ['Hello', 'Hola', 'Bonjour', ...] — Array of localized greeting strings or objects with text and lang to cycle through
+- `greetings` ((string | GreetingItem)[]); default: ['Hello', 'Hola', 'Bonjour', ...] — Greeting strings or { text, lang } objects to cycle through (Latin script: the Minecraft fonts have no CJK/Devanagari glyphs)
 - `fullScreen` (boolean); default: true — Whether to render as a fixed full-screen overlay or inline container
 - `intervalMs` (number); default: 240 — Milliseconds per greeting cycle
-- `showProgress` (boolean); default: true — Whether to display the Apple-style hairline progress bar
+- `showProgress` (boolean); default: true — Whether to display the Ore loading bar
 - `showLangBadge` (boolean); default: true — Whether to display country language badges
 - `allowSkip` (boolean); default: true — Whether to enable ESC key and Skip button dismissals
 - `speedMultiplier` (number); default: 1 — Speed multiplier for the animation sequence

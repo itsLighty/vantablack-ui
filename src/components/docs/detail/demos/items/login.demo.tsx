@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-4 flex justify-center w-full">
+        <div className="py-4 px-4 flex justify-center w-full">
           <Login
             key={demoKey}
             onSubmit={(data: Record<string, unknown>) => alert(`Login Attempt: ${JSON.stringify(data)}`)}

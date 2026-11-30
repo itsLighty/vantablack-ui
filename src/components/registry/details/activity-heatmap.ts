@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/activity-heatmap",
-  "installPromptHash": "9989a2ccab5e5f617782a2271c559d3e54721ef1f15fbde12da39166ef63ff58",
+  "installPromptHash": "3ed9794ced2458dfe6881169db568efddccf20a51df141389a1cfa8bb646f23d",
   "features": [
     "Calendar mode renders one cell per day in a GitHub-style contribution grid",
     "Hours mode renders a 7 × 24 weekday-by-hour matrix with crosshair bands",
@@ -71,7 +71,7 @@ const component: EasyComponentMeta = {
     {
       "name": "color",
       "type": "string",
-      "default": "\"#34d399\"",
+      "default": "\"#2ccea6\"",
       "description": "Base color mixed into the activity levels"
     },
     {
@@ -113,7 +113,7 @@ const component: EasyComponentMeta = {
     "Reduced-motion users skip the staggered cell entrance animation"
   ],
   "createdAt": "2026-10-23",
-  "usageCode": "import { ActivityHeatmap } from \"@/components/ui/activity-heatmap\";\n\nconst data = [\n  { date: \"2026-10-18\", value: 3 },\n  { date: \"2026-10-19\", value: 9 },\n  { date: \"2026-10-20\", value: 5 },\n  { date: \"2026-10-21\", value: 12 },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-3xl rounded-2xl bg-white p-5 dark:bg-neutral-950\">\n      <ActivityHeatmap data={data} weekStart={1} unit=\"contributions\" />\n    </div>\n  );\n}",
+  "usageCode": "import { ActivityHeatmap } from \"@/components/ui/activity-heatmap\";\n\nconst data = [\n  { date: \"2026-10-18\", value: 3 },\n  { date: \"2026-10-19\", value: 9 },\n  { date: \"2026-10-20\", value: 5 },\n  { date: \"2026-10-21\", value: 12 },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-3xl rounded-none bg-white p-5 dark:bg-neutral-950\">\n      <ActivityHeatmap data={data} weekStart={1} unit=\"contributions\" />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

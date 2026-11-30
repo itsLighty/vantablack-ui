@@ -28,7 +28,7 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'background',
       type: 'string',
-      default: "'#020617'",
+      default: "'#1e1e1f'",
       description: 'Deep space background color (CSS color, hex, rgba, or gradient)',
     },
     {
@@ -40,7 +40,7 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'starColors',
       type: 'string[]',
-      default: "['#FFFFFF', '#E0F2FE', '#C7D2FE', '#FEF08A']",
+      default: "['#FFFFFF', '#e3e3e5', '#89ffe1', '#ffec72']",
       description: 'Palette of celestial tints applied to ambient background stars',
     },
     {
@@ -64,7 +64,7 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'trailColor',
       type: 'string',
-      default: "'#38BDF8'",
+      default: "'#2ccea6'",
       description: 'Primary neon/atmospheric color of the shooting star trail',
     },
     {
@@ -142,11 +142,11 @@ const meta: EasyUIComponentMeta = {
 
 export function SpaceHeroDemo() {
   return (
-    <div className="relative w-full h-[520px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center">
+    <div className="relative w-full h-[520px] rounded-none overflow-hidden bg-slate-950 border-2 border-slate-800 flex items-center justify-center">
       <ShootingStars
         starCount={140}
         interval={1800}
-        trailColor="#38BDF8"
+        trailColor="#2ccea6"
         headColor="#FFFFFF"
         angle={45}
         nebula={true}
@@ -155,7 +155,7 @@ export function SpaceHeroDemo() {
         className="w-full h-full"
       >
         <div className="flex flex-col items-center justify-center h-full text-center px-6">
-          <span className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono font-medium text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 rounded-full mb-4">
+          <span className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono font-medium text-cyan-400 bg-cyan-950/60 border-2 border-cyan-800/60 rounded-none mb-4">
             ✦ Celestial Cosmos
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-400 tracking-tight">

@@ -11,6 +11,7 @@ import {
   Radio,
   Search,
   ChevronDown,
+  ChevronUp,
   Copy,
   Check,
   RotateCw,
@@ -149,31 +150,31 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
   const getTypeIcon = (type: ActivityEventType) => {
     switch (type) {
       case 'deploy':
-        return <Rocket className="w-3.5 h-3.5 text-white" />;
+        return <Rocket className="size-6 text-mc-50" />;
       case 'security':
-        return <Shield className="w-3.5 h-3.5 text-amber-400" />;
+        return <Shield className="size-6 text-mc-yellow" />;
       case 'api':
-        return <Zap className="w-3.5 h-3.5 text-sky-400" />;
+        return <Zap className="size-6 text-mc-aqua" />;
       case 'system':
-        return <Server className="w-3.5 h-3.5 text-emerald-400" />;
+        return <Server className="size-6 text-mc-green" />;
       case 'error':
-        return <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />;
+        return <AlertTriangle className="size-6 text-mc-red" />;
       default:
-        return <Terminal className="w-3.5 h-3.5 text-white" />;
+        return <Terminal className="size-6 text-mc-50" />;
     }
   };
 
   const getStatusDot = (status: ActivityEventStatus) => {
     switch (status) {
       case 'success':
-        return 'bg-emerald-400';
+        return 'bg-mc-green';
       case 'warning':
-        return 'bg-amber-400';
+        return 'bg-mc-yellow';
       case 'error':
-        return 'bg-rose-400';
+        return 'bg-mc-red';
       case 'info':
       default:
-        return 'bg-sky-400';
+        return 'bg-mc-aqua';
     }
   };
 
@@ -209,24 +210,21 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
     <div
       role="region"
       aria-label="Activity and telemetry event feed"
-      className={cn(
-        'w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-3.5 sm:p-5 text-[#FAFAFA]',
-        className
-      )}
+      className={cn('w-full mc-popup p-2 text-mc-50', className)}
       {...props}
     >
       {/* Feed Top Controls */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-3.5 mb-3.5 border-b border-[#1F1F1F]">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
           {enableSearch && (
-            <div className="relative flex-1 sm:w-56">
-              <Search className="w-3.5 h-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="mc-field relative flex-1 sm:w-72 h-[52px] flex items-center">
+              <Search className="size-6 text-mc-300 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search audit trace..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg bg-[#141414] border border-[#1F1F1F] text-[#FAFAFA] placeholder-[#6B6B6B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                className="w-full h-full pl-11 pr-3 text-base leading-5 bg-transparent text-mc-50 placeholder:text-mc-300 outline-none"
               />
             </div>
           )}
@@ -237,50 +235,55 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
           <button
             type="button"
             onClick={() => setIsLiveStreaming((prev) => !prev)}
+            aria-pressed={isLiveStreaming}
             className={cn(
-              'inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer',
-              isLiveStreaming
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                : 'bg-[#141414] border-[#1F1F1F] text-[#6B6B6B] hover:text-white'
+              'mc-button h-[52px] px-[10px] inline-flex items-center justify-center gap-2 text-base whitespace-nowrap',
+              // toggled on = Ore current choice (green, sunk)
+              isLiveStreaming && 'mc-button-current'
             )}
           >
-            <Radio
-              className={cn(
-                'w-3.5 h-3.5',
-                isLiveStreaming ? 'animate-pulse text-emerald-400' : 'text-[#6B6B6B]'
-              )}
-            />
+            <Radio className={cn('size-6', isLiveStreaming && 'animate-pulse')} />
             <span>{isLiveStreaming ? 'Live Stream Active' : 'Start Live Stream'}</span>
           </button>
         )}
       </div>
 
-      {/* Filter Category Tabs */}
+      {/* Filter Category Tabs: Ore horizontal navbar on a header separator */}
       {enableFilters && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-3 mb-4 scrollbar-none">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedType(cat.id)}
-              className={cn(
-                'inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap',
-                selectedType === cat.id
-                  ? 'bg-[#141414] text-white border border-[#1F1F1F]'
-                  : 'bg-[#0E0E0E] text-[#6B6B6B] border border-[#1F1F1F] hover:text-[#A1A1A1] hover:bg-[#141414]'
-              )}
-            >
-              <span>{cat.label}</span>
-              <span className="text-[10px] font-mono opacity-60">({cat.count})</span>
-            </button>
-          ))}
+        <div className="mt-4">
+          <div role="tablist" className="flex items-end overflow-x-auto scrollbar-none p-[2px]">
+            {categories.map((cat, catIndex) => (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={selectedType === cat.id}
+                onClick={() => setSelectedType(cat.id)}
+                className={cn(
+                  'mc-tab relative h-[54px] px-3 inline-flex shrink-0 items-center gap-2 text-base text-mc-50 whitespace-nowrap cursor-pointer focus-visible:z-10',
+                  // joined at one unit; selected = sunk #373a39 face + white line, white text
+                  catIndex > 0 && '-ml-[2px]',
+                  selectedType === cat.id && 'mc-tab-selected z-[1]'
+                )}
+              >
+                <span>{cat.label}</span>
+                <span className="mc-tab-badge">{cat.count}</span>
+              </button>
+            ))}
+          </div>
+          <div className="mc-separator-top" />
         </div>
       )}
 
       {/* Events List with Framer Motion Layout & Entry Animations */}
-      <div className="space-y-2.5 max-h-[280px] sm:max-h-[320px] overflow-y-auto pr-1">
+      <div
+        className={cn(
+          'mc-list p-2 space-y-1 max-h-[320px] sm:max-h-[360px] overflow-y-auto',
+          !enableFilters && 'mt-4'
+        )}
+      >
         {filteredEvents.length === 0 ? (
-          <div className="py-12 text-center text-xs text-[#6B6B6B] rounded-xl border border-[#1F1F1F] bg-[#141414]">
+          <div className="py-12 text-center text-base text-mc-300">
             No activity events recorded matching filters.
           </div>
         ) : (
@@ -296,47 +299,44 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={motionTransitions.springSnappy}
-                  className="rounded-xl border border-[#1F1F1F] bg-[#141414] hover:border-[#4A4A4A] transition-all overflow-hidden p-3.5"
+                  className={cn(
+                    'overflow-hidden px-3 py-3',
+                    isPayloadOpen ? 'mc-selected' : 'hover:bg-white/5'
+                  )}
                 >
                   {/* Event Main Row */}
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
-                      {/* Icon Circle */}
-                      <div className="w-8 h-8 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F] flex items-center justify-center shrink-0 mt-0.5">
+                      {/* Icon slot */}
+                      <div className="mc-slot size-11 flex items-center justify-center shrink-0">
                         {getTypeIcon(ev.type)}
                       </div>
 
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                          <span className="text-xs font-semibold text-white truncate">
-                            {ev.title}
-                          </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 min-h-5">
+                          <span className="text-base text-mc-50 truncate">{ev.title}</span>
                           <span
-                            className={cn(
-                              'w-1.5 h-1.5 rounded-full inline-block shrink-0',
-                              getStatusDot(ev.status)
-                            )}
+                            aria-hidden="true"
+                            className={cn('size-2 inline-block shrink-0', getStatusDot(ev.status))}
                           />
                         </div>
 
                         {ev.description && (
-                          <p className="text-[11px] text-[#A1A1A1] line-clamp-1 mb-1.5">
-                            {ev.description}
-                          </p>
+                          <p className="text-base text-mc-200 truncate mt-1">{ev.description}</p>
                         )}
 
-                        <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono text-[#6B6B6B]">
+                        <div className="flex flex-wrap items-center gap-x-2 text-base text-mc-300 mt-1">
                           <span>{ev.timestamp}</span>
                           {ev.duration && (
                             <>
-                              <span>•</span>
+                              <span className="text-mc-500">|</span>
                               <span>{ev.duration}</span>
                             </>
                           )}
                           {ev.actor && (
                             <>
-                              <span>•</span>
-                              <span className="text-[#A1A1A1]">{ev.actor.name}</span>
+                              <span className="text-mc-500">|</span>
+                              <span className="text-mc-200">{ev.actor.name}</span>
                             </>
                           )}
                         </div>
@@ -344,19 +344,19 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                     </div>
 
                     {/* Actions: Trace copy + Payload Expand + Replay */}
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       {ev.traceId && (
                         <button
                           type="button"
                           onClick={(e) => handleCopyTrace(e, ev.traceId!)}
-                          className="px-2 py-1 rounded bg-[#0E0E0E] hover:bg-[#171717] border border-[#1F1F1F] text-[10px] font-mono text-[#A1A1A1] hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1"
+                          className="mc-button h-[44px] px-3 text-base inline-flex items-center gap-2"
                           title="Copy Trace ID"
                         >
                           <span>{ev.traceId}</span>
                           {copiedTraceId === ev.traceId ? (
-                            <Check className="w-3 h-3 text-white" />
+                            <Check className="size-6" />
                           ) : (
-                            <Copy className="w-3 h-3 text-[#6B6B6B]" />
+                            <Copy className="size-6" />
                           )}
                         </button>
                       )}
@@ -365,10 +365,10 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                         <button
                           type="button"
                           onClick={() => onEventReplay(ev)}
-                          className="p-1.5 rounded-lg text-[#6B6B6B] hover:text-white hover:bg-[#0E0E0E] transition-colors cursor-pointer"
+                          className="mc-button size-11 inline-flex items-center justify-center"
                           title="Replay event"
                         >
-                          <RotateCw className="w-3.5 h-3.5" />
+                          <RotateCw className="size-6" />
                         </button>
                       )}
 
@@ -376,15 +376,14 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                         <button
                           type="button"
                           onClick={() => togglePayload(ev.id)}
-                          className="p-1 rounded-lg text-[#6B6B6B] hover:text-white hover:bg-[#0E0E0E] transition-colors cursor-pointer"
+                          aria-expanded={isPayloadOpen}
+                          className="mc-button size-11 inline-flex items-center justify-center"
                           title="Toggle JSON payload"
                         >
-                          <motion.div
-                            animate={{ rotate: isPayloadOpen ? 180 : 0 }}
-                            transition={{ duration: 0.15 }}
-                          >
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          </motion.div>
+                          {/* pixel art never rotates: swap the arrow sprite instead */}
+                          <span className="size-6 flex items-center justify-center">
+                            {isPayloadOpen ? <ChevronUp className="size-6" /> : <ChevronDown className="size-6" />}
+                          </span>
                         </button>
                       )}
                     </div>
@@ -400,21 +399,21 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                         transition={motionTransitions.springGentle}
                         className="overflow-hidden"
                       >
-                        <div className="mt-3 pt-3 border-t border-[#1F1F1F]">
-                          <div className="flex items-center justify-between mb-1 text-[10px] font-mono text-[#6B6B6B]">
-                            <span>PAYLOAD SNAPSHOT (JSON)</span>
+                        <div className="mt-3 pt-2 border-t-2 border-[#1e1e1f]">
+                          <div className="flex items-center justify-between gap-2 mb-2 text-base text-mc-200">
+                            <span className="truncate">Payload Snapshot (JSON)</span>
                             <button
                               type="button"
                               onClick={(e) =>
                                 handleCopyTrace(e, JSON.stringify(ev.payload, null, 2))
                               }
-                              className="text-[#A1A1A1] hover:text-white flex items-center gap-1 cursor-pointer"
+                              className="h-11 px-2 text-mc-50 hover:bg-white/10 flex items-center gap-2 cursor-pointer shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
                             >
-                              <Copy className="w-3 h-3" />
+                              <Copy className="size-6" />
                               <span>Copy JSON</span>
                             </button>
                           </div>
-                          <pre className="p-3 rounded-lg bg-[#050505] border border-[#1F1F1F] font-mono text-[11px] text-[#A1A1A1] overflow-x-auto leading-relaxed">
+                          <pre className="mc-field px-3 py-3 text-base leading-5 text-mc-50 overflow-x-auto">
                             <code>{JSON.stringify(ev.payload, null, 2)}</code>
                           </pre>
                         </div>

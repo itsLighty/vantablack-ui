@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useId } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -60,6 +60,11 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
   const [submenuOpen, setSubmenuOpen] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  // Framer layoutIds are global: scope them to this instance so a second
+  // (even hidden) PillNavigation on the page can't steal the indicators.
+  const uid = useId();
+  const mainIndicatorId = `easyui-pill-main-indicator-${uid}`;
+  const subIndicatorId = `easyui-pill-sub-indicator-${uid}`;
 
   const activeItem = items.find((item) => item.id === activeId) || items[0];
   const hasSubmenu = Boolean(activeItem?.children && activeItem.children.length > 0);
@@ -117,18 +122,21 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
       ref={containerRef}
       layout={!reducedMotion}
       transition={motionTransitions.springGentle}
-      className={cn('inline-flex flex-col items-center gap-2 select-none', className)}
+      className={cn('inline-flex min-w-0 max-w-full flex-col items-center gap-[8px] select-none outline-none', className)}
       role="navigation"
       aria-label="Pill navigation with submenu"
       onKeyDown={handleKeyDown}
       tabIndex={0}
       {...(props as any)}
     >
-      {/* 1. Main Segmented Control Bar */}
-      <div
-        role="tablist"
-        className="inline-flex items-center rounded-full border border-[#1F1F1F] bg-[#050505] p-1 shadow-inner"
-      >
+      {/* 1. Main bar: an Ore horizontal navbar. Every item is a 54px mc-tab,
+          neighbours joined at one unit; the selected item IS the sunk
+          mc-tab-selected face (#373a39), white text throughout. Only Ore's
+          26×1-unit white line slides between tabs (scoped layoutId).
+          When the bar is wider than its container the tabs wrap onto a second
+          centred row instead of clipping; every tab overlaps its neighbours by
+          one unit on both axes and the 2px start padding pays that back. */}
+      <div role="tablist" className="flex max-w-full flex-wrap items-end justify-center pl-[2px] pt-[2px]">
         {items.map((item) => {
           const active = item.id === activeId;
           const itemHasChildren = Boolean(item.children && item.children.length > 0);
@@ -141,35 +149,34 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
               aria-selected={active}
               aria-expanded={active && itemHasChildren ? submenuOpen : undefined}
               tabIndex={active ? 0 : -1}
-              whileTap={reducedMotion ? undefined : { scale: 0.96 }}
               onClick={() => selectMain(item.id)}
+              // While the sliding line animates, hide the tab's own static line.
+              style={active && !reducedMotion ? ({ '--ore-v-ind': 'transparent' } as React.CSSProperties) : undefined}
               className={cn(
-                'focus-ring relative flex min-h-8 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                active ? 'text-[#050505] font-semibold' : 'text-[#A1A1A1] hover:text-[#FAFAFA]'
+                'mc-tab relative -ml-[2px] -mt-[2px] flex h-[54px] shrink-0 items-center gap-[8px] whitespace-nowrap px-[10px] text-base leading-[20px] font-normal text-mc-50 outline-none cursor-pointer',
+                active && 'mc-tab-selected z-[1]'
               )}
             >
+              {/* Ore selected line: 26×1 units centred on the bottom outline */}
               {active && !reducedMotion && (
-                <motion.span
-                  layoutId="easyui-pill-main-indicator"
-                  transition={motionTransitions.springMorph}
-                  className="absolute inset-0 rounded-full bg-[#FAFAFA] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
-                />
-              )}
-              {active && reducedMotion && (
-                <span className="absolute inset-0 rounded-full bg-[#FAFAFA]" />
+                <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
+                  <motion.span
+                    layoutId={mainIndicatorId}
+                    transition={motionTransitions.springMorph}
+                    className="block h-[2px] w-[52px] max-w-[calc(100%-16px)] bg-white"
+                  />
+                </span>
               )}
 
-              <span className="relative z-10">{item.label}</span>
+              <span>{item.label}</span>
 
-              {itemHasChildren && (
-                <ChevronDown
-                  className={cn(
-                    'relative z-10 h-3 w-3 transition-transform duration-200',
-                    active ? 'text-[#050505]' : 'text-[#6B6B6B]',
-                    active && submenuOpen && 'rotate-180'
-                  )}
-                />
-              )}
+              {/* open/closed shown by swapping the glyph, never by rotating pixel art */}
+              {itemHasChildren &&
+                (active && submenuOpen ? (
+                  <ChevronUp className="size-6 shrink-0" />
+                ) : (
+                  <ChevronDown className="size-6 shrink-0" />
+                ))}
             </motion.button>
           );
         })}
@@ -181,13 +188,13 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
           <motion.div
             key={activeItem.id}
             layout={!reducedMotion}
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
-            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={motionTransitions.springGentle}
             role="menu"
             aria-label={`${activeItem.label} submenu`}
-            className="inline-flex items-center gap-1 rounded-full border border-[#171717] bg-[#0B0B0B]/90 backdrop-blur-md p-1 shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
+            className="mc-slot inline-flex max-w-full flex-wrap items-center justify-center gap-[4px] px-[4px] pt-[6px] pb-[4px]"
           >
             {(activeItem.children || []).map((subItem) => {
               const isSubActive = subItem.id === activeSubId;
@@ -198,23 +205,23 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
                   type="button"
                   role="menuitem"
                   aria-checked={isSubActive}
-                  whileTap={reducedMotion ? undefined : { scale: 0.95 }}
                   onClick={() => selectSub(subItem.id)}
+                  // Ore navbar entry: selected = #48494a face with the dark/light
+                  // 1-unit rules (mc-selected); white is keyboard focus only.
                   className={cn(
-                    'focus-ring relative flex min-h-7 items-center rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer',
-                    isSubActive ? 'text-[#FAFAFA] font-semibold' : 'text-[#525252] hover:text-[#D4D4D4]'
+                    'relative flex h-[44px] items-center whitespace-nowrap px-[12px] text-base leading-[20px] font-normal outline-none cursor-pointer',
+                    'focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white focus-visible:-outline-offset-2',
+                    isSubActive ? 'text-mc-50' : 'text-[#b1b2b5] hover:bg-[#48494a] hover:text-mc-50'
                   )}
                 >
                   {isSubActive && !reducedMotion && (
                     <motion.span
-                      layoutId="easyui-pill-sub-indicator"
+                      layoutId={subIndicatorId}
                       transition={motionTransitions.springMorph}
-                      className="absolute inset-0 rounded-full bg-[#2E2E2E] border border-[#404040] shadow-xs"
+                      className="mc-selected absolute inset-0"
                     />
                   )}
-                  {isSubActive && reducedMotion && (
-                    <span className="absolute inset-0 rounded-full bg-[#2E2E2E] border border-[#404040]" />
-                  )}
+                  {isSubActive && reducedMotion && <span className="mc-selected absolute inset-0" />}
 
                   <span className="relative z-10">{subItem.label}</span>
                 </motion.button>

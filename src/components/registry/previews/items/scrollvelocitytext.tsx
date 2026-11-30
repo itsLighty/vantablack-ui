@@ -21,8 +21,8 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
       className="w-full h-full min-h-[260px] sm:min-h-[300px] overflow-y-auto bg-transparent p-6 flex flex-col items-center justify-center select-none relative scrollbar-none"
     >
       <div className="w-full flex flex-col items-center justify-center gap-2">
-        <span className="text-[10px] font-mono text-[#A3A3A3] bg-[#202020] border border-[#363636] px-2.5 py-1 rounded-md shadow-xs">
-          {isHovered ? 'EXPANDING ON SCROLL ↓' : 'KINETIC SCROLL VELOCITY'}
+        <span className="text-base text-mc-300">
+          {isHovered ? 'Expanding on scroll' : 'Kinetic scroll velocity'}
         </span>
         <ScrollVelocityText
           text="VELOCITY"
@@ -33,9 +33,9 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           maxLetterSpacing={0.4}
           maxScale={1.25}
           fadeStart={0.7}
-          className="text-2xl font-black text-[#F5F5F5] tracking-wider font-mono text-center"
+          className="text-2xl font-normal text-mc-50 text-center"
         />
-        <span className="text-[10px] text-[#737373] font-mono">
+        <span className="text-base text-mc-400">
           Scroll inside to expand
         </span>
       </div>

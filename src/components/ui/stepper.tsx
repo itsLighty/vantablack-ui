@@ -27,77 +27,82 @@ export function Stepper({ steps, current, onStepChange, orientation = "horizonta
   const vertical = orientation === "vertical";
   const last = steps.length - 1;
 
-  // don't replay the check-draw for steps that are already done on first paint
+  // don't replay the check fade-in for steps that are already done on first paint
   const ready = React.useRef(false);
   React.useEffect(() => {
     ready.current = true;
   }, []);
 
   return (
-    <ol aria-label="Progress" className={cn(vertical ? "flex flex-col" : "flex w-full items-center", className)}>
+    <ol aria-label="Progress" className={cn(vertical ? "flex flex-col" : "flex w-full min-w-0 items-center", className)}>
       {steps.map((step, i) => {
         const state = i < current ? "complete" : i === current ? "current" : "upcoming";
         const clickable = !!onStepChange && state === "complete";
 
         const indicator = (
-          <span
-            className={cn(
-              "relative grid size-7 shrink-0 place-items-center rounded-full border text-xs font-medium tabular-nums transition-colors duration-300",
-              state === "complete" &&
-                "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900",
-              state === "current" && "border-neutral-900 text-neutral-900 dark:border-white dark:text-white",
-              state === "upcoming" && "border-neutral-200 text-neutral-400 dark:border-neutral-800 dark:text-neutral-500"
-            )}
-          >
+          // Each step is an Ore selectable icon tile (#1e1e1f frame, #515453
+          // face, #59595b ledge). The current step's sunk dark-green face
+          // slides between tiles (layoutId).
+          <span className="relative flex size-11 shrink-0 flex-col bg-[#1e1e1f] p-[2px]">
+            <span
+              className={cn(
+                "grid flex-1 place-items-center border-b-2 border-r-2 border-[#636562] bg-[#515453] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]",
+                clickable && "group-hover:bg-[#585959] group-focus-visible:bg-[#585959]"
+              )}
+            />
+            <span className="block h-1 shrink-0 bg-[#59595b]" />
             {state === "current" && (
               <motion.span
                 layoutId={`${uid}-ring`}
                 transition={spring}
-                className="absolute -inset-[5px] rounded-full border border-neutral-300 dark:border-neutral-700"
+                className="pointer-events-none absolute bottom-[2px] left-[2px] right-[2px] top-[6px] border-2 border-[#3c8527] bg-[#1c4a12]"
               />
             )}
-            {state === "complete" ? (
-              <svg
-                viewBox="0 0 24 24"
-                className="size-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={3}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
-              >
-                <motion.path
-                  d="M5 12.5l4.5 4.5L19 7.5"
-                  initial={ready.current ? { pathLength: 0 } : false}
-                  animate={{ pathLength: 1 }}
+            <span
+              className={cn(
+                "absolute inset-x-0 grid place-items-center text-base leading-5 tabular-nums",
+                state === "current" ? "bottom-[2px] top-[6px]" : "bottom-[6px] top-[2px]",
+                state === "upcoming" ? "text-mc-300" : "text-mc-50"
+              )}
+            >
+              {state === "complete" ? (
+                <motion.span
+                  aria-hidden
+                  className="grid place-items-center text-mc-green"
+                  initial={ready.current ? { opacity: 0, y: -2 } : false}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: 0.08, ease: "easeOut" }}
-                />
-              </svg>
-            ) : (
-              i + 1
-            )}
+                >
+                  {/* 7×7 Ore pixel check */}
+                  <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor">
+                    <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
+                  </svg>
+                </motion.span>
+              ) : (
+                i + 1
+              )}
+            </span>
           </span>
         );
 
         const label = (
           <span
             className={cn(
-              "flex min-w-0 flex-col text-left",
-              !vertical && state !== "current" && "hidden sm:flex"
+              "flex flex-col gap-1 text-left text-base leading-5",
+              // horizontal labels never truncate: the connectors give up the space
+              !vertical && "hidden shrink-0 whitespace-nowrap md:flex",
+              vertical && "min-w-0",
+              vertical && "pt-3"
             )}
           >
-            <span
-              className={cn(
-                "truncate text-sm transition-colors duration-300",
-                state === "upcoming" ? "text-neutral-400 dark:text-neutral-500" : "font-medium text-neutral-900 dark:text-neutral-100"
-              )}
-            >
+            <span className={cn(vertical && "truncate", state === "upcoming" ? "text-mc-300" : "text-mc-50")}>
               {step.title}
               {state === "complete" && <span className="sr-only"> (completed)</span>}
             </span>
-            {step.description && (
-              <span className="truncate text-xs text-neutral-400 dark:text-neutral-500">{step.description}</span>
+            {step.description && vertical && (
+              <span className={cn("truncate", state === "upcoming" ? "text-mc-400" : "text-mc-300")}>
+                {step.description}
+              </span>
             )}
           </span>
         );
@@ -107,15 +112,15 @@ export function Stepper({ steps, current, onStepChange, orientation = "horizonta
             type="button"
             onClick={() => onStepChange!(i)}
             className={cn(
-              "flex gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50 dark:focus-visible:ring-neutral-600/60",
-              vertical ? "items-start" : "items-center"
+              "group flex gap-3 text-left outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2",
+              vertical ? "min-w-0 items-start" : "shrink-0 items-center"
             )}
           >
             {indicator}
             {label}
           </button>
         ) : (
-          <div className={cn("flex gap-3", vertical ? "items-start" : "items-center")}>
+          <div className={cn("flex gap-3", vertical ? "min-w-0 items-start" : "shrink-0 items-center")}>
             {indicator}
             {label}
           </div>
@@ -126,26 +131,30 @@ export function Stepper({ steps, current, onStepChange, orientation = "horizonta
             key={i}
             aria-current={state === "current" ? "step" : undefined}
             className={cn(
-              vertical ? "relative pb-7 last:pb-0" : "flex items-center",
-              !vertical && i < last && "flex-1"
+              vertical ? "relative pb-8 last:pb-0" : "flex items-center",
+              // every non-last step grows by the same amount from its content
+              // width, so all connectors end up exactly the same length
+              !vertical && (i < last ? "min-w-0 flex-auto" : "flex-none")
             )}
           >
             {row}
 
             {i < last && (
+              // Ore progress bar (#48494a track, #6d6d6e frame, fill over the frame)
               <span
                 aria-hidden
                 className={cn(
-                  "overflow-hidden bg-neutral-200 dark:bg-neutral-800",
-                  vertical ? "absolute bottom-1 left-[13.5px] top-[34px] w-px" : "relative mx-3 h-px flex-1"
+                  "mc-progress block",
+                  vertical ? "absolute! bottom-2 left-[18px] top-[52px] w-2" : "mx-3 min-w-6 flex-1"
                 )}
+                style={vertical ? { height: "auto" } : undefined}
               >
                 <motion.span
                   initial={false}
-                  animate={vertical ? { scaleY: i < current ? 1 : 0 } : { scaleX: i < current ? 1 : 0 }}
+                  animate={vertical ? { scaleX: 1, scaleY: i < current ? 1 : 0 } : { scaleX: i < current ? 1 : 0, scaleY: 1 }}
                   transition={fill}
                   className={cn(
-                    "absolute inset-0 bg-neutral-900 dark:bg-white",
+                    "mc-progress-fill absolute! inset-0 block",
                     vertical ? "origin-top" : "origin-left"
                   )}
                 />

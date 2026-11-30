@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
+import { motion, animate, useMotionValue, useTransform } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -32,6 +32,107 @@ export interface TorqueDialProps {
   unit?: string;
   /** Custom CSS class names. */
   className?: string;
+}
+
+/* ---------------------------------------------------------------------------
+   Pixel geometry. Everything is laid out in Ore units (1 unit = 2 CSS px) and
+   drawn as whole-unit rects, so the round dial is a stepped pixel circle,
+   never anti-aliased.
+--------------------------------------------------------------------------- */
+
+interface PixelRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fill: string;
+}
+
+/** Snap pixel art to the page's even-pixel grid: if the (untransformed)
+ *  anchor lands on an odd CSS pixel, the art is nudged back by 1px, so its
+ *  2px cells line up with the 2px grid of the frames and text around it. */
+function useEvenGridOffset(anchor: React.RefObject<HTMLElement | null>) {
+  const [off, setOff] = useState({ x: 0, y: 0 });
+  useLayoutEffect(() => {
+    const el = anchor.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      const x = Math.round(r.left + window.scrollX);
+      const y = Math.round(r.top + window.scrollY);
+      const next = { x: -(((x % 2) + 2) % 2), y: -(((y % 2) + 2) % 2) };
+      setOff((o) => (o.x === next.x && o.y === next.y ? o : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
+    ro.observe(document.body);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [anchor]);
+  return off;
+}
+
+/** Push one unit cell, merging horizontal runs of the same colour. */
+function pushCell(rects: PixelRect[], x: number, y: number, fill: string) {
+  const last = rects[rects.length - 1];
+  if (last && last.y === y && last.fill === fill && last.x + last.w === x) last.w += 1;
+  else rects.push({ x, y, w: 1, h: 1, fill });
+}
+
+/** Bevelled pixel disc in Ore "general" stone: #d0d1d5 body, #e3e3e5 light
+ *  top-left, #59595b ledge bottom-right, and a clean 1-unit outline (the
+ *  cells 4-adjacent to the body, so the silhouette steps one unit at a time
+ *  with no doubled or broken corners). */
+function buildKnob(grid: number, radius: number, outline: string): PixelRect[] {
+  const c = grid / 2;
+  const r2 = (radius - 1) * (radius - 1);
+  const body = (x: number, y: number) => {
+    const dx = x + 0.5 - c;
+    const dy = y + 0.5 - c;
+    return dx * dx + dy * dy <= r2;
+  };
+  const rects: PixelRect[] = [];
+  for (let y = 0; y < grid; y++) {
+    for (let x = 0; x < grid; x++) {
+      let fill: string;
+      if (body(x, y)) {
+        if (!body(x - 1, y) || !body(x, y - 1)) fill = '#e3e3e5';
+        else if (!body(x + 1, y) || !body(x, y + 1)) fill = '#59595b';
+        else fill = '#d0d1d5';
+      } else if (body(x - 1, y) || body(x + 1, y) || body(x, y - 1) || body(x, y + 1)) {
+        fill = outline;
+      } else continue;
+      pushCell(rects, x, y, fill);
+    }
+  }
+  return rects;
+}
+
+/** Stepped 270 deg gauge ring: cells whose centre lies in the band
+ *  (outer - width, outer], lit up to `progress`. One cell = one Ore unit. */
+function buildGauge(grid: number, width: number, progress: number, lit: string, unlit: string): PixelRect[] {
+  const c = grid / 2;
+  const outer = c - 0.5;
+  const inner = outer - width;
+  const rects: PixelRect[] = [];
+  for (let y = 0; y < grid; y++) {
+    for (let x = 0; x < grid; x++) {
+      const dx = x + 0.5 - c;
+      const dy = y + 0.5 - c;
+      const d = Math.hypot(dx, dy);
+      if (d > outer || d <= inner) continue;
+      // 0 at 12 o'clock, clockwise; the sweep runs from -135 to +135 deg
+      const t = ((Math.atan2(dx, -dy) * 180) / Math.PI + 135) / 270;
+      if (t < 0 || t > 1) continue;
+      pushCell(rects, x, y, progress > 0 && t <= progress + 1e-6 ? lit : unlit);
+    }
+  }
+  return rects;
 }
 
 export const TorqueDial: React.FC<TorqueDialProps> = ({
@@ -198,11 +299,43 @@ export const TorqueDial: React.FC<TorqueDialProps> = ({
     onChange(clampValue((max + min) / 2));
   };
 
-  // SVG circular arc geometric constants
-  const radius = 40;
-  const circumference = 2 * Math.PI * radius; // ~251.32
-  const arcLength = circumference * (angleRange / 360); // 270 deg = ~188.49
-  const strokeOffset = arcLength * (1 - normalizedProgress);
+  // Pixel-grid geometry (GUI px)
+  // even unit grid so the centre falls on a cell corner
+  const grid = Math.max(16, Math.round(size / 4) * 2);
+  const half = grid / 2;
+  const ringWidth = grid >= 40 ? 3 : 2;
+  const knobRadius = Math.round(grid * 0.325);
+  const pipRadius = knobRadius - 5;
+
+  const gauge = useMemo(
+    () => buildGauge(grid, ringWidth, normalizedProgress, '#9ddf77', '#1e1e1f'),
+    [grid, ringWidth, normalizedProgress]
+  );
+
+  const knob = useMemo(
+    () => buildKnob(grid, knobRadius, isDragging ? '#ffffff' : '#1e1e1f'),
+    [grid, knobRadius, isDragging]
+  );
+
+  // The indicator pip springs around the knob (snapped to whole GUI px).
+  const angle = useMotionValue(currentAngle);
+  useEffect(() => {
+    if (isDragging) {
+      angle.set(currentAngle);
+      return;
+    }
+    const controls = animate(angle, currentAngle, motionTransitions.springSnappy);
+    return () => controls.stop();
+  }, [angle, currentAngle, isDragging]);
+  const pipX = useTransform(angle, (deg) =>
+    Math.round(half + Math.sin((deg * Math.PI) / 180) * pipRadius - 1)
+  );
+  const pipY = useTransform(angle, (deg) =>
+    Math.round(half - Math.cos((deg * Math.PI) / 180) * pipRadius - 1)
+  );
+  const snap = useEvenGridOffset(dialRef);
+  const pipXo = useTransform(pipX, (v) => v - 1);
+  const pipYo = useTransform(pipY, (v) => v - 1);
 
   return (
     <div className={cn('inline-flex flex-col items-center select-none', className)}>
@@ -217,75 +350,49 @@ export const TorqueDial: React.FC<TorqueDialProps> = ({
         onPointerDown={handlePointerDown}
         onKeyDown={handleKeyDown}
         onDoubleClick={handleDoubleClick}
-        style={{ width: size, height: size, touchAction: 'none' }}
+        style={{ width: grid * 2, height: grid * 2, touchAction: 'none' }}
         className={cn(
-          'relative rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing focus:outline-none focus:ring-2 focus:ring-white transition-shadow',
-          disabled && 'opacity-40 cursor-not-allowed'
+          'relative flex items-center justify-center cursor-grab active:cursor-grabbing outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mc-50',
+          disabled && 'opacity-50 cursor-not-allowed'
         )}
       >
-        {/* Outer Circular Gauge Track */}
         <svg
-          style={{ width: size, height: size }}
+          width={grid * 2}
+          height={grid * 2}
+          viewBox={`0 0 ${grid} ${grid}`}
+          shapeRendering="crispEdges"
           className="absolute inset-0 pointer-events-none"
-          viewBox="0 0 100 100"
+          style={{ transform: `translate(${snap.x}px, ${snap.y}px)` }}
+          aria-hidden="true"
         >
-          {/* Background Track (270 deg arc starting at 135 deg / bottom-left) */}
-          <circle
-            cx="50"
-            cy="50"
-            r={radius}
-            fill="none"
-            stroke="#1F1F1F"
-            strokeWidth="5"
-            strokeDasharray={`${arcLength} ${circumference}`}
-            strokeDashoffset="0"
-            strokeLinecap="round"
-            transform="rotate(135 50 50)"
-          />
-          {/* Active Progress Track */}
-          <motion.circle
-            cx="50"
-            cy="50"
-            r={radius}
-            fill="none"
-            stroke="#3B82F6"
-            strokeWidth="5"
-            strokeDasharray={`${arcLength} ${circumference}`}
-            strokeDashoffset={strokeOffset}
-            strokeLinecap="round"
-            transform="rotate(135 50 50)"
-            transition={isDragging ? { duration: 0 } : motionTransitions.springSnappy}
-          />
-        </svg>
+          {/* Stepped 270 deg gauge ring: lit in Ore pastel green, unlit #1e1e1f */}
+          {gauge.map((r, i) => (
+            <rect key={`g${i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />
+          ))}
 
-        {/* Center Rotating Knob */}
-        <motion.div
-          style={{
-            width: size * 0.65,
-            height: size * 0.65,
-            rotate: currentAngle,
-          }}
-          transition={isDragging ? { duration: 0 } : motionTransitions.springSnappy}
-          className={cn(
-            'relative rounded-full bg-[#141414] border border-[#1F1F1F] shadow-xs flex items-center justify-center',
-            isDragging && 'border-[#3B82F6]/60 shadow-[0_0_15px_rgba(59,130,246,0.2)]'
-          )}
-        >
-          {/* Top Indicator Pip / Notch */}
-          <span className="absolute top-2 w-1.5 h-3 rounded-full bg-[#3B82F6] shadow-xs" />
-          {/* Center tactile metallic ring */}
-          <div className="w-4 h-4 rounded-full bg-[#0E0E0E] border border-[#1F1F1F]" />
-        </motion.div>
+          {/* Stepped stone knob */}
+          {knob.map((r, i) => (
+            <rect key={`k${i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />
+          ))}
+
+          {/* Centre rivet */}
+          <rect x={Math.round(half) - 2} y={Math.round(half) - 2} width={4} height={4} fill="#1e1e1f" />
+          <rect x={Math.round(half) - 1} y={Math.round(half) - 1} width={2} height={2} fill="#8c8d90" />
+
+          {/* Indicator pip */}
+          <motion.rect x={pipXo} y={pipYo} width={4} height={4} fill="#1e1e1f" />
+          <motion.rect x={pipX} y={pipY} width={2} height={2} fill="#387e24" />
+        </svg>
       </div>
 
       {/* Numeric Value Display */}
       {showValue && (
-        <div className="mt-3 text-center">
-          <div className="text-sm font-mono font-semibold text-[#FAFAFA] tracking-tight">
+        <div className="mt-4 flex flex-col items-center gap-1 text-center">
+          <div className="text-2xl text-mc-50">
             {value}
             {unit}
           </div>
-          <span className="text-[10px] font-mono text-[#6B6B6B]">{label}</span>
+          <span className="text-base text-mc-300">{label}</span>
         </div>
       )}
     </div>

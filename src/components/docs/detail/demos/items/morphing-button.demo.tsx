@@ -14,13 +14,13 @@ export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
         <div className="py-12 w-full flex flex-col items-center justify-center gap-4">
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-[8px] px-4">
             <MorphingButton key={`idle-${demoKey}`} status="idle" idleText="Save Changes" />
             <MorphingButton key={`loading-${demoKey}`} status="loading" loadingText="Saving..." />
-            <MorphingButton key={`success-${demoKey}`} status="success" successText="Saved ✓" />
+            <MorphingButton key={`success-${demoKey}`} status="success" successText="Saved" />
             <MorphingButton key={`error-${demoKey}`} status="error" errorText="Failed" variant="danger" />
           </div>
-          <p className="text-xs text-[#6B6B6B]">Maintains physical shape & size across asynchronous state morphs</p>
+          <p className="px-4 text-center text-base text-mc-300">Maintains physical shape & size across asynchronous state morphs</p>
         </div>
       );
 }

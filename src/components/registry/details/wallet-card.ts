@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Painted Surface"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wallet-card",
-  "installPromptHash": "8a81b93dec681411713a6b9cfedede5bd3074061836198ab7430ee804fb9022f",
+  "installPromptHash": "2244535c5740eba16f3748fa30690e3178c1d43e321f9bc25a3d6fade0f0ca9b",
   "features": [
     "Live balance figure with iOS-style toggle and primary action button",
     "Painted blue radial-gradient surface with diagonal specular sweep and outer glow",

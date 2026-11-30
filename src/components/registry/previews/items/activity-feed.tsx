@@ -1,29 +1,35 @@
 import { motion } from 'framer-motion';
+import { Rocket, Zap } from 'lucide-react';
 import { cn } from '../../../../lib/utils';
 import type { ComponentPreviewProps } from '../types';
 
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <div className="w-full max-w-[260px] space-y-1.5 pointer-events-none scale-100 sm:scale-100">
-              <motion.div
-                animate={{ y: hovered ? -1 : 0 }}
-                className="flex items-center gap-2 p-2 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F]"
-              >
-                <span className={cn('w-2 h-2 rounded-full', hovered ? 'bg-emerald-400 animate-ping' : 'bg-emerald-400')} />
-                <span className="text-[11px] text-[#FAFAFA] truncate">Edge Lambda deployed</span>
-                <span className="ml-auto text-[9px] font-mono text-[#6B6B6B]">Just now</span>
-              </motion.div>
-              <motion.div
-                animate={{ y: hovered ? 1 : 0 }}
-                className="flex items-center gap-2 p-2 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F]"
-              >
-                <span className="w-2 h-2 rounded-full bg-sky-400" />
-                <span className="text-[11px] text-[#FAFAFA] truncate">POST /v1/auth 200 OK</span>
-                <span className="ml-auto text-[9px] font-mono text-[#6B6B6B]">18ms</span>
-              </motion.div>
-            </div>
-          </div>
-        );
+    <div className="h-52 flex items-center justify-center p-3">
+      <div className="mc-popup w-full max-w-[340px] p-1 pointer-events-none">
+        <div className="mc-list p-1 space-y-1">
+          <motion.div
+            animate={{ y: hovered ? -2 : 0 }}
+            className={cn('flex items-center gap-3 px-2 py-2', hovered && 'mc-selected')}
+          >
+            <span className="mc-slot size-10 shrink-0 flex items-center justify-center">
+              <Rocket className="size-6 text-mc-50" />
+            </span>
+            <span className="text-base text-mc-50 truncate">Edge Lambda deployed</span>
+            <span className={cn('size-2 shrink-0 bg-mc-green', hovered && 'animate-pulse')} />
+            <span className="ml-auto text-base text-mc-300 whitespace-nowrap">Now</span>
+          </motion.div>
+          <motion.div animate={{ y: hovered ? 2 : 0 }} className="flex items-center gap-3 px-2 py-2">
+            <span className="mc-slot size-10 shrink-0 flex items-center justify-center">
+              <Zap className="size-6 text-mc-aqua" />
+            </span>
+            <span className="text-base text-mc-50 truncate">POST /v1/auth 200</span>
+            <span className="size-2 shrink-0 bg-mc-aqua" />
+            <span className="ml-auto text-base text-mc-300 whitespace-nowrap">18ms</span>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
 }

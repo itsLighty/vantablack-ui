@@ -2,7 +2,7 @@
 
 Install and integrate the EasyUI Rainbow Button component into my project.
 
-A vibrant button featuring an animated chromatic rainbow gradient border, dynamic 3D surface reflections, and an ambient blurred rainbow underglow.
+An Ore UI button with a marching rainbow strip of solid Ore colours inset on its face, clear of the outline and focus ring.
 
 Category: Motion.
 
@@ -43,16 +43,17 @@ export function RainbowButtonDemo() {
 ```
 
 Declared props:
-- `variant` ('default' | 'outline'); default: 'default' — Visual presentation style of the button surface
+- `variant` ('default' | 'outline'); default: 'default' — Face: dark Ore button (default) or light stone general button (outline)
 - `size` ('default' | 'sm' | 'lg' | 'icon'); default: 'default' — Button dimension scale and padding
 - `asChild` (boolean); default: false — Render as child component (e.g. Next.js Link or a tag) passing through props and styles
-- `glow` (boolean); default: true — Whether to show the ambient blurred rainbow glow drop-shadow beneath the button
+- `glow` (boolean); default: true — Keep the rainbow strip lit at rest; when false it lights on hover and keyboard focus only
 - `speed` (number); default: 3 — Rainbow animation cycle duration in seconds
-- `color1` (string); default: 'hsl(0 100% 63%)' — First chromatic gradient stop (red/pink)
-- `color2` (string); default: 'hsl(270 100% 63%)' — Second chromatic gradient stop (purple)
-- `color3` (string); default: 'hsl(210 100% 63%)' — Third chromatic gradient stop (blue)
-- `color4` (string); default: 'hsl(195 100% 63%)' — Fourth chromatic gradient stop (cyan)
-- `color5` (string); default: 'hsl(90 100% 63%)' — Fifth chromatic gradient stop (green)
+- `color1` (string); default: '#ce2727' — First band colour (Ore red)
+- `color2` (string); default: '#e1b922' — Second band colour (Ore gold)
+- `color3` (string); default: '#387e24' — Third band colour (Ore green)
+- `color4` (string); default: '#2ccea6' — Fourth band colour (Ore turquoise)
+- `color5` (string); default: '#2e6be5' — Fifth band colour (Ore blue)
+- `color6` (string); default: '#7345e5' — Sixth band colour (Ore purple)
 - `className` (string) — Additional CSS classes
 
 ## Unverified items

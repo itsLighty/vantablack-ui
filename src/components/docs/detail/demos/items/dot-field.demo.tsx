@@ -12,9 +12,11 @@ export async function preload(): Promise<void> {
 
 export default function ComponentDemo(props: DemoProps) {
   void props;
-return (
-        <div className="relative w-full h-[280px] rounded-xl overflow-hidden border border-[#1F1F1F] bg-[#0E0E0E]">
-          <DotField dotRadius={1.2} dotSpacing={20} gradientFrom="#818cf8" gradientTo="#c084fc" className="w-full h-80 rounded-2xl" />
-        </div>
-      );
+  return (
+    // Ore sunken well (#313233, 2-unit top shadow, 1-unit outline); one Ore
+    // accent dithered into a dark grey.
+    <div className="mc-slot relative h-[280px] w-full overflow-hidden">
+      <DotField dotRadius={4} dotSpacing={20} gradientFrom="#9ddf77" gradientTo="#58585a" className="h-full w-full" />
+    </div>
+  );
 }

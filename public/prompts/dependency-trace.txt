@@ -18,7 +18,7 @@ Compare the project with requirements declared by the component. The available m
 
 npx shadcn@latest add Surajmaurya1/easyui/dependency-trace
 
-Dependencies (install only those missing): framer-motion.
+Dependencies (install only those missing): framer-motion, lucide-react.
 
 ## Usage
 
@@ -53,7 +53,7 @@ Declared props:
 - `connections` (TraceConnection[]) — Array of directional or undirected link connections (from, to, label)
 - `onNodeSelect` ((id: string) => void); default: undefined — Node click event callback
 - `onNodeHover` ((id: string | null) => void); default: undefined — Hover event callback
-- `nodeSize` (number); default: 36 — Node diameter in pixels
+- `nodeSize` (number); default: 54 — Node tile size in pixels (Ore selectable minimum 54)
 
 ## Unverified items
 

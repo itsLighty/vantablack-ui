@@ -16,6 +16,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'title', type: 'string', default: 'Required', description: 'Dialog header title' },
     { name: 'subtitle', type: 'string', default: 'undefined', description: 'Secondary header description' },
     { name: 'trigger', type: '(open: () => void) => ReactNode', default: 'Required', description: 'Render trigger button or card' },
+    { name: 'actions', type: '(close: () => void) => ReactNode', default: 'undefined', description: 'Footer buttons, docked in an Ore action strip' },
   ],
   accessibility: [
     'Traps focus and sets aria-modal="true"',
@@ -29,7 +30,7 @@ export function Demo() {
       title="API Key Configuration"
       subtitle="Manage fine-grained token permissions"
       trigger={(open) => (
-        <button onClick={open} className="px-4 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-sm">
+        <button onClick={open} className="px-4 py-2 bg-neutral-900 border-2 border-neutral-800 rounded-none text-sm">
           Configure Keys
         </button>
       )}

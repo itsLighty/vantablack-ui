@@ -92,6 +92,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -109,6 +114,11 @@
           "path": "src/components/ui/AIImageReveal.tsx",
           "type": "registry:ui",
           "target": "components/ui/ai-image-reveal.tsx"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -118,13 +128,19 @@
       "title": "AI Response",
       "description": "A production-ready, accessible AI response component supporting streaming markdown, syntax-styled code blocks, citations, feedback actions, and tool execution status.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
           "path": "src/components/ui/AIResponse.tsx",
           "type": "registry:ui",
           "target": "components/ui/ai-response.tsx"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -134,7 +150,8 @@
       "title": "Airport Matrix Clock",
       "description": "A live world clock that renders local times and city names as crisp dot-matrix characters with restrained, character-level rolling transitions.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -155,8 +172,7 @@
       "title": "Alert",
       "description": "An alert component that collapses smoothly in height and opacity on dismissal, with tone-aware icons, action slot, and accessibility roles.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -195,6 +211,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -272,8 +293,7 @@
       "title": "Badge",
       "description": "An animated status badge where numbers and strings roll on value change, with live status pulse dot, removable chip actions, and rich tone variants.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -315,8 +335,7 @@
       "title": "Batch Gesture Tray",
       "description": "A touch-ready contextual tray that slides into view upon item selection, presenting bulk actions and real-time count telemetry.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -333,6 +352,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -439,10 +463,9 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A versatile, production-ready button system with 8 visual variants, 4 sizes, loading spinner states, icon slots, and spring tap feedback.",
+      "description": "A versatile, production-ready button system with 8 visual variants, 4 sizes, an Ore pixel-spinner loading state, icon slots, and spring tap feedback.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -459,6 +482,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -490,7 +518,8 @@
       "title": "Car Smoke Page Transition",
       "description": "A cinematic page transition where a speeding car crosses the screen, leaving a smoke trail before transitioning to the next page.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -529,6 +558,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -572,11 +606,6 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
-        },
-        {
-          "path": "src/lib/motion-tokens.ts",
-          "type": "registry:lib",
-          "target": "lib/motion-tokens.ts"
         }
       ]
     },
@@ -666,7 +695,8 @@
       "title": "Data Table",
       "description": "A sortable, searchable data table with sticky headers, row selection and range selection, animated bulk actions, paging, responsive stacked cards, and ready-made sparkline and delta cells.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -730,7 +760,8 @@
       "title": "Dependency Trace",
       "description": "An interactive SVG node graph that maps and dynamically traces relationship connections with directional bezier curves.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -905,11 +936,6 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
-        },
-        {
-          "path": "src/lib/motion-tokens.ts",
-          "type": "registry:lib",
-          "target": "lib/motion-tokens.ts"
         }
       ]
     },
@@ -996,6 +1022,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -1071,11 +1102,6 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
-        },
-        {
-          "path": "src/lib/motion-tokens.ts",
-          "type": "registry:lib",
-          "target": "lib/motion-tokens.ts"
         }
       ]
     },
@@ -1231,7 +1257,8 @@
       "title": "Gooey Menu",
       "description": "A tactile liquid dropdown menu with organic SVG metaball fusion filter and spring-driven extrusion animation.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -1333,6 +1360,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -1340,7 +1372,7 @@
       "name": "intro-loader",
       "type": "registry:ui",
       "title": "Intro Loader",
-      "description": "An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles localized greetings with fluid blur transitions, progress tracking, and accessible skip controls.",
+      "description": "An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles Latin-script greetings (Minecraft fonts) with stepped slide transitions, an Ore loading bar, and accessible skip controls.",
       "dependencies": [
         "framer-motion",
         "lucide-react"
@@ -1369,8 +1401,7 @@
       "title": "iOS-style Search Bar",
       "description": "A minimalist search pill that smoothly expands on focus and reveals quick-clear controls with spring animation.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -1409,11 +1440,6 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
-        },
-        {
-          "path": "src/lib/motion-tokens.ts",
-          "type": "registry:lib",
-          "target": "lib/motion-tokens.ts"
         }
       ]
     },
@@ -1435,11 +1461,6 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
-        },
-        {
-          "path": "src/lib/theme/useTheme.tsx",
-          "type": "registry:lib",
-          "target": "lib/theme/useTheme.tsx"
         }
       ]
     },
@@ -1487,6 +1508,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -1657,7 +1683,8 @@
       "title": "Model Picker",
       "description": "A searchable AI model selector that adapts from a desktop popover to a mobile bottom sheet.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -1729,6 +1756,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -1738,8 +1770,7 @@
       "title": "Morphing Dialog",
       "description": "An expandable card trigger that fluidly morphs into a centered dialog without jarring popup animations.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -1826,7 +1857,7 @@
       "name": "neon-edge-button",
       "type": "registry:ui",
       "title": "Neon Edge Button",
-      "description": "A button with a restrained light source travelling around the border while the label remains primary.",
+      "description": "A plain Ore UI button (dark face, 1-unit outline, bevel and extrusion) with a 16px icon slot; the white ring outside the outline is kept for keyboard focus.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1939,6 +1970,9 @@
       "type": "registry:ui",
       "title": "Orbital Loading Ring",
       "description": "A lightweight loading indicator with layered rings and orbiting particles that communicate active processing.",
+      "dependencies": [
+        "framer-motion"
+      ],
       "files": [
         {
           "path": "src/components/ui/OrbitalLoadingRing.tsx",
@@ -2022,7 +2056,8 @@
       "title": "Particle Delete",
       "description": "Premium physics-driven particle dissolution delete animation that rasterizes components into thousands of authentic tiny pixels and disperses them smoothly before state removal.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -2083,6 +2118,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -2232,7 +2272,8 @@
       "title": "Profile Card",
       "description": "A premium dark social profile card with a painted blue cover-art panel, action row, and a detail panel with avatar, verified name, bio, follower stats, and outbound website link.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -2253,13 +2294,19 @@
       "title": "Prompt Input",
       "description": "A production-ready AI chat composer with an auto-growing textarea, streaming stop control, attachment chips with drag-and-drop and paste, an accessible model picker, prompt history, and keyboard-first send behavior.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
           "path": "src/components/ui/PromptInput.tsx",
           "type": "registry:ui",
           "target": "components/ui/prompt-input.tsx"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -2287,6 +2334,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -2294,7 +2346,7 @@
       "name": "rainbow-button",
       "type": "registry:ui",
       "title": "Rainbow Button",
-      "description": "A vibrant button featuring an animated chromatic rainbow gradient border, dynamic 3D surface reflections, and an ambient blurred rainbow underglow.",
+      "description": "An Ore UI button with a marching rainbow strip of solid Ore colours inset on its face, clear of the outline and focus ring.",
       "files": [
         {
           "path": "src/components/ui/RainbowButton.tsx",
@@ -2332,6 +2384,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -2488,8 +2545,7 @@
       "title": "SettleModal",
       "description": "A modal whose content has a tiny scale/settle instead of a generic fade. The panel scales 0.94 -> 1.02 -> 1.0 with a small y travel, then the inner content layers its own gentle settle on top.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -2515,8 +2571,7 @@
       "title": "Sheet",
       "description": "A draggable sheet / drawer that slides in from any side and can be dragged away to dismiss — swipe left/right sheets anywhere on touch, top/bottom sheets via the grab handle. Springs back if you let go early.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -2638,8 +2693,7 @@
       "title": "SlidePagination",
       "description": "A pagination control where the active indicator slides between pages rather than instantly switching. The active background uses shared layoutId so the indicator visibly travels from one item to the next.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -2656,6 +2710,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },
@@ -2827,8 +2886,7 @@
       "title": "Spotlight Search",
       "description": "A global command palette and search overlay triggered by ⌘K featuring real-time fuzzy filtering, moving active highlight springs, kbd shortcuts, and full keyboard navigation.",
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ],
       "files": [
         {
@@ -2913,7 +2971,8 @@
       "title": "Stacked Cards",
       "description": "A responsive, scroll-driven stacking cards component built with Tailwind CSS and Framer Motion. Cards start aligned in a column and stack gracefully on scroll without hijacking page scrolling.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -2999,7 +3058,8 @@
       "title": "Story Cards",
       "description": "A responsive, accessible story cards carousel for React applications built with Tailwind CSS and Framer Motion.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {
@@ -3139,11 +3199,6 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
-        },
-        {
-          "path": "src/lib/motion-tokens.ts",
-          "type": "registry:lib",
-          "target": "lib/motion-tokens.ts"
         }
       ]
     },
@@ -3234,7 +3289,8 @@
       "title": "Wallet Balance",
       "description": "An interactive wallet balance component where branded cards tuck neatly into an embossed leather pouch with spring physics. Tap the eye button to reveal or mask balances with smooth blur-crossfade transitions.",
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ],
       "files": [
         {

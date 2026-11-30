@@ -40,7 +40,7 @@ export function Demo() {
 ```
 
 Declared props:
-- `spotlightColor` (string); default: 'rgba(56, 189, 248, 0.08)' — Inner ambient radial color
+- `spotlightColor` (string); default: 'rgba(0, 170, 170, 0.08)' — Inner ambient radial color
 - `spotlightSize` (number); default: 350 — Radius of spotlight effect in pixels
 
 ## Unverified items

@@ -2,208 +2,281 @@ import React from 'react';
 import type { DetailPartProps, MainTab } from '../types';
 import { Check, Copy } from 'lucide-react';
 import { isComponentNew } from '../../../../lib/components';
+import { cn } from '../../../../lib/utils';
 import { NewBadge } from '../../../common/NewBadge';
-import { AnimatedTabs } from '../../../ui/AnimatedTabs';
+import { McCode } from '../../McCode';
+import { mcButtonGeneral, mcCodeWell, mcHeading, mcIconButton, mcRail } from '../../../layout/mc-chrome';
+
+/**
+ * A titled docs region: 32px Ten heading + actions, then an Ore rail panel
+ * (#313233 inside a #1e1e1f outline) with 20px padding.
+ */
+export const McPanel: React.FC<{
+  id?: string;
+  title: React.ReactNode;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  bodyClassName?: string;
+}> = ({ id, title, actions, children, className, bodyClassName }) => (
+  <section id={id} className={cn('space-y-4', className)}>
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <h2 className={mcHeading}>{title}</h2>
+      {actions}
+    </div>
+    <div className={cn(mcRail, 'p-4 sm:p-5', bodyClassName)}>{children}</div>
+  </section>
+);
+
+/** Square Ore copy button (pixel copy icon, check when copied). */
+export const McCopyButton: React.FC<{
+  copied: boolean;
+  onClick: () => void;
+  label: string;
+  copiedLabel: string;
+  title?: string;
+}> = ({ copied, onClick, label, copiedLabel, title }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={cn(mcIconButton, mcButtonGeneral, 'size-[52px]')}
+    title={title ?? (copied ? 'Copied' : label)}
+    aria-label={copied ? copiedLabel : label}
+  >
+    {copied ? <Check className="size-6" /> : <Copy className="size-6" />}
+  </button>
+);
+
+const TABS: { id: MainTab; label: string }[] = [
+  { id: 'preview', label: 'Preview' },
+  { id: 'usage', label: 'Usage' },
+  { id: 'code', label: 'Code' },
+];
 
 export const TabNavigation: React.FC<DetailPartProps> = (props) => {
-  const { component, activeTab, setActiveTab } = props;
+  const { activeTab, setActiveTab } = props;
+  const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (index + 1) % TABS.length;
+    if (e.key === 'ArrowLeft') next = (index - 1 + TABS.length) % TABS.length;
+    if (e.key === 'Home') next = 0;
+    if (e.key === 'End') next = TABS.length - 1;
+    if (next >= 0) {
+      e.preventDefault();
+      setActiveTab(TABS[next].id);
+      tabRefs.current[next]?.focus();
+    }
+  };
+
   return (
-<div className="flex items-center justify-start gap-4 pt-1">
-                <AnimatedTabs
-                  tabs={[
-                    { id: 'preview', label: 'Preview' },
-                    { id: 'usage', label: 'Usage' },
-                    { id: 'code', label: 'Code' },
-                  ]}
-                  activeTab={activeTab}
-                  onChange={(tabId: string) => setActiveTab(tabId as MainTab)}
-                  variant="glass"
-                  renderContent={false}
-                  layoutId={`detail-glass-tab-${component.id}`}
-                />
-              </div>
+    <div>
+      {/* Ore horizontal navbar: dark 54px tabs joined at one unit; the open view sinks into the #373a39 face with the white line */}
+      <div role="tablist" aria-label="Component documentation views" className="flex items-end overflow-x-auto scrollbar-none p-[2px]">
+        {TABS.map((tab, index) => {
+          const selected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                tabRefs.current[index] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`detail-tab-${tab.id}`}
+              aria-selected={selected}
+              aria-controls={`${tab.id}-section`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(e) => handleKeyDown(e, index)}
+              className={cn(
+                'mc-tab relative flex h-[54px] min-w-0 flex-1 sm:flex-none sm:w-40 shrink-0 items-center justify-center px-3 text-base cursor-pointer focus-visible:z-10',
+                index > 0 && '-ml-[2px]',
+                selected && 'mc-tab-selected z-[1]'
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 
 export const OverviewSection: React.FC<DetailPartProps> = (props) => {
   const { component } = props;
   return (
-<div id="overview-section" className="space-y-2 pt-1">
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h1 className="text-3xl sm:text-4xl font-bold text-text-primary tracking-tight">
-                    {component.name}
-                  </h1>
-                  {isComponentNew(component) && <NewBadge size="sm" />}
-                </div>
+    <div id="overview-section" className="space-y-3">
+      <div className="flex items-center gap-4 flex-wrap">
+        <h1 className="text-2xl font-normal text-mc-50">
+          {component.name}
+        </h1>
+        {isComponentNew(component) && <NewBadge size="sm" />}
+      </div>
 
-                {/* Subtitle / Description */}
-                <p className="text-sm sm:text-base text-text-secondary leading-relaxed max-w-3xl pt-0.5">
-                  {component.description || component.tagline}
-                </p>
-              </div>
+      {/* Subtitle / Description */}
+      <p className="text-base text-mc-300 max-w-3xl">
+        {component.description || component.tagline}
+      </p>
+    </div>
   );
 };
 
 export const UsageSection: React.FC<DetailPartProps> = (props) => {
   const { component, activeTab, copiedCode, handleCopy } = props;
+  const importStmt = `import { ${component.name.replace(/[\s-]+/g, '')} } from "@/components/ui/${component.id}";`;
   return (
-activeTab === 'usage' && (
-                <div id="usage-section" className="space-y-6">
-                  <div className="rounded-[26px] bg-[#F1F1F2] dark:bg-[#18181B] p-4 sm:p-6 border border-black/[0.04] dark:border-white/[0.06] space-y-6 shadow-xs">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs px-1">
-                        <span className="text-text-primary font-medium">Import Component</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const importStmt = `import { ${component.name.replace(/[\s-]+/g, '')} } from "@/components/ui/${component.id}";`;
-                            handleCopy(importStmt, 'import');
-                          }}
-                          className="p-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] border border-black/[0.04] dark:border-white/[0.06] text-text-subtle hover:text-text-primary transition-colors cursor-pointer"
-                          title={copiedCode === 'import' ? 'Copied' : 'Copy Import Statement'}
-                          aria-label={copiedCode === 'import' ? 'Copied import statement' : 'Copy import statement'}
-                        >
-                          {copiedCode === 'import' ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      </div>
-                      <pre className="p-4 rounded-[18px] border border-black/[0.06] dark:border-white/[0.06] bg-transparent font-mono text-xs text-text-primary overflow-x-auto">
-                        <code>{`import { ${component.name.replace(/[\s-]+/g, '')} } from "@/components/ui/${component.id}";`}</code>
-                      </pre>
-                    </div>
+    activeTab === 'usage' && (
+      <div id="usage-section" role="tabpanel" aria-labelledby="detail-tab-usage" className="space-y-8">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-base text-mc-50">Import Component</span>
+            <McCopyButton
+              copied={copiedCode === 'import'}
+              onClick={() => handleCopy(importStmt, 'import')}
+              label="Copy import statement"
+              copiedLabel="Copied import statement"
+              title={copiedCode === 'import' ? 'Copied' : 'Copy Import Statement'}
+            />
+          </div>
+          <pre className={mcCodeWell}>
+            <McCode code={importStmt} />
+          </pre>
+        </div>
 
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs px-1">
-                        <span className="text-text-primary font-medium">Example Code</span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(component.usageCode, 'usage')}
-                          className="p-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] border border-black/[0.04] dark:border-white/[0.06] text-text-subtle hover:text-text-primary transition-colors cursor-pointer"
-                          title={copiedCode === 'usage' ? 'Copied' : 'Copy Example Code'}
-                          aria-label={copiedCode === 'usage' ? 'Copied example code' : 'Copy example code'}
-                        >
-                          {copiedCode === 'usage' ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      </div>
-                      <pre className="p-4 rounded-[18px] border border-black/[0.06] dark:border-white/[0.06] bg-transparent font-mono text-xs text-text-secondary overflow-x-auto max-h-[460px] leading-relaxed scrollbar-thin">
-                        <code>{component.usageCode}</code>
-                      </pre>
-                    </div>
-                  </div>
-                </div>
-              )
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-base text-mc-50">Example Code</span>
+            <McCopyButton
+              copied={copiedCode === 'usage'}
+              onClick={() => handleCopy(component.usageCode, 'usage')}
+              label="Copy example code"
+              copiedLabel="Copied example code"
+              title={copiedCode === 'usage' ? 'Copied' : 'Copy Example Code'}
+            />
+          </div>
+          <pre className={cn(mcCodeWell, 'max-h-[460px] overflow-y-auto')}>
+            <McCode code={component.usageCode} />
+          </pre>
+        </div>
+      </div>
+    )
   );
 };
 
 export const CodeSection: React.FC<DetailPartProps> = (props) => {
   const { component, activeTab, effectiveSourceCode, copiedCode, handleCopy } = props;
   return (
-activeTab === 'code' && (
-                <div id="code-section" className="space-y-3">
-                  <div className="rounded-[26px] bg-[#F1F1F2] dark:bg-[#18181B] p-4 sm:p-6 border border-black/[0.04] dark:border-white/[0.06] space-y-3 shadow-xs">
-                    <div className="flex items-center justify-between text-xs px-1">
-                      <span className="text-text-primary font-medium font-mono">
-                        src/components/ui/{component.id}.tsx
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(effectiveSourceCode, 'source')}
-                        className="p-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] border border-black/[0.04] dark:border-white/[0.06] text-text-subtle hover:text-text-primary transition-colors cursor-pointer"
-                        title={copiedCode === 'source' ? 'Copied' : 'Copy Source Code'}
-                        aria-label={copiedCode === 'source' ? 'Copied source code' : 'Copy source code'}
-                      >
-                        {copiedCode === 'source' ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                    <pre className="p-4 rounded-[18px] border border-black/[0.06] dark:border-white/[0.06] bg-transparent font-mono text-xs text-text-secondary overflow-x-auto max-h-[520px] leading-relaxed scrollbar-thin">
-                      <code>{effectiveSourceCode}</code>
-                    </pre>
-                  </div>
-                </div>
-              )
+    activeTab === 'code' && (
+      <div id="code-section" role="tabpanel" aria-labelledby="detail-tab-code" className="space-y-3">
+        <div className="flex items-center justify-between gap-3 min-w-0">
+          <span className="text-base text-mc-50 truncate">
+            src/components/ui/{component.id}.tsx
+          </span>
+          <McCopyButton
+            copied={copiedCode === 'source'}
+            onClick={() => handleCopy(effectiveSourceCode, 'source')}
+            label="Copy source code"
+            copiedLabel="Copied source code"
+            title={copiedCode === 'source' ? 'Copied' : 'Copy Source Code'}
+          />
+        </div>
+        <pre className={cn(mcCodeWell, 'max-h-[520px] overflow-y-auto')}>
+          <McCode code={effectiveSourceCode} />
+        </pre>
+      </div>
+    )
   );
 };
+
+// API table: Ore rail with a header row over a double divider and 44px rows
+// split by 1-unit #1e1e1f rules. Prop names in Ore green, types in Ore blue.
+const propCell = 'py-3 px-4';
 
 export const PropsSection: React.FC<DetailPartProps> = (props) => {
   const { component } = props;
   return (
-<section id="props-section" className="rounded-[26px] bg-[#F1F1F2] dark:bg-[#18181B] p-5 sm:p-6 border border-black/[0.04] dark:border-white/[0.06] space-y-4 shadow-xs">
-                <h2 className="text-lg font-semibold text-text-primary tracking-tight">API Reference</h2>
-                {component.props && component.props.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="text-text-secondary border-b border-black/[0.06] dark:border-white/[0.06]">
-                        <tr>
-                          <th scope="col" className="py-3 px-3 font-mono font-medium">Prop</th>
-                          <th scope="col" className="py-3 px-3 font-mono font-medium">Type</th>
-                          <th scope="col" className="py-3 px-3 font-mono font-medium">Default</th>
-                          <th scope="col" className="py-3 px-3 font-medium">Description</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-black/[0.04] dark:divide-white/[0.04]">
-                        {component.props.map((p, i) => (
-                          <tr key={i} className="hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors">
-                            <td className="py-3 px-3 font-mono text-text-primary font-medium">{p.name}</td>
-                            <td className="py-3 px-3 font-mono text-text-secondary">
-                              <span className="px-1.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.06]">{p.type}</span>
-                            </td>
-                            <td className="py-3 px-3 font-mono text-text-muted">{p.default || '—'}</td>
-                            <td className="py-3 px-3 text-text-secondary leading-relaxed">{p.description}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-xs text-text-muted">Standard React HTML element attributes supported.</p>
-                )}
-              </section>
+    <McPanel id="props-section" title="API Reference" bodyClassName="p-0 sm:p-0">
+      {component.props && component.props.length > 0 ? (
+        <>
+        {/* Phones: one list entry per prop */}
+        <ul className="sm:hidden">
+          {component.props.map((p, i) => (
+            <li key={i} className="space-y-1 border-b-2 border-mc-900 last:border-b-0 px-4 py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-mc-green">{p.name}</span>
+                <span className="text-mc-50">{p.default || '—'}</span>
+              </div>
+              <div className="text-mc-blue break-words">{p.type}</div>
+              <p className="text-mc-300">{p.description}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden sm:block overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-base">
+            <thead className="text-[#d0d1d4]">
+              <tr className="border-b-2 border-[#1d1e1f] shadow-[inset_0_-2px_0_#454647]">
+                <th scope="col" className={cn(propCell, 'font-normal')}>Prop</th>
+                <th scope="col" className={cn(propCell, 'font-normal')}>Type</th>
+                <th scope="col" className={cn(propCell, 'font-normal')}>Default</th>
+                <th scope="col" className={cn(propCell, 'font-normal')}>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {component.props.map((p, i) => (
+                <tr key={i} className="align-top border-b-2 border-mc-900 last:border-b-0">
+                  <td className={cn(propCell, 'text-mc-green whitespace-nowrap')}>{p.name}</td>
+                  <td className={cn(propCell, 'text-mc-blue break-words')}>{p.type}</td>
+                  <td className={cn(propCell, 'text-mc-50 whitespace-nowrap')}>{p.default || '—'}</td>
+                  <td className={cn(propCell, 'text-mc-300')}>{p.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        </>
+      ) : (
+        <p className="p-5 text-base text-mc-300">Standard React HTML element attributes supported.</p>
+      )}
+    </McPanel>
   );
 };
 
 export const RelatedSection: React.FC<DetailPartProps> = (props) => {
   const { relatedComponents, onSelectComponent } = props;
   return (
-relatedComponents.length > 0 && (
-                <section id="related-section" className="space-y-4 pt-2">
-                  <h2 className="text-lg font-semibold text-text-primary tracking-tight">Related Components</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {relatedComponents.map((rel) => (
-                      <a
-                        key={rel.id}
-                        href={`/components/${rel.id}`}
-                        onClick={(e) => {
-                          if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-                            e.preventDefault();
-                            onSelectComponent(rel.id);
-                          }
-                        }}
-                        className="p-4 rounded-[22px] border border-black/[0.04] dark:border-white/[0.06] bg-[#F1F1F2] dark:bg-[#18181B] hover:scale-[1.01] hover:border-black/[0.08] dark:hover:border-white/[0.12] transition-all text-left group cursor-pointer block shadow-xs"
-                      >
-                        <span className="text-[10px] font-mono text-text-muted uppercase tracking-wider block mb-1">
-                          {rel.category}
-                        </span>
-                        <h4 className="text-xs font-semibold text-text-primary truncate mb-1">
-                          {rel.name}
-                        </h4>
-                        <p className="text-[11px] text-text-secondary line-clamp-2 leading-relaxed">
-                          {rel.tagline || rel.description}
-                        </p>
-                      </a>
-                    ))}
-                  </div>
-                </section>
-              )
+    relatedComponents.length > 0 && (
+      <section id="related-section" className="space-y-4">
+        <h2 className={mcHeading}>Related Components</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {relatedComponents.map((rel) => (
+            <a
+              key={rel.id}
+              href={`/components/${rel.id}`}
+              onClick={(e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                  e.preventDefault();
+                  onSelectComponent(rel.id);
+                }
+              }}
+              // Ore card: rail panel, lighter face on hover, white ring on focus.
+              className={cn(mcRail, 'flex flex-col gap-1 p-5 text-left cursor-pointer hover:bg-mc-700 focus-visible:outline-2 focus-visible:outline-mc-50 focus-visible:outline-offset-0')}
+            >
+              <span className="block text-base text-mc-400">
+                {rel.category}
+              </span>
+              <h3 className="text-base font-normal text-mc-50 truncate">
+                {rel.name}
+              </h3>
+              <p className="text-base text-mc-300 line-clamp-2">
+                {rel.tagline || rel.description}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
   );
 };

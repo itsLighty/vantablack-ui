@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/drag-to-confirm",
-  "installPromptHash": "ce36c3c5375781fb129c23e206f09dbe47aa8124e2888dd79bb20bea8bc7c647",
+  "installPromptHash": "b3476bd788a4de24131400f1a48d4b2096bdc492c0e089d8218a713ea2faac71",
   "features": [
     "Clean minimalist pill geometry with seamless light and dark mode theme compatibility",
     "Dynamic progressive track fill that physically tracks the handle as you drag",
@@ -35,7 +35,7 @@ const component: EasyComponentMeta = {
     {
       "name": "confirmedLabel",
       "type": "string",
-      "default": "'Confirmed ✓'",
+      "default": "'Confirmed'",
       "description": "Text shown when slider locks into completion"
     },
     {
@@ -54,7 +54,7 @@ const component: EasyComponentMeta = {
       "name": "size",
       "type": "'sm' | 'md' | 'lg'",
       "default": "'md'",
-      "description": "Slider dimension profile (sm: 40px, md: 48px, lg: 54px)"
+      "description": "Slider dimension profile handle width (sm: 44px, md: 52px, lg: 64px); track 52px"
     },
     {
       "name": "icon",

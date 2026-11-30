@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "JSON Inspector"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/activity-feed",
-  "installPromptHash": "51d3e4aa5816556306e13c95b3bf1acfba53a8c32254220a2d0e4fbcbaa54b42",
+  "installPromptHash": "4edc964bc47b85f4209a73103b490095b4a26edae91aefbeb34bda91aeb88b3c",
   "features": [
     "Real-time simulation toggle streaming live webhook/deploy events",
     "Framer Motion layout and AnimatePresence entry transitions",

@@ -1,27 +1,31 @@
 import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
+/* Ore UI: three popup cards stacked in depth; the front card slides forward on
+   hover (no rotation, so the pixel art stays square). */
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-4" style={{ perspective: '600px' }}>
-            <div className="relative w-40 h-24 flex items-center justify-center pointer-events-none" style={{ transformStyle: 'preserve-3d' }}>
-              <motion.div
-                animate={{ z: hovered ? -60 : -40, opacity: hovered ? 0.3 : 0.4 }}
-                className="absolute w-32 h-16 rounded-xl bg-[#141414] border border-white/5"
-              />
-              <motion.div
-                animate={{ z: hovered ? -30 : -20, opacity: hovered ? 0.6 : 0.7 }}
-                className="absolute w-36 h-18 rounded-xl bg-[#0E0E0E] border border-white/10"
-              />
-              <motion.div
-                animate={{ z: 0, rotateY: hovered ? 10 : 0 }}
-                className="absolute w-40 h-20 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] shadow-xl p-2.5 flex flex-col justify-between"
-              >
-                <span className="text-[10px] font-semibold text-white">Spatial Layer</span>
-                <span className="text-[8px] font-mono text-emerald-400">translateZ depth</span>
-              </motion.div>
-            </div>
-          </div>
-        );
+    <div className="flex h-52 items-center justify-center p-4" style={{ perspective: '600px' }}>
+      <div className="pointer-events-none relative flex h-24 w-52 items-center justify-center" style={{ transformStyle: 'preserve-3d' }}>
+        <motion.div
+          animate={{ z: hovered ? -60 : -40, y: -16, opacity: hovered ? 0.3 : 0.4 }}
+          className="absolute h-16 w-44 mc-popup-frame"
+        />
+        <motion.div
+          animate={{ z: hovered ? -30 : -20, y: -8, opacity: hovered ? 0.6 : 0.7 }}
+          className="absolute h-[72px] w-48 mc-popup-frame"
+        />
+        <motion.div
+          animate={{ z: 0, y: hovered ? 8 : 0 }}
+          className="absolute flex h-[88px] w-52 flex-col mc-popup-frame"
+        >
+          <span className="mc-popup-header min-h-0 px-[10px] py-[4px] text-base text-[#ffffff]">Spatial Layer</span>
+          <span className="px-[10px] py-[8px] text-base text-[#b1b2b5]">
+            <span className="text-[#9ddf77]">translateZ</span> depth
+          </span>
+        </motion.div>
+      </div>
+    </div>
+  );
 }

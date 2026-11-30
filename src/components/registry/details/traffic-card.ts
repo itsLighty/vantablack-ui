@@ -17,14 +17,14 @@ const component: EasyComponentMeta = {
     "SVG"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/traffic-card",
-  "installPromptHash": "f73374465e3c8c7fc0c290f186ccad1465619d2f5f5eaafa648a6b47e7b52942",
+  "installPromptHash": "5cc190d1663034b09aed017f009fa360b22e1141509dc509ed67b7bd4fc6bf5e",
   "features": [
     "Big visit count that counts up on mount and on every range change",
     "Day / Week segmented control with a spring-sliding active indicator",
     "Stacked columns render each channel as an independent rounded capsule",
     "Columns scale to the tallest interval and keep a minimum width on narrow cards",
     "Pointer and touch scrubbing with a spring-tracked tooltip that glides beside the column",
-    "A ring wraps the whole hovered stack while the other columns recede toward the card colour",
+    "A hover face sits behind the whole hovered stack while the other columns recede toward the card colour",
     "Keyboard support with ArrowLeft, ArrowRight, Home, End, and Escape",
     "Hand-written SVG with a hidden data table for assistive technology",
     "Light and dark themes plus prefers-reduced-motion support"

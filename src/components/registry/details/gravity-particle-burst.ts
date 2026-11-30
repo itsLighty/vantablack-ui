@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/gravity-particle-burst",
-  "installPromptHash": "ab9fba76ba0c7e236c3d3504342830ff906956f0336a70fe56c857c8985015a6",
+  "installPromptHash": "4decad59c56407c78807769ea5c6476d36865bc82a9ec9d3571091107d05d3d8",
   "features": [
     "Particles inherit a shared origin from the pointer location",
     "Canvas rendering keeps the effect performant without many DOM nodes",

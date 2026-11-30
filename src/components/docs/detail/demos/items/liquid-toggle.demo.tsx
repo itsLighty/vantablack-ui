@@ -13,8 +13,11 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-12 flex flex-col items-center justify-center">
-          <LiquidToggle key={demoKey} width={88} height={44} />
+        <div className="py-12 flex flex-wrap items-center justify-center gap-8">
+          {/* Off and on side by side, both drawn as the 25×14-unit Ore switch
+              at the same unit (--op 4px, 100×56px) */}
+          <LiquidToggle key={demoKey} height={56} />
+          <LiquidToggle key={`${demoKey}-on`} defaultValue height={56} />
         </div>
       );
 }

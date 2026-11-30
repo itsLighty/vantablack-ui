@@ -33,16 +33,44 @@ export interface BookCallButtonProps
   className?: string;
 }
 
-/** Pill geometry. */
-const PILL_HEIGHT = 96;
-const PILL_INSET = 10; // the breathing room between the pill edge and the capsule
-const PILL_RADIUS = PILL_HEIGHT / 2; // 48 — perfect pill
-const CAPSULE_REST = '36%'; // capsule width at rest
+/**
+ * Ore geometry. The root is a standard 52px Ore button (dark face, 2px outline,
+ * 4px extrusion). The capsule is an Ore "colored" face that lives inside the
+ * outline: at rest a square green block docked on the left, on hover it grows
+ * across the whole face. While pressed it sinks with the button face.
+ */
+const OUTLINE = 2;
+const LEDGE = 4; // Ore 2-unit extrusion under the face
+const CAPSULE_REST = 48; // square green block at rest, px
 
-/** Accent color — a single controlled accent (Rule 3). */
-const ACCENT = '#82ff22';
-const INK = '#090909';
-const FOREGROUND = '#f5f5f5';
+/** Ore colored (green CTA) set. */
+const FACE = '#387e24';
+const STROKE = '#50913d';
+const LEDGE_COLOR = '#1d4d13';
+const LIGHT = 'rgb(255 255 255 / 0.2)';
+const FOREGROUND = '#ffffff';
+
+/** Renders a pixel-art bitmap ('X' = filled) as crisp squares on a GUI-pixel grid. */
+const PixelArt: React.FC<{ rows: string[]; px: number }> = ({ rows, px }) => {
+  const w = rows[0].length;
+  const h = rows.length;
+  return (
+    <svg
+      width={w * px}
+      height={h * px}
+      viewBox={`0 0 ${w} ${h}`}
+      fill="currentColor"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {rows.flatMap((row, y) =>
+        Array.from(row).map((c, x) =>
+          c === 'X' ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null
+        )
+      )}
+    </svg>
+  );
+};
 
 /**
  * Spring constants — kept local to this component rather than
@@ -63,11 +91,6 @@ const CONTENT_SPRING = {
   mass: 0.7,
 };
 
-const TAP_SPRING = {
-  type: 'spring' as const,
-  stiffness: 420,
-  damping: 24,
-};
 
 /**
  * A dotted arrow glyph that hints at motion to the right. The
@@ -75,36 +98,21 @@ const TAP_SPRING = {
  * what makes the icon read as an "arrow at rest" rather than a
  * generic shape.
  */
-const DottedArrow: React.FC = () => {
-  // Rule 20: SVG for vector icons. Each dot is a single <circle>
-  // so it can scale crisply at any preview size.
-  const dots: Array<[number, number]> = [
-    [17, 13],
-    [28, 13],
-    [28, 22],
-    [38, 29],
-    [28, 30],
-    [38, 37],
-    [28, 44],
-    [17, 47],
-    [17, 25],
-    [17, 36],
-  ];
-
-  return (
-    <svg
-      width="48"
-      height="48"
-      viewBox="0 0 48 48"
-      fill="none"
-      aria-hidden="true"
-    >
-      {dots.map(([cx, cy], index) => (
-        <circle key={index} cx={cx} cy={cy} r="3" fill="currentColor" />
-      ))}
-    </svg>
-  );
-};
+const DottedArrow: React.FC = () => (
+  // 8×7 pixel arrow with a dotted tail (16px), white on the green block.
+  <PixelArt
+    px={2}
+    rows={[
+      '....X...',
+      '.....X..',
+      '......X.',
+      'X.X.XXXX',
+      '......X.',
+      '.....X..',
+      '....X...',
+    ]}
+  />
+);
 
 /**
  * A phone handset with two "ringing" arcs to the upper-right.
@@ -113,36 +121,25 @@ const DottedArrow: React.FC = () => {
  * viewBox without crowding the capsule.
  */
 const PhoneIcon: React.FC = () => (
-  <svg
-    width="52"
-    height="52"
-    viewBox="0 0 52 52"
-    fill="none"
-    aria-hidden="true"
-  >
-    {/* Handset body */}
-    <path
-      d="M17.5 11.7C15.4 10.2 12.8 10.8 11.5 13L9.4 16.7C8.3 18.6 8.4 20.9 9.7 22.6C14.4 29.1 20.2 34.9 26.7 39.6C28.4 40.9 30.7 41 32.6 39.9L36.3 37.8C38.5 36.5 39.1 33.9 37.6 31.8L34.2 27C32.9 25.2 30.4 24.7 28.6 26L26.5 27.5C23.8 25.5 21.5 23.2 19.5 20.5L21 18.4C22.3 16.6 21.8 14.1 20 12.8L17.5 11.7Z"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    {/* First ringing arc — closer to the handset */}
-    <path
-      d="M32.7 11.4C36.5 12.5 39.5 15.5 40.6 19.3"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-    />
-    {/* Second ringing arc — further out, visually a "louder ring" */}
-    <path
-      d="M36.4 7.2C42 8.8 46.4 13.2 48 18.8"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-    />
-  </svg>
+  // Pixel-art handset with two ringing arcs, 4px (2 GUI px) per art pixel.
+  <PixelArt
+    px={2}
+    rows={[
+      '.............',
+      '.XXX....XX...',
+      '.XXXX.....X..',
+      '.XXXX...X..X.',
+      '.XXX.....X.X.',
+      '.XX......X.X.',
+      '.XXX.........',
+      '..XXX........',
+      '..XXXX..XXX..',
+      '...XXXXXXXXX.',
+      '....XXXXXXXX.',
+      '......XXXXX..',
+      '.............',
+    ]}
+  />
 );
 
 /**
@@ -152,9 +149,10 @@ const PhoneIcon: React.FC = () => (
  */
 const BookCallPillLayers: React.FC<{
   hovered: boolean;
+  pressed: boolean;
   reduceMotion: boolean | null;
   label: string;
-}> = ({ hovered, reduceMotion, label }) => {
+}> = ({ hovered, pressed, reduceMotion, label }) => {
   // Rule 34: when reduced motion is preferred, jump straight
   // to the final state — no spring travel, no phone entrance.
   const expandTransition = reduceMotion ? { duration: 0 } : EXPAND_SPRING;
@@ -162,33 +160,35 @@ const BookCallPillLayers: React.FC<{
 
   return (
     <>
-      {/* Layer 0 — black pill body. Pure decoration, no event handlers. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{ backgroundColor: INK, borderRadius: PILL_RADIUS }}
-      />
+      {/* Layer 0 — the pill body is a dark Ore button (mc-button on the root). */}
 
-      {/* Layer 1 — the green expanding capsule. transformOrigin
-          is "left center" so the expansion feels directional —
-          the capsule grows to the right rather than scaling
-          from its own midpoint. */}
+      {/* Layer 1 — the green Ore face. It grows to the right from its left
+          edge; layered backgrounds draw the Ore bevel (light top/left,
+          lighter stroke right/bottom) and the dark-green extrusion. */}
       <motion.div
         aria-hidden="true"
         initial={false}
         animate={
           hovered
-            ? { left: PILL_INSET, right: PILL_INSET, width: 'auto', scaleX: 1 }
-            : { left: PILL_INSET, right: 'auto', width: CAPSULE_REST, scaleX: 1 }
+            ? { left: OUTLINE, right: OUTLINE, width: 'auto' }
+            : { left: OUTLINE, right: 'auto', width: CAPSULE_REST }
         }
         transition={expandTransition}
         className="absolute z-[1]"
         style={{
-          top: PILL_INSET,
-          bottom: PILL_INSET,
-          backgroundColor: ACCENT,
-          borderRadius: 999,
-          transformOrigin: 'left center',
+          top: pressed ? OUTLINE + LEDGE : OUTLINE,
+          bottom: OUTLINE,
+          background: [
+            // top light stops one unit short so the right stroke runs clean
+            `linear-gradient(${LIGHT}, ${LIGHT}) left 0 top 0 / calc(100% - 2px) 2px no-repeat`,
+            `linear-gradient(${LIGHT}, ${LIGHT}) left 0 top 2px / 2px calc(100% - ${pressed ? 4 : 4 + LEDGE}px) no-repeat`,
+            `linear-gradient(${STROKE}, ${STROKE}) right 0 top 0 / 2px calc(100% - ${pressed ? 0 : LEDGE}px) no-repeat`,
+            `linear-gradient(${STROKE}, ${STROKE}) left 0 bottom ${pressed ? 0 : LEDGE}px / 100% 2px no-repeat`,
+            `linear-gradient(${LEDGE_COLOR}, ${LEDGE_COLOR}) left 0 bottom 0 / 100% ${pressed ? 0 : LEDGE}px no-repeat`,
+            FACE,
+          ].join(', '),
+          // the seam to the dark face: one Ore outline unit
+          boxShadow: hovered ? 'none' : `${OUTLINE}px 0 0 0 #1e1e1f`,
         }}
       />
 
@@ -203,22 +203,17 @@ const BookCallPillLayers: React.FC<{
           x: hovered ? 18 : 0,
         }}
         transition={contentTransition}
-        className="absolute inset-0 z-[2] flex items-center"
-        style={{ color: INK }}
+        className="absolute inset-x-0 z-[2] flex items-center"
+        style={{ top: pressed ? OUTLINE + LEDGE : OUTLINE, bottom: pressed ? OUTLINE : OUTLINE + LEDGE, color: FOREGROUND }}
       >
         <div
-          className="flex h-full items-center justify-center"
-          style={{ width: CAPSULE_REST }}
+          className="flex h-full items-center justify-center shrink-0"
+          style={{ width: CAPSULE_REST, marginLeft: OUTLINE }}
         >
           <DottedArrow />
         </div>
-        <span
-          className={cn(
-            'whitespace-nowrap pl-[8px] font-normal leading-none tracking-[-0.045em] text-[30px]',
-            'sm:text-[31px]'
-          )}
-          style={{ color: FOREGROUND }}
-        >
+        {/* label centred in the dark face to the right of the green block */}
+        <span className="min-w-0 flex-1 truncate whitespace-nowrap px-[10px] text-center text-base leading-5">
           {label}
         </span>
       </motion.div>
@@ -231,12 +226,11 @@ const BookCallPillLayers: React.FC<{
         initial={false}
         animate={{
           opacity: hovered ? 1 : 0,
-          scale: hovered ? 1 : 0.5,
-          rotate: hovered ? 0 : -8,
+          y: hovered ? 0 : 6,
         }}
         transition={contentTransition}
-        className="absolute inset-0 z-[3] flex items-center justify-center"
-        style={{ color: INK, pointerEvents: 'none' }}
+        className="absolute inset-x-0 z-[3] flex items-center justify-center"
+        style={{ top: pressed ? OUTLINE + LEDGE : OUTLINE, bottom: pressed ? OUTLINE : OUTLINE + LEDGE, color: FOREGROUND, pointerEvents: 'none' }}
       >
         <PhoneIcon />
       </motion.div>
@@ -262,47 +256,40 @@ export const BookCallButton: React.FC<BookCallButtonProps> = ({
   // fit here (Rule 23: React state for semantic UI state, not
   // for continuous pointer values).
   const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  // Rule 11/12: hover + tap are present but small. The 1.01
-  // hover scale and 0.975 tap scale leave the underlying
-  // expanding capsule's geometry untouched — those springs
-  // own the visual story.
-  const hoverProps = reduceMotion
-    ? {}
-    : { scale: 1.01, transition: TAP_SPRING };
-  const tapProps = reduceMotion ? {} : { scale: 0.975, transition: TAP_SPRING };
+  // The dark Ore face shows hover/press itself (mc-button); the green face
+  // tracks the press so both sink together.
 
   // The shared motion props for both <a> and <button> variants.
   // Class names are Tailwind-only (no `<style jsx>` — Rule 69)
   // and merged with `cn()` (Rule 39).
   const sharedProps = {
     onMouseEnter: () => setHovered(true),
-    onMouseLeave: () => setHovered(false),
+    onMouseLeave: () => {
+      setHovered(false);
+      setPressed(false);
+    },
     onFocus: () => setHovered(true),
     onBlur: () => setHovered(false),
-    onPointerDown: () => setHovered(true),
-    onPointerUp: () => setHovered(false),
-    onPointerCancel: () => setHovered(false),
-    whileHover: hoverProps,
-    whileTap: tapProps,
+    onPointerDown: () => {
+      setHovered(true);
+      setPressed(true);
+    },
+    onPointerUp: () => setPressed(false),
+    onPointerCancel: () => {
+      setHovered(false);
+      setPressed(false);
+    },
     'aria-label': children,
     className: cn(
-      'relative block overflow-hidden rounded-full border-0 bg-transparent p-0 text-left outline-none',
-      // Rule 33: visible focus ring tied to the accent so the
-      // button stays keyboard-navigable without changing the
-      // surface palette.
-      'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-[#82ff22]',
-      // Default geometry — overridable via className.
-      'h-24 w-[306px]',
+      // Dark Ore button; white focus ring outside the outline.
+      'mc-button relative block overflow-hidden p-0 text-left',
+      // Default geometry (Ore standard 52px) — overridable via className.
+      'h-[52px] w-[240px] max-w-full',
       className
     ),
-    // Inline `style` is reserved for dynamic values (Rule 70).
-    // Here we want the inner shadow to be a constant inset
-    // border that survives arbitrary className width changes.
-    style: {
-      boxShadow: 'inset 0 0 0 3px #111',
-    },
   } as const;
 
   if (href) {
@@ -312,7 +299,7 @@ export const BookCallButton: React.FC<BookCallButtonProps> = ({
         href={href}
         rel="noreferrer"
       >
-        <BookCallPillLayers hovered={hovered} reduceMotion={reduceMotion} label={children} />
+        <BookCallPillLayers hovered={hovered} pressed={pressed} reduceMotion={reduceMotion} label={children} />
       </motion.a>
     );
   }
@@ -324,7 +311,7 @@ export const BookCallButton: React.FC<BookCallButtonProps> = ({
       onClick={onClick}
       {...props}
     >
-      <BookCallPillLayers hovered={hovered} reduceMotion={reduceMotion} label={children} />
+      <BookCallPillLayers hovered={hovered} pressed={pressed} reduceMotion={reduceMotion} label={children} />
     </motion.button>
   );
 };

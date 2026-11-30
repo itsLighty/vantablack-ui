@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUp, ChevronRight } from 'lucide-react';
+import { ArrowUp, ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -169,7 +169,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
   return (
     <div
       className={cn(
-        'font-sans transition-all duration-300 select-none',
+        'select-none max-w-full',
         wrapperClass,
         className
       )}
@@ -178,78 +178,100 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
         layout
         transition={motionTransitions.springMorph}
         className={cn(
-          'relative rounded-full border border-[#1F1F1F] bg-[#0E0E0E]/95 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.6)] p-1 flex items-center gap-1',
-          isFloating ? 'ring-1 ring-white/5' : ''
+          // Ore navbar rail (#313233 inside a #1e1e1f outline); the active section
+          // is the Ore navbar selection (#48494a, #2b2c2c top / #5a5b5c bottom
+          // rule; white = keyboard focus only), progress is an
+          // Ore progress bar along the bottom of the rail.
+          'relative flex max-w-full flex-col gap-[2px] border-2 border-mc-900 bg-mc-800 p-[2px] text-mc-50',
+          isFloating ? 'z-10' : ''
         )}
         role="navigation"
         aria-label="Table of contents"
       >
-        {/* Ambient progress line */}
-        <div className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
+        <div className="flex min-w-0 items-center gap-[2px]">
+          {/* Compact indicator (narrow screens) */}
+          <div className="flex h-11 min-w-0 flex-1 items-center gap-2 pl-3 md:hidden">
+            <span className="text-base text-mc-400">{currentActiveItem?.index}</span>
+            <span className="truncate text-base text-mc-50">{currentActiveItem?.label}</span>
+            <button
+              type="button"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="ml-auto flex size-11 shrink-0 cursor-pointer items-center justify-center text-mc-300 hover:bg-white/[0.06] hover:text-mc-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+              aria-label="Toggle section menu"
+              aria-expanded={isExpanded}
+            >
+              {isExpanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+            </button>
+          </div>
+
+          {/* Full navigation (desktop) / expanded menu (narrow) */}
           <div
-            className="h-[1.5px] bg-[#FAFAFA] absolute top-0 left-0 transition-all duration-150"
+            className={cn(
+              'hidden items-center gap-[2px] md:flex',
+              isExpanded &&
+                '!flex flex-col items-stretch max-md:absolute max-md:left-[-2px] max-md:top-full max-md:z-20 max-md:mt-2 max-md:min-w-[calc(100%+4px)] max-md:border-2 max-md:border-mc-900 max-md:bg-mc-800 max-md:p-[2px] md:flex-row md:items-center'
+            )}
+          >
+            {sections.map((section, idx) => {
+              const isActive = activeSection === section.id;
+              const indexStr = section.index || `0${idx + 1}`;
+
+              return (
+                <button
+                  key={section.id}
+                  type="button"
+                  onClick={() => scrollToSection(section.id)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={cn(
+                    'relative inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap px-3 text-base',
+                    "outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff] focus-visible:after:z-20",
+                    isActive ? 'text-mc-50' : 'text-mc-300 hover:bg-white/[0.06] hover:text-mc-50'
+                  )}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId={`active-scroll-pill-${uniqueId}`}
+                      transition={motionTransitions.springMorph}
+                      className="mc-selected absolute inset-0 z-0"
+                    />
+                  )}
+                  <span className={cn('relative z-10', isActive ? 'text-mc-300' : 'text-mc-400')}>
+                    {indexStr}
+                  </span>
+                  <span className="relative z-10">{section.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Scroll To Top Action */}
+          {isFloating && (
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="mc-button flex size-11 shrink-0 items-center justify-center"
+              title="Scroll to top"
+              aria-label="Scroll back to top"
+            >
+              <ArrowUp className="size-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Ore progress bar */}
+        <div
+          className="mc-progress pointer-events-none"
+          role="progressbar"
+          aria-label="Reading progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(scrollProgress)}
+        >
+          <div
+            className="mc-progress-fill transition-[width] duration-150"
             style={{ width: `${scrollProgress}%` }}
           />
         </div>
-
-        {/* Floating compact indicator (mobile or compact state) */}
-        <div className="flex md:hidden items-center px-2 py-1 gap-2">
-          <span className="text-[10px] font-mono text-white/50">{currentActiveItem?.index}</span>
-          <span className="text-xs font-medium text-[#FAFAFA]">{currentActiveItem?.label}</span>
-          <button
-            type="button"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 rounded-full text-[#6B6B6B] hover:text-white transition-colors cursor-pointer"
-            aria-label="Toggle section menu"
-          >
-            <ChevronRight className={cn('w-3.5 h-3.5 transition-transform', isExpanded && 'rotate-90')} />
-          </button>
-        </div>
-
-        {/* Full navigation buttons (Desktop / Expanded) */}
-        <div className={cn('hidden md:flex items-center gap-0.5', isExpanded ? '!flex flex-col md:flex-row absolute top-12 left-0 right-0 p-2 rounded-2xl bg-[#0E0E0E] border border-[#1F1F1F] md:relative md:top-auto md:p-0 md:bg-transparent md:border-none' : '')}>
-          {sections.map((section, idx) => {
-            const isActive = activeSection === section.id;
-            const indexStr = section.index || `0${idx + 1}`;
-
-            return (
-              <button
-                key={section.id}
-                type="button"
-                onClick={() => scrollToSection(section.id)}
-                className={cn(
-                  'relative px-3 py-1.5 rounded-full text-xs font-medium transition-colors focus-ring inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
-                  isActive ? 'text-[#FAFAFA]' : 'text-[#6B6B6B] hover:text-[#A1A1A1]'
-                )}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId={`active-scroll-pill-${uniqueId}`}
-                    transition={motionTransitions.springMorph}
-                    className="absolute inset-0 rounded-full bg-[#141414] border border-[#1F1F1F] z-0 shadow-xs"
-                  />
-                )}
-                <span className={cn('text-[10px] font-mono relative z-10', isActive ? 'text-[#FAFAFA]/80' : 'text-[#6B6B6B]')}>
-                  {indexStr}
-                </span>
-                <span className="relative z-10">{section.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Scroll To Top Action */}
-        {isFloating && (
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="w-6 h-6 rounded-full bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] flex items-center justify-center text-[#525252] hover:text-[#FAFAFA] transition-colors focus-ring shrink-0 ml-0.5 cursor-pointer"
-            title="Scroll to top"
-            aria-label="Scroll back to top"
-          >
-            <ArrowUp className="w-3 h-3" />
-          </button>
-        )}
       </motion.nav>
     </div>
   );

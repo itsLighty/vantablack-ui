@@ -17,11 +17,11 @@ return (
           <DependencyTrace
             key={demoKey}
             nodes={[
-              { id: 'gateway', label: 'API Gateway', x: 200, y: 50 },
-              { id: 'auth', label: 'Auth Svc', x: 100, y: 140 },
-              { id: 'billing', label: 'Billing API', x: 300, y: 140 },
-              { id: 'postgres', label: 'Postgres DB', x: 100, y: 230 },
-              { id: 'stripe', label: 'Stripe Mesh', x: 300, y: 230 },
+              { id: 'gateway', label: 'API Gateway', type: 'api', x: 200, y: 50 },
+              { id: 'auth', label: 'Auth Svc', type: 'service', x: 100, y: 140 },
+              { id: 'billing', label: 'Billing API', type: 'service', x: 300, y: 140 },
+              { id: 'postgres', label: 'Postgres DB', type: 'database', x: 100, y: 230 },
+              { id: 'stripe', label: 'Stripe Mesh', type: 'client', x: 300, y: 230 },
             ]}
             connections={[
               { from: 'gateway', to: 'auth' },

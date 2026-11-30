@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/prompt-input",
-  "installPromptHash": "10d98564e4378f4889915aef052c33d6f51afd745ea6ccd7b80f64aebcf5dc29",
+  "installPromptHash": "f557cb76f7896cda35f21fede935c0bbcbaee0e0ec83ae184a6a6e2352bdbf97",
   "features": [
     "Auto-growing textarea measured by a hidden mirror so it glides open and closed",
     "Send button morphs into a Stop button with an orbital progress ring while streaming",
@@ -163,15 +163,21 @@ const component: EasyComponentMeta = {
     "All motion respects prefers-reduced-motion, including the textarea growth, chips, and streaming glow"
   ],
   "createdAt": "2026-11-11",
-  "usageCode": "import { PromptInput, type PromptSubmit } from \"@/components/ui/prompt-input\";\n\nexport function Demo() {\n  const models = [\n    { id: \"fast\", name: \"Fast\", description: \"Quick answers\", badge: \"Fast\" },\n    { id: \"reasoning\", name: \"Reasoning\", description: \"Thinks longer\", badge: \"Deep\" },\n  ];\n\n  const handleSend = async ({ text, files, model }: PromptSubmit) => {\n    await fetch(\"/api/chat\", {\n      method: \"POST\",\n      body: JSON.stringify({ text, files: files.map((f) => f.name), model: model?.id }),\n    });\n  };\n\n  return (\n    <PromptInput\n      onSend={handleSend}\n      models={models}\n      streaming={false}\n      onStop={() => {}}\n      placeholder=\"Message the assistant…\"\n      safeArea\n    />\n  );\n}",
+  "usageCode": "import { PromptInput, type PromptSubmit } from \"@/components/ui/prompt-input\";\n\nexport function Demo() {\n  const models = [\n    { id: \"fast\", name: \"Fast\", description: \"Quick answers\" },\n    { id: \"reasoning\", name: \"Reasoning\", description: \"Thinks longer\", badge: \"Deep\" },\n  ];\n\n  const handleSend = async ({ text, files, model }: PromptSubmit) => {\n    await fetch(\"/api/chat\", {\n      method: \"POST\",\n      body: JSON.stringify({ text, files: files.map((f) => f.name), model: model?.id }),\n    });\n  };\n\n  return (\n    <PromptInput\n      onSend={handleSend}\n      models={models}\n      streaming={false}\n      onStop={() => {}}\n      placeholder=\"Message the assistant…\"\n      safeArea\n    />\n  );\n}",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {
       "path": "src/components/ui/PromptInput.tsx",
       "type": "registry:ui",
       "target": "components/ui/prompt-input.tsx"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ]
 };

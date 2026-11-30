@@ -20,7 +20,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'holdDuration', type: 'number', default: '0.4', description: 'Hold duration at each shape in seconds' },
     { name: 'loop', type: 'boolean', default: 'true', description: 'Loop the shape sequence' },
     { name: 'size', type: 'number', default: '96', description: 'Loader size in pixels (square)' },
-    { name: 'color', type: 'string', default: "'#FAFAFA'", description: 'Stroke or fill color' },
+    { name: 'color', type: 'string', default: "'#ffffff'", description: 'Stroke or fill color' },
     { name: 'filled', type: 'boolean', default: 'false', description: 'Filled variant instead of stroke' },
   ],
   accessibility: [

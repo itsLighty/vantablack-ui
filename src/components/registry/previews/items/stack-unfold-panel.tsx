@@ -1,26 +1,30 @@
 import { motion } from 'framer-motion';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <div className="w-full max-w-[240px] space-y-1.5 pointer-events-none scale-100 sm:scale-100">
-              <motion.div
-                animate={{ y: hovered ? -2 : 0 }}
-                className="p-2 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F] flex justify-between text-[10px] text-white font-medium shadow-xs"
-              >
-                <span>Edge Runtime v2</span>
-                <span>▾</span>
-              </motion.div>
-              <motion.div
-                animate={{ y: hovered ? 2 : 0, opacity: hovered ? 0.8 : 0.4 }}
-                className="p-2 rounded-lg bg-[#141414] border border-[#1F1F1F] flex justify-between text-[10px] text-[#6B6B6B]"
-              >
-                <span>Binary Protocol</span>
-                <span>▾</span>
-              </motion.div>
-            </div>
+    <div className="h-52 flex items-center justify-center p-3">
+      <div className="w-full max-w-[260px] space-y-2 pointer-events-none">
+        <motion.div
+          animate={{ y: hovered ? -2 : 0 }}
+          className="mc-popup-frame text-base leading-5 text-mc-50"
+        >
+          <div className="min-h-12 px-3 py-2 flex items-center justify-between gap-2 bg-[#424444]">
+            <span className="truncate">Edge Runtime v2</span>
+            <ChevronUp className="size-6 shrink-0 text-mc-50" />
           </div>
-        );
+          <div className="px-3 py-2 text-mc-300">Zero cold starts.</div>
+        </motion.div>
+        <motion.div
+          animate={{ y: hovered ? 2 : 0 }}
+          className="mc-popup-frame min-h-12 px-3 py-2 flex items-center justify-between gap-2 text-base leading-5 text-mc-50"
+        >
+          <span className="truncate">Binary Protocol</span>
+          <ChevronDown className="size-6 shrink-0" />
+        </motion.div>
+      </div>
+    </div>
+  );
 }

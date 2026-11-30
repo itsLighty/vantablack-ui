@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo, createContext, useContext } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, createContext, useContext } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Send,
@@ -8,9 +8,7 @@ import {
   X,
   FileText,
   Image as ImageIcon,
-  Check,
   Copy,
-  RotateCw,
   Sparkles,
   User,
   Bot,
@@ -21,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
+import { OreSpinner } from '../../lib/mc';
 
 // =============================================================================
 // DESIGN SYSTEM CONSTANTS & SPRING TOKENS
@@ -80,6 +79,18 @@ export interface ChatContextValue {
 
 const ChatContext = createContext<ChatContextValue | null>(null);
 
+/** White Ore pixel check (the shared Check icon is a coloured game sprite). */
+const CHECK_GLYPH = ['.......', '......X', '.....X.', 'X...X..', '.X.X...', '..X....', '.......'];
+const CheckGlyph: React.FC<{ className?: string }> = ({ className }) => (
+  <svg aria-hidden viewBox="0 0 7 7" width={14} height={14} fill="currentColor" shapeRendering="crispEdges" className={className}>
+    {CHECK_GLYPH.flatMap((r, y) => Array.from(r).map((c, x) => (c === 'X' ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)))}
+  </svg>
+);
+
+/** Ore seamless button: no frame, subtle face on hover, white ring on focus. */
+const SEAMLESS =
+  'inline-flex min-h-11 items-center gap-2 px-3 text-base leading-5 text-white cursor-pointer outline-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white';
+
 export function useChat() {
   const ctx = useContext(ChatContext);
   if (!ctx) {
@@ -108,56 +119,52 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   className,
 }) => {
   const { isSidebarOpen, setIsSidebarOpen, threads } = useChat();
-  const shouldReduceMotion = useReducedMotion();
 
   return (
     <div
       className={cn(
-        'px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-[#121214] flex items-center justify-between gap-3 select-none',
+        // Ore popup header strip
+        'mc-popup-header min-h-[47px] px-[14px] flex items-center justify-between gap-3 select-none',
         className
       )}
     >
       <div className="flex items-center gap-2.5 min-w-0">
         {threads && threads.length > 0 && (
-          <motion.button
+          <button
             type="button"
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-100/60 dark:bg-neutral-900/60 text-text-muted hover:text-text-primary md:hidden focus-ring cursor-pointer"
+            className="mc-button size-11 shrink-0 flex items-center justify-center md:hidden"
             aria-label="Toggle chat thread history"
           >
-            <Menu className="w-4 h-4" />
-          </motion.button>
+            <Menu className="size-6" />
+          </button>
         )}
 
-        <div className="w-7 h-7 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-text-primary shrink-0 shadow-xs">
-          <Bot className="w-4 h-4" />
+        <div className="mc-slot size-10 flex items-center justify-center text-white shrink-0">
+          <Bot className="size-6" />
         </div>
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-xs font-semibold text-text-primary truncate">{title}</h3>
+            <h3 className="text-base leading-5 text-white truncate">{title}</h3>
             {modelBadge && (
-              <span className="rounded-md border border-neutral-200/80 dark:border-neutral-800 bg-neutral-100/60 dark:bg-neutral-900/60 px-1.5 py-0.5 font-sans text-[10px] text-text-muted">
-                {modelBadge}
-              </span>
+              <span className="mc-tag mc-tag-dark shrink-0 text-base">{modelBadge}</span>
             )}
           </div>
-          {subtitle && <p className="text-[10px] text-text-muted truncate font-sans">{subtitle}</p>}
+          {subtitle && <p className="text-base leading-5 text-[#d0d1d5] truncate">{subtitle}</p>}
         </div>
       </div>
 
       {onClearChat && (
-        <motion.button
+        <button
           type="button"
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
           onClick={onClearChat}
           title="Clear messages"
           aria-label="Clear chat history"
-          className="p-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-100/60 dark:bg-neutral-900/60 text-text-muted hover:text-text-primary hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors focus-ring cursor-pointer"
+          className="mc-button size-11 shrink-0 flex items-center justify-center"
         >
-          <Trash2 className="w-3.5 h-3.5" />
-        </motion.button>
+          <Trash2 className="size-6" />
+        </button>
       )}
     </div>
   );
@@ -187,46 +194,47 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({ className }) => {
       {isSidebarOpen && (
         <div
           onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 md:hidden"
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
         />
       )}
 
       <aside
         className={cn(
-          'w-64 border-r border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/90 dark:bg-neutral-900/70 flex flex-col shrink-0 transition-transform duration-200 z-50',
+          // the game's scrolling list background, framed by a 1-GUI-px black edge
+          'w-64 bg-[#313233] border-r-2 border-[#1e1e1f] flex flex-col shrink-0 transition-transform duration-200 z-50',
           'fixed inset-y-0 left-0 md:static md:translate-x-0',
-          isSidebarOpen ? 'translate-x-0 shadow-elevated md:shadow-none' : '-translate-x-full md:translate-x-0',
+          isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
           className
         )}
       >
         {/* New Chat Button + Mobile Close */}
-        <div className="p-3 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center gap-2">
+        <div className="mc-popup-header min-h-[47px] px-[14px] flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
               onNewChat?.();
               setIsSidebarOpen(false);
             }}
-            className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-xs font-medium text-text-primary transition-colors focus-ring cursor-pointer shadow-xs"
+            className="mc-button h-11 min-w-0 flex-1 flex items-center justify-center gap-2 px-[10px] text-base whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>New Conversation</span>
+            <Plus className="size-6 shrink-0" />
+            <span className="truncate">New Conversation</span>
           </button>
           <button
             type="button"
             onClick={() => setIsSidebarOpen(false)}
             aria-label="Close sidebar"
-            className="p-2 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-text-muted hover:text-text-primary transition-colors md:hidden focus-ring cursor-pointer shadow-xs"
+            className="mc-button size-11 shrink-0 flex items-center justify-center md:hidden"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="size-6" />
           </button>
         </div>
 
         {/* Conversation List */}
-        <div className="flex-1 overflow-y-auto p-2.5 space-y-3 font-sans text-xs">
+        <div className="flex-1 overflow-y-auto p-2 space-y-4 text-base">
           {(Object.entries(grouped) as [string, ChatConversationThread[]][]).map(([groupTitle, list]) => (
             <div key={groupTitle} className="space-y-1">
-              <div className="px-2 text-[10px] font-sans font-medium uppercase tracking-wider text-text-muted">
+              <div className="px-3 pt-1 text-base leading-5 text-[#8c8d90]">
                 {groupTitle}
               </div>
               {list.map((thread) => {
@@ -240,13 +248,15 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({ className }) => {
                       setIsSidebarOpen(false);
                     }}
                     className={cn(
-                      'w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors truncate focus-ring cursor-pointer text-xs',
+                      // list row; selected = Ore navbar selected (mc-selected, no white ring).
+                      // White is keyboard focus only.
+                      'w-full h-11 flex items-center gap-3 px-3 text-left cursor-pointer text-base leading-5 outline-none',
                       isActive
-                        ? 'bg-white dark:bg-neutral-800 text-text-primary font-medium border border-neutral-200/80 dark:border-neutral-700 shadow-xs'
-                        : 'text-text-secondary hover:text-text-primary hover:bg-neutral-100/60 dark:hover:bg-neutral-800/40'
+                        ? 'mc-selected text-white'
+                        : 'text-[#d0d1d5] hover:bg-[#3c3d3e] hover:text-white focus-visible:text-white focus-visible:shadow-[inset_0_0_0_2px_#ffffff]'
                     )}
                   >
-                    <MessageSquare className="w-3.5 h-3.5 shrink-0 opacity-50" />
+                    <MessageSquare className="size-6 shrink-0" />
                     <span className="truncate">{thread.title}</span>
                   </button>
                 );
@@ -269,19 +279,15 @@ const ChatCodeBlock: React.FC<{ language?: string; code: string }> = ({ language
   };
 
   return (
-    <div className="my-2 rounded-xl border border-neutral-300 dark:border-neutral-800 bg-neutral-900 text-neutral-100 overflow-hidden shadow-xs">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-neutral-950/80 border-b border-neutral-800 text-[10px] font-sans text-neutral-400">
-        <span className="uppercase tracking-wider font-semibold text-[9px] text-neutral-400">{language || 'code'}</span>
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
-        >
-          {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
+    <div className="my-2 border-2 border-[#1e1e1f] bg-[#1e1e1f] overflow-hidden">
+      <div className="mc-popup-header flex items-center justify-between gap-2 pl-[14px] min-h-[47px] text-base leading-5">
+        <span className="uppercase text-[#d0d1d5] truncate">{language || 'code'}</span>
+        <button type="button" onClick={handleCopy} className={cn(SEAMLESS, 'shrink-0')}>
+          {copied ? <CheckGlyph className="text-[#9ddf77]" /> : <Copy className="size-6" />}
+          <span className={copied ? 'text-[#9ddf77]' : undefined}>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
-      <pre className="p-3 font-sans text-[11px] leading-relaxed max-w-full overflow-x-auto text-neutral-200">
+      <pre className="px-3 pt-3 pb-2 text-base leading-5 max-w-full overflow-x-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-white bg-[#313233] shadow-[inset_0_4px_0_0_#242425]">
         <code>{code}</code>
       </pre>
     </div>
@@ -302,7 +308,7 @@ function renderChatMessageContent(content: string, isUser: boolean) {
             return (
               <code
                 key={i}
-                className="px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-200 font-sans text-[11px]"
+                className="px-1 bg-[#1e1e1f] text-white text-base"
               >
                 {part.slice(1, -1)}
               </code>
@@ -365,7 +371,7 @@ function renderChatMessageContent(content: string, isUser: boolean) {
                 return (
                   <code
                     key={pIdx}
-                    className="px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-200 font-sans text-[11px]"
+                    className="px-1 bg-[#1e1e1f] text-white text-base"
                   >
                     {part.slice(1, -1)}
                   </code>
@@ -404,7 +410,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
       animate={{ opacity: 1, y: 0 }}
       transition={shouldReduceMotion ? { duration: 0 } : SPRING_PHYSICS}
       className={cn(
-        'flex gap-2.5 sm:gap-3 text-xs',
+        'flex gap-3 text-base leading-5',
         isUser ? 'flex-row-reverse' : 'flex-row',
         className
       )}
@@ -412,47 +418,47 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
       {/* Avatar */}
       <div
         className={cn(
-          'w-6 h-6 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center shrink-0 shadow-xs',
-          isUser
-            ? 'bg-neutral-900 text-white dark:bg-[#2C2C30] dark:text-white border-neutral-800 dark:border-neutral-700'
-            : 'bg-neutral-100 dark:bg-[#1E1E22] text-text-primary border-neutral-200 dark:border-neutral-700'
+          // avatar = an inventory slot holding the role icon
+          'mc-slot size-10 flex items-center justify-center shrink-0 text-white'
         )}
       >
-        {isUser ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
+        {isUser ? <User className="size-6" /> : <Bot className="size-6" />}
       </div>
 
       {/* Bubble + Metadata */}
-      <div className={cn('flex flex-col max-w-[88%] sm:max-w-[78%]', isUser ? 'items-end' : 'items-start')}>
+      <div className={cn('flex min-w-0 flex-col max-w-[88%] sm:max-w-[78%]', isUser ? 'items-end' : 'items-start')}>
         {/* Author / Timestamp */}
-        <div className="flex items-center gap-1.5 mb-1 px-1 text-[10px] font-sans text-text-muted">
-          <span>{message.author || (isUser ? 'You' : 'Assistant')}</span>
-          {message.timestamp && <span>· {message.timestamp}</span>}
+        <div className={cn('flex flex-wrap items-center gap-x-2 mb-2 text-base leading-5 text-[#b1b2b5]', isUser && 'justify-end')}>
+          <span className="whitespace-nowrap">{message.author || (isUser ? 'You' : 'Assistant')}</span>
+          {message.timestamp && <span className="whitespace-nowrap">· {message.timestamp}</span>}
         </div>
 
         {/* Message Container */}
         <div
           className={cn(
-            'p-3 sm:p-3.5 rounded-2xl text-xs leading-relaxed transition-colors break-words overflow-hidden',
+            // chat lines sit on the game's black chat backing; your own lines on a lighter grey
+            // Ore surfaces: your lines on a lifted #48494a face, the assistant's in a #313233 well
+            'max-w-full px-3 py-2 text-base leading-5 break-words overflow-hidden text-white border-2 border-[#1e1e1f]',
             isUser
-              ? 'bg-neutral-900 text-white dark:bg-[#2C2C30] dark:text-white border border-transparent dark:border-neutral-700/60 rounded-tr-xs shadow-xs'
-              : 'bg-neutral-100/80 dark:bg-[#1E1E22] text-neutral-900 dark:text-[#F4F4F5] border border-neutral-200/80 dark:border-neutral-800 rounded-tl-xs shadow-xs'
+              ? 'bg-[#48494a] shadow-[inset_0_2px_0_0_rgb(255_255_255/0.1)]'
+              : 'bg-[#313233] shadow-[inset_0_4px_0_0_#242425] pt-3'
           )}
         >
           {/* Attachments inside bubble */}
           {message.attachments && message.attachments.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mb-2 pb-2 border-b border-border/40">
+            <div className="flex flex-wrap gap-2 mb-2 pb-2 border-b-2 border-[#1e1e1f]">
               {message.attachments.map((att) => (
                 <div
                   key={att.id}
-                  className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface border border-border text-[10px] font-sans text-text-primary"
+                  className="mc-tag mc-tag-dark max-w-full text-base"
                 >
                   {att.type === 'image' ? (
-                    <ImageIcon className="w-3 h-3 text-text-muted" />
+                    <ImageIcon className="size-4 shrink-0" />
                   ) : (
-                    <FileText className="w-3 h-3 text-text-muted" />
+                    <FileText className="size-4 shrink-0" />
                   )}
                   <span className="truncate max-w-[120px]">{att.name}</span>
-                  {att.size && <span className="text-text-muted">({att.size})</span>}
+                  {att.size && <span className="text-[#b1b2b5] shrink-0">({att.size})</span>}
                 </div>
               ))}
             </div>
@@ -463,19 +469,27 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
 
           {/* Streaming cursor indicator */}
           {message.status === 'streaming' && (
-            <span className="inline-block w-1.5 h-3 ml-1 align-baseline bg-current animate-pulse" />
+            // the game's text cursor: an underscore blinking on/off (no fade)
+            <motion.span
+              aria-hidden="true"
+              className="ml-0.5"
+              animate={{ opacity: [1, 1, 0, 0] }}
+              transition={{ duration: 0.6, repeat: Infinity, ease: 'linear', times: [0, 0.5, 0.5, 1] }}
+            >
+              _
+            </motion.span>
           )}
 
           {/* Error / retry state */}
           {message.status === 'failed' && (
-            <div className="mt-2 flex items-center gap-2 text-rose-500 font-sans text-[11px]">
-              <AlertCircle className="w-3.5 h-3.5" />
-              <span>Failed to send</span>
+            <div className="mc-message mt-2 flex flex-wrap items-center gap-2 text-base [--msg:#ce2727]">
+              <AlertCircle className="size-6 shrink-0" />
+              <span className="flex-1">Failed to send</span>
               {onRetry && (
                 <button
                   type="button"
                   onClick={() => onRetry(message.id)}
-                  className="underline underline-offset-2 ml-1 text-text-primary hover:text-white cursor-pointer"
+                  className="mc-button h-11 px-[10px] text-base"
                 >
                   Retry
                 </button>
@@ -486,17 +500,17 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
 
         {/* Action bar for assistant messages */}
         {isAssistant && message.status !== 'streaming' && (
-          <div className="flex items-center gap-1 mt-1 px-1">
-            <motion.button
+          <div className="flex items-center mt-1">
+            <button
               type="button"
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
               onClick={handleCopy}
               title="Copy message"
               aria-label={copied ? 'Message copied' : 'Copy message'}
-              className="p-1 rounded text-text-muted hover:text-text-primary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors focus-ring cursor-pointer"
+              className={cn(SEAMLESS, 'text-[#d0d1d5] hover:text-white')}
             >
-              {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-            </motion.button>
+              {copied ? <CheckGlyph className="text-[#9ddf77]" /> : <Copy className="size-6" />}
+              <span className={copied ? 'text-[#9ddf77]' : undefined}>{copied ? 'Copied' : 'Copy'}</span>
+            </button>
           </div>
         )}
       </div>
@@ -514,24 +528,78 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({
   emptyPlaceholder,
 }) => {
   const { messages, isGenerating } = useChat();
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
+  const opening = useRef<ChatMessageItem[] | null>(messages);
+  const [trim, setTrim] = useState(0);
 
+  // Open at the top of the thread so the first message reads from its start;
+  // follow the newest message only once the conversation changes. Scrolls the
+  // pane itself (never the page).
   useEffect(() => {
-    if (typeof bottomRef.current?.scrollIntoView === 'function') {
-      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (messages === opening.current && !isGenerating) return;
+    opening.current = null;
+    setTrim(0);
+    const pane = paneRef.current;
+    if (pane && typeof pane.scrollTo === 'function') {
+      pane.scrollTo({ top: pane.scrollHeight, behavior: 'smooth' });
     }
   }, [messages, isGenerating]);
 
+  // Resting view ends on a whole line: while the thread rests at its top,
+  // trim the pane's bottom edge up to the first text line it would slice
+  // (the spare strip above the composer reads as padding).
+  useLayoutEffect(() => {
+    const pane = paneRef.current;
+    if (!pane || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      if (opening.current === null || pane.scrollTop > 0) return;
+      const fullBottom = pane.getBoundingClientRect().bottom + trim;
+      let edge = fullBottom;
+      const walker = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      if (typeof range.getClientRects !== 'function') return; // jsdom / old engines
+      // a trimmed edge can land inside a neighbouring column's line: repeat
+      for (let pass = 0; pass < 4; pass++) {
+        let cut = edge;
+        walker.currentNode = pane;
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!n.textContent?.trim()) continue;
+          range.selectNodeContents(n);
+          for (const r of Array.from(range.getClientRects())) {
+            if (r.height > 0 && r.top < edge - 1 && r.bottom > edge + 1) cut = Math.min(cut, r.top);
+          }
+        }
+        if (cut === edge) break;
+        edge = Math.floor(cut);
+      }
+      const next = Math.max(0, Math.round(fullBottom - edge));
+      setTrim((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(pane);
+    if (pane.parentElement) ro.observe(pane.parentElement);
+    // entry motion and late fonts move lines without resizing the pane
+    const t = window.setTimeout(measure, 500);
+    let live = true;
+    document.fonts?.ready.then(() => live && measure());
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+      ro.disconnect();
+    };
+  });
+
   if (messages.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 text-center text-xs text-text-muted">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-base text-[#b1b2b5]">
         {emptyPlaceholder || (
           <div className="max-w-xs space-y-2">
-            <div className="w-10 h-10 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center text-text-primary mx-auto mb-3 shadow-xs">
-              <Sparkles className="w-4 h-4" />
+            <div className="mc-slot size-11 flex items-center justify-center text-[#ffec72] mx-auto mb-3">
+              <Sparkles className="size-6" />
             </div>
-            <h4 className="font-semibold text-text-primary">Start a conversation</h4>
-            <p className="text-[11px] text-text-muted">
+            <h4 className="text-white">Start a conversation</h4>
+            <p className="text-base text-[#b1b2b5]">
               Ask anything, request component blueprints, or run interactive code analysis.
             </p>
           </div>
@@ -541,11 +609,14 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({
   }
 
   return (
-    <div className={cn('flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3 sm:space-y-4', className)}>
+    <div
+      ref={paneRef}
+      style={trim ? { marginBottom: trim } : undefined}
+      className={cn('flex-1 overflow-y-auto p-3 sm:p-5 space-y-5', className)}
+    >
       {messages.map((msg) => (
         <ChatMessage key={msg.id} message={msg} />
       ))}
-      <div ref={bottomRef} />
     </div>
   );
 };
@@ -566,7 +637,6 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const shouldReduceMotion = useReducedMotion();
 
   const handleSend = () => {
     if ((!input.trim() && attachments.length === 0) || isGenerating) return;
@@ -613,7 +683,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   }, [input]);
 
   return (
-    <div className={cn('p-2 sm:p-4 border-t border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-[#121214]', className)}>
+    <div className={cn('mc-popup-actions px-3 py-3', className)}>
       {/* Selected attachments chips */}
       <AnimatePresence>
         {attachments.length > 0 && (
@@ -622,22 +692,22 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={SPRING_PHYSICS}
-            className="flex flex-wrap gap-1.5 mb-2 overflow-hidden"
+            className="flex flex-wrap gap-2 mb-2 overflow-hidden"
           >
             {attachments.map((att) => (
               <div
                 key={att.id}
-                className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-[10px] font-sans text-text-primary"
+                className="mc-tag mc-tag-dark text-base"
               >
-                {att.type === 'image' ? <ImageIcon className="w-3 h-3" /> : <FileText className="w-3 h-3" />}
+                {att.type === 'image' ? <ImageIcon className="size-4 shrink-0" /> : <FileText className="size-4 shrink-0" />}
                 <span className="truncate max-w-[110px]">{att.name}</span>
+                {/* 28px seamless ✕ kept inside the 32px tag (negative margins eat the padding) */}
                 <button
                   type="button"
                   onClick={() => removeAttachment(att.id)}
-                  className="text-text-muted hover:text-text-primary ml-1 p-0.5"
-                >
-                  <X className="w-3 h-3" />
-                </button>
+                  aria-label={`Remove ${att.name}`}
+                  className="mc-cross-button -my-[6px] -mr-[7px]"
+                />
               </div>
             ))}
           </motion.div>
@@ -645,7 +715,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       </AnimatePresence>
 
       {/* Input Enclosure */}
-      <div className="relative rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/60 p-1.5 sm:p-2 focus-within:border-neutral-400 dark:focus-within:border-neutral-600 transition-colors shadow-xs">
+      <div className="relative space-y-2">
         <textarea
           ref={textareaRef}
           value={input}
@@ -653,12 +723,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           rows={1}
-          className="w-full resize-none bg-transparent px-2 py-1 text-xs sm:text-sm text-text-primary placeholder:text-text-muted focus:outline-none font-sans max-h-40 leading-relaxed"
+          // the game's text field: black well, grey frame, white frame when focused
+          className="mc-field block w-full min-h-[46px] resize-none px-3 py-[11px] text-base leading-5 text-white max-h-40"
         />
 
         {/* Toolbar & Send Button */}
-        <div className="flex items-center justify-between pt-1.5 px-1 border-t border-neutral-200/60 dark:border-neutral-800/60 text-xs">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2 text-base">
+          <div className="flex items-center gap-2 min-w-0">
             {allowAttachments && (
               <>
                 <input
@@ -673,38 +744,39 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   onClick={() => fileInputRef.current?.click()}
                   title="Attach file or image"
                   aria-label="Attach file"
-                  className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors focus-ring cursor-pointer"
+                  className="mc-button size-[52px] shrink-0 flex items-center justify-center"
                 >
-                  <Paperclip className="w-3.5 h-3.5" />
+                  <Paperclip className="size-6" />
                 </button>
               </>
             )}
 
-            <span className="text-[10px] font-sans text-text-muted hidden sm:inline">
+            <span className="text-base leading-5 text-[#d0d1d5] hidden sm:inline truncate">
               Return to send, Shift+Return for newline
             </span>
           </div>
 
-          <motion.button
+          <button
             type="button"
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
             onClick={handleSend}
             disabled={(!input.trim() && attachments.length === 0) || isGenerating}
             title="Send message"
             aria-label="Send message"
-            style={accentColor ? { backgroundColor: accentColor } : undefined}
-            className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-text-primary text-background hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed transition-all font-medium text-xs focus-ring cursor-pointer shadow-xs',
-              accentColor && 'text-white'
-            )}
+            data-accent={accentColor}
+            className="mc-button mc-button-colored h-[52px] w-[132px] shrink-0 flex items-center justify-center gap-2 px-[10px] text-base whitespace-nowrap"
           >
             {isGenerating ? (
-              <RotateCw className="w-3.5 h-3.5 animate-spin" />
+              <>
+                <OreSpinner cell={2} />
+                <span>Waiting</span>
+              </>
             ) : (
-              <Send className="w-3.5 h-3.5" />
+              <>
+                <Send className="size-6 shrink-0" />
+                <span>Send</span>
+              </>
             )}
-            <span className="font-semibold text-xs">Send</span>
-          </motion.button>
+          </button>
         </div>
       </div>
     </div>
@@ -765,14 +837,16 @@ export const Chat: React.FC<ChatProps> = ({
           ...(accentColor ? ({ '--accent-custom': accentColor } as React.CSSProperties) : {}),
         }}
         className={cn(
-          'w-full h-[500px] sm:h-[600px] flex rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-[#121214] text-text-primary shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden transition-colors font-sans',
+          // dark popup surface (popup/background sprite)
+          // Ore popup: 1-unit #1e1e1f frame around the #373a39 body
+          'relative w-full h-[500px] sm:h-[600px] flex overflow-hidden mc-popup-frame text-white',
           className
         )}
       >
         {children || (
           <>
             {threads && threads.length > 0 && <ChatSidebar />}
-            <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#121214]">
+            <div className="flex-1 flex flex-col min-w-0">
               <ChatHeader onClearChat={onClearChat} />
               <ChatMessages />
               <ChatComposer />

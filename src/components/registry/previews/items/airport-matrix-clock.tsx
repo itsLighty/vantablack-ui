@@ -5,9 +5,9 @@ export default function Preview({ isHovered: _isHovered, component: _component }
   return (
     <div className="flex w-full items-center justify-center p-3 sm:p-4">
       <AirportMatrixClock
-        cities={['los-angeles', 'london', 'tokyo']}
+        cities={['seattle', 'london', 'tokyo']}
         showControls={false}
-        className="max-w-[360px] [&_header]:px-3 [&_header]:py-2 [&_li]:px-3 [&_li]:py-2 [&_footer]:px-3 [&_footer]:py-2"
+        className="max-w-[380px] [&_li]:px-2 [&_li]:py-2"
       />
     </div>
   );

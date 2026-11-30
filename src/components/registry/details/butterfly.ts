@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/butterfly",
-  "installPromptHash": "4c93178d012690bd6bf9cdaa4eb3612ed7e0812f5f972346bf998f87885f4a63",
+  "installPromptHash": "7883f4d025dcab798d25f0ac93e37ca75921d5793c72af43d3956532ada237db",
   "features": [
     "Vector line-art and live-rasterized ASCII wings computed from the same Catmull-Rom wing geometry",
     "Natural flight state machine alternating between flapping bursts, open glides, and slow perches",

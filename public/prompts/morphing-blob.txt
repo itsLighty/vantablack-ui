@@ -29,15 +29,15 @@ import { MorphingBlob } from "@/components/ui/morphing-blob";
 
 export function Demo() {
   return (
-    <div className="relative h-96 w-full overflow-hidden rounded-2xl bg-[#0E0E0E]">
+    <div className="relative h-96 w-full overflow-hidden rounded-none bg-mc-900">
       <MorphingBlob
         width={600}
         height={400}
         cursorFollow
         cursorStrength={0.35}
         cursorSmoothness={0.08}
-        colors={['#7C3AED', '#06B6D4']}
-        className="absolute -top-20 -left-20 opacity-70"
+        colors={['#2e6be5', '#89afff']}
+        className="absolute -top-20 -left-20"
       />
 
       <div className="relative z-10 p-8 text-white">
@@ -60,7 +60,7 @@ Declared props:
 - `cursorFollow` (boolean); default: true — Enables or disables cursor-follow interaction
 - `cursorStrength` (number); default: 0.35 — Controls how strongly the blob moves toward the cursor position
 - `cursorSmoothness` (number); default: 0.08 — Controls how smoothly the blob catches up to the cursor; lower values create more fluid trailing motion
-- `colors` ([string, string]); default: ['#7C3AED', '#06B6D4'] — Two colors used for the blob gradient, from start to end
+- `colors` ([string, string]); default: ['#2e6be5', '#89afff'] — Face colour and top/left bevel colour of the pixel blob (the bottom/right stroke is derived from the face)
 - `className` (string); default: undefined — Additional CSS classes for positioning, sizing, opacity, layering, and other styling
 
 ## Unverified items

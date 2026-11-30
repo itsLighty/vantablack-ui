@@ -29,21 +29,21 @@ import { Loader } from "@/components/ui/loader";
 
 export function Demo() {
   return (
-    <div className="flex items-center gap-6 p-8 bg-[#0A0A0A] rounded-2xl border border-[#222222]">
-      <Loader variant="arc" size={32} />
+    <div className="mc-popup flex items-center gap-6 p-5">
+      <Loader variant="arc" size={28} />
       <Loader variant="dots" size={28} />
-      <Loader variant="line" size={36} />
-      <Loader variant="rings" size={32} />
+      <Loader variant="line" size={28} />
+      <Loader variant="rings" size={28} />
     </div>
   );
 }
 ```
 
 Declared props:
-- `size` (number); default: 32 — Diameter or width scale in pixels
+- `size` (number); default: 32 — Scale in pixels; the spinner snaps to 28px (default), 42px or 56px
 - `variant` ('arc' | 'dots' | 'line' | 'rings'); default: 'arc' — Visual animation mode
 - `label` (string); default: 'Loading...' — Accessible screen reader text label
-- `reduceMotion` (boolean); default: false — Disables high-velocity continuous spins
+- `reduceMotion` (boolean); default: false — Holds a single still frame instead of animating
 - `color` (string); default: 'currentColor' — CSS color string for indicator strokes
 - `className` (string); default: undefined — Additional CSS class names
 

@@ -11,8 +11,8 @@ export default function Preview({ isHovered = false, isInViewport = true }: Comp
               speed={hovered ? 1.3 : 1}
               paused={!isInViewport}
             />
-            <span className="text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 rounded-md border bg-surface-raised border-border text-text-secondary shadow-xs transition-colors">
-              {hovered ? 'state: solving' : 'state: working'}
+            <span className="flex min-h-7 items-center px-2 text-base border-2 border-mc-900 bg-mc-700 text-mc-300">
+              state:&nbsp;<span className="text-mc-50">{hovered ? 'solving' : 'working'}</span>
             </span>
           </div>
         );

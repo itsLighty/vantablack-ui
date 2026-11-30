@@ -4,21 +4,27 @@ import type { ComponentPreviewProps } from '../types';
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <motion.div
-              animate={{ scale: hovered ? 1.05 : 1 }}
-              className="rounded-full bg-[#0E0E0E] border border-[#1F1F1F] shadow-xl p-1 flex items-center gap-1 pointer-events-none scale-100 sm:scale-100"
-            >
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono text-[#6B6B6B]">01</span>
-              <motion.span
-                animate={{ backgroundColor: hovered ? '#141414' : '#0E0E0E' }}
-                className="px-3 py-1 rounded-full text-[11px] font-medium border border-[#1F1F1F] text-[#FAFAFA] flex items-center gap-1.5 shadow"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                Features
-              </motion.span>
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono text-[#6B6B6B]">03 Docs</span>
-            </motion.div>
-          </div>
-        );
+    <div className="h-52 flex items-center justify-center p-3">
+      <div className="flex flex-col gap-[2px] border-2 border-mc-900 bg-mc-800 p-[2px] pointer-events-none">
+        <div className="flex items-center gap-[2px]">
+          <span className="flex h-11 items-center gap-2 px-3 text-base text-mc-300">
+            <span className="text-mc-400">01</span>Intro
+          </span>
+          <span className="mc-selected flex h-11 items-center gap-2 px-3 text-base text-mc-50">
+            <span className="text-mc-300">02</span>Features
+          </span>
+          <span className="hidden h-11 items-center gap-2 px-3 text-base text-mc-300 sm:flex">
+            <span className="text-mc-400">03</span>Docs
+          </span>
+        </div>
+        <div className="mc-progress">
+          <motion.div
+            className="mc-progress-fill"
+            initial={false}
+            animate={{ width: hovered ? '72%' : '38%' }}
+          />
+        </div>
+      </div>
+    </div>
+  );
 }

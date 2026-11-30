@@ -22,22 +22,23 @@ export interface PressButtonProps
   children?: React.ReactNode;
 }
 
+// Ore button colour sets: primary = the one green CTA, secondary = light stone
+// (general), outline = default dark Ore face, ghost = seamless (no frame, hover
+// face only).
 const variantStyles: Record<PressButtonVariant, string> = {
-  primary:
-    'bg-[var(--text-primary)] text-[var(--bg)] hover:opacity-90 border border-transparent',
-  secondary:
-    'bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-hover)]',
-  outline:
-    'bg-transparent border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface)] hover:border-[var(--border-hover)]',
+  primary: 'mc-button mc-button-colored',
+  secondary: 'mc-button mc-button-general',
+  outline: 'mc-button',
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)] border border-transparent',
+    'min-h-[44px] bg-transparent text-mc-50 hover:bg-[rgb(255_255_255/0.14)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-mc-50 disabled:text-[#8c8d90]',
 };
 
+// Ore sizes: sm = 44px small preset, md/lg = 52px standard; icon = 52×52.
 const sizeStyles: Record<PressButtonSize, string> = {
-  sm: 'h-8 px-3.5 text-xs rounded-md gap-1.5',
-  md: 'h-10 px-4.5 text-sm rounded-lg gap-2',
-  lg: 'h-12 px-6 text-base rounded-lg gap-2.5',
-  icon: 'h-10 w-10 p-0 rounded-lg justify-center shrink-0',
+  sm: 'h-[44px] w-[240px] max-w-full px-[10px] gap-[8px]',
+  md: 'h-[52px] w-[300px] max-w-full px-[10px] gap-[8px]',
+  lg: 'h-[52px] w-[400px] max-w-full px-[10px] gap-[8px]',
+  icon: 'size-[52px] p-0 justify-center shrink-0',
 };
 
 /**
@@ -77,18 +78,17 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(
           scaleY: isPressed ? 1 - compression * 1.6 : 1,
         }}
         transition={motionTransitions.springSnappy}
-        whileTap={{ scale: 0.97 }}
         className={cn(
-          'relative inline-flex items-center justify-center font-medium select-none focus-ring transition-colors duration-150 cursor-pointer',
+          'relative inline-flex items-center justify-center text-base leading-[20px] font-normal whitespace-nowrap select-none outline-none cursor-pointer',
           variantStyles[variant],
-          variant !== 'ghost' && sizeStyles[size],
+          sizeStyles[size],
           fullWidth && 'w-full',
-          disabled && 'opacity-30 cursor-not-allowed pointer-events-none',
+          disabled && 'pointer-events-none',
           className
         )}
         {...props}
       >
-        <span className="relative z-10 flex items-center gap-2">
+        <span className="relative z-10 flex min-w-0 items-center gap-[8px] truncate">
           {children}
         </span>
       </motion.button>

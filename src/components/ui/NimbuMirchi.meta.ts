@@ -33,7 +33,7 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   return (
-    <div className="w-full max-w-md mx-auto rounded-2xl border border-[#1F1F1F] overflow-hidden">
+    <div className="w-full max-w-md mx-auto rounded-none border-2 border-mc-800 overflow-hidden">
       <NimbuMirchi
         maxRotation={13}
         stiffnessX={55}

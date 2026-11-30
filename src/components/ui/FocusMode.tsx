@@ -28,6 +28,9 @@ export interface FocusModeProps {
   className?: string;
 }
 
+// Ore UI: every card is an Ore popup — #585959 header strip, #373a39 body
+// (20px padding), #585959 action strip. Inner tiles are sunken #313233 wells;
+// positive figures use the Ore green pastel.
 const defaultItems: FocusModeItem[] = [
   {
     id: 'revenue',
@@ -37,15 +40,15 @@ const defaultItems: FocusModeItem[] = [
     delta: '+18.4% vs last month',
     content: (
       <div className="space-y-3">
-        <p className="text-xs text-[#A1A1A1]">
+        <p className="text-base leading-5 text-mc-300">
           Gross expansion revenue driven by 42 net-new enterprise team conversions this cycle.
         </p>
-        <div className="h-16 rounded-lg bg-[#141414] border border-[#1F1F1F] flex items-end gap-1.5 p-2">
-          {[35, 45, 60, 50, 75, 90, 85, 100].map((h, i) => (
+        <div className="mc-slot flex h-[72px] items-end gap-[4px] px-3 pb-2 pt-3">
+          {[35, 45, 60, 50, 75, 90, 85, 100].map((h, i, a) => (
             <div
               key={i}
-              className="flex-1 bg-white/70 hover:bg-white rounded-sm transition-colors"
-              style={{ height: `${h}%` }}
+              className={i === a.length - 1 ? 'flex-1 bg-[#387e24] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]' : 'flex-1 bg-[#6d6d6e] hover:bg-[#8c8d90]'}
+              style={{ height: `${Math.round((h / 100) * 24) * 2}px` }}
             />
           ))}
         </div>
@@ -60,17 +63,17 @@ const defaultItems: FocusModeItem[] = [
     delta: '99.998% uptime',
     content: (
       <div className="space-y-3">
-        <p className="text-xs text-[#A1A1A1]">
+        <p className="text-base leading-5 text-mc-300">
           Global Anycast network serving p99 latencies under 14ms across all regions.
         </p>
-        <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-          <div className="p-2 rounded bg-[#141414] border border-[#1F1F1F]">
-            <span className="text-[#6B6B6B] block">Cache Hit</span>
-            <span className="text-emerald-400 font-bold">96.4%</span>
+        <div className="grid grid-cols-2 gap-2 text-base leading-5">
+          <div className="mc-slot px-3 pb-2 pt-3">
+            <span className="block truncate text-mc-300">Cache Hit</span>
+            <span className="mt-1 block text-mc-green">96.4%</span>
           </div>
-          <div className="p-2 rounded bg-[#141414] border border-[#1F1F1F]">
-            <span className="text-[#6B6B6B] block">P99 TTFB</span>
-            <span className="text-[#FAFAFA] font-bold">12.1ms</span>
+          <div className="mc-slot px-3 pb-2 pt-3">
+            <span className="block truncate text-mc-300">P99 TTFB</span>
+            <span className="mt-1 block text-mc-50">12.1ms</span>
           </div>
         </div>
       </div>
@@ -84,12 +87,12 @@ const defaultItems: FocusModeItem[] = [
     delta: '+2,100 this week',
     content: (
       <div className="space-y-3">
-        <p className="text-xs text-[#A1A1A1]">
+        <p className="text-base leading-5 text-mc-300">
           Weekly active engineers utilizing CLI component scaffolding across 140+ countries.
         </p>
-        <div className="flex items-center gap-2 pt-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-[11px] font-mono text-[#FAFAFA]">892 live deployment pipelines</span>
+        <div className="mc-slot flex items-center gap-3 px-3 pb-2 pt-3">
+          <span className="size-2 shrink-0 animate-pulse bg-mc-green" />
+          <span className="text-base leading-5 text-mc-50">892 live deployment pipelines</span>
         </div>
       </div>
     ),
@@ -130,7 +133,7 @@ export const FocusMode: React.FC<FocusModeProps> = ({
 
   return (
     <div className={cn('relative w-full select-none font-sans', className)}>
-      {/* Top Banner with Instructions when in Focus Mode */}
+      {/* Top banner: the advancement-toast frame used as a status bar */}
       <AnimatePresence>
         {activeId && (
           <motion.div
@@ -138,28 +141,30 @@ export const FocusMode: React.FC<FocusModeProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={motionTransitions.springSnappy}
-            className="mb-4 flex items-center justify-between px-4 py-2 rounded-xl bg-[#141414] border border-[#1F1F1F] text-xs"
+            // OreToast type: the status line is the toast title (Noto Sans,
+            // mc-toast-title); the ESC hint is body copy (Noto Sans 14px).
+            className="mc-toast mb-4 flex flex-wrap items-center justify-between gap-3 px-2 py-1"
           >
-            <div className="flex items-center gap-2 text-[#A1A1A1]">
-              <Focus className="w-3.5 h-3.5 text-white" />
-              <span>
-                Focus Mode Active:{' '}
-                <strong className="text-[#FAFAFA] font-medium">
+            <div className="flex min-w-0 items-center gap-2">
+              <Focus className="size-4 shrink-0 text-mc-yellow" />
+              <span className="mc-toast-title min-w-0">
+                <span className="text-mc-yellow">Focus Mode: </span>
+                <strong className="font-normal">
                   {items.find((i) => i.id === activeId)?.title}
                 </strong>
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono text-[#6B6B6B] hidden sm:inline">
-                Press <kbd className="px-1 py-0.5 bg-[#0E0E0E] border border-[#1F1F1F] rounded text-[#FAFAFA]">ESC</kbd> to exit
+            <div className="flex items-center gap-3">
+              <span className="hidden text-[14px] leading-[18px] text-mc-300 sm:inline">
+                Press <kbd className="[font-family:inherit] text-mc-50">ESC</kbd> to exit
               </span>
               <button
                 type="button"
                 onClick={() => setFocus(null)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0E0E0E] hover:bg-[#171717] text-[#FAFAFA] text-xs font-medium border border-[#1F1F1F] transition-colors focus-ring cursor-pointer"
+                className="mc-button inline-flex h-11 items-center gap-2 whitespace-nowrap px-[10px] font-sans text-base leading-5"
               >
-                <X className="w-3 h-3" />
+                <X className="size-6" />
                 <span>Exit</span>
               </button>
             </div>
@@ -168,7 +173,7 @@ export const FocusMode: React.FC<FocusModeProps> = ({
       </AnimatePresence>
 
       {/* Grid of Focusable Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {items.map((item) => {
           const isFocused = activeId === item.id;
           const isDimmed = activeId !== null && !isFocused;
@@ -179,80 +184,62 @@ export const FocusMode: React.FC<FocusModeProps> = ({
               layout
               animate={{
                 opacity: isDimmed ? dimOpacity : 1,
-                scale: isFocused ? 1.02 : 1,
-                borderColor: isFocused ? '#4A4A4A' : '#1F1F1F',
+                y: isFocused ? -4 : 0,
+                // Focused = lifted 2 units with Ore's hard 2-unit drop shadow
+                // (white stays reserved for keyboard focus); the rest dim.
                 boxShadow: isFocused
-                  ? '0 20px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1)'
-                  : '0 4px 12px rgba(0,0,0,0.4)',
+                  ? '4px 4px 0 0 rgba(0,0,0,0.5)'
+                  : '0px 0px 0 0 rgba(0,0,0,0)',
               }}
               transition={motionTransitions.springGentle}
               className={cn(
-                'relative rounded-xl border bg-[#0E0E0E] p-5 transition-all overflow-hidden flex flex-col justify-between',
-                isDimmed ? 'pointer-events-none' : 'hover:border-[#4A4A4A]'
+                'mc-popup-frame relative flex flex-col overflow-hidden',
+                isDimmed && 'pointer-events-none'
               )}
             >
-              <div>
-                {/* Header Row */}
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div>
-                    {item.category && (
-                      <span className="text-[10px] font-mono text-[#6B6B6B] uppercase tracking-wider block">
-                        {item.category}
-                      </span>
-                    )}
-                    <h4 className="text-sm font-semibold text-[#FAFAFA] tracking-tight mt-0.5">
-                      {item.title}
-                    </h4>
-                  </div>
+              {/* Header strip: category title + seamless focus toggle */}
+              <div className="mc-popup-header flex min-h-[47px] items-center gap-2 pl-[14px] pr-[14px]">
+                <span className="min-w-0 flex-1 truncate text-base leading-5 text-mc-50">
+                  {item.category ?? item.title}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFocus(isFocused ? null : item.id)}
+                  className="mc-seamless-icon"
+                  title={isFocused ? 'Exit Focus' : 'Focus on this card'}
+                  aria-label={isFocused ? `Exit focus on ${item.title}` : `Focus on ${item.title}`}
+                >
+                  {isFocused ? <X className="size-6" /> : <Focus className="size-6" />}
+                </button>
+              </div>
 
-                  {/* Focus Toggle Button */}
-                  <button
-                    type="button"
-                    onClick={() => setFocus(isFocused ? null : item.id)}
-                    className={cn(
-                      'p-1.5 rounded-lg border transition-colors focus-ring cursor-pointer',
-                      isFocused
-                        ? 'bg-[#FAFAFA] text-[#050505] border-transparent'
-                        : 'bg-[#141414] hover:bg-[#171717] text-[#525252] hover:text-white border-[#1F1F1F]'
-                    )}
-                    title={isFocused ? 'Exit Focus' : 'Focus on this card'}
-                    aria-label={isFocused ? `Exit focus on ${item.title}` : `Focus on ${item.title}`}
-                  >
-                    {isFocused ? <X className="w-3.5 h-3.5" /> : <Focus className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
+              {/* Body */}
+              <div className="mc-popup-body flex flex-1 flex-col">
+                {item.category && <h4 className="text-base font-normal leading-5 text-mc-50">{item.title}</h4>}
 
-                {/* Primary Metric */}
                 {item.metric && (
-                  <div className="mb-4">
-                    <p className="text-2xl font-bold font-mono text-[#FAFAFA] tracking-tight">
-                      {item.metric}
-                    </p>
-                    {item.delta && (
-                      <p className="text-[11px] font-mono text-emerald-400 mt-0.5">
-                        {item.delta}
-                      </p>
-                    )}
+                  <div className="mt-3">
+                    <p className="text-2xl font-normal text-mc-50">{item.metric}</p>
+                    {item.delta && <p className="mt-1 text-base leading-5 text-mc-green">{item.delta}</p>}
                   </div>
                 )}
 
-                {/* Body Content */}
-                <div className="pt-2 border-t border-[#1F1F1F]">
-                  {item.content}
-                </div>
+                <div className="mc-separator-top my-4 w-full" />
+                <div className="flex-1">{item.content}</div>
               </div>
 
-              {/* Bottom Quick Focus Action */}
-              {!isFocused && !isDimmed && (
+              {/* Action strip */}
+              <div className="mc-popup-actions px-2 py-3">
                 <button
                   type="button"
-                  onClick={() => setFocus(item.id)}
-                  className="mt-4 w-full py-1.5 rounded-lg bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] text-[11px] font-medium text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors flex items-center justify-center gap-1.5 focus-ring cursor-pointer"
+                  onClick={() => setFocus(isFocused ? null : item.id)}
+                  tabIndex={isDimmed ? -1 : undefined}
+                  className="mc-button flex h-[52px] w-full items-center justify-center gap-2 whitespace-nowrap px-[10px] text-base leading-5"
                 >
-                  <Focus className="w-3 h-3" />
-                  <span>Focus View</span>
+                  {isFocused ? <X className="size-6" /> : <Focus className="size-6" />}
+                  <span>{isFocused ? 'Exit Focus' : 'Focus View'}</span>
                 </button>
-              )}
+              </div>
             </motion.div>
           );
         })}

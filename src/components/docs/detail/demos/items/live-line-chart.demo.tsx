@@ -1,6 +1,5 @@
 import type { DemoProps } from '../../demo-types';
 import { DEMO_COMPONENTS } from '../../demo-components';
-import { ChartCard } from '../../../../../lib/chart-primitives';
 import { DASHBOARD_LIVE_INITIAL, DASHBOARD_LIVE_SOURCE } from '../chart-demo-data';
 
 const { LiveLineChart } = DEMO_COMPONENTS;
@@ -16,11 +15,12 @@ export default function ComponentDemo(props: DemoProps) {
 
   return (
     <div className="w-full max-w-3xl min-w-0">
-      <ChartCard
-        key={demoKey}
-        title="Requests per second"
-        description="Live from the edge network. Hover to pause and inspect."
-      >
+      {/* Ore popup (#373a39) as the chart card, 20px padding */}
+      <section key={demoKey} className="mc-popup min-w-0 p-2">
+        <header className="mb-4 min-w-0">
+          <h3 className="text-base font-normal text-mc-50">Requests per second</h3>
+          <p className="mt-1 text-base text-mc-300">Live from the edge network. Hover to pause and inspect.</p>
+        </header>
         <LiveLineChart
           source={DASHBOARD_LIVE_SOURCE}
           initial={DASHBOARD_LIVE_INITIAL}
@@ -28,7 +28,7 @@ export default function ComponentDemo(props: DemoProps) {
           height={240}
           ariaLabel="Live requests per second from the edge network"
         />
-      </ChartCard>
+      </section>
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const SettleModalDemo: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="px-4 py-2 rounded-lg bg-[var(--text-primary)] text-[var(--bg)] text-xs font-medium cursor-pointer"
+        className="mc-button h-[52px] min-w-[200px] max-w-full whitespace-nowrap px-3 text-base"
       >
         Open modal
       </button>
@@ -24,14 +24,14 @@ export const SettleModalDemo: React.FC = () => {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="px-3 py-1.5 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+              className="mc-button mc-button-general h-[52px] min-w-0 flex-1 truncate whitespace-nowrap px-3 text-base"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="px-3 py-1.5 rounded-lg bg-[var(--text-primary)] text-[var(--bg)] text-xs font-medium cursor-pointer"
+              className="mc-button mc-button-colored h-[52px] min-w-0 flex-1 truncate whitespace-nowrap px-3 text-base"
             >
               Archive
             </button>

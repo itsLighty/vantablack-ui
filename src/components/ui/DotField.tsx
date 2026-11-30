@@ -2,16 +2,17 @@
 
 import React, { useEffect, useRef, memo, useCallback } from 'react';
 
-const TWO_PI = Math.PI * 2;
+// 4×4 Bayer matrix for the pixel dither between the two colours.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 export interface DotFieldProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Radius of each individual dot (in px). Default: 1.5 */
+  /** Dot size in px, snapped to the 2px GUI grid (min 2). Default: 1.5 */
   dotRadius?: number;
   /** Spacing between adjacent dots (in px). Default: 14 */
   dotSpacing?: number;
-  /** Linear gradient start color. Default: 'rgba(56, 189, 248, 0.35)' */
+  /** Start colour (dithered towards gradientTo). Default: '#58585a' */
   gradientFrom?: string;
-  /** Linear gradient end color. Default: 'rgba(168, 85, 247, 0.25)' */
+  /** End colour. Default: '#373a39' */
   gradientTo?: string;
   /** Optional container CSS class name */
   className?: string;
@@ -20,8 +21,8 @@ export interface DotFieldProps extends React.HTMLAttributes<HTMLDivElement> {
 export const DotField: React.FC<DotFieldProps> = memo(({
   dotRadius = 1.5,
   dotSpacing = 14,
-  gradientFrom = 'rgba(255, 255, 255, 0.12)',
-  gradientTo = 'rgba(255, 255, 255, 0.04)',
+  gradientFrom = '#58585a',
+  gradientTo = '#373a39',
   className = '',
   style,
   ...rest
@@ -44,32 +45,36 @@ export const DotField: React.FC<DotFieldProps> = memo(({
     canvas.style.height = `${height}px`;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, width, height);
 
-    const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, gradientFrom);
-    grad.addColorStop(1, gradientTo);
-    ctx.fillStyle = grad;
-
-    const step = dotRadius + dotSpacing;
-    if (step <= 0) return;
+    // Minecraft GUI: square dots on the 2px GUI grid. The two colours are
+    // blended with a 4×4 ordered (Bayer) dither instead of a smooth gradient.
+    const snap = (v: number) => Math.round(v / 2) * 2;
+    const size = Math.max(2, snap(dotRadius));
+    const step = Math.max(size + 2, snap(dotRadius + dotSpacing));
 
     const cols = Math.floor(width / step);
     const rows = Math.floor(height / step);
-    const padX = (width % step) / 2;
-    const padY = (height % step) / 2;
-    const rad = dotRadius / 2;
+    const padX = snap((width - cols * step) / 2);
+    const padY = snap((height - rows * step) / 2);
+    const off = snap((step - size) / 2);
 
-    ctx.beginPath();
+    const from = new Path2D();
+    const to = new Path2D();
     for (let row = 0; row < rows; row++) {
-      const ay = padY + row * step + step / 2;
+      const ay = padY + row * step + off;
       for (let col = 0; col < cols; col++) {
-        const ax = padX + col * step + step / 2;
-        ctx.moveTo(ax + rad, ay);
-        ctx.arc(ax, ay, rad, 0, TWO_PI);
+        const ax = padX + col * step + off;
+        const t = (col / Math.max(1, cols - 1) + row / Math.max(1, rows - 1)) / 2;
+        const threshold = (BAYER[(row & 3) * 4 + (col & 3)] + 0.5) / 16;
+        (t > threshold ? to : from).rect(ax, ay, size, size);
       }
     }
-    ctx.fill();
+    ctx.fillStyle = gradientFrom;
+    ctx.fill(from);
+    ctx.fillStyle = gradientTo;
+    ctx.fill(to);
   }, [dotRadius, dotSpacing, gradientFrom, gradientTo]);
 
   useEffect(() => {

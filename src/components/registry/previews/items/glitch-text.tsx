@@ -9,12 +9,12 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           text="EASYUI MOTION"
           variant={isHovered ? 'rgb-split' : 'slice'}
           intensity={isHovered ? 'high' : 'medium'}
-          color1="#FFFFFF"
-          color2="#737373"
-          className="text-2xl sm:text-3xl font-black tracking-widest text-[#F5F5F5] font-mono"
+          color1="#89ffe1"
+          color2="#ad99e7"
+          className="text-2xl font-normal text-mc-50"
         />
-        <span className="text-[10px] font-mono text-[#A3A3A3] bg-[#202020] border border-[#363636] px-2.5 py-1 rounded-md shadow-xs">
-          {isHovered ? 'CHROMATIC SPLIT' : 'KINETIC GLITCH'}
+        <span className="text-base leading-[18px] text-mc-300">
+          {isHovered ? 'Chromatic split' : 'Kinetic glitch'}
         </span>
       </div>
     </div>

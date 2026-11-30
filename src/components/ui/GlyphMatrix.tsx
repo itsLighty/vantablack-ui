@@ -9,10 +9,12 @@ import React, {
 import { cn } from '../../lib/utils';
 
 // ---------------------------------------------------------------------------
-// Matrix Character Set: Authentic Katakana + Hex + Latin + Matrix Operators
+// Matrix Character Set (Minecraft edition): the runes and hex the game's own
+// bitmap font ships (nonlatin_european + ascii), so every glyph is a real
+// Minecraft glyph. Katakana is not in the game font.
 // ---------------------------------------------------------------------------
 const DEFAULT_CHARSET =
-  'ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789ABCDEF:・."=*+-<>¦｜XYZ';
+  'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ0123456789ABCDEF:."=*+-<>¦XYZ';
 
 export interface GlyphMatrixHandle {
   /** Resets all falling streams to the top. */
@@ -25,11 +27,11 @@ export interface GlyphMatrixProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'color'> {
   /** Font size in pixels for the glyph grid. Default: 16 */
   fontSize?: number;
-  /** Primary rain/trail stream color. Default: '#00FF66' (Matrix Green) */
+  /** Primary rain/trail stream color. Default: '#9ddf77' (Matrix Green) */
   color?: string;
   /** Color of the leading head glyph in each column. Default: '#FFFFFF' */
   headColor?: string;
-  /** Background color for canvas trail fading. Default: '#050505' */
+  /** Background color for canvas trail fading. Default: '#1e1e1f' */
   backgroundColor?: string;
   /** Character pool string for glyph generation. */
   charset?: string;
@@ -86,9 +88,9 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
   function GlyphMatrix(
     {
       fontSize = 16,
-      color = '#00FF66',
+      color = '#9ddf77',
       headColor = '#FFFFFF',
-      backgroundColor = '#050505',
+      backgroundColor = '#1e1e1f',
       charset = DEFAULT_CHARSET,
       speed = 1,
       fadeRate = 0.06,
@@ -170,7 +172,8 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
 
       const resize = () => {
         const rect = container.getBoundingClientRect();
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // Integer device-pixel ratio only, so glyph pixels land on whole pixels.
+        dpr = Math.max(1, Math.min(Math.round(window.devicePixelRatio || 1), 2));
         width = Math.max(1, Math.floor(rect.width));
         height = Math.max(1, Math.floor(rect.height));
 
@@ -180,7 +183,8 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
         canvas.style.height = `${height}px`;
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.font = `${fontSize}px "JetBrains Mono", "Courier New", monospace`;
+        ctx.font = `${fontSize}px Minecraft, monospace`;
+        ctx.imageSmoothingEnabled = false;
         ctx.textBaseline = 'top';
 
         // Clear canvas with base background
@@ -244,12 +248,12 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
       if (reduceMotion) {
         ctx.fillStyle = backgroundColor;
         ctx.fillRect(0, 0, width, height);
-        ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
+        ctx.font = `${fontSize}px Minecraft, monospace`;
         const numRows = Math.floor(height / fontSize);
         for (let c = 0; c < columns; c++) {
           for (let r = 0; r < numRows; r++) {
             if (Math.random() > 0.4) continue;
-            const alpha = Math.random() * 0.4 + 0.05;
+            const alpha = [0.15, 0.3, 0.5][Math.floor(Math.random() * 3)];
             ctx.fillStyle = hexToRgba(color, alpha);
             ctx.fillText(randomChar(), c * fontSize, r * fontSize);
           }
@@ -268,6 +272,8 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
       // Animation Loop
       let lastTime = performance.now();
       const fadeColor = hexToRgba(backgroundColor, fadeRate);
+      // Glyphs move one whole cell at a time, so redraw only when a head
+      // reaches a new row (keeps the fade in crisp, stepped bands).
 
       const render = (now: number) => {
         if (isPausedRef.current || !isVisibleRef.current || reduceMotion) {
@@ -321,16 +327,16 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
             const yPos = charY * fontSize;
 
             if (j === 0 && stream.headHighlight) {
-              // Leading head character: bright white/accent with glow
+              // Leading head glyph: flat white on a cleared cell (Ore text has
+              // no shadow or glow).
+              ctx.fillStyle = backgroundColor;
+              ctx.fillRect(x, yPos, fontSize, fontSize);
               ctx.fillStyle = isNearPointer ? '#FFFFFF' : headColor;
-              ctx.shadowColor = headColor;
-              ctx.shadowBlur = 8;
               ctx.fillText(char, x, yPos);
-              ctx.shadowBlur = 0;
             } else {
-              // Trail characters: decaying opacity
+              // Trail characters: opacity decays in 4 hard steps
               const progress = j / stream.length;
-              let alpha = Math.max(0.08, 1 - progress);
+              let alpha = Math.max(0.15, Math.ceil((1 - progress) * 4) / 4);
 
               // Proximity brightness boost
               if (isNearPointer && Math.abs(pointerRow - charY) <= 3) {

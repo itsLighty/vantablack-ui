@@ -9,16 +9,16 @@ export interface DocArchitectureProps {
 
 export const DocArchitecture: React.FC<DocArchitectureProps> = ({ onNavigateSection }) => {
   return (
-    <article className="space-y-14 animate-fade-in text-text-secondary">
+    <article className="space-y-12 animate-fade-in text-mc-300">
       {/* Header */}
-      <header className="space-y-4 border-b border-border pb-10">
-        <span className="text-[11px] font-mono text-text-muted uppercase tracking-[0.18em]">
+      <header className="space-y-3 pb-8">
+        <span className="text-base text-mc-300">
           Architecture &amp; Engine · 01
         </span>
-        <h1 className="text-3xl sm:text-[40px] font-semibold tracking-[-0.02em] text-text-primary leading-[1.1]">
+        <h1 className="text-2xl font-normal text-mc-50">
           Registry Architecture
         </h1>
-        <p className="text-[15px] text-text-secondary leading-relaxed max-w-2xl">
+        <p className="text-base text-mc-300 max-w-2xl">
           EasyUI eliminates manual registry maintenance. Automated scripts scan TypeScript AST imports, parse prop definitions, package dependencies, and synchronize the shadcn registry and website catalog in real time.
         </p>
       </header>
@@ -26,62 +26,62 @@ export const DocArchitecture: React.FC<DocArchitectureProps> = ({ onNavigateSect
       {/* Visual Pipeline Flow */}
       <section className="space-y-5">
         <div className="flex items-center gap-2">
-          <Workflow className="w-3.5 h-3.5 text-text-primary" />
-          <h2 className="text-[16px] font-semibold text-text-primary tracking-[-0.01em]">
+          <Workflow className="size-6 shrink-0 text-mc-50" />
+          <h2 className="text-2xl font-normal text-mc-50">
             Single Source of Truth Pipeline
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[13px]">
-          <div className="p-5 rounded-lg border border-border bg-surface space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-base">
+          <div className="mc-popup p-2 space-y-3">
             <div>
-              <span className="font-mono text-[10px] text-text-muted uppercase tracking-[0.18em] block mb-2">
+              <span className="text-base text-mc-300 block mb-2">
                 01 · Inputs
               </span>
-              <h3 className="text-[14px] text-text-primary font-semibold mb-1">Source Code &amp; Meta</h3>
-              <p className="text-[12.5px] text-text-secondary leading-relaxed">
+              <h3 className="text-base text-mc-50 mb-1">Source Code &amp; Meta</h3>
+              <p className="text-base text-mc-300">
                 Author writes{' '}
-                <code className="text-text-primary font-mono text-[12px]">ComponentName.tsx</code> and{' '}
-                <code className="text-text-primary font-mono text-[12px]">.meta.ts</code>
+                <code className="text-mc-50">ComponentName.tsx</code> and{' '}
+                <code className="text-mc-50">.meta.ts</code>
               </p>
             </div>
-            <ul className="space-y-1 font-mono text-text-subtle text-[11px]">
+            <ul className="space-y-0 text-mc-300 text-base">
               <li>• Component JSX logic</li>
               <li>• Props interface &amp; docs</li>
               <li>• Optional companion CSS</li>
             </ul>
           </div>
 
-          <div className="p-5 rounded-lg border border-border bg-surface space-y-3">
+          <div className="mc-popup p-2 space-y-3">
             <div>
-              <span className="font-mono text-[10px] text-text-muted uppercase tracking-[0.18em] block mb-2">
+              <span className="text-base text-mc-300 block mb-2">
                 02 · Engine
               </span>
-              <h3 className="text-[14px] text-text-primary font-semibold mb-1">generate-registry.ts</h3>
-              <p className="text-[12.5px] text-text-secondary leading-relaxed">
+              <h3 className="text-base text-mc-50 mb-1">generate-registry.ts</h3>
+              <p className="text-base text-mc-300">
                 Automated AST scanner inspects imports and types
               </p>
             </div>
-            <ul className="space-y-1 font-mono text-text-subtle text-[11px]">
+            <ul className="space-y-0 text-mc-300 text-base">
               <li>• AST dependency resolver</li>
               <li>• Package.json validation</li>
               <li>• Utility file bundler</li>
             </ul>
           </div>
 
-          <div className="p-5 rounded-lg border border-border bg-surface space-y-3">
+          <div className="mc-popup p-2 space-y-3">
             <div>
-              <span className="font-mono text-[10px] text-text-muted uppercase tracking-[0.18em] block mb-2">
+              <span className="text-base text-mc-300 block mb-2">
                 03 · Outputs
               </span>
-              <h3 className="text-[14px] text-text-primary font-semibold mb-1">Synced Endpoints</h3>
-              <p className="text-[12.5px] text-text-secondary leading-relaxed">
+              <h3 className="text-base text-mc-50 mb-1">Synced Endpoints</h3>
+              <p className="text-base text-mc-300">
                 All registries and catalog endpoints updated
               </p>
             </div>
-            <ul className="space-y-1 font-mono text-text-subtle text-[11px]">
+            <ul className="space-y-0 text-mc-300 text-base">
               <li>
-                • <code className="text-text-primary text-[11px]">/registry.json</code> and <code className="text-text-primary text-[11px]">/source/*.json</code>
+                • <code className="text-mc-50 text-base">/registry.json</code> and <code className="text-mc-50 text-base">/source/*.json</code>
               </li>
               <li>• shadcn CLI install targets</li>
               <li>• ⌘K search index</li>
@@ -92,36 +92,36 @@ export const DocArchitecture: React.FC<DocArchitectureProps> = ({ onNavigateSect
 
       {/* Feature 1: AST Import & Dependency Discovery */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <Cpu className="w-3.5 h-3.5 text-text-primary" />
-          <h2 className="text-[16px] font-semibold text-text-primary tracking-[-0.01em]">
+        <div className="flex items-center gap-2">
+          <Cpu className="size-6 shrink-0 text-mc-50" />
+          <h2 className="text-2xl font-normal text-mc-50">
             Automated Dependency Discovery
           </h2>
         </div>
-        <p className="text-[14px] text-text-secondary leading-relaxed">
+        <p className="text-base text-mc-300">
           When running{' '}
-          <code className="text-text-primary font-mono bg-surface-raised border border-border px-1.5 py-0.5 rounded text-[12px]">
+          <code className="bg-mc-800 px-1 text-mc-50">
             npm run component:sync
           </code>
           , the generator reads component source code to detect dependencies:
         </p>
 
-        <div className="space-y-2.5 text-[13px]">
-          <div className="p-3.5 rounded-md border border-border bg-surface space-y-1">
-            <span className="text-[13px] text-text-primary font-semibold">External NPM Packages</span>
-            <p className="text-[13px] text-text-secondary leading-relaxed">
+        <div className="space-y-2 text-base">
+          <div className="mc-popup p-2 space-y-1">
+            <span className="text-base text-mc-50">External NPM Packages</span>
+            <p className="text-base text-mc-300">
               Imports like{' '}
-              <code className="text-text-primary font-mono text-[12px]">framer-motion</code> or{' '}
-              <code className="text-text-primary font-mono text-[12px]">lucide-react</code> are verified and mapped to the registry dependencies array.
+              <code className="text-mc-50">framer-motion</code> or{' '}
+              <code className="text-mc-50">lucide-react</code> are verified and mapped to the registry dependencies array.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-md border border-border bg-surface space-y-1">
-            <span className="text-[13px] text-text-primary font-semibold">Internal Utilities Linking</span>
-            <p className="text-[13px] text-text-secondary leading-relaxed">
+          <div className="mc-popup p-2 space-y-1">
+            <span className="text-base text-mc-50">Internal Utilities Linking</span>
+            <p className="text-base text-mc-300">
               Imports from{' '}
-              <code className="text-text-primary font-mono text-[12px]">lib/motion-tokens</code> or{' '}
-              <code className="text-text-primary font-mono text-[12px]">lib/utils</code> are automatically added as registry prerequisites so the CLI downloads them cleanly.
+              <code className="text-mc-50">lib/motion-tokens</code> or{' '}
+              <code className="text-mc-50">lib/utils</code> are automatically added as registry prerequisites so the CLI downloads them cleanly.
             </p>
           </div>
         </div>
@@ -129,13 +129,13 @@ export const DocArchitecture: React.FC<DocArchitectureProps> = ({ onNavigateSect
 
       {/* Feature 2: Multi-File Support */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <Layers className="w-3.5 h-3.5 text-text-primary" />
-          <h2 className="text-[16px] font-semibold text-text-primary tracking-[-0.01em]">
+        <div className="flex items-center gap-2">
+          <Layers className="size-6 shrink-0 text-mc-50" />
+          <h2 className="text-2xl font-normal text-mc-50">
             Multi-File Widget Support
           </h2>
         </div>
-        <p className="text-[14px] text-text-secondary leading-relaxed">
+        <p className="text-base text-mc-300">
           Complex components split across multiple sub-files in a directory are fully supported:
         </p>
 
@@ -152,17 +152,17 @@ export const DocArchitecture: React.FC<DocArchitectureProps> = ({ onNavigateSect
 
       {/* Feature 3: Registry Validation */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-text-primary" />
-          <h2 className="text-[16px] font-semibold text-text-primary tracking-[-0.01em]">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="size-6 shrink-0 text-mc-50" />
+          <h2 className="text-2xl font-normal text-mc-50">
             Strict Validation Guarantees
           </h2>
         </div>
-        <p className="text-[14px] text-text-secondary leading-relaxed">
+        <p className="text-base text-mc-300">
           Automated CI verification checks ensure zero broken installations before any release:
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[13px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-base">
           {[
             'All registry JSON files conform to official shadcn schema',
             'Every component has a verified .meta.ts descriptor',
@@ -173,22 +173,22 @@ export const DocArchitecture: React.FC<DocArchitectureProps> = ({ onNavigateSect
           ].map((check, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-2 p-3 rounded-md border border-border bg-surface"
+              className="flex items-start gap-2 py-1"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
-              <span className="text-text-secondary">{check}</span>
+              <CheckCircle2 className="size-6 text-mc-green shrink-0" />
+              <span className="text-mc-300">{check}</span>
             </div>
           ))}
         </div>
       </section>
 
       {/* Single Sync Command */}
-      <section className="p-5 rounded-lg border border-border bg-surface space-y-3">
+      <section className="mc-popup p-2 space-y-3">
         <div className="flex items-center gap-2">
-          <RefreshCw className="w-3.5 h-3.5 text-text-primary" />
-          <h2 className="text-[14px] font-semibold text-text-primary">One-Command Sync &amp; Validate</h2>
+          <RefreshCw className="size-6 shrink-0 text-mc-50" />
+          <h2 className="text-base font-normal text-mc-50">One-Command Sync &amp; Validate</h2>
         </div>
-        <p className="text-[13px] text-text-secondary leading-relaxed">
+        <p className="text-base text-mc-300">
           Run the sync script anytime a component or metadata changes:
         </p>
         <DocCodeBlock code="npm run component:sync" language="bash" isTerminal={true} />

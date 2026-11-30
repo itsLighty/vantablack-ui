@@ -22,6 +22,10 @@ return (
             includeDocumentMetadata={false}
             description="The requested page doesn't exist or may have moved."
             actionLabel="Go back home"
+            suggestions={[
+              { label: 'Components', href: '/components', description: 'Browse the full library' },
+              { label: 'Quick Start', href: '/docs', description: 'Install and add your first one' },
+            ]}
           />
         </div>
       );

@@ -104,8 +104,9 @@ export const TextScrambleDecoder: React.FC<TextScrambleDecoderProps> = ({
   const content = (
     <span
       className={cn(
-        'font-mono text-sm font-medium tracking-tight tabular-nums transition-colors duration-150 inline-block select-none',
-        isDecoding ? 'text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.35)]' : 'text-[#FAFAFA]',
+        // Like the game's obfuscated text: glyphs cycle in Ore pastel green, then settle white.
+        'text-base font-normal inline-block whitespace-pre select-none',
+        isDecoding ? 'text-mc-green' : 'text-mc-50',
         className
       )}
       aria-label={text}
@@ -122,16 +123,21 @@ export const TextScrambleDecoder: React.FC<TextScrambleDecoderProps> = ({
   if (trigger !== 'manual') return content;
 
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
+    <span className="inline-flex items-center gap-3 select-none">
       {content}
+      {/* While decoding the replay button is Ore "subtly disabled" (sunk, 50%
+          glyph) instead of flashing to the light full-disabled face. */}
       <button
         type="button"
-        onClick={decode}
-        disabled={isDecoding}
-        className="focus-ring inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#1F1F1F] bg-[#0E0E0E] text-[#525252] transition-all hover:border-[#4A4A4A] hover:bg-[#141414] hover:text-[#FAFAFA] active:scale-[0.95] cursor-pointer disabled:opacity-50"
+        onClick={() => {
+          if (!isDecoding) decode();
+        }}
+        data-subtly-disabled={isDecoding || undefined}
+        className="mc-button inline-flex h-11 w-11 shrink-0 items-center justify-center text-mc-50"
         aria-label={replayLabel}
+        aria-busy={isDecoding || undefined}
       >
-        <RefreshCw className={cn('h-3.5 w-3.5 transition-transform duration-500', isDecoding && 'animate-spin text-emerald-400')} />
+        <RefreshCw className="size-4" />
       </button>
     </span>
   );

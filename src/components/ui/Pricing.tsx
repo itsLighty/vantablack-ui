@@ -6,102 +6,10 @@ import { Check } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
-// Pro CTA — a quiet, premium EasyUI surface.
-//
-// The Pro button is a solid EasyUI monochrome surface with a
-// *very* subtle inner gradient that gives it a polished-metal feel,
-// plus a one-pass shimmer on hover that mirrors the existing
-// Button.tsx "gradient" variant.  No blue, no neon, no rainbow —
-// the premium feel comes from restraint, not saturation.
-//
-//   Layer 1 — Inner sheen (always visible).
-//             A 180° gradient in the same hue family, with a very
-//             gentle bright middle band.  In light mode the button
-//             is dark: #1A1A1A → #2A2A2D → #1A1A1A.  In dark mode
-//             the button is light: #FAFAFA → #FFFFFF → #F4F4F5.
-//             Just enough to read as polished, never as "colorful".
-//
-//   Layer 2 — One-pass shimmer (hover only).
-//             A single bright white beam that crosses the button
-//             on hover, exactly like the existing Button.tsx
-//             "gradient" variant (via-white/5, translateX, 1.6s).
-//
-// All animation respects `prefers-reduced-motion`.
-const PRO_SHIMMER_STYLES = `
-  /* ---------------------------------------------------------------- */
-  /* Layer 1 — inner sheen.  Subtle vertical gradient in the same    */
-  /* hue as the button.  Defined here (not inline) so the .dark       */
-  /* override reliably wins specificity.                              */
-  /* ---------------------------------------------------------------- */
-  [data-pro-sheen] {
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.04) 50%,
-      rgba(255, 255, 255, 0) 100%
-    );
-  }
-  .dark [data-pro-sheen] {
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.5) 50%,
-      rgba(255, 255, 255, 0) 100%
-    );
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* Layer 2 — one-pass shimmer (hover only).                         */
-  /* Single bright white beam crossing the button on hover, same     */
-  /* vocabulary as the existing Button.tsx "gradient" variant.       */
-  /* ---------------------------------------------------------------- */
-  [data-pro-shimmer] {
-    background-image: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.45) 50%,
-      transparent 100%
-    );
-  }
-  .dark [data-pro-shimmer] {
-    background-image: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.7) 50%,
-      transparent 100%
-    );
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* Keyframes                                                        */
-  /* ---------------------------------------------------------------- */
-  @keyframes easyui-pro-shimmer {
-    0%   { transform: translateX(-110%); }
-    100% { transform: translateX(110%); }
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* Hover: only the shimmer beam animates.  The inner sheen is       */
-  /* always-on, so the "polished metal" surface reads at rest too.    */
-  /* ---------------------------------------------------------------- */
-  .group\\/cta:hover [data-pro-shimmer] {
-    animation: easyui-pro-shimmer 1600ms ease-out forwards;
-    opacity: 1;
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* Reduced motion: disable all motion but keep the static sheen.    */
-  /* ---------------------------------------------------------------- */
-  @media (prefers-reduced-motion: reduce) {
-    @keyframes easyui-pro-shimmer {
-      0%, 100% { transform: translateX(-110%); opacity: 0; }
-    }
-    [data-pro-shimmer] {
-      animation: none !important;
-      opacity: 0 !important;
-    }
-  }
-`;
+// Ore edition: each tier is an Ore popup — #585959 header strip with the tier
+// name, #373a39 body, #585959 action strip with the CTA. The featured tier is
+// told apart by a gold Ore tag and the one green CTA; the other tier's CTA is
+// the stone (general) button. No tinted fills, glows or shimmer.
 
 export interface PricingFeature {
   /** Feature label, e.g. "All core components" */
@@ -175,46 +83,10 @@ const DEFAULT_PRO_TIER: PricingTier = {
   ctaLabel: 'Get Pro',
 };
 
-const CARD_RADIUS = 'rounded-2xl';
-const SHADOW_IDLE =
-  'shadow-[0_0.5px_1px_rgba(0,0,0,0.05),0_1px_3px_rgba(0,0,0,0.08)]';
-const SHADOW_IDLE_DARK =
-  'dark:shadow-[0_0.5px_1px_rgba(0,0,0,0.4),0_1px_3px_rgba(0,0,0,0.5)]';
-const SHADOW_PRO_LIGHT =
-  'shadow-[0_1px_2px_rgba(15,15,20,0.06),0_8px_24px_-12px_rgba(15,15,20,0.18)]';
-const SHADOW_PRO_DARK =
-  'dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_12px_28px_-12px_rgba(0,0,0,0.6)]';
+const TIER_BASE = 'group relative flex flex-col w-full min-w-0 mc-popup-frame text-base leading-[20px]';
 
-const TIER_BASE = cn(
-  'group relative flex flex-col w-full min-w-0',
-  CARD_RADIUS,
-  'border bg-surface',
-  'p-6 sm:p-8 md:p-10',
-  'transition-[border-color,background-color,box-shadow] duration-300 ease-out',
-  'focus-within:ring-2 focus-within:ring-[var(--indicator-active)]/40 focus-within:ring-offset-2 focus-within:ring-offset-bg',
-);
-
-const TIER_FREE = cn(
-  'border-border text-text-primary',
-  SHADOW_IDLE,
-  SHADOW_IDLE_DARK,
-  'hover:border-border-hover',
-);
-
-const TIER_PRO = cn(
-  // Light mode: brighter surface to communicate premium
-  'border-[#D4D4D8] bg-white',
-  'text-[#0A0A0A]',
-  // Dark mode: restrained elevation, slightly brighter surface
-  'dark:border-[#2A2A2A] dark:bg-[#141414] dark:text-[#FAFAFA]',
-  SHADOW_PRO_LIGHT,
-  SHADOW_PRO_DARK,
-  'hover:border-[#A1A1AA]',
-  'dark:hover:border-[#3F3F46]',
-);
-
-const PRICE_NUM = 'text-4xl sm:text-5xl font-semibold tracking-[-0.035em] text-text-primary dark:text-white';
-const PRICE_CADENCE = 'text-xs sm:text-sm text-text-muted';
+const PRICE_NUM = 'text-5xl leading-[54px] font-normal';
+const PRICE_CADENCE = 'text-base leading-[20px] text-[#b1b2b5]';
 
 function normalizeFeature(feature: string | PricingFeature): PricingFeature {
   return typeof feature === 'string' ? { label: feature } : feature;
@@ -236,112 +108,59 @@ function PricingCard({
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...motionTransitions.springSmooth, delay: featured ? 0.05 : 0 }}
-      className={cn(TIER_BASE, featured ? TIER_PRO : TIER_FREE, className)}
+      className={cn(TIER_BASE, className)}
     >
-      {/* Header — tier name + tagline */}
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-2">
-          <h3 className="text-base font-medium text-text-primary dark:text-white">
-            {tier.name}
-          </h3>
-        </div>
-        {tier.tagline && (
-          <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-            {tier.tagline}
-          </p>
-        )}
-      </div>
-
-      {/* Price block */}
-      <div className="mt-6 sm:mt-8 flex items-baseline gap-2 flex-wrap">
-        <span className={PRICE_NUM}>{tier.price}</span>
-        <span className={PRICE_CADENCE}>{tier.cadence}</span>
-      </div>
-
-      {/* Divider — visual rhythm */}
-      <div
-        aria-hidden="true"
-        className={cn(
-          'mt-6 sm:mt-8 h-px w-full',
-          'bg-[#EDEDEF] dark:bg-[#1F1F1F]'
-        )}
-      />
-
-      {/* Features list */}
-      <ul className="mt-5 sm:mt-6 flex flex-col gap-3 sm:gap-3.5 flex-1">
-        {tier.features.map((feature, i) => {
-          const f = normalizeFeature(feature);
-          return (
-            <li
-              key={`${tier.name}-${i}`}
-              className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm text-text-secondary dark:text-text-secondary"
-            >
-              <Check
-                aria-hidden="true"
-                className={cn(
-                  'mt-0.5 h-4 w-4 shrink-0',
-                  featured
-                    ? 'text-[#0A0A0A] dark:text-white'
-                    : 'text-text-secondary'
-                )}
-                strokeWidth={2.25}
-              />
-              <span className="leading-relaxed">{f.label}</span>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* CTA — reuses the existing EasyUI button system via button element
-          styled to match Button.tsx "default" / "secondary" appearance. */}
-      <button
-        type="button"
-        onClick={tier.onCtaClick}
-        className={cn(
-          'group/cta relative mt-8 sm:mt-10 inline-flex h-11 w-full items-center justify-center overflow-hidden',
-          'rounded-lg px-5 text-sm font-medium select-none',
-          'transition-transform duration-200',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indicator-active)]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
-          'active:scale-[0.98]',
-          'hover:scale-[1.015]',
-          featured
-            ? // Pro CTA — solid EasyUI monochrome surface in the
-              // gradient Button variant style, with a subtle
-              // always-on inner sheen (Layer 1) and a one-pass
-              // white shimmer on hover (Layer 2).  The sheen and
-              // shimmer are defined in <style> below so the .dark
-              // override reliably wins specificity.
-              'bg-[#0E0E0E] text-white border border-[#1F1F1F] hover:border-[#3F3F46] hover:bg-[#141414] dark:bg-white dark:text-[#0A0A0A] dark:border-[#E4E4E7] dark:hover:border-[#A1A1AA] dark:hover:bg-[#FAFAFA]'
-            : // Free CTA — secondary outline tone
-              'bg-transparent text-text-primary border border-border hover:bg-surface-hover hover:border-border-hover dark:text-white dark:border-[#1F1F1F] dark:hover:bg-[#1A1A1A] dark:hover:border-[#4A4A4A]'
-        )}
-      >
+      {/* Header strip: tier name (+ gold tag on the featured tier) */}
+      <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
+        <h3 className="min-w-0 flex-[1_0_0] truncate text-center text-base leading-[20px] font-normal text-mc-50">{tier.name}</h3>
         {featured && (
-          <>
-            {/* Layer 1 — Always-on inner sheen.
-                A subtle 180° gradient in the same hue as the button
-                that gives the surface a quietly polished feel.
-                Defined entirely in <style> below. */}
-            <span
-              aria-hidden="true"
-              data-pro-sheen
-              className="pointer-events-none absolute inset-0 rounded-[inherit]"
-            />
-            {/* Layer 2 — One-pass shimmer (hover only).
-                A bright white beam that crosses the button on hover,
-                mirroring the existing Button.tsx "gradient" variant. */}
-            <span
-              aria-hidden="true"
-              data-pro-shimmer
-              className={cn(
-                'pointer-events-none absolute inset-0 rounded-[inherit] opacity-0',
-                'motion-reduce:group-hover/cta:animate-none motion-reduce:group-hover/cta:opacity-0'
-              )}
-            />
-          </>
+          <span className="inline-flex shrink-0 items-center gap-[8px]">
+            <span className="mc-tag mc-tag-yellow shrink-0">Popular</span>
+          </span>
         )}
-        <span className="relative z-10">{tier.ctaLabel}</span>
-      </button>
+      </div>
+
+      <div className="mc-popup-body flex flex-1 flex-col">
+        {tier.tagline && <p className="text-[#b1b2b5]">{tier.tagline}</p>}
+
+        {/* Price */}
+        <div className="mt-[16px] flex items-baseline gap-x-[8px] flex-wrap">
+          <span className={cn(PRICE_NUM, 'text-mc-50')}>{tier.price}</span>
+          <span className={PRICE_CADENCE}>{tier.cadence}</span>
+        </div>
+
+        <div aria-hidden="true" className="mc-separator-bottom mt-[16px] w-full" />
+
+        {/* Features */}
+        <ul className="mt-[16px] flex flex-col gap-[8px] flex-1">
+          {tier.features.map((feature, i) => {
+            const f = normalizeFeature(feature);
+            return (
+              <li key={`${tier.name}-${i}`} className="flex items-start gap-[8px] text-mc-50">
+                <Check aria-hidden="true" className="size-6 shrink-0 -my-[2px] text-mc-green" />
+                <span className="min-w-0">
+                  {f.label}
+                  {f.description && <span className="block text-[#b1b2b5]">{f.description}</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* Action strip: green CTA on the featured tier, stone on the other */}
+      <div className="mc-popup-actions p-[12px]">
+        <button
+          type="button"
+          onClick={tier.onCtaClick}
+          className={cn(
+            'mc-button inline-flex h-[52px] w-full items-center justify-center px-[10px] text-base leading-[20px] font-normal whitespace-nowrap select-none',
+            featured ? 'mc-button-colored' : 'mc-button-general'
+          )}
+        >
+          <span className="truncate">{tier.ctaLabel}</span>
+        </button>
+      </div>
     </motion.div>
   );
 }
@@ -370,32 +189,17 @@ export const Pricing: React.FC<PricingProps> = ({
       className={cn('w-full', className)}
       {...props}
     >
-      {/* One-time injection of the Pro CTA shimmer keyframes. React deduplicates
-          <style> tags, so this only mounts once per session. */}
-      <style dangerouslySetInnerHTML={{ __html: PRO_SHIMMER_STYLES }} />
       {(eyebrow || heading || subheading) && (
-        <div className="mx-auto mb-8 sm:mb-12 max-w-2xl text-center">
-          {eyebrow && (
-            <p className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
-              {eyebrow}
-            </p>
-          )}
-          {heading && (
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.035em] text-text-primary dark:text-white">
-              {heading}
-            </h2>
-          )}
-          {subheading && (
-            <p className="mt-3 text-sm sm:text-base text-text-secondary leading-relaxed">
-              {subheading}
-            </p>
-          )}
+        <div className="mx-auto mb-8 max-w-2xl text-center text-base leading-[20px]">
+          {eyebrow && <p className="mb-[8px] text-[#b1b2b5]">{eyebrow}</p>}
+          {heading && <h2 className="text-2xl leading-[36px] font-normal text-mc-50">{heading}</h2>}
+          {subheading && <p className="mt-[8px] text-[#b1b2b5]">{subheading}</p>}
         </div>
       )}
 
       <div
         className={cn(
-          'mx-auto grid w-full max-w-4xl min-w-0 gap-5 sm:gap-6 md:gap-8 items-stretch',
+          'mx-auto grid w-full max-w-4xl min-w-0 gap-[16px] items-stretch',
           columns === 2
             ? 'grid-cols-2'
             : columns === 1

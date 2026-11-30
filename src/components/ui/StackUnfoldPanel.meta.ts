@@ -10,7 +10,7 @@ const meta: EasyUIComponentMeta = {
   features: [
     'Progressive vertical expansion with GPU-accelerated height calculation',
     'Automatic single-card accordion mode or multi-card unfolding',
-    'Rotating chevron indicators with smooth 180-degree spring flip',
+    'Chevron indicators that swap glyphs as panels open and close',
     'Full accessibility with aria-expanded, aria-controls, and keyboard triggers',
   ],
   props: [

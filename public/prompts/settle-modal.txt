@@ -18,7 +18,7 @@ Compare the project with requirements declared by the component. The available m
 
 npx shadcn@latest add Surajmaurya1/easyui/settle-modal
 
-Dependencies (install only those missing): framer-motion, lucide-react.
+Dependencies (install only those missing): framer-motion.
 
 ## Usage
 
@@ -46,7 +46,7 @@ export function Demo() {
           </>
         }
       >
-        <p className="text-sm text-[#A1A1A1] leading-relaxed">
+        <p className="text-sm text-mc-300 leading-relaxed">
           This project and its 14 components will be moved to the archive.
         </p>
       </SettleModal>

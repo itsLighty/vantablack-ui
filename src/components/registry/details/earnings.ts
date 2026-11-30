@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/earnings",
-  "installPromptHash": "77336dc85d26668692b75aec3e627a51c6d0059bb31d5fb26d02e2e38f248c1e",
+  "installPromptHash": "65cac04bbba74779d789dd05bc9f4841bb8f64f906eb0f5a96e44f26eceb8e47",
   "features": [
     "Count-up headline total with a direction-aware delta pill against the previous period",
     "Hand-drawn monotone cubic trend line that resamples and morphs smoothly between periods",

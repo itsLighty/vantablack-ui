@@ -12,7 +12,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   void props;
 return (
-        <div className="py-12 flex flex-col items-center justify-center">
+        <div className="py-12 flex w-full min-w-0 flex-col items-center justify-center">
           <SlidePaginationDemo />
         </div>
       );

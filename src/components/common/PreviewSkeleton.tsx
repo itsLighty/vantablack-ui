@@ -6,64 +6,65 @@ export interface PreviewSkeletonProps {
 
 export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId }) => {
   // Common skeleton styles
-  const shimmer = "animate-pulse bg-surface-hover/80 dark:bg-white/5 border border-border/50 dark:border-white/10";
-  const shimmerSolid = "animate-pulse bg-surface-hover/60 dark:bg-white/5";
+  // Empty inventory slots while the preview chunk loads.
+  const shimmer = "animate-pulse mc-slot";
+  const shimmerSolid = "animate-pulse bg-mc-750";
 
   const renderSkeleton = () => {
     switch (componentId) {
       case 'draw-checkbox':
         return (
           <div className="flex items-center gap-3">
-            <div className={`w-6 h-6 rounded-md ${shimmer}`} />
-            <div className={`h-4 w-24 rounded ${shimmerSolid}`} />
+            <div className={`w-6 h-6 rounded-none ${shimmer}`} />
+            <div className={`h-4 w-24 rounded-none ${shimmerSolid}`} />
           </div>
         );
       case 'lock-input':
         return (
           <div className="flex flex-col gap-2">
-            <div className={`h-10 w-64 rounded-xl ${shimmer}`} />
+            <div className={`h-10 w-64 rounded-none ${shimmer}`} />
           </div>
         );
       case 'origin-dropdown':
         return (
-          <div className={`h-10 w-32 rounded-xl ${shimmer}`} />
+          <div className={`h-10 w-32 rounded-none ${shimmer}`} />
         );
       case 'slide-pagination':
         return (
           <div className="flex gap-2">
-            <div className={`w-8 h-8 rounded-lg ${shimmer}`} />
-            <div className={`w-8 h-8 rounded-lg ${shimmer}`} />
-            <div className={`w-8 h-8 rounded-lg ${shimmer}`} />
-            <div className={`w-8 h-8 rounded-lg ${shimmer}`} />
+            <div className={`w-8 h-8 rounded-none ${shimmer}`} />
+            <div className={`w-8 h-8 rounded-none ${shimmer}`} />
+            <div className={`w-8 h-8 rounded-none ${shimmer}`} />
+            <div className={`w-8 h-8 rounded-none ${shimmer}`} />
           </div>
         );
       case 'unfold-accordion':
         return (
           <div className="flex flex-col gap-2 w-full max-w-60">
-            <div className={`h-12 w-full rounded-xl ${shimmer}`} />
-            <div className={`h-12 w-full rounded-xl ${shimmer}`} />
-            <div className={`h-12 w-full rounded-xl ${shimmer}`} />
+            <div className={`h-12 w-full rounded-none ${shimmer}`} />
+            <div className={`h-12 w-full rounded-none ${shimmer}`} />
+            <div className={`h-12 w-full rounded-none ${shimmer}`} />
           </div>
         );
       case 'liquid-toggle':
         return (
-          <div className={`w-14 h-8 rounded-full ${shimmer}`} />
+          <div className={`w-14 h-8 rounded-none ${shimmer}`} />
         );
       case 'gooey-menu':
         return (
-          <div className={`w-12 h-12 rounded-full ${shimmer}`} />
+          <div className={`w-12 h-12 rounded-none ${shimmer}`} />
         );
       case 'pill-navigation':
         return (
           <div className="flex gap-2">
-            <div className={`h-8 w-16 rounded-full ${shimmer}`} />
-            <div className={`h-8 w-16 rounded-full ${shimmer}`} />
-            <div className={`h-8 w-16 rounded-full ${shimmer}`} />
+            <div className={`h-8 w-16 rounded-none ${shimmer}`} />
+            <div className={`h-8 w-16 rounded-none ${shimmer}`} />
+            <div className={`h-8 w-16 rounded-none ${shimmer}`} />
           </div>
         );
       case 'neon-edge-button':
         return (
-          <div className={`h-10 w-32 rounded-lg ${shimmer}`} />
+          <div className={`h-10 w-32 rounded-none ${shimmer}`} />
         );
       // Buttons & Small Toggles
       case 'button':
@@ -75,7 +76,7 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
       case 'morphing-button':
       case 'press-button':
         return (
-          <div className={`h-10 w-32 rounded-lg ${shimmer}`} />
+          <div className={`h-10 w-32 rounded-none ${shimmer}`} />
         );
 
       // Navigations, Docks & Tabs
@@ -86,10 +87,10 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
       case 'hamburger-menu':
       case 'branching-submenu':
         return (
-          <div className="flex gap-2 p-2 rounded-2xl bg-surface-hover/20">
-            <div className={`w-10 h-10 rounded-full ${shimmer}`} />
-            <div className={`w-10 h-10 rounded-full ${shimmer}`} />
-            <div className={`w-10 h-10 rounded-full ${shimmer}`} />
+          <div className="flex gap-2 p-2 rounded-none">
+            <div className={`w-10 h-10 rounded-none ${shimmer}`} />
+            <div className={`w-10 h-10 rounded-none ${shimmer}`} />
+            <div className={`w-10 h-10 rounded-none ${shimmer}`} />
           </div>
         );
 
@@ -111,10 +112,10 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
       case 'payment-receipt-printer':
       case 'package-box':
         return (
-          <div className="flex flex-col gap-3 w-full max-w-64 p-4 rounded-xl border border-border/50">
-            <div className={`h-32 w-full rounded-lg ${shimmer}`} />
-            <div className={`h-4 w-3/4 rounded ${shimmerSolid}`} />
-            <div className={`h-4 w-1/2 rounded ${shimmerSolid}`} />
+          <div className="flex flex-col gap-3 w-full max-w-64 p-4 rounded-none border-2 border-mc-700">
+            <div className={`h-32 w-full rounded-none ${shimmer}`} />
+            <div className={`h-4 w-3/4 rounded-none ${shimmerSolid}`} />
+            <div className={`h-4 w-1/2 rounded-none ${shimmerSolid}`} />
           </div>
         );
 
@@ -122,7 +123,7 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
       case 'morphing-dialog':
       case 'settle-modal':
         return (
-          <div className={`w-64 h-48 rounded-2xl ${shimmer}`} />
+          <div className={`w-64 h-48 rounded-none ${shimmer}`} />
         );
 
       // Inputs & Search
@@ -131,7 +132,7 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
       case 'spotlight-search':
       case 'otp-input':
         return (
-          <div className={`h-12 w-64 rounded-full ${shimmer}`} />
+          <div className={`h-12 w-64 rounded-none ${shimmer}`} />
         );
 
       // Toasts & Notifications
@@ -141,8 +142,8 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
       case 'notification-bell':
         return (
           <div className="flex flex-col gap-2 items-center">
-            <div className={`h-14 w-64 rounded-xl ${shimmer}`} />
-            <div className={`h-14 w-60 rounded-xl ${shimmer} opacity-60`} />
+            <div className={`h-14 w-64 rounded-none ${shimmer}`} />
+            <div className={`h-14 w-60 rounded-none ${shimmer} opacity-60`} />
           </div>
         );
 
@@ -155,7 +156,7 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
       case 'thinking-orb':
       case 'speed-warp':
         return (
-          <div className={`w-16 h-16 rounded-full ${shimmer}`} />
+          <div className={`w-16 h-16 rounded-none ${shimmer}`} />
         );
 
       // Text & Typography
@@ -165,8 +166,8 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
       case 'scrollvelocitytext':
         return (
           <div className="flex flex-col items-center gap-2">
-            <div className={`h-8 w-48 rounded ${shimmer}`} />
-            <div className={`h-8 w-32 rounded ${shimmer}`} />
+            <div className={`h-8 w-48 rounded-none ${shimmer}`} />
+            <div className={`h-8 w-32 rounded-none ${shimmer}`} />
           </div>
         );
 
@@ -177,10 +178,10 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
         return (
           <div className="flex flex-col gap-3 w-full max-w-60">
             <div className="flex gap-3 items-center">
-              <div className={`w-8 h-8 rounded-full ${shimmer}`} />
-              <div className={`h-3 w-32 rounded ${shimmerSolid}`} />
+              <div className={`w-8 h-8 rounded-none ${shimmer}`} />
+              <div className={`h-4 w-32 rounded-none ${shimmerSolid}`} />
             </div>
-            <div className={`h-16 w-full rounded-xl ${shimmer}`} />
+            <div className={`h-16 w-full rounded-none ${shimmer}`} />
           </div>
         );
       case 'advanced-data-table':
@@ -191,33 +192,33 @@ export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId })
         return (
           <div className="flex flex-col gap-2 w-full max-w-70">
             <div className="flex justify-between items-center mb-2">
-              <div className={`h-6 w-24 rounded ${shimmerSolid}`} />
-              <div className={`h-6 w-16 rounded ${shimmerSolid}`} />
+              <div className={`h-6 w-24 rounded-none ${shimmerSolid}`} />
+              <div className={`h-6 w-16 rounded-none ${shimmerSolid}`} />
             </div>
-            <div className={`h-8 w-full rounded-md ${shimmer}`} />
-            <div className={`h-8 w-full rounded-md ${shimmer}`} />
-            <div className={`h-8 w-full rounded-md ${shimmer}`} />
+            <div className={`h-8 w-full rounded-none ${shimmer}`} />
+            <div className={`h-8 w-full rounded-none ${shimmer}`} />
+            <div className={`h-8 w-full rounded-none ${shimmer}`} />
           </div>
         );
       case 'avatar-stack':
         return (
-          <div className="flex -space-x-4">
-            <div className={`w-12 h-12 rounded-full ${shimmer} border-2 border-background z-30`} />
-            <div className={`w-12 h-12 rounded-full ${shimmer} border-2 border-background z-20`} />
-            <div className={`w-12 h-12 rounded-full ${shimmer} border-2 border-background z-10`} />
+          <div className="flex gap-1">
+            <div className={`w-12 h-12 rounded-none ${shimmer}`} />
+            <div className={`w-12 h-12 rounded-none ${shimmer}`} />
+            <div className={`w-12 h-12 rounded-none ${shimmer}`} />
           </div>
         );
       case 'animated-number':
         return (
-          <div className={`h-10 w-24 rounded-lg ${shimmer}`} />
+          <div className={`h-10 w-24 rounded-none ${shimmer}`} />
         );
       default:
         // Default generic component layout
         return (
           <div className="w-full max-w-55 flex flex-col items-center gap-2.5">
-            <div className={`w-16 h-16 rounded-xl ${shimmer}`} />
-            <div className={`h-2 w-24 rounded ${shimmerSolid}`} />
-            <div className={`h-1.5 w-16 rounded ${shimmerSolid} opacity-70`} />
+            <div className={`w-16 h-16 rounded-none ${shimmer}`} />
+            <div className={`h-4 w-24 rounded-none ${shimmerSolid}`} />
+            <div className={`h-4 w-16 rounded-none ${shimmerSolid} opacity-70`} />
           </div>
         );
     }

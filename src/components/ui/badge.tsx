@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { AnimatePresence, motion, type HTMLMotionProps } from "framer-motion";
-import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 const spring = { type: "spring", stiffness: 520, damping: 36, mass: 0.6 } as const;
@@ -10,32 +9,22 @@ const spring = { type: "spring", stiffness: 520, damping: 36, mass: 0.6 } as con
 export type BadgeVariant = "soft" | "solid" | "outline";
 export type BadgeTone = "neutral" | "success" | "warning" | "danger";
 
-const styles: Record<BadgeVariant, Record<BadgeTone, string>> = {
-  soft: {
-    neutral: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-    success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
-    warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
-    danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
-  },
-  solid: {
-    neutral: "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900",
-    success: "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950",
-    warning: "bg-amber-500 text-amber-950",
-    danger: "bg-red-600 text-white dark:bg-red-500 dark:text-red-950",
-  },
-  outline: {
-    neutral: "border-neutral-200 text-neutral-700 dark:border-neutral-800 dark:text-neutral-300",
-    success: "border-emerald-200 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400",
-    warning: "border-amber-200 text-amber-700 dark:border-amber-500/30 dark:text-amber-400",
-    danger: "border-red-200 text-red-700 dark:border-red-500/30 dark:text-red-400",
-  },
+// Ore UI tags (OreTag, the shared mc-tag primitive): 32px tall, flat face,
+// 1-unit #1e1e1f outline, no rounding. Ore tags are always pastel with
+// #1e1e20 ink (never vibrant fills with white text); the only dark tag is
+// #37373a with white ink.
+// soft    = pastel tone; neutral = grey #d2d4d6
+// solid   = pastel tone; neutral = dark #37373a
+// outline = pastel tone; neutral = dark #37373a
+const tones: Record<Exclude<BadgeTone, "neutral">, string> = {
+  success: "mc-tag mc-tag-green",
+  warning: "mc-tag mc-tag-yellow",
+  danger: "mc-tag mc-tag-red",
 };
-
-const dots: Record<BadgeTone, string> = {
-  neutral: "bg-neutral-400",
-  success: "bg-emerald-500",
-  warning: "bg-amber-500",
-  danger: "bg-red-500",
+const styles: Record<BadgeVariant, Record<BadgeTone, string>> = {
+  soft: { neutral: "mc-tag", ...tones },
+  solid: { neutral: "mc-tag mc-tag-dark", ...tones },
+  outline: { neutral: "mc-tag mc-tag-dark", ...tones },
 };
 
 export type BadgeProps = Omit<HTMLMotionProps<"span">, "children"> & {
@@ -57,39 +46,37 @@ export function Badge({
   pulse,
   onRemove,
   className,
+  style,
   children,
   ...props
 }: BadgeProps) {
   // strings & numbers roll when they change (counts, status labels)
   const roll = typeof children === "string" || typeof children === "number";
+  const tag = styles[variant][tone];
 
   return (
     <motion.span
-      style={{ fontFamily: "var(--font-sans, 'Geist', sans-serif)", ...props.style }}
+      style={style}
       className={cn(
-        "font-sans relative inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-2.5 text-xs font-medium",
-        styles[variant][tone],
-        onRemove && "pr-1.5",
+        "relative whitespace-nowrap text-base font-normal",
+        tag,
+        // chip: the 28px seamless close fills the tag height (32px minus the 4px outline)
+        onRemove && "py-0 pr-0",
         className
       )}
       {...props}
     >
       {dot && (
-        <span className="relative flex size-1.5 shrink-0">
+        <span className="relative flex size-2 shrink-0">
           {pulse && (
-            <span
-              className={cn(
-                "absolute inset-0 animate-ping rounded-full opacity-60 motion-reduce:animate-none",
-                variant === "solid" ? "bg-current" : dots[tone]
-              )}
-            />
+            <span className="absolute inset-0 animate-ping bg-current opacity-60 motion-reduce:animate-none" />
           )}
-          <span className={cn("relative size-1.5 rounded-full", variant === "solid" ? "bg-current" : dots[tone])} />
+          <span className="relative size-2 bg-current" />
         </span>
       )}
 
       {roll ? (
-        <span className="relative inline-flex overflow-hidden py-px">
+        <span className="relative inline-flex overflow-hidden">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={String(children)}
@@ -112,9 +99,13 @@ export function Badge({
           type="button"
           aria-label="Remove"
           onClick={onRemove}
-          className="grid size-4 place-items-center rounded-full opacity-60 outline-none transition hover:bg-black/10 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current dark:hover:bg-white/15"
+          // Ore light seamless close: 10px pixel cross in the tag ink,
+          // rgba(0,0,0,.3) face on hover, white 1-unit ring on focus
+          className="-ml-[4px] grid size-[28px] cursor-pointer place-items-center text-current outline-none hover:bg-black/30 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-solid focus-visible:outline-white"
         >
-          <X className="size-3" />
+          <svg viewBox="0 0 5 5" width={10} height={10} fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+            <path d="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 1h1v1H3zM4 0h1v1H4zM1 3h1v1H1zM0 4h1v1H0zM3 3h1v1H3zM4 4h1v1H4z" />
+          </svg>
         </button>
       )}
     </motion.span>

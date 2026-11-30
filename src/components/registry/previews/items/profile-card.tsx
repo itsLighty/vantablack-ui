@@ -4,15 +4,12 @@ import type { ComponentPreviewProps } from '../types';
 export default function Preview(_props: ComponentPreviewProps) {
   return (
           <div className="h-52 w-full flex items-center justify-center p-2 pointer-events-none overflow-hidden">
-            {/* Card is rendered at its natural 586×~540 size and
-                visually scaled to fit the card slot — so all text
-                and absolute-positioned content scale together.
-                Scale 0.36 → 211px wide × 194px tall, fills the
-                slot without overflow. */}
-            <div className="w-[230px] h-[200px] overflow-hidden flex items-center justify-center">
+            {/* Rendered at 460px wide and scaled by exactly 0.5 (whole
+                pixel steps); the slot clips the lower part of the card. */}
+            <div className="w-[240px] h-[200px] overflow-hidden flex items-start justify-center">
               <div
-                className="origin-center shrink-0"
-                style={{ width: 586, transform: 'scale(0.36)' }}
+                className="origin-top shrink-0"
+                style={{ width: 460, transform: 'scale(0.5)' }}
               >
                 <ProfileCard
                   name="Suraj"

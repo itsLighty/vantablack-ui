@@ -16,9 +16,9 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stretch-switch",
-  "installPromptHash": "95db5792767ff316bf2e6a55ceabe6d3ae35341f4d8c815c0f94ad76f0e57c70",
+  "installPromptHash": "0341ea6f52ffa936a550793377f56cef90cae4d6b41323b4cae6b7d0af91e325",
   "features": [
-    "Thumb scaleX -> 1.18 / scaleY -> 0.86 while pointer is held for a tactile stretch",
+    "Ore switch (mc-switch): the stone handle grows 2 units wider and 2 units shorter while the pointer is held",
     "Snappy spring (springSnappy) drives the snap to the new x position on release",
     "Press state is captured via pointerdown / pointerup, so it works for keyboard activations too",
     "Controlled / uncontrolled state, with onChange callback",

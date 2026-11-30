@@ -12,6 +12,7 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { RefreshCw } from "lucide-react";
+import { OreSpinner } from "../../lib/mc";
 
 /* -------------------------------------------------------------------------- */
 /*  AIImageReveal — the "image is being generated" moment.                     */
@@ -80,7 +81,7 @@ export function createParticleField(opts: {
   const cols = Math.ceil(W / cell);
   const rows = Math.ceil(H / cell);
   const n = cols * rows;
-  const palette = (colors.length ? colors : ["#888888"]).map(hexRgb);
+  const palette = (colors.length ? colors : ["#8c8d90"]).map(hexRgb);
 
   const px = new Float32Array(n), py = new Float32Array(n);
   const sx = new Float32Array(n), sy = new Float32Array(n);
@@ -100,7 +101,8 @@ export function createParticleField(opts: {
     px[i] = cx + gauss() * sigma * 1.15;
     py[i] = cy + gauss() * sigma;
     ph[i] = rnd() * TAU;
-    size[i] = 1 + rnd() * 1.6;
+    // square particles on the 2px GUI grid: 1 or 2 GUI pixels
+    size[i] = rnd() < 0.65 ? 2 : 4;
     delay[i] = rnd();
     arc[i] = rnd() * 2 - 1;
     nz[i] = rnd() * 2 - 1;
@@ -119,9 +121,11 @@ export function createParticleField(opts: {
   const pack = (r: number, g: number, b: number, a: number) =>
     ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
 
+  // Every block is snapped to the 2px GUI-pixel grid with an even size, so the
+  // cloud and the mosaic stay crisp pixel art at any moment of the flight.
   const block = (out: Uint32Array, x: number, y: number, s: number, color: number) => {
-    const ps = s < 1.5 ? 1 : Math.round(s);
-    const x0 = Math.round(x - ps / 2), y0 = Math.round(y - ps / 2);
+    const ps = Math.max(2, Math.round(s / 2) * 2);
+    const x0 = Math.round((x - ps / 2) / 2) * 2, y0 = Math.round((y - ps / 2) / 2) * 2;
     const xa = x0 < 0 ? 0 : x0, ya = y0 < 0 ? 0 : y0;
     const xb = x0 + ps > W ? W : x0 + ps, yb = y0 + ps > H ? H : y0 + ps;
     for (let yy = ya; yy < yb; yy++) {
@@ -174,8 +178,10 @@ export function createParticleField(opts: {
       out.fill(0);
       if (elapsed === null) {
         for (let i = 0; i < n; i++) {
+          // twinkle in three hard steps (no soft fades)
           const tw = 0.5 + 0.5 * Math.sin(t * 1.4 + ph[i] * 3);
-          block(out, px[i], py[i], size[i], pack(ir[i], ig[i], ib[i], 90 + 150 * tw));
+          const a = tw > 0.66 ? 255 : tw > 0.33 ? 170 : 85;
+          block(out, px[i], py[i], size[i], pack(ir[i], ig[i], ib[i], a));
         }
         return false;
       }
@@ -205,7 +211,7 @@ export function createParticleField(opts: {
           e >= 1 ? tx[i] : x,
           e >= 1 ? ty[i] : y,
           s,
-          pack(clamp(r, 0, 255) | 0, clamp(g, 0, 255) | 0, clamp(b, 0, 255) | 0, 150 + 105 * e),
+          pack(clamp(r, 0, 255) | 0, clamp(g, 0, 255) | 0, clamp(b, 0, 255) | 0, e > 0.5 ? 255 : 170),
         );
       }
       return done;
@@ -279,8 +285,9 @@ const isDark = () => {
   if (el.classList.contains("light")) return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 };
-const DARK_COLORS = ["#8ea2ff", "#7ee8d6", "#ffd28a", "#ff9bb8", "#c4b0ff", "#f4f4f5"];
-const LIGHT_COLORS = ["#5b6cf0", "#0f9d8f", "#d99a1f", "#e5546f", "#8a63e8", "#27272a"];
+// Ore: neutral greys + one accent (turquoise pastel) for the waiting cloud.
+const DARK_COLORS = ["#ffffff", "#d0d1d5", "#b1b2b5", "#8c8d90", "#6d6d6e", "#89ffe1", "#89ffe1"];
+const LIGHT_COLORS = ["#313233", "#48494a", "#6d6d6e", "#8c8d90", "#2ccea6", "#2ccea6"];
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const REFINE_AT = 0.9; // the image starts resolving when the particles are 90% landed
 
@@ -350,7 +357,8 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
 
     const W = size.w, H = size.h;
     const maxParticles = clamp(9000 * density, 1500, 24000);
-    const cell = clamp(Math.round(Math.sqrt((W * H) / maxParticles)), 3, 16);
+    // mosaic cells are whole GUI pixels (even px) so the landed image is a clean grid
+    const cell = clamp(Math.round(Math.sqrt((W * H) / maxParticles) / 2) * 2, 4, 16);
     canvas.width = W;
     canvas.height = H;
     const palette = colors?.length ? colors : isDark() ? DARK_COLORS : LIGHT_COLORS;
@@ -512,14 +520,10 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
     <figure {...rest} className={`m-0 w-full ${className}`} aria-busy={phase === "idle" || phase === "gather"}>
       <div
         ref={boxRef}
-        className="relative w-full overflow-hidden rounded-[20px] bg-transparent"
+        // Ore sunken well: #1e1e1f frame, #313233 surface, 2-unit top shadow
+        className="mc-slot relative w-full overflow-hidden"
         style={{ aspectRatio: String(aspectRatio) }}
       >
-        {/* soft wash behind the particles */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(120,120,160,0.12),transparent)] dark:bg-[radial-gradient(closest-side,rgba(160,160,255,0.1),transparent)]"
-        />
 
         {/* the finished image, resolving out of the mosaic */}
         {loaded && (
@@ -533,7 +537,7 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
             animate={
               shown
                 ? { opacity: 1, filter: "blur(0px)", scale: 1 }
-                : { opacity: 0, filter: reduce ? "blur(0px)" : "blur(22px)", scale: reduce ? 1 : 1.05 }
+                : { opacity: 0, filter: reduce ? "blur(0px)" : "blur(0px)", scale: reduce ? 1 : 1.05 }
             }
             transition={{ duration: shown ? refineMs : 0.3, ease: EASE_OUT }}
           />
@@ -552,7 +556,7 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
 
         {/* reduced-motion + loading fallback: a calm pulse instead of particles */}
         {reduce && !shown && phase !== "error" && (
-          <div aria-hidden className="absolute inset-0 animate-pulse bg-gradient-to-br from-black/[0.04] to-black/[0.09] dark:from-white/[0.04] dark:to-white/[0.09]" />
+          <div aria-hidden className="absolute inset-0 animate-pulse bg-mc-800" />
         )}
 
         {/* status pill */}
@@ -560,28 +564,25 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
           {(phase === "idle" || phase === "gather") && (
             <motion.div
               key="status"
-              className="absolute bottom-3 left-3 inline-flex h-8 items-center gap-2 rounded-full bg-white/80 px-3 text-[12.5px] font-medium text-neutral-700 shadow-sm ring-1 ring-black/[0.06] backdrop-blur dark:bg-black/55 dark:text-neutral-200 dark:ring-white/[0.1]"
+              className="absolute bottom-3 left-3 inline-flex h-8 items-center gap-[8px] px-[10px] bg-[#313233] shadow-[0_0_0_2px_#1e1e1f] text-base text-mc-50"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4, transition: { duration: 0.2 } }}
               transition={{ duration: 0.3, ease: EASE_OUT }}
             >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inset-0 animate-ping rounded-full bg-neutral-500/60 motion-reduce:hidden" />
-                <span className="relative h-2 w-2 rounded-full bg-neutral-700 dark:bg-neutral-200" />
-              </span>
-              <span className="sr-only">{generatingLabel}</span>
+              <OreSpinner cell={2} />
+              <span>{generatingLabel}</span>
             </motion.div>
           )}
         </AnimatePresence>
 
         {phase === "error" && (
           <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
-            <p className="text-[13.5px] text-neutral-600 dark:text-neutral-300">Couldn’t load the image.</p>
+            <p className="text-base text-mc-red">Couldn’t load the image.</p>
             <button
               type="button"
               onClick={() => setRun((n) => n + 1)}
-              className="h-9 rounded-full bg-neutral-900 px-4 text-[12.5px] font-medium text-white transition-transform active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:bg-white dark:text-neutral-900"
+              className="mc-button h-[52px] px-[10px] text-base"
             >
               Try again
             </button>
@@ -589,7 +590,7 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
         )}
       </div>
 
-      {prompt && <figcaption className="mt-2.5 px-1 text-[13px] leading-snug text-neutral-500">{prompt}</figcaption>}
+      {prompt && <figcaption className="mt-3 text-base text-mc-300">{prompt}</figcaption>}
       <p className="sr-only" role="status" aria-live="polite">
         {phase === "idle" || phase === "gather" ? "Generating image" : phase === "done" ? `Image ready: ${alt}` : ""}
       </p>
@@ -643,7 +644,7 @@ export function AIImageRevealDemo() {
   }, []);
 
   return (
-    <div className="flex min-h-[420px] w-full flex-col items-center justify-center gap-5 bg-transparent px-4 py-10 antialiased">
+    <div className="flex min-h-[420px] w-full flex-col items-center justify-center gap-4 bg-transparent px-4 py-10">
       <div className="w-full min-w-[240px] max-w-[440px]">
         <AIImageReveal src={src} alt={SAMPLES[i].prompt} />
       </div>
@@ -653,9 +654,12 @@ export function AIImageRevealDemo() {
         disabled={busy}
         aria-label={busy ? "Generating image" : "Generate another image"}
         title={busy ? "Generating image" : "Generate another image"}
-        className="inline-flex size-9 items-center justify-center rounded-full bg-neutral-900 text-white transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 dark:bg-white dark:text-neutral-900 dark:focus-visible:ring-offset-black"
+        // the one CTA: Ore green button, icon + label
+        className="mc-button mc-button-colored inline-flex h-[52px] items-center justify-center gap-2 px-[10px] text-base"
       >
-        <RefreshCw aria-hidden="true" className={`size-4 ${busy ? "animate-spin" : ""}`} />
+        <RefreshCw aria-hidden="true" className="size-6" />
+        <span>{busy ? "Generating" : "Generate"}</span>
+
       </button>
     </div>
   );

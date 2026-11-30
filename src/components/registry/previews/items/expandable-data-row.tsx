@@ -1,26 +1,39 @@
 import { motion } from 'framer-motion';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
+/* Ore UI: a row in an Ore popup frame; on hover it becomes the selected entry
+   (#48494a face with dark top / light bottom rule) and unfolds its details
+   in a sunken well. */
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
+  const Chevron = hovered ? ChevronDown : ChevronRight;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <motion.div
-              animate={{ y: hovered ? -2 : 0 }}
-              className="w-full max-w-[250px] rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] overflow-hidden pointer-events-none scale-100 sm:scale-100 shadow-xs"
-            >
-              <div className="p-2.5 flex items-center justify-between border-b border-[#1F1F1F] bg-[#141414]">
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#1F1F1F] text-[9px] flex items-center justify-center text-white">AW</span>
-                  <span className="text-[11px] font-medium text-[#FAFAFA]">Alex Wright</span>
-                </div>
-                <span className="text-[10px] font-mono text-emerald-400">+$2,450</span>
-              </div>
-              <motion.div animate={{ height: hovered ? 'auto' : '26px' }} className="p-2 bg-[#0E0E0E] text-[9px] font-mono text-[#6B6B6B] flex justify-between">
-                <span>Enterprise Plan</span>
-                <span>{hovered ? 'Active ✓' : 'Unfolded ▾'}</span>
-              </motion.div>
-            </motion.div>
+    <div className="flex h-52 items-center justify-center p-3">
+      <div className="mc-popup-frame pointer-events-none w-full max-w-[280px] overflow-hidden text-base">
+        <div className={'flex items-center justify-between gap-2 px-2 py-[6px] ' + (hovered ? 'mc-selected' : '')}>
+          <div className="flex min-w-0 items-center gap-2">
+            <Chevron className="size-6 shrink-0 text-[#b1b2b5]" />
+            <span className="mc-slot grid size-[40px] shrink-0 place-items-center text-[#ffffff]">AW</span>
+            <span className="truncate text-[#ffffff]">Alex Wright</span>
           </div>
-        );
+          <span className="shrink-0 text-[#ffffff]">$2,450</span>
+        </div>
+        <motion.div
+          initial={false}
+          animate={{ height: hovered ? 'auto' : 0, opacity: hovered ? 1 : 0 }}
+          className="overflow-hidden bg-[#313233] shadow-[inset_0_4px_0_#242425]"
+        >
+          <div className="flex justify-between gap-2 px-2 pt-[10px] pl-10">
+            <span className="truncate text-[#b1b2b5]">Plan</span>
+            <span className="truncate text-[#ffffff]">Enterprise</span>
+          </div>
+          <div className="flex items-center justify-between gap-2 px-2 pt-[4px] pb-[8px] pl-10">
+            <span className="truncate text-[#b1b2b5]">Status</span>
+            <span className="mc-tag mc-tag-green">Active</span>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
 }

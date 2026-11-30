@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/liquid-toggle",
-  "installPromptHash": "beb1e8eb089131b050a809d78764dc42fe41c1dd5a03a3b91c2ef4588652beab",
+  "installPromptHash": "3da02ce3cbb913ef1798a5e993f00f8317843ddacad2c378a7c34f62180fef75",
   "features": [
     "Internal blob shape continuously morphs between states",
     "Transient stretch pulse along the travel axis when toggling",
@@ -63,7 +63,7 @@ const component: EasyComponentMeta = {
     {
       "name": "accentColor",
       "type": "string",
-      "default": "'#FAFAFA'",
+      "default": "'#ffffff'",
       "description": "Blob color when on"
     },
     {
@@ -106,11 +106,6 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
-    },
-    {
-      "path": "src/lib/theme/useTheme.tsx",
-      "type": "registry:lib",
-      "target": "lib/theme/useTheme.tsx"
     }
   ],
   "featured": true

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronUp } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
 // October 2026 — the 1st falls on a Thursday (offset 4 with Sunday first)
@@ -7,21 +7,28 @@ const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DAYS = [...Array(35)].map((_, i) => (i >= 4 ? i - 3 : null));
 const SPRING = { type: 'spring', stiffness: 520, damping: 38 } as const;
 
+/* Ore UI: the trigger is a General (stone) dropdown button with a pixel
+   calendar glyph; the popover is an Ore popup with a docked header strip and
+   the picked day is the current (green, sunk) Ore selectable button. */
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   return (
-    <div className="h-52 flex flex-col items-center justify-center p-4 pointer-events-none">
+    <div className="pointer-events-none flex h-52 flex-col items-center justify-center p-2">
       {/* trigger */}
-      <div className="flex h-8 w-44 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 text-[11px] text-[var(--text-primary)] shadow-2xs">
-        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-        <span className="truncate font-medium">Oct 11, 2026</span>
+      <div
+        className={`mc-button mc-button-general flex h-[44px] w-[252px] shrink-0 items-center gap-2 px-[10px] text-base ${
+          isHovered ? 'mc-button-highlighted' : ''
+        }`}
+      >
+        <CalendarDays className="size-6 shrink-0" />
+        <span className="min-w-0 flex-1 truncate text-[#1e1e20]">Oct 11, 2026</span>
+        {isHovered ? <ChevronUp className="size-6 shrink-0" /> : <ChevronDown className="size-6 shrink-0" />}
       </div>
 
       {/* popover pops from the trigger edge */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: -4 }}
+        initial={{ opacity: 0, y: -4 }}
         animate={{
           opacity: isHovered ? 1 : 0,
-          scale: isHovered ? 1 : 0.96,
           y: isHovered ? 0 : -4,
         }}
         transition={SPRING}
@@ -29,31 +36,29 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           transformOrigin: 'top center',
           visibility: isHovered ? 'visible' : 'hidden',
         }}
-        className="mt-1.5 w-44 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2 shadow-[var(--shadow-elevated)]"
+        className="mt-[6px] w-[252px] overflow-hidden mc-popup-frame"
       >
-        <p className="mb-1 text-center text-[9px] font-medium text-[var(--text-primary)]">October 2026</p>
+        <div className="mc-popup-header flex h-[28px] min-h-0 items-center justify-center text-base">October 2026</div>
 
-        {/* weekdays */}
-        <div className="grid grid-cols-7" aria-hidden>
+        {/* days: weeks 2-3 (7 cols of 32×36); the picked day is a sunk green
+            button under its number, like the real calendar */}
+        <div className="grid grid-cols-7 px-[14px] pb-[8px] pt-[4px]" aria-hidden>
           {WEEKDAYS.map((w, i) => (
-            <div key={i} className="grid h-3.5 w-5 place-items-center text-[7px] text-[var(--text-muted)]">
+            <div key={i} className="grid h-[18px] place-items-center text-base text-[#b1b2b5]">
               {w}
             </div>
           ))}
-        </div>
-
-        {/* days */}
-        <div className="grid grid-cols-7">
-          {DAYS.map((d, i) => (
+          {DAYS.slice(7, 21).map((d, i) => (
             <span
               key={i}
-              className={`grid h-4.5 w-5 place-items-center rounded-md text-[8px] tabular-nums ${
-                d === 11
-                  ? 'bg-[var(--text-primary)] font-medium text-[var(--bg)]'
-                  : 'text-[var(--text-secondary)]'
+              className={`relative grid h-[36px] place-items-center text-base leading-[18px] tabular-nums ${
+                d === 11 ? 'text-[#ffffff]' : 'text-[#d0d1d5]'
               }`}
             >
-              {d ?? ''}
+              {d === 11 && (
+                <span className="mc-button mc-button-current !absolute inset-0 !min-h-0 !min-w-0" />
+              )}
+              <span className={d === 11 ? 'relative translate-y-[2px]' : undefined}>{d ?? ''}</span>
             </span>
           ))}
         </div>

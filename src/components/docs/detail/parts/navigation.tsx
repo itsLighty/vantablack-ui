@@ -4,6 +4,7 @@ import { ChevronRight, PanelLeft, Search, X } from 'lucide-react';
 import { cn } from '../../../../lib/utils';
 import { isComponentNew } from '../../../../lib/components';
 import { NewBadge } from '../../../common/NewBadge';
+import { mcIconButton, mcLink, mcRail, mcRow, mcRowHeader, mcRowSelected, mcSearchField } from '../../../layout/mc-chrome';
 import type { ComponentCatalogIndex, EasyComponentMeta } from '../../../../types/component';
 import type { ComponentDetailPageProps } from '../types';
 
@@ -18,238 +19,200 @@ type NavigationProps = Pick<ComponentDetailPageProps, 'onSelectComponent' | 'onN
   filteredComponents: ComponentCatalogIndex[];
 };
 
+// Sidebar = Ore nav rail: 40px item rows, group headers over a double
+// divider, the current page on #48494a with its top/bottom edges.
+const sideRow = cn(mcRow, 'text-mc-50');
+const sideHeading = mcRowHeader;
+const sideGroup = 'flex flex-col pb-4 last:pb-0';
+
 export const DetailHeader: React.FC<NavigationProps> = ({ component, onNavigateComponents, isDesktopSidebarOpen, setIsDesktopSidebarOpen, setMobileSidebarOpen }) => (
-<div className="flex items-center justify-between gap-3 pb-5 mb-5 border-b border-black/[0.05] dark:border-white/[0.08]">
-          {/* Left: PanelLeft Icon + Breadcrumb */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-                  setMobileSidebarOpen((prev) => !prev);
-                } else {
-                  setIsDesktopSidebarOpen((prev) => !prev);
+  <div className="flex items-center justify-between gap-3 mb-6">
+    {/* Left: sidebar toggle + breadcrumb */}
+    <div className="flex items-center gap-3 min-w-0">
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+            setMobileSidebarOpen((prev) => !prev);
+          } else {
+            setIsDesktopSidebarOpen((prev) => !prev);
+          }
+        }}
+        className={mcIconButton}
+        title={isDesktopSidebarOpen ? 'Toggle sidebar' : 'Expand sidebar'}
+        aria-label="Toggle sidebar"
+      >
+        <PanelLeft className="size-6" />
+      </button>
+
+      {/* Breadcrumb Trail */}
+      <nav aria-label="Breadcrumb" className="text-base text-mc-300 min-w-0">
+        <ol className="flex items-center gap-1 list-none p-0 m-0 min-w-0">
+          <li className="shrink-0">
+            <a
+              href="/components"
+              onClick={(e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                  e.preventDefault();
+                  onNavigateComponents();
                 }
               }}
-              className="p-1 -ml-1 text-text-muted hover:text-text-primary transition-colors cursor-pointer flex items-center justify-center shrink-0"
-              title={isDesktopSidebarOpen ? 'Toggle sidebar' : 'Expand sidebar'}
-              aria-label="Toggle sidebar"
+              className={mcLink}
             >
-              <PanelLeft className="w-4 h-4" />
-            </button>
+              Components
+            </a>
+          </li>
+          <li aria-hidden className="shrink-0 text-mc-400"><ChevronRight className="size-6" /></li>
+          <li aria-current="page" className="text-mc-50 truncate">
+            {component.name}
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+);
 
-            {/* Breadcrumb Trail */}
-            <nav aria-label="Breadcrumb" className="text-xs text-text-muted min-w-0">
-              <ol className="flex items-center gap-1.5 list-none p-0 m-0 truncate">
-                <li>
-                  <a
-                    href="/components"
-                    onClick={(e) => {
-                      if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-                        e.preventDefault();
-                        onNavigateComponents();
-                      }
-                    }}
-                    className="hover:text-text-primary transition-colors cursor-pointer"
-                  >
-                    Components
-                  </a>
-                </li>
-                <li aria-hidden className="text-text-subtle"><ChevronRight className="w-3 h-3 text-text-muted" /></li>
-                <li aria-current="page" className="text-text-primary font-medium truncate">
-                  {component.name}
-                </li>
-              </ol>
-            </nav>
-          </div>
-        </div>
+const SidebarFilter: React.FC<{ value: string; onChange: (v: string) => void; placeholder: string }> = ({ value, onChange, placeholder }) => (
+  <div className="relative">
+    <Search className="z-10 size-6 absolute left-3 top-1/2 -translate-y-1/2 text-mc-300 pointer-events-none" />
+    <input
+      type="text"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      aria-label="Filter components"
+      className={cn(mcSearchField, 'pl-11 pr-11')}
+    />
+    {value && (
+      <button
+        onClick={() => onChange('')}
+        className="absolute right-2 top-1/2 z-10 size-7 -translate-y-1/2 cursor-pointer mc-cross-button focus-ring"
+        aria-label="Clear filter"
+      />
+    )}
+  </div>
 );
 
 export const MobileSidebarDrawer: React.FC<NavigationProps> = ({ component, mobileSidebarOpen, setMobileSidebarOpen, sidebarFilter, setSidebarFilter, filteredComponents, onSelectComponent }) => (
-<AnimatePresence>
-          {mobileSidebarOpen && (
-            <div className="fixed inset-0 z-50 lg:hidden flex">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-                onClick={() => setMobileSidebarOpen(false)}
-              />
-              <motion.div
-                initial={{ x: '-100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '-100%' }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 320,
-                  damping: 32,
-                  mass: 0.8,
-                }}
-                className="relative w-80 max-w-[85vw] bg-background border-r border-black/[0.06] dark:border-white/[0.08] h-full p-5 overflow-y-auto z-10 flex flex-col gap-4 shadow-2xl"
-              >
-                <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08] pb-3">
-                  <span className="text-xs font-mono text-text-muted uppercase tracking-wider">Components Catalog</span>
-                  <button
-                    onClick={() => setMobileSidebarOpen(false)}
-                    className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary bg-[#F1F1F2] dark:bg-[#18181B] border border-black/[0.04] dark:border-white/[0.06] transition-colors cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+  <AnimatePresence>
+    {mobileSidebarOpen && (
+      <div className="fixed inset-0 z-50 lg:hidden flex">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 bg-mc-950/60"
+          onClick={() => setMobileSidebarOpen(false)}
+        />
+        <motion.div
+          initial={{ x: '-100%' }}
+          animate={{ x: 0 }}
+          exit={{ x: '-100%' }}
+          transition={{
+            type: 'spring',
+            stiffness: 320,
+            damping: 32,
+            mass: 0.8,
+          }}
+          className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col gap-4 border-r-2 border-mc-900 bg-[var(--bg)] p-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-base text-mc-50">Components Catalog</span>
+            <button
+              onClick={() => setMobileSidebarOpen(false)}
+              className={mcIconButton}
+              aria-label="Close components menu"
+            >
+              <X className="size-6" />
+            </button>
+          </div>
 
-                {/* Search */}
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none" />
-                  <input
-                    type="text"
-                    value={sidebarFilter}
-                    onChange={(e) => setSidebarFilter(e.target.value)}
-                    placeholder="Filter components..."
-                    className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#F1F1F2] dark:bg-[#18181B] border border-black/[0.04] dark:border-white/[0.06] text-[16px] text-text-primary placeholder-text-muted focus:outline-none focus:border-text-subtle transition-colors"
-                  />
-                </div>
-                {/* Items */}
-                <div className="space-y-1">
-                  <h4 className="text-[11px] font-bold text-text-muted uppercase tracking-widest px-2 mb-1.5">
-                    Components
-                  </h4>
-                  <div className="space-y-0.5">
-                    {filteredComponents.map((item) => {
-                      const isActive = item.id === component.id;
-                      const isNew = isComponentNew(item);
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => {
-                            onSelectComponent(item.id);
-                            setMobileSidebarOpen(false);
-                          }}
-                          className={cn(
-                            'w-full flex items-center justify-between px-3 py-2 rounded-xl text-[15px] lg:text-[13px] transition-all text-left cursor-pointer',
-                            isActive
-                              ? 'bg-white dark:bg-[#27272A] text-text-primary font-medium border border-black/[0.04] dark:border-white/[0.08] shadow-xs'
-                              : 'text-text-secondary hover:text-text-primary hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
-                          )}
-                        >
-                          <span className="truncate">{item.name}</span>
-                          {isNew && <NewBadge size="xs" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </motion.div>
+          <SidebarFilter value={sidebarFilter} onChange={setSidebarFilter} placeholder="Filter components..." />
+
+          {/* Items: scrolling selection list */}
+          <div className={cn(mcRail, 'flex min-h-0 flex-1 flex-col')}>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <h4 className={sideHeading}>Components</h4>
+              {filteredComponents.map((item) => {
+                const isActive = item.id === component.id;
+                const isNew = isComponentNew(item);
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      onSelectComponent(item.id);
+                      setMobileSidebarOpen(false);
+                    }}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(sideRow, 'justify-between', isActive && mcRowSelected)}
+                  >
+                    <span className="truncate">{item.name}</span>
+                    {isNew && <NewBadge size="xs" />}
+                  </button>
+                );
+              })}
             </div>
-          )}
-        </AnimatePresence>
+          </div>
+        </motion.div>
+      </div>
+    )}
+  </AnimatePresence>
 );
 
 export const DesktopSidebar: React.FC<NavigationProps> = ({ isDesktopSidebarOpen, sidebarFilter, setSidebarFilter, onNavigateHome, onNavigateComponents, onNavigateDocs, component, filteredComponents, onSelectComponent }) => (
-isDesktopSidebarOpen && (
-            <aside className="hidden lg:block w-60 shrink-0 sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto select-none pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {/* Filter Search Box */}
-              <div className="relative mb-5">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none" />
-                <input
-                  type="text"
-                  value={sidebarFilter}
-                  onChange={(e) => setSidebarFilter(e.target.value)}
-                  placeholder="Search..."
-                  className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-[#F1F1F2] dark:bg-[#18181B] border border-black/[0.04] dark:border-white/[0.06] text-[13px] text-text-primary placeholder-text-muted focus:outline-none focus:border-text-subtle transition-colors"
-                />
-                {sidebarFilter && (
-                  <button
-                    onClick={() => setSidebarFilter('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-subtle hover:text-text-primary"
-                    aria-label="Clear filter"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                )}
-              </div>
+  isDesktopSidebarOpen && (
+    <aside className="hidden lg:flex w-72 shrink-0 sticky top-20 self-start h-[calc(100vh-6rem)] flex-col gap-4 select-none">
+      {/* Filter Search Box */}
+      <SidebarFilter value={sidebarFilter} onChange={setSidebarFilter} placeholder="Search..." />
 
-              {/* Navigation Sections */}
-              <div className="space-y-5">
-                {/* INTRO Section */}
-                <div className="space-y-0.5">
-                  <h4 className="text-[11px] font-semibold text-text-muted uppercase tracking-wider px-2.5 mb-1.5">
-                    Intro
-                  </h4>
-                  <button
-                    onClick={onNavigateHome}
-                    className="w-full flex items-center px-2.5 py-1.5 rounded-lg text-[13px] sm:text-sm text-text-secondary hover:text-text-primary hover:bg-[#F1F1F2] dark:hover:bg-[#18181B] transition-colors text-left cursor-pointer"
-                  >
-                    <span>Home</span>
-                  </button>
-                  <button
-                    onClick={onNavigateComponents}
-                    className="w-full flex items-center px-2.5 py-1.5 rounded-lg text-[13px] sm:text-sm text-text-secondary hover:text-text-primary hover:bg-[#F1F1F2] dark:hover:bg-[#18181B] transition-colors text-left cursor-pointer"
-                  >
-                    <span>Components</span>
-                  </button>
-                </div>
+      {/* Ore nav rail: #313233 panel, grouped 40px rows */}
+      <nav aria-label="Documentation" className={cn(mcRail, 'min-h-0 flex-1 overflow-y-auto')}>
+        <div className={sideGroup}>
+          <h4 className={sideHeading}>Intro</h4>
+          <button onClick={onNavigateHome} className={sideRow}>
+            <span>Home</span>
+          </button>
+          <button onClick={onNavigateComponents} className={sideRow}>
+            <span>Components</span>
+          </button>
+        </div>
 
-                {/* GUIDES Section */}
-                <div className="space-y-0.5">
-                  <h4 className="text-[11px] font-semibold text-text-muted uppercase tracking-wider px-2.5 mb-1.5">
-                    Guides
-                  </h4>
-                  <button
-                    onClick={() => onNavigateDocs('quick-start')}
-                    className="w-full flex items-center px-2.5 py-1.5 rounded-lg text-[13px] sm:text-sm text-text-secondary hover:text-text-primary hover:bg-[#F1F1F2] dark:hover:bg-[#18181B] transition-colors text-left cursor-pointer"
-                  >
-                    <span>Quick Start</span>
-                  </button>
-                  <button
-                    onClick={() => onNavigateDocs('architecture')}
-                    className="w-full flex items-center px-2.5 py-1.5 rounded-lg text-[13px] sm:text-sm text-text-secondary hover:text-text-primary hover:bg-[#F1F1F2] dark:hover:bg-[#18181B] transition-colors text-left cursor-pointer"
-                  >
-                    <span>Architecture</span>
-                  </button>
-                </div>
+        <div className={sideGroup}>
+          <h4 className={sideHeading}>Guides</h4>
+          <button onClick={() => onNavigateDocs('quick-start')} className={sideRow}>
+            <span>Quick Start</span>
+          </button>
+          <button onClick={() => onNavigateDocs('architecture')} className={sideRow}>
+            <span>Architecture</span>
+          </button>
+        </div>
 
-                {/* COMPONENTS Section */}
-                <div className="space-y-0.5">
-                  <h4 className="text-[11px] font-semibold text-text-muted uppercase tracking-wider px-2.5 mb-1.5">
-                    Components
-                  </h4>
-                  <div className="space-y-0.5">
-                    {filteredComponents.map((item) => {
-                      const isActive = item.id === component.id;
-                      const isNew = isComponentNew(item);
-                      return (
-                        <a
-                          key={item.id}
-                          href={`/components/${item.id}`}
-                          onClick={(e) => {
-                            if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-                              e.preventDefault();
-                              onSelectComponent(item.id);
-                            }
-                          }}
-                          aria-current={isActive ? 'page' : undefined}
-                          className={cn(
-                            'w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] sm:text-sm transition-all text-left group cursor-pointer',
-                            isActive
-                              ? 'bg-[#F1F1F2] dark:bg-[#18181B] text-text-primary font-medium border border-black/[0.04] dark:border-white/[0.06] shadow-2xs'
-                              : 'text-text-secondary hover:text-text-primary hover:bg-[#F1F1F2]/60 dark:hover:bg-[#18181B]/60'
-                          )}
-                        >
-                          <span className="truncate">{item.name}</span>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {isNew && <NewBadge size="xs" />}
-                            {isActive && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-text-primary shrink-0" />
-                            )}
-                          </div>
-                        </a>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </aside>
-          )
+        <div className={sideGroup}>
+          <h4 className={sideHeading}>Components</h4>
+          {filteredComponents.map((item) => {
+            const isActive = item.id === component.id;
+            const isNew = isComponentNew(item);
+            return (
+              <a
+                key={item.id}
+                href={`/components/${item.id}`}
+                onClick={(e) => {
+                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                    e.preventDefault();
+                    onSelectComponent(item.id);
+                  }
+                }}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(sideRow, 'justify-between', isActive && mcRowSelected)}
+              >
+                <span className="truncate">{item.name}</span>
+                {isNew && <NewBadge size="xs" />}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+    </aside>
+  )
 );

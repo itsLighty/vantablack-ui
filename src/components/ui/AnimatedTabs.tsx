@@ -55,59 +55,66 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
   };
 
   const currentTabObj = tabs.find((t) => t.id === activeTab);
+  // Minecraft has one tab style; the variants keep their prop but share it.
   const isGlass = variant === 'glass' || variant === 'pill';
 
   return (
-    <div className={cn('flex flex-col gap-4', className)}>
-      <div
-        className={cn(
-          'flex items-center gap-1 self-start select-none',
-          isGlass
-            ? 'p-1 rounded-full bg-surface-raised backdrop-blur-xl border border-border dark:bg-[#0E0E0E] dark:border-[#1F1F1F]'
-            : 'p-1 rounded-lg bg-surface-raised border border-border dark:bg-[#0E0E0E] dark:border-[#1F1F1F]',
-          tabsContainerClassName
-        )}
-      >
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => handleTabClick(tab.id)}
-              className={cn(
-                'relative text-xs sm:text-sm font-medium transition-colors focus-ring select-none flex items-center gap-2 cursor-pointer',
-                isGlass
-                  ? 'px-4 py-1.5 rounded-full'
-                  : 'px-3.5 py-1.5 rounded-md',
-                isActive
-                  ? 'text-text-primary font-medium dark:text-[#FAFAFA]'
-                  : 'text-text-muted hover:text-text-secondary dark:text-[#6B6B6B] dark:hover:text-[#A1A1A1]'
-              )}
-            >
-              {isActive && (
-                <motion.div
-                  layoutId={indicatorLayoutId}
-                  className={cn(
-                    'absolute inset-0 shadow-xs',
-                    isGlass
-                      ? 'rounded-full bg-surface border border-border-hover dark:bg-[#141414] dark:border-[#1F1F1F]'
-                      : 'rounded-md bg-surface border border-border-hover dark:bg-[#141414] dark:border-[#1F1F1F]'
-                  )}
-                  transition={motionTransitions.springMorph}
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-1.5">
-                {tab.icon && <span>{tab.icon}</span>}
-                {tab.label}
-                {tab.badge && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-surface-hover border border-border text-text-secondary dark:bg-[#141414] dark:border-[#1F1F1F] dark:text-[#A1A1A1]">
-                    {tab.badge}
+    <div className={cn('flex flex-col gap-3', className)}>
+      {/* Ore horizontal navbar: dark 54px tabs joined at one unit (-2px).
+          The selected tab IS the sunk mc-tab-selected face (#373a39); only
+          Ore's 26×1-unit white line slides between tabs (layoutId scoped per
+          instance with useId). White text throughout. */}
+      <div className="flex flex-col">
+        <div
+          role="tablist"
+          data-variant={isGlass ? 'glass' : 'default'}
+          className={cn(
+            'flex max-w-full items-end self-start overflow-x-auto p-[2px] select-none',
+            tabsContainerClassName
+          )}
+        >
+          {tabs.map((tab, i) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleTabClick(tab.id)}
+                // the sliding line replaces the tab's own static line
+                style={isActive ? ({ '--ore-v-ind': 'transparent' } as React.CSSProperties) : undefined}
+                className={cn(
+                  'mc-tab relative flex h-[54px] shrink-0 cursor-pointer items-center gap-2 px-4 text-base font-normal whitespace-nowrap text-mc-50 select-none focus-visible:z-10',
+                  // adjacent outlines fuse into one divider
+                  i > 0 && '-ml-[2px]',
+                  isActive && 'mc-tab-selected z-[1]'
+                )}
+              >
+                {isActive && (
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
+                    <motion.span
+                      layoutId={indicatorLayoutId}
+                      className="block h-[2px] w-[52px] max-w-[calc(100%-16px)] bg-white"
+                      transition={motionTransitions.springMorph}
+                    />
                   </span>
                 )}
-              </span>
-            </button>
-          );
-        })}
+                <span className="flex items-center gap-2">
+                  {tab.icon && <span className="grid size-6 place-items-center [&>svg]:size-6">{tab.icon}</span>}
+                  {tab.label}
+                  {tab.badge ? (
+                    // Ore tag (dark): #37373a, white text, 30px
+                    <span className="mc-tag mc-tag-dark">
+                      {tab.badge}
+                    </span>
+                  ) : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mc-separator-top" aria-hidden="true" />
       </div>
 
       {renderContent && (
@@ -120,7 +127,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={motionTransitions.springGentle}
-                className="text-sm text-text-secondary dark:text-[#A1A1A1]"
+                className="text-base text-mc-50"
               >
                 {currentTabObj.content}
               </motion.div>

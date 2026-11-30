@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  type CSSProperties,
   type ElementType,
   type ReactNode,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -13,7 +11,7 @@ import {
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 
 /* -------------------------------------------------------------------------- */
-/*  NotFound — a premium 404 page. A frosted-glass folder over a big "404".    */
+/*  NotFound — a 404 page. A pixel-art folder over a big "404" (Minecraft GUI). */
 /*                                                                             */
 /*  One file · deps: react 19, framer-motion, tailwindcss · no images.         */
 /*  Drop it in as app/not-found.tsx (Next) or your router's catch-all route.   */
@@ -66,70 +64,138 @@ export interface NotFoundProps {
 }
 
 /* ------------------------------ Design space ------------------------------- */
-// The illustration is authored on a 460 × 360 stage and scaled to its container.
-// Local coordinates have their origin at the artwork's centre; the whole group
-// is rotated 8° to match the reference.
+// The illustration is pixel art authored on a 460 × 360 stage, 1 art pixel =
+// 4 stage px (2 GUI px). It is scaled to its container in steps of ½ so every
+// art pixel stays a whole, even number of CSS pixels.
 
 const W = 460;
 const H = 360;
-const CX = 230;
-const CY = 185;
-const TILT = 8;
-
-const ORANGE = "#fe5510";
-const WHITE = "#fafbff";
-
-const GLASS = { x: -151, y: -31, w: 288, h: 142 };
-// Folder outline (tab on the top-left), in glass-local px
-const FOLDER =
-  "M12 0H64Q72 0 78 6L90 20Q94 26 102 26H276Q288 26 288 38V130Q288 142 276 142H12Q0 142 0 130V12Q0 0 12 0Z";
+const PX = 4; // stage px per art pixel
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
-// "4": outer outline + the small triangular counter (even-odd)
-const FOUR = "M76 0H110V102H124V134H110V154H76V134H0V102ZM76 46V102H36Z";
-// "0": outer ellipse + counter (even-odd), centred on (-6,-40)
-const ZERO =
-  "M-69 -40a63 77 0 1 0 126 0a63 77 0 1 0 -126 0ZM-43 -40a37 49 0 1 1 74 0a37 49 0 1 1 -74 0Z";
+// Ore palette.
+const INK = "#ffffff";
+const INK_LEDGE = "#8c8d90"; // Ore extrusion: a solid ledge straight under the face
+const OUTLINE = "#1e1e1f";
 
-/* ------------------------------- Frosted glass ------------------------------ */
-// Written as real CSS so it can use @supports (graceful, opaque fallback when
-// backdrop-filter isn't available) and a hover transition. No quotes, ">" or "&"
-// so it survives any renderer untouched.
-const CSS = `
-.np404-glass{
-  background:linear-gradient(180deg,rgba(236,238,252,0.92) 0%,rgba(150,150,225,0.85) 52%,rgba(62,72,214,0.9) 100%);
-  transition:-webkit-backdrop-filter .4s ease,backdrop-filter .4s ease;
-}
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
-  .np404-glass{
-    background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(236,238,255,0.35) 30%,rgba(130,118,232,0.38) 58%,rgba(62,72,214,0.6) 88%,rgba(59,70,207,0.7) 100%);
-    -webkit-backdrop-filter:blur(5px) saturate(1.2);
-    backdrop-filter:blur(5px) saturate(1.2);
-  }
-}
-@media (hover:hover) and (pointer:fine){
-  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
-    .np404-hero:hover .np404-glass{
-      -webkit-backdrop-filter:blur(3px) saturate(1.25);
-      backdrop-filter:blur(3px) saturate(1.25);
+type Rect = { x: number; y: number; w: number; h: number; fill: string };
+
+/**
+ * Turns a set of filled art pixels into rects with the game's sprite shading:
+ * a black outline, a light edge top-left, a dark edge bottom-right.
+ */
+function sprite(
+  cells: Set<string>,
+  ox: number,
+  oy: number,
+  tones: { fill: string; light?: string; dark?: string }
+): Rect[] {
+  const has = (x: number, y: number) => cells.has(`${x},${y}`);
+  const rects: Rect[] = [];
+  const outline = new Set<string>();
+  cells.forEach((c) => {
+    const [x, y] = c.split(",").map(Number);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (!has(x + dx, y + dy)) outline.add(`${x + dx},${y + dy}`);
     }
-  }
+    let fill = tones.fill;
+    if (tones.dark && (!has(x + 1, y) || !has(x, y + 1))) fill = tones.dark;
+    if (tones.light && (!has(x - 1, y) || !has(x, y - 1))) fill = tones.light;
+    rects.push({ x: ox + x * PX, y: oy + y * PX, w: PX, h: PX, fill });
+  });
+  outline.forEach((c) => {
+    const [x, y] = c.split(",").map(Number);
+    rects.push({ x: ox + x * PX, y: oy + y * PX, w: PX, h: PX, fill: OUTLINE });
+  });
+  return rects;
 }
-`;
+
+const cellsOf = (w: number, h: number, inside: (x: number, y: number) => boolean) => {
+  const set = new Set<string>();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x, y)) set.add(`${x},${y}`);
+  return set;
+};
+
+// 1 · red back panel (72 × 36 art px): Ore red face, lighter stroke, pressed-red ledge
+const PANEL = sprite(cellsOf(72, 36, () => true), 104, 132, { fill: "#ce2727", light: "#d04a4b", dark: "#ad1d1d" });
+
+// 2 · "404" in the game font's own digit glyphs (5 × 7), 16 stage px per font pixel
+const GLYPHS: Record<string, string[]> = {
+  "4": ["...##", "..#.#", ".#..#", "#...#", "#####", "....#", "....#"],
+  "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
+};
+const FONT_PX = 16;
+const DIGITS: Rect[] = (() => {
+  const ink: Rect[] = [];
+  const ledge: Rect[] = [];
+  "404".split("").forEach((ch, i) => {
+    const ox = 92 + i * (5 * FONT_PX + FONT_PX);
+    const rows = GLYPHS[ch];
+    rows.forEach((row, y) =>
+      row.split("").forEach((c, x) => {
+        if (c !== "#") return;
+        const r = { x: ox + x * FONT_PX, y: 48 + y * FONT_PX, w: FONT_PX, h: FONT_PX };
+        ink.push({ ...r, fill: INK });
+        // Flat Ore face with a 1-art-px ledge wherever the cell below is empty
+        // (no offset text shadow).
+        if (rows[y + 1]?.[x] !== "#") ledge.push({ x: r.x, y: r.y + FONT_PX, w: FONT_PX, h: PX, fill: INK_LEDGE });
+      })
+    );
+  });
+  return [...ledge, ...ink];
+})();
+
+// 3 · folder: an inventory-panel grey body with a tab on the top-left
+const FOLDER_X = 76;
+const FOLDER_Y = 144;
+const FOLDER = sprite(
+  cellsOf(72, 37, (x, y) => y >= 4 || x < 22 || (x < 24 && y >= 2 && x - 22 < y - 1)),
+  FOLDER_X,
+  FOLDER_Y,
+  { fill: "#d0d1d5", light: "#ffffff", dark: "#58585a" }
+);
+// A slot-style label well on the folder.
+const LABEL: Rect[] = [
+  { x: FOLDER_X + 24, y: FOLDER_Y + 48, w: 120, h: 4, fill: "#373a39" },
+  { x: FOLDER_X + 24, y: FOLDER_Y + 52, w: 4, h: 20, fill: "#373a39" },
+  { x: FOLDER_X + 28, y: FOLDER_Y + 52, w: 116, h: 20, fill: "#8c8d90" },
+  { x: FOLDER_X + 28, y: FOLDER_Y + 72, w: 116, h: 4, fill: "#ffffff" },
+  { x: FOLDER_X + 144, y: FOLDER_Y + 52, w: 4, h: 24, fill: "#ffffff" },
+];
+
+// 4 · the X (14 × 14 art px)
+const MARK_SIZE = 14 * PX + 2 * PX; // incl. outline
+const MARK = sprite(
+  cellsOf(14, 14, (x, y) => Math.abs(x - y) <= 1 || Math.abs(x + y - 13) <= 1),
+  PX,
+  PX,
+  { fill: INK, dark: "#b1b2b5" }
+);
+
+const Rects = ({ rects }: { rects: Rect[] }) => (
+  <>
+    {rects.map((r, i) => (
+      <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />
+    ))}
+  </>
+);
 
 /* -------------------------------- Illustration ------------------------------ */
 
 export function Illustration({ parallax = true }: { parallax?: boolean }) {
   const reduce = useReducedMotion();
-  const uid = useId().replace(/:/g, "");
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState<number | null>(null);
+  const [box, setBox] = useState<{ scale: number; offset: number } | null>(null);
 
   useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const update = () => setScale(el.clientWidth / W);
+    const update = () => {
+      // Snap to ½ steps so one art pixel is always a whole, even number of px.
+      const scale = Math.max(0.5, Math.floor((el.clientWidth / W) * 2) / 2);
+      setBox({ scale, offset: Math.round((el.clientWidth - W * scale) / 2) });
+    };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -160,49 +226,46 @@ export function Illustration({ parallax = true }: { parallax?: boolean }) {
     };
   }, [parallax, reduce, mx, my]);
 
-  const panelX = useTransform(sx, (v) => v * -5);
-  const panelY = useTransform(sy, (v) => v * -3);
-  const textX = useTransform(sx, (v) => v * 4);
-  const textY = useTransform(sy, (v) => v * 2.5);
-  const glassX = useTransform(sx, (v) => v * 11);
-  const glassY = useTransform(sy, (v) => v * 7);
-  const markX = useTransform(sx, (v) => v * 16);
-  const markY = useTransform(sy, (v) => v * 10);
+  // Layers move in whole art pixels so the sprites never land between pixels.
+  const snap = (k: number) => (v: number) => Math.round((v * k) / PX) * PX;
+  const panelX = useTransform(sx, snap(-5));
+  const panelY = useTransform(sy, snap(-3));
+  const textX = useTransform(sx, snap(4));
+  const textY = useTransform(sy, snap(2.5));
+  const glassX = useTransform(sx, snap(11));
+  const glassY = useTransform(sy, snap(7));
+  const markX = useTransform(sx, snap(16));
+  const markY = useTransform(sy, snap(10));
 
   const spring = (delay: number) =>
     reduce ? { duration: 0 } : ({ type: "spring", duration: 0.9, bounce: 0.18, delay } as const);
 
   const layer = "absolute inset-0";
-  const svgProps = { viewBox: `0 0 ${W} ${H}`, className: "absolute inset-0 h-full w-full overflow-visible", "aria-hidden": true } as const;
-  const group = `translate(${CX} ${CY}) rotate(${TILT})`;
-  const anchor: CSSProperties = { position: "absolute", left: CX, top: CY, width: 0, height: 0, transform: `rotate(${TILT}deg)` };
+  const svgProps = {
+    viewBox: `0 0 ${W} ${H}`,
+    className: "absolute inset-0 h-full w-full overflow-visible",
+    shapeRendering: "crispEdges",
+    "aria-hidden": true,
+  } as const;
 
   return (
     <div
       ref={wrapRef}
       role="img"
-      aria-label="A frosted glass folder covering the number 404"
-      className="np404-hero relative mx-auto w-full max-w-[460px]"
-      style={{ aspectRatio: `${W} / ${H}`, opacity: scale === null ? 0 : 1 }}
+      aria-label="A folder covering the number 404"
+      className="relative mx-auto w-full max-w-[460px]"
+      style={{ height: H * (box?.scale ?? 1), opacity: box === null ? 0 : 1 }}
     >
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
-
-      {/* clip shape for the glass (kept in the DOM, zero size) */}
-      <svg width="0" height="0" className="absolute" aria-hidden>
-        <defs>
-          <clipPath id={`${uid}-folder`} clipPathUnits="objectBoundingBox">
-            <path d={FOLDER} transform={`scale(${1 / GLASS.w} ${1 / GLASS.h})`} />
-          </clipPath>
-        </defs>
-      </svg>
-
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${scale ?? 1})` }}>
+      <div
+        className="absolute top-0 origin-top-left"
+        style={{ left: box?.offset ?? 0, width: W, height: H, transform: `scale(${box?.scale ?? 1})` }}
+      >
         <motion.div
           className="absolute inset-0"
-          animate={reduce ? undefined : { y: [0, -5, 0] }}
-          transition={reduce ? undefined : { repeat: Infinity, duration: 6, ease: "easeInOut" }}
+          animate={reduce ? undefined : { y: [0, -4, -4, 0, 0] }}
+          transition={reduce ? undefined : { repeat: Infinity, duration: 6, times: [0, 0.05, 0.5, 0.55, 1], ease: "linear" }}
         >
-          {/* 1 · orange back panel */}
+          {/* 1 · red back panel */}
           <motion.div className={layer} style={{ x: panelX, y: panelY }}>
             <motion.div
               className="absolute inset-0"
@@ -211,16 +274,7 @@ export function Illustration({ parallax = true }: { parallax?: boolean }) {
               transition={spring(0)}
             >
               <svg {...svgProps}>
-                <defs>
-                  <linearGradient id={`${uid}-panel`} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stopColor={ORANGE} />
-                    <stop offset="0.72" stopColor={ORANGE} />
-                    <stop offset="1" stopColor="#cf4a12" />
-                  </linearGradient>
-                </defs>
-                <g transform={group}>
-                  <rect x={-140} y={-63} width={285} height={168} rx={9} fill={`url(#${uid}-panel)`} />
-                </g>
+                <Rects rects={PANEL} />
               </svg>
             </motion.div>
           </motion.div>
@@ -229,91 +283,45 @@ export function Illustration({ parallax = true }: { parallax?: boolean }) {
           <motion.div className={layer} style={{ x: textX, y: textY }}>
             <motion.div
               className="absolute inset-0"
-              initial={reduce ? false : { opacity: 0, y: 22, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={spring(0.08)}
-              style={{ transformOrigin: "50% 50%" }}
             >
-              <svg {...svgProps} style={{ filter: "drop-shadow(0 6px 10px rgba(110,20,0,0.35))" }}>
-                <defs>
-                  <linearGradient id={`${uid}-ink`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#ffffff" />
-                    <stop offset="1" stopColor="#eef0ff" />
-                  </linearGradient>
-                </defs>
-                <g transform={group} fill={`url(#${uid}-ink)`} stroke={`url(#${uid}-ink)`} strokeWidth={6} strokeLinejoin="round">
-                  <path d={FOUR} fillRule="evenodd" transform="translate(-177 -117)" />
-                  <path d={ZERO} fillRule="evenodd" />
-                  <path d={FOUR} fillRule="evenodd" transform="translate(45 -117)" />
-                </g>
+              <svg {...svgProps}>
+                <Rects rects={DIGITS} />
               </svg>
             </motion.div>
           </motion.div>
 
-          {/* 3 · frosted-glass folder */}
+          {/* 3 · the folder */}
           <motion.div className={layer} style={{ x: glassX, y: glassY }}>
-            <div style={anchor}>
-              <motion.div
-                style={{ position: "absolute", left: GLASS.x, top: GLASS.y, width: GLASS.w, height: GLASS.h }}
-                initial={reduce ? false : { y: 30 }}
-                animate={{ y: 0 }}
-                whileHover={reduce ? undefined : { y: -6 }}
-                transition={spring(0.2)}
-              >
-                {/* soft blue glow under the glass */}
-                <div
-                  aria-hidden
-                  style={{
-                    position: "absolute",
-                    left: 14,
-                    right: 14,
-                    bottom: -10,
-                    height: 40,
-                    borderRadius: 24,
-                    background: "rgba(53,68,187,0.55)",
-                    filter: "blur(22px)",
-                  }}
-                />
-                <motion.div
-                  className="np404-glass"
-                  style={{ position: "absolute", inset: 0, clipPath: `url(#${uid}-folder)`, WebkitClipPath: `url(#${uid}-folder)` }}
-                  initial={reduce ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.25, ease: EASE_OUT }}
-                />
-                {/* glass rim */}
-                <svg width={GLASS.w} height={GLASS.h} viewBox={`0 0 ${GLASS.w} ${GLASS.h}`} className="pointer-events-none absolute inset-0" aria-hidden>
-                  <defs>
-                    <linearGradient id={`${uid}-rim`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#fff" stopOpacity="0.85" />
-                      <stop offset="0.45" stopColor="#fff" stopOpacity="0.18" />
-                      <stop offset="1" stopColor="#fff" stopOpacity="0.1" />
-                    </linearGradient>
-                  </defs>
-                  <path d={FOLDER} fill="none" stroke={`url(#${uid}-rim)`} strokeWidth={1.2} />
-                </svg>
-              </motion.div>
-            </div>
+            <motion.div
+              className="absolute inset-0"
+              initial={reduce ? false : { y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={spring(0.2)}
+            >
+              <svg {...svgProps}>
+                <Rects rects={FOLDER} />
+                <Rects rects={LABEL} />
+              </svg>
+            </motion.div>
           </motion.div>
 
           {/* 4 · the X */}
           <motion.div className={layer} style={{ x: markX, y: markY }}>
-            <div style={anchor}>
-              <motion.div
-                style={{ position: "absolute", left: -5 - 28, top: 107 - 28, width: 56, height: 56 }}
-                initial={reduce ? false : { scale: 0, rotate: -70 }}
-                animate={{ scale: 1, rotate: 0 }}
-                whileHover={reduce ? undefined : { rotate: 90 }}
-                transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.7, bounce: 0.35, delay: 0.5 }}
-              >
-                <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden style={{ filter: "drop-shadow(0 4px 6px rgba(20,24,90,0.4))" }}>
-                  <g transform="translate(28 28)" fill={WHITE}>
-                    <rect x={-23} y={-5.5} width={46} height={11} rx={5.5} transform="rotate(45)" />
-                    <rect x={-23} y={-5.5} width={46} height={11} rx={5.5} transform="rotate(-45)" />
-                  </g>
-                </svg>
-              </motion.div>
-            </div>
+            <motion.div
+              style={{ position: "absolute", left: 230 - MARK_SIZE / 2, top: 288 - MARK_SIZE / 2, width: MARK_SIZE, height: MARK_SIZE }}
+              // Pixel art never rotates or scales: the X drops in and hops on hover.
+              initial={reduce ? false : { opacity: 0, y: -24 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={reduce ? undefined : { y: -8 }}
+              transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.7, bounce: 0.35, delay: 0.5 }}
+            >
+              <svg viewBox={`0 0 ${MARK_SIZE} ${MARK_SIZE}`} width={MARK_SIZE} height={MARK_SIZE} shapeRendering="crispEdges" aria-hidden>
+                <Rects rects={MARK} />
+              </svg>
+            </motion.div>
           </motion.div>
         </motion.div>
       </div>
@@ -323,8 +331,6 @@ export function Illustration({ parallax = true }: { parallax?: boolean }) {
 
 /* ---------------------------------- Page ----------------------------------- */
 
-const focus =
-  "outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15161b]";
 
 export function NotFound({
   errorCode = "404",
@@ -381,7 +387,7 @@ export function NotFound({
 
   return (
     <main
-      className={`relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-5 py-14 text-center text-neutral-100 antialiased sm:px-8 ${className}`}
+      className={`relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 py-14 text-center text-mc-50 sm:px-8 ${className}`}
       style={{ minHeight: "100dvh" }}
     >
       {includeDocumentMetadata && (
@@ -391,17 +397,11 @@ export function NotFound({
         </>
       )}
 
-      {/* ambient light */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-[18%] h-[420px] w-[560px] max-w-[120vw] -translate-x-1/2 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(254,85,16,0.16), transparent)", filter: "blur(30px)" }} />
-        <div className="absolute left-1/2 top-[42%] h-[360px] w-[520px] max-w-[110vw] -translate-x-1/2 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(59,70,207,0.16), transparent)", filter: "blur(36px)" }} />
-      </div>
-
       <div className="flex w-full max-w-xl flex-col items-center">
         <Illustration parallax={parallax} />
 
         <p className="sr-only">{`Error ${errorCode}: ${title}`}</p>
-        <motion.p {...rise(0.15)} className="mt-2 text-[11.5px] font-medium uppercase tracking-[0.22em] text-neutral-500">
+        <motion.p {...rise(0.15)} className="mt-4 text-base uppercase text-mc-300">
           {badgeLabel ?? `Error ${errorCode}`}
         </motion.p>
 
@@ -409,51 +409,51 @@ export function NotFound({
           ref={headingRef}
           tabIndex={-1}
           {...rise(0.22)}
-          className="mt-3 bg-gradient-to-b from-white to-neutral-400 bg-clip-text text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-transparent outline-none sm:text-[44px]"
+          className="mt-2 text-2xl font-normal text-mc-50 outline-none"
         >
           {title}
         </Heading>
 
-        <motion.p {...rise(0.3)} className="mt-4 max-w-md text-[15px] leading-relaxed text-neutral-400 sm:text-[16px]">
+        <motion.p {...rise(0.3)} className="mt-4 max-w-md text-base text-mc-300">
           {description}
         </motion.p>
 
         {shownPath && (
           <motion.div
             {...rise(0.36)}
-            className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full bg-white/[0.04] px-3.5 py-1.5 ring-1 ring-white/10"
+            className="mc-field mt-6 inline-flex max-w-full items-center gap-2 px-3 py-1"
           >
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#fe5510]" aria-hidden />
-            <code title={shownPath} className="truncate font-mono text-[12px] text-neutral-400">
+            <span className="size-2 shrink-0 bg-mc-red" aria-hidden />
+            <code title={shownPath} className="truncate text-base text-mc-300">
               {shownPath.length > 80 ? `${shownPath.slice(0, 79)}…` : shownPath}
             </code>
           </motion.div>
         )}
 
         {children ? (
-          <motion.div {...rise(0.42)} className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+          <motion.div {...rise(0.42)} className="mt-8 flex w-full flex-col items-center justify-center gap-2 sm:w-auto sm:flex-row">
             {children}
           </motion.div>
         ) : (
-          <motion.div {...rise(0.42)} className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <motion.div {...rise(0.42)} className="mt-8 flex w-full flex-col items-stretch gap-[8px] sm:w-auto sm:flex-row sm:items-center">
             {onAction ? (
               <button
                 type="button"
                 onClick={onAction}
-                className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-neutral-950 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-neutral-100 ${focus}`}
+                className={`mc-button mc-button-colored inline-flex h-[52px] w-full sm:w-[240px] items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] text-mc-50 whitespace-nowrap [-webkit-tap-highlight-color:transparent]`}
               >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10" />
+                <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
+                  <path d="M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z" />
                 </svg>
                 {effectiveHomeLabel}
               </button>
             ) : (
               <Anchor
                 href={homeHref}
-                className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-neutral-950 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-neutral-100 ${focus}`}
+                className={`mc-button mc-button-colored inline-flex h-[52px] w-full sm:w-[240px] items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] text-mc-50 whitespace-nowrap [-webkit-tap-highlight-color:transparent]`}
               >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10" />
+                <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
+                  <path d="M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z" />
                 </svg>
                 {effectiveHomeLabel}
               </Anchor>
@@ -463,7 +463,7 @@ export function NotFound({
               <button
                 type="button"
                 onClick={effectiveGoBack}
-                className={`inline-flex h-11 items-center justify-center rounded-full bg-black/[0.04] dark:bg-white/[0.04] px-6 text-[14px] font-medium text-neutral-700 dark:text-neutral-300 ring-1 ring-black/10 dark:ring-white/12 transition-[transform,background-color,color] duration-150 active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-black/[0.06] dark:[@media(hover:hover)]:hover:bg-white/[0.08] [@media(hover:hover)]:hover:text-neutral-950 dark:[@media(hover:hover)]:hover:text-white ${focus}`}
+                className={`mc-button mc-button-general inline-flex h-[52px] w-full sm:w-[240px] items-center justify-center px-[10px] text-base leading-[20px] whitespace-nowrap [-webkit-tap-highlight-color:transparent]`}
               >
                 {effectiveBackLabel}
               </button>
@@ -472,30 +472,34 @@ export function NotFound({
         )}
 
         {suggestions && suggestions.length > 0 && (
-          <motion.nav {...rise(0.5)} aria-label="Helpful links" className="mt-12 w-full">
-            <p className="mb-3 text-[11.5px] font-medium uppercase tracking-[0.18em] text-neutral-600">Maybe you were looking for</p>
-            <ul className="grid grid-cols-1 gap-2.5 text-left sm:grid-cols-3">
+          <motion.nav {...rise(0.5)} aria-label="Helpful links" className="mx-auto mt-12 w-full max-w-[448px]">
+            {/* Ore titled menu popup: centred title strip over joined
+                OreMenuButton rows (#636365 gutter, 1-unit #999999 frame). */}
+            <div className="mc-popup-frame flex flex-col text-left">
+              <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px]">
+                <p className="truncate text-center text-base text-mc-50">Maybe you were looking for</p>
+              </div>
               {suggestions.slice(0, 3).map((s) => (
-                <li key={s.href}>
-                  <Anchor
-                    href={s.href}
-                    className={`group flex h-full flex-col rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/[0.07] transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.985] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:ring-white/[0.14] ${focus}`}
-                  >
-                    <span className="flex items-center justify-between gap-2 text-[14px] font-medium text-neutral-100">
-                      {s.label}
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform duration-200 [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                        <path d="M7 17 17 7M8 7h9v9" />
-                      </svg>
-                    </span>
-                    {s.description && <span className="mt-1 text-[12.5px] leading-snug text-neutral-500">{s.description}</span>}
-                  </Anchor>
-                </li>
+                <Anchor
+                  key={s.href}
+                  href={s.href}
+                  className="mc-menu-row flex min-h-[52px] items-center justify-between gap-[12px] px-[14px] py-[12px] [-webkit-tap-highlight-color:transparent]"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-base text-mc-50">{s.label}</span>
+                    {s.description && <span className="truncate text-base text-mc-300">{s.description}</span>}
+                  </span>
+                  {/* 16px pixel "open" arrow */}
+                  <svg viewBox="0 0 8 8" className="size-4 shrink-0 text-mc-50" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
+                    <path d="M3 0h5v1H3zM7 1h1v4H7zM6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM3 5h1v1H3zM2 6h1v1H2zM1 7h1v1H1z" />
+                  </svg>
+                </Anchor>
               ))}
-            </ul>
+            </div>
           </motion.nav>
         )}
 
-        {footer && <motion.div {...rise(0.58)} className="mt-12 text-[12.5px] text-neutral-600">{footer}</motion.div>}
+        {footer && <motion.div {...rise(0.58)} className="mt-12 text-base text-mc-300">{footer}</motion.div>}
       </div>
     </main>
   );
@@ -517,7 +521,7 @@ export function NotFoundDemo() {
       footer={
         <>
           Think this is a mistake?{" "}
-          <a href="mailto:support@example.com" className="underline decoration-neutral-700 underline-offset-4 transition-colors hover:text-neutral-300">
+          <a href="mailto:support@example.com" className="text-mc-blue underline decoration-2 underline-offset-4 hover:text-mc-50">
             Let us know
           </a>
         </>

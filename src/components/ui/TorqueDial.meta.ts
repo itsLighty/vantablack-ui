@@ -35,7 +35,7 @@ export function Demo() {
   const [gain, setGain] = useState(48);
 
   return (
-    <div className="p-8 flex items-center justify-center bg-[#090909] rounded-2xl border border-[#1F1F1F]">
+    <div className="p-8 flex items-center justify-center bg-mc-950 rounded-none border-2 border-mc-800">
       <TorqueDial
         value={gain}
         onChange={setGain}

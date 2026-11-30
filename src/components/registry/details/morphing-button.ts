@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "State Morphing"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-button",
-  "installPromptHash": "be3eefc4de0cd819b5153cf495421d7ae063b48adc476692ae347e822da65256",
+  "installPromptHash": "e5487a820bae36dc0d09731b9414f0624aebc69736973894251565056945822d",
   "features": [
     "Zero layout shift architecture preserving natural bounding dimensions across states",
     "Icon morphing with spring-based scale and translation transitions",
@@ -87,6 +87,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/motion-tokens.ts",
       "type": "registry:lib",
       "target": "lib/motion-tokens.ts"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ]
 };

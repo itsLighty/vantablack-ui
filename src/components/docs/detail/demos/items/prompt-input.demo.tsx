@@ -64,24 +64,25 @@ export default function ComponentDemo(props: DemoProps) {
   return (
     <div
       key={demoKey}
-      className="flex h-[520px] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] border border-black/[0.06] bg-neutral-100 text-neutral-800 antialiased dark:border-white/[0.08] dark:bg-black dark:text-neutral-200"
+      className="flex h-[520px] w-full max-w-3xl flex-col overflow-hidden text-base leading-[20px] text-mc-50"
     >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-6 sm:px-6">
+      <div className="mc-separator-top" aria-hidden />
+      <div className="mc-list min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-6 sm:px-6">
         <div className="mx-auto flex max-w-3xl flex-col gap-5 pb-6">
           {messages.length === 0 && (
-            <p className="py-16 text-center text-[14px] text-neutral-500">
+            <p className="py-16 text-center text-[#b1b2b5]">
               Say something to start. Your message streams back a reply.
             </p>
           )}
           {messages.map((m) =>
             m.role === 'user' ? (
-              <div key={m.id} className="ml-auto flex max-w-[85%] flex-col items-end gap-1.5">
+              <div key={m.id} className="ml-auto flex max-w-[85%] flex-col items-end gap-[8px]">
                 {!!m.files?.length && (
-                  <div className="flex flex-wrap justify-end gap-1.5">
+                  <div className="flex flex-wrap justify-end gap-[8px]">
                     {m.files.map((f) => (
                       <span
                         key={f}
-                        className="rounded-lg bg-black/[0.06] px-2 py-1 text-[12px] text-neutral-600 dark:bg-white/[0.08] dark:text-neutral-300"
+                        className="bg-[#48494a] px-[6px] text-[#b1b2b5] shadow-[0_0_0_2px_#1e1e1f]"
                       >
                         {f}
                       </span>
@@ -89,14 +90,14 @@ export default function ComponentDemo(props: DemoProps) {
                   </div>
                 )}
                 {m.text && (
-                  <p className="whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-neutral-900 px-3.5 py-2 text-[14.5px] leading-relaxed text-white dark:bg-white dark:text-neutral-900">
+                  <p className="whitespace-pre-wrap break-words bg-[#48494a] px-[12px] py-[8px] text-mc-50 shadow-[0_0_0_2px_#1e1e1f]">
                     {m.text}
                   </p>
                 )}
               </div>
             ) : (
-              <p key={m.id} className="max-w-[92%] whitespace-pre-wrap break-words text-[14.5px] leading-[1.7]">
-                {m.text || <span className="text-neutral-400">Thinking…</span>}
+              <p key={m.id} className="max-w-[92%] whitespace-pre-wrap break-words text-mc-50">
+                {m.text || <span className="text-[#b1b2b5]">Thinking...</span>}
               </p>
             ),
           )}
@@ -104,7 +105,8 @@ export default function ComponentDemo(props: DemoProps) {
         </div>
       </div>
 
-      <div className="px-3 pb-3 pt-1 sm:px-6">
+      <div className="mc-separator-bottom" aria-hidden />
+      <div className="px-0 pb-2 pt-2 sm:px-2">
         <div className="mx-auto max-w-3xl">
           <PromptInput onSend={send} streaming={streaming} onStop={stop} safeArea autoFocus />
         </div>

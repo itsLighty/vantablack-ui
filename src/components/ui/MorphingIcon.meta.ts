@@ -8,7 +8,7 @@ export const MorphingIconMeta: EasyUIComponentMeta = {
   badges: ['Framer Motion', 'Micro-interactions', 'Icon Transition'],
   usageCode: `<button
   onClick={() => setIsBookmarked((prev) => !prev)}
-  className="p-2 rounded-xl bg-surface-raised border border-border hover:bg-surface-hover transition-colors"
+  className="p-2 rounded-none bg-surface-raised border-2 border-border hover:bg-surface-hover transition-colors"
   aria-label={isBookmarked ? "Remove bookmark" : "Save bookmark"}
 >
   <MorphingIcon
@@ -23,7 +23,7 @@ export const MorphingIconMeta: EasyUIComponentMeta = {
     { name: 'to', type: 'React.ReactNode', default: 'undefined', description: 'Target icon element shown when active' },
     { name: 'active', type: 'boolean', default: 'false', description: 'Whether the target icon state is currently active' },
     { name: 'duration', type: 'number', default: '0.3', description: 'Duration of the morph transition in seconds' },
-    { name: 'size', type: 'number', default: '20', description: 'Width and height of the icon container in pixels' },
+    { name: 'size', type: 'number', default: '24', description: 'Width and height of the icon container in pixels' },
     { name: 'className', type: 'string', default: 'undefined', description: 'Optional CSS class for styling the container' },
   ],
   accessibility: [

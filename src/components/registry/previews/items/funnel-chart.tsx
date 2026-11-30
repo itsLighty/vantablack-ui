@@ -13,9 +13,9 @@ export default function FunnelChartPreview({ isHovered = false }: ComponentPrevi
   return (
     <div className="flex h-60 w-full items-center justify-center overflow-hidden px-2 py-2 select-none sm:px-4">
       <motion.div
-        animate={{ scale: isHovered ? 1.02 : 1 }}
+        animate={{ y: isHovered ? -2 : 0 }}
         transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-        className="w-full max-w-[320px] origin-center"
+        className="w-full max-w-[320px]"
       >
         <FunnelChart
           stages={PREVIEW_STAGES}

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/press-button",
-  "installPromptHash": "b7a4b98f1dab168afd50fecc65a7412b72e41f491fe81ca1a88af01d1fc2be7d",
+  "installPromptHash": "813ef2d7824106293bb2d9ed722ac5b64ae1d9da0dc93ab0ff5f90c03441f458",
   "features": [
     "Layered scaleX + scaleY squash for an organic compression on press",
     "Tunable pressStrength (0-1) to control how much the button compresses",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import {
   AnimatePresence,
   animate,
@@ -10,17 +10,14 @@ import {
   useTransform,
 } from "framer-motion";
 import {
-  CHART_COLORS,
-  Dot,
   EASE_OUT,
-  clamp,
   cx,
   defaultFormat,
-  focus,
-  muted,
   useDismissOutside,
   useElementWidth,
 } from "../../lib/chart-primitives";
+
+const muted = "text-mc-300";
 
 export interface DonutDatum {
   label: string;
@@ -64,6 +61,72 @@ function AnimatedNumber({ value, format, fromZero }: { value: number; format: (n
   return <motion.span>{text}</motion.span>;
 }
 
+/* Minecraft GUI port: the ring is rasterised onto the 2px GUI grid (one canvas
+   pixel = one GUI pixel, scaled up with image-rendering: pixelated), so arcs
+   are stepped like the game's own round sprites. The animation is unchanged:
+   start / end angle and stroke width are still springs on motion values. */
+
+// Ore data palette for series without a colour: ONE accent (Ore pastel green)
+// + neutral greys; further series fall back to Ore pastels.
+const MC_SERIES = ["#9ddf77", "#e3e3e5", "#a3a4a6", "#6d6d6e", "#89afff", "#ffec72", "#ad99e7", "#89ffe1"];
+
+/** Snap pixel art to the page"s even-pixel grid: if the (untransformed)
+ *  anchor lands on an odd CSS pixel, the art is nudged back by 1px, so its
+ *  2px cells line up with the 2px grid of the frames and text around it. */
+function useEvenGridOffset(anchor: RefObject<HTMLElement | null>) {
+  const [off, setOff] = useState({ x: 0, y: 0 });
+  useLayoutEffect(() => {
+    const el = anchor.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      const x = Math.round(r.left + window.scrollX);
+      const y = Math.round(r.top + window.scrollY);
+      const next = { x: -(((x % 2) + 2) % 2), y: -(((y % 2) + 2) % 2) };
+      setOff((o) => (o.x === next.x && o.y === next.y ? o : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
+    ro.observe(document.body);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [anchor]);
+  return off;
+}
+
+/** Paint the cells of a ring segment [a0, a1] (radians, 0 = 12 o'clock, clockwise). */
+function paintRing(
+  ctx: CanvasRenderingContext2D,
+  centre: { x: number; y: number },
+  r: number,
+  width: number,
+  a0: number,
+  a1: number,
+  color: string,
+) {
+  const { width: gw, height: gh } = ctx.canvas;
+  ctx.clearRect(0, 0, gw, gh);
+  if (width <= 0 || a1 <= a0) return;
+  ctx.fillStyle = color;
+  const half = width / 2;
+  for (let gy = 0; gy < gh; gy++) {
+    const dy = gy * 2 + 1 - centre.y;
+    for (let gx = 0; gx < gw; gx++) {
+      const dx = gx * 2 + 1 - centre.x;
+      const dist = Math.hypot(dx, dy);
+      if (Math.abs(dist - r) > half) continue;
+      let a = Math.atan2(dx, -dy); // (-π, π], 0 at the top, clockwise
+      if (a < a0) a += Math.PI * 2;
+      if (a >= a0 && a <= a1) ctx.fillRect(gx, gy, 1, 1);
+    }
+  }
+}
+
 function Arc({
   centre,
   r,
@@ -75,6 +138,7 @@ function Arc({
   animated,
   delay,
   label,
+  size,
   onEnter,
   onLeave,
   onClick,
@@ -89,6 +153,7 @@ function Arc({
   animated: boolean;
   delay: number;
   label: string;
+  size: { w: number; h: number };
   onEnter: () => void;
   onLeave: () => void;
   onClick: () => void;
@@ -97,6 +162,7 @@ function Arc({
   const e = useMotionValue(animated ? a0 : a1);
   const w = useMotionValue(width);
   const first = useRef(true);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const d = useTransform<number, string>([s, e], ([x, y]) => arcPath(centre.x, centre.y, r, x, Math.max(y, x + 0.0004)));
 
   useEffect(() => {
@@ -115,23 +181,71 @@ function Arc({
     return () => c.stop();
   }, [width, w]);
 
+  // Redraw the pixel ring whenever any of the animated values move.
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    let raf = 0;
+    const draw = () => {
+      raf = 0;
+      // snap the stroke width to whole GUI pixels so the ring edge stays crisp
+      paintRing(ctx, centre, r, Math.round(w.get() / 2) * 2, s.get(), Math.max(e.get(), s.get()), color);
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    draw();
+    const unsub = [s.on("change", schedule), e.on("change", schedule), w.on("change", schedule)];
+    return () => {
+      unsub.forEach((u) => u());
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [centre.x, centre.y, r, color, size.w, size.h, s, e, w]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
-    <g style={{ opacity: dim ? 0.35 : 1, transition: "opacity .2s" }}>
-      <motion.path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" />
-      <motion.path
-        d={d}
-        fill="none"
-        stroke="transparent"
-        strokeWidth={30}
-        strokeLinecap="round"
-        pointerEvents="stroke"
-        style={{ cursor: "pointer" }}
-        onPointerEnter={onEnter}
-        onPointerLeave={onLeave}
-        onClick={onClick}
-        aria-label={label}
+    <>
+      <canvas
+        ref={canvasRef}
+        width={size.w / 2}
+        height={size.h / 2}
+        aria-hidden
+        className="pointer-events-none absolute top-0 left-0"
+        style={{ width: size.w, height: size.h, opacity: dim ? 0.35 : 1, transition: "opacity .2s", imageRendering: "pixelated" }}
       />
-    </g>
+      <svg width={size.w} height={size.h} className="absolute top-0 left-0 overflow-visible">
+        <motion.path
+          d={d}
+          fill="none"
+          stroke="transparent"
+          strokeWidth={30}
+          pointerEvents="stroke"
+          style={{ cursor: "pointer" }}
+          onPointerEnter={onEnter}
+          onPointerLeave={onLeave}
+          onClick={onClick}
+          aria-label={label}
+        />
+      </svg>
+    </>
+  );
+}
+
+/** Static ring (the track) on the same pixel grid. */
+function Track({ centre, r, width, a0, a1, size }: { centre: { x: number; y: number }; r: number; width: number; a0: number; a1: number; size: { w: number; h: number } }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    if (ctx) paintRing(ctx, centre, r, width, a0, a1, "#1e1e1f");
+  }, [centre.x, centre.y, r, width, a0, a1, size.w, size.h]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <canvas
+      ref={ref}
+      width={size.w / 2}
+      height={size.h / 2}
+      aria-hidden
+      className="pointer-events-none absolute top-0 left-0"
+      style={{ width: size.w, height: size.h, imageRendering: "pixelated" }}
+    />
   );
 }
 
@@ -154,17 +268,19 @@ export function DonutChart({
   const [active, setActive] = useState<number | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   useDismissOutside(wrapRef, active !== null, useCallback(() => setActive(null), []));
+  const snap = useEvenGridOffset(wrapRef);
 
   const semi = variant === "semi";
   const side = showLegend && rootW >= 520;
-  const D = Math.round(Math.max(120, Math.min(size, side ? rootW * 0.42 : rootW)));
+  // every dimension on the 2px GUI grid
+  const D = Math.round(Math.max(120, Math.min(size, side ? rootW * 0.42 : rootW)) / 4) * 4;
   const grow = thickness + 6;
-  const r = D / 2 - grow / 2 - 1;
-  const cy = semi ? r + grow / 2 + 1 : D / 2;
-  const H = semi ? Math.round(r + grow + 3) : D;
+  const r = Math.round((D / 2 - grow / 2 - 2) / 2) * 2;
+  const cy = D / 2;
+  const H = semi ? Math.round((cy + grow / 2 + 4) / 2) * 2 : D;
   const centre = { x: D / 2, y: cy };
 
-  const items = data.map((d, i) => ({ ...d, i, color: d.color ?? CHART_COLORS[i % CHART_COLORS.length], off: hidden.includes(i) }));
+  const items = data.map((d, i) => ({ ...d, i, color: d.color ?? MC_SERIES[i % MC_SERIES.length], off: hidden.includes(i) }));
   const total = items.reduce((s, x) => s + (x.off ? 0 : Math.max(0, x.value)), 0);
   const S = semi ? -Math.PI / 2 : 0;
   const A = semi ? Math.PI : Math.PI * 2;
@@ -183,27 +299,24 @@ export function DonutChart({
   const toggle = (i: number) =>
     setHidden((h) => (h.includes(i) ? h.filter((x) => x !== i) : items.length - h.length > 1 ? [...h, i] : h));
   const act = active !== null ? segs[active] : null;
-  const valueSize = clamp(D * 0.15, 22, 38);
+  // 32px (2×) hero number when the hole is big enough, else 16px (1×)
+  const big = 2 * r - thickness >= 200;
+  const box = { w: D, h: H };
 
-  if (!data.length) return <p className={`py-10 text-center text-[13px] ${muted}`}>No data</p>;
+  if (!data.length) return <p className={`py-10 text-center text-base ${muted}`}>No data</p>;
 
   return (
     <div ref={rootRef} className={cx("w-full", side ? "flex items-center gap-8" : "flex flex-col items-center gap-5", className)}>
       <div ref={wrapRef} className="relative shrink-0" style={{ width: D, height: H }}>
-        <svg
-          width={D}
-          height={H}
-          role="img"
-          aria-label={ariaLabel ?? `${semi ? "Gauge" : "Donut"} chart. Total ${formatValue(total)}`}
-          className="block overflow-visible"
-        >
-          {/* track */}
-          <path
-            d={semi ? arcPath(centre.x, centre.y, r, S + pad, S + A - pad) : arcPath(centre.x, centre.y, r, 0, Math.PI * 1.9999)}
-            fill="none"
-            strokeWidth={thickness}
-            strokeLinecap="round"
-            className="stroke-black/[0.05] dark:stroke-white/[0.06]"
+        <div role="img" aria-label={ariaLabel ?? `${semi ? "Gauge" : "Donut"} chart. Total ${formatValue(total)}`} className="absolute inset-0" style={{ transform: `translate(${snap.x}px, ${snap.y}px)` }}>
+          {/* track: a black well */}
+          <Track
+            centre={centre}
+            r={r}
+            width={thickness}
+            a0={semi ? S + pad : 0}
+            a1={semi ? S + A - pad : Math.PI * 2}
+            size={box}
           />
           {segs.map((sg, i) => (
             <Arc
@@ -218,12 +331,13 @@ export function DonutChart({
               animated={anim}
               delay={0.12 + i * 0.09}
               label={`${sg.label}: ${formatValue(sg.value)}`}
+              size={box}
               onEnter={() => setActive(i)}
               onLeave={() => setActive(null)}
               onClick={() => setActive((a) => (a === i ? null : i))}
             />
           ))}
-        </svg>
+        </div>
 
         {/* centre readout */}
         <div className={cx("pointer-events-none absolute inset-x-0 flex flex-col items-center text-center", semi ? "bottom-0 justify-end" : "inset-y-0 justify-center")}>
@@ -236,11 +350,11 @@ export function DonutChart({
               exit={{ opacity: 0, y: reduce ? 0 : -4 }}
               transition={{ duration: 0.16, ease: EASE_OUT }}
             >
-              <p className={`truncate text-[12px] ${muted}`}>{act ? act.label : centerLabel}</p>
-              <p className="font-semibold leading-tight tracking-[-0.03em] tabular-nums text-neutral-900 dark:text-neutral-50" style={{ fontSize: valueSize }}>
+              <p className={`truncate text-base ${muted}`}>{act ? act.label : centerLabel}</p>
+              <p className={cx("truncate tabular-nums text-[#ffffff]", big ? "text-2xl" : "text-base")}>
                 {act ? formatValue(act.value) : <AnimatedNumber value={total} format={formatValue} fromZero={anim} />}
               </p>
-              {act && <p className={`text-[12px] tabular-nums ${muted}`}>{Math.round(act.f * 100)}%</p>}
+              {act && <p className={`text-base tabular-nums ${muted}`}>{Math.round(act.f * 100)}%</p>}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -258,14 +372,21 @@ export function DonutChart({
                 onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                className={`flex h-11 w-full items-center gap-3 rounded-xl px-2.5 text-left text-[13px] transition-[background-color,opacity] duration-150 [-webkit-tap-highlight-color:transparent] sm:h-10 [@media(hover:hover)]:hover:bg-black/[0.04] dark:[@media(hover:hover)]:hover:bg-white/[0.05] ${focus} ${
-                  sg.off ? "opacity-45" : ""
-                }`}
+                // list row: the hovered/focused series takes the Ore row hover
+                // face; white is keyboard focus only.
+                className={cx(
+                  "flex h-[44px] w-full items-center gap-3 px-[10px] text-left text-base outline-none focus-visible:shadow-[inset_0_0_0_2px_#ffffff] [-webkit-tap-highlight-color:transparent]",
+                  active === i && "bg-[#424444]",
+                )}
               >
-                <Dot color={sg.color} />
-                <span className={cx("min-w-0 flex-1 truncate text-neutral-700 dark:text-neutral-300", sg.off && "line-through")}>{sg.label}</span>
-                <span className="tabular-nums text-neutral-900 dark:text-neutral-100">{formatValue(sg.value)}</span>
-                <span className={`w-9 text-right text-[12px] tabular-nums ${muted}`}>{sg.off ? "—" : `${Math.round(sg.f * 100)}%`}</span>
+                <span
+                  className="size-4 shrink-0 shadow-[0_0_0_2px_#1e1e1f]"
+                  style={{ background: sg.off ? "#48494a" : sg.color }}
+                  aria-hidden
+                />
+                <span className={cx("min-w-0 flex-1 truncate", sg.off ? "text-[#8c8d90] line-through" : "text-[#ffffff]")}>{sg.label}</span>
+                <span className={cx("tabular-nums", sg.off ? "text-[#8c8d90]" : "text-[#ffffff]")}>{formatValue(sg.value)}</span>
+                <span className={`w-12 text-right text-base tabular-nums ${muted}`}>{sg.off ? "—" : `${Math.round(sg.f * 100)}%`}</span>
               </button>
             </li>
           ))}

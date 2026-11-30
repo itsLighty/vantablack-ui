@@ -33,7 +33,7 @@ return (
                 billingPeriod: 'mo',
                 featured: true,
                 badge: 'Popular',
-                ctaText: 'Start 14-Day Trial',
+                ctaText: 'Start Free Trial',
               },
               {
                 id: 'enterprise',

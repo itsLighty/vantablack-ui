@@ -10,6 +10,19 @@ import React, {
   useState,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AlertTriangle,
+  ArrowUp,
+  Check,
+  ArrowDown,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  ExternalLink,
+  RotateCw,
+  Settings,
+} from "lucide-react";
+import { OreSpinner } from "../../lib/mc";
 
 /* -------------------------------------------------------------------------- */
 /*  AIResponse — a streaming-ready AI message: markdown, code, sources, tools, */
@@ -173,21 +186,34 @@ const PATHS = {
   alert: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 8v5M12 16.5v.01",
 };
 
-function Ico({ d, className = "h-3.5 w-3.5", sw = 1.7 }: { d: string; className?: string; sw?: number }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={d} />
-    </svg>
-  );
+// Minecraft edition: the vector paths map onto the pixel-art icon set
+// (2px per art pixel), so every glyph sits on the GUI grid.
+const PIXEL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  [PATHS.copy]: Copy,
+  [PATHS.check]: Check,
+  [PATHS.retry]: RotateCw,
+  [PATHS.up]: ArrowUp,
+  [PATHS.external]: ExternalLink,
+  [PATHS.chevron]: ChevronDown,
+  [PATHS.tool]: Settings,
+  [PATHS.alert]: AlertTriangle,
+};
+
+function Ico({ d, className = "size-6" }: { d: string; className?: string; sw?: number }) {
+  const Icon = PIXEL_ICONS[d] ?? Check;
+  return <Icon className={className} aria-hidden />;
 }
 
 /* ---------------------------------- Styles --------------------------------- */
 
-const muted = "text-neutral-500 dark:text-neutral-500";
-const hair = "ring-1 ring-black/[0.07] dark:ring-white/[0.07]";
-const wash = "bg-black/[0.025] dark:bg-white/[0.03]";
-const focus = "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-white/40";
-const iconBtn = `grid h-8 min-w-8 place-items-center rounded-lg text-neutral-500 transition-[color,background-color,transform] duration-150 active:scale-[0.94] [-webkit-tap-highlight-color:transparent] max-sm:h-10 max-sm:min-w-10 [@media(hover:hover)]:hover:bg-black/[0.05] [@media(hover:hover)]:hover:text-neutral-900 dark:[@media(hover:hover)]:hover:bg-white/[0.06] dark:[@media(hover:hover)]:hover:text-neutral-100 ${focus}`;
+const muted = "text-mc-300";
+// Ore focus: a 1-unit white ring.
+const focus = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50";
+// Ore seamless icon button: no frame, faint face on hover, white ring on focus.
+const iconBtn = `grid size-11 shrink-0 cursor-pointer place-items-center text-mc-50 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 ${focus}`;
+// Pressed feedback = Ore navbar selected (#48494a face, dark/light rules, no
+// white: white is keyboard focus only).
+const PRESSED = "mc-selected";
 
 /* ========================================================================== */
 /*  Markdown (small, streaming-friendly, never touches innerHTML)             */
@@ -298,7 +324,7 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
   if (!safe) {
     // Unsafe or unparseable → plain text, never a link
     return (
-      <span className="underline decoration-dotted decoration-neutral-400 underline-offset-4" title="Link blocked for your safety">
+      <span className="text-mc-400 line-through" title="Link blocked for your safety">
         {children}
       </span>
     );
@@ -310,10 +336,10 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
       href={safe}
       title={host ? `${host} — ${safe}` : safe}
       {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow ugc", referrerPolicy: "no-referrer" as const } : {})}
-      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-[3px] transition-[text-decoration-color] duration-150 dark:text-neutral-100 dark:decoration-neutral-600 [@media(hover:hover)]:hover:decoration-current ${focus} rounded-sm`}
+      className={`inline-flex items-baseline gap-1 break-words text-mc-aqua hover:underline ${focus}`}
     >
       {children}
-      {external && <Ico d={PATHS.external} className="h-[0.7em] w-[0.7em] translate-y-[0.05em] self-center text-neutral-400" sw={2} />}
+      {external && <Ico d={PATHS.external} className="-my-1 size-6 self-center text-mc-aqua" />}
     </a>
   );
 }
@@ -331,12 +357,12 @@ function renderInline(text: string): React.ReactNode[] {
     const k = m.index;
     if (t.startsWith("`")) {
       nodes.push(
-        <code key={k} className={`rounded-md px-1.5 py-0.5 font-mono text-[0.86em] text-neutral-900 dark:text-neutral-100 ${wash} ${hair}`}>
+        <code key={k} className="bg-[#1e1e1f] px-[4px] font-mono text-base text-mc-50">
           {t.slice(1, -1)}
         </code>,
       );
     } else if (t.startsWith("**")) {
-      nodes.push(<strong key={k} className="font-semibold text-neutral-950 dark:text-white">{renderInline(t.slice(2, -2))}</strong>);
+      nodes.push(<strong key={k} className="font-normal text-mc-yellow">{renderInline(t.slice(2, -2))}</strong>);
     } else if (t.startsWith("*")) {
       nodes.push(<em key={k}>{renderInline(t.slice(1, -1))}</em>);
     } else {
@@ -352,12 +378,15 @@ function renderInline(text: string): React.ReactNode[] {
 function Caret() {
   const reduce = useReducedMotion();
   return (
+    // EditBox cursor: an underscore that blinks hard on/off every 300 ms.
     <motion.span
       aria-hidden
-      className="ml-[3px] inline-block h-[1.05em] w-[2px] translate-y-[0.2em] rounded-full bg-current"
-      animate={reduce ? { opacity: 0.7 } : { opacity: [1, 0.15, 1] }}
-      transition={reduce ? undefined : { repeat: Infinity, duration: 1.1, ease: "easeInOut" }}
-    />
+      className="ml-0.5 inline-block text-mc-50"
+      animate={reduce ? { opacity: 1 } : { opacity: [1, 1, 0, 0] }}
+      transition={reduce ? undefined : { repeat: Infinity, duration: 0.6, times: [0, 0.5, 0.5, 1], ease: "linear" }}
+    >
+      _
+    </motion.span>
   );
 }
 
@@ -375,23 +404,23 @@ export interface CodeBlockProps {
 export const CodeBlock: React.FC<CodeBlockProps> = ({ language = "text", code, filename, className }) => {
   const { copied, copy } = useCopy();
   return (
-    <figure className={cx("my-4 overflow-hidden rounded-xl", wash, hair, className)}>
-      <figcaption className="flex h-9 items-center justify-between pl-3.5 pr-1.5">
-        <span className={`truncate font-mono text-[11px] ${muted}`}>{filename || language}</span>
+    <figure className={cx("mc-field overflow-hidden", className)}>
+      <figcaption className="flex h-11 items-center justify-between gap-2 border-b-2 border-[#1e1e1f] pl-4">
+        <span className={`truncate font-mono text-base ${muted}`}>{filename || language}</span>
         <button
           type="button"
           onClick={() => copy(code)}
           aria-label={copied ? "Code copied" : "Copy code"}
-          className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[11.5px] text-neutral-500 transition-colors duration-150 [@media(hover:hover)]:hover:text-neutral-900 dark:[@media(hover:hover)]:hover:text-neutral-100 ${focus}`}
+          className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap px-3 text-base text-mc-50 hover:bg-white/10 ${focus}`}
         >
-          <Ico d={copied ? PATHS.check : PATHS.copy} className={cx("h-3 w-3", copied && "text-emerald-500")} sw={copied ? 2.2 : 1.7} />
-          <span className={copied ? "text-emerald-500" : ""}>{copied ? "Copied" : "Copy"}</span>
+          <Ico d={copied ? PATHS.check : PATHS.copy} className="size-6" />
+          <span>{copied ? "Copied" : "Copy"}</span>
         </button>
       </figcaption>
       <pre
         tabIndex={0}
         aria-label={`${filename || language} code`}
-        className="overflow-x-auto px-3.5 pb-3.5 pt-0.5 font-mono text-[12.5px] leading-[1.7] text-neutral-800 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-400/60 dark:text-neutral-200"
+        className="overflow-x-auto px-4 py-4 font-mono text-base leading-[20px] text-mc-50 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-mc-50"
       >
         <code>{code}</code>
       </pre>
@@ -411,38 +440,48 @@ export interface AIResponseHeaderProps {
   className?: string;
 }
 
+// A 6×6 pixel-art gem (4px per art pixel) in the accent colour. While busy it
+// blinks hard on/off (pixel art never rotates).
+const GEM = ["..aa..", ".abba.", "abbcba", "abccba", ".abba.", "..aa.."];
 function Orb({ active, accent }: { active: boolean; accent?: string }) {
   const reduce = useReducedMotion();
-  const bg = accent
-    ? `conic-gradient(from 200deg, ${accent}, color-mix(in srgb, ${accent} 30%, white), ${accent})`
-    : "conic-gradient(from 200deg, #c7d2fe, #fbcfe8, #fde68a, #a7f3d0, #c7d2fe)";
+  const base = accent ?? "#2ccea6";
+  const fill: Record<string, string> = {
+    a: base,
+    b: accent ? `color-mix(in srgb, ${accent} 50%, #ffffff)` : "#89ffe1",
+    c: "#ffffff",
+  };
   return (
-    <motion.span
+    <motion.svg
       aria-hidden
-      className="relative block h-[18px] w-[18px] shrink-0 rounded-full"
-      style={{ background: bg, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45), 0 1px 4px rgba(120,120,160,0.35)" }}
-      animate={active && !reduce ? { rotate: 360 } : { rotate: 0 }}
-      transition={active && !reduce ? { repeat: Infinity, duration: 7, ease: "linear" } : { duration: 0.3 }}
-    />
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      className="block shrink-0"
+      shapeRendering="crispEdges"
+      animate={active && !reduce ? { opacity: [1, 1, 0.5, 0.5] } : { opacity: 1 }}
+      transition={
+        active && !reduce
+          ? { repeat: Infinity, duration: 0.6, times: [0, 0.5, 0.5, 1], ease: "linear" }
+          : { duration: 0 }
+      }
+    >
+      {GEM.flatMap((row, y) =>
+        row.split("").map((ch, x) =>
+          ch === "." ? null : <rect key={`${x}-${y}`} x={x * 4} y={y * 4} width={4} height={4} fill={fill[ch]} />,
+        ),
+      )}
+    </motion.svg>
   );
 }
 
-const Shimmer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const reduce = useReducedMotion();
-  return (
-    <motion.span
-      className="bg-clip-text text-transparent"
-      style={{
-        backgroundImage: "linear-gradient(90deg, rgb(115 115 115) 35%, rgb(212 212 212) 50%, rgb(115 115 115) 65%)",
-        backgroundSize: "250% 100%",
-      }}
-      animate={reduce ? undefined : { backgroundPosition: ["120% 0", "-120% 0"] }}
-      transition={reduce ? undefined : { repeat: Infinity, duration: 1.8, ease: "linear" }}
-    >
-      {children}
-    </motion.span>
-  );
-};
+// No shimmer gradients in Ore: the 7×7 spinner leads the label.
+const Shimmer: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span className="inline-flex items-center gap-[8px] text-mc-50">
+    <OreSpinner cell={2} />
+    {children}
+  </span>
+);
 
 export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
   title = "Assistant",
@@ -456,17 +495,18 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
   const busy = status === "streaming" || status === "generating";
 
   return (
-    <header className={cx("flex items-center justify-between gap-3", className)}>
-      <div className="flex min-w-0 items-center gap-2.5">
+    // Ore popup header strip (#585959) docked to the top of the card
+    <header className={cx("mc-popup-header flex min-h-[47px] items-center justify-between gap-4 px-[14px] py-[6px]", className)}>
+      <div className="flex min-w-0 items-center gap-3">
         {icon ?? <Orb active={busy} accent={accentColor} />}
-        <span className="truncate text-[13px] font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">{title}</span>
-        {badge && <span className={`truncate text-[12px] ${muted}`}>{badge}</span>}
+        <span className="shrink-0 text-base text-mc-50">{title}</span>
+        {badge && <span className="truncate text-base text-[#b1b2b5]">{badge}</span>}
       </div>
 
-      <div className={`flex shrink-0 items-center gap-3 text-[12px] ${muted}`} role="status" aria-live="polite">
+      <div className="flex shrink-0 items-center gap-3 text-base text-[#b1b2b5]" role="status" aria-live="polite">
         {status === "streaming" && (
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden />
+          <span className="flex items-center gap-2 text-mc-green">
+            <span className="size-2 animate-pulse bg-mc-green" aria-hidden />
             Streaming
           </span>
         )}
@@ -494,11 +534,11 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
 
   if (status === "generating" && !content) {
     return (
-      <div className="space-y-2.5 py-5" role="status" aria-label="Generating response">
+      <div className="space-y-4 px-5 py-6" role="status" aria-label="Generating response">
         {["w-3/4", "w-11/12", "w-1/2"].map((w, i) => (
           <motion.div
             key={i}
-            className={`h-2.5 rounded-full bg-black/[0.06] dark:bg-white/[0.07] ${w}`}
+            className={`h-3 bg-mc-700 ${w}`}
             animate={reduce ? undefined : { opacity: [0.5, 1, 0.5] }}
             transition={reduce ? undefined : { repeat: Infinity, duration: 1.6, delay: i * 0.15, ease: "easeInOut" }}
           />
@@ -509,23 +549,26 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
 
   if (status === "error") {
     return (
-      <div role="alert" className={`my-5 flex items-start gap-3 rounded-xl bg-rose-500/[0.06] p-4 ring-1 ring-rose-500/20`}>
-        <Ico d={PATHS.alert} className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
-        <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
-          <p className="font-medium text-neutral-900 dark:text-neutral-100">Couldn’t finish this response</p>
-          <p className={`mt-0.5 break-words ${muted}`}>{content || "The connection dropped or the model timed out."}</p>
+      <div className="px-5 py-6">
+      {/* Ore danger message strip */}
+      <div role="alert" className="mc-message flex items-start gap-3 p-[6px] leading-[24px]" style={{ "--msg": "#ce2727" } as React.CSSProperties}>
+        <Ico d={PATHS.alert} className="size-6 shrink-0 text-mc-50" />
+        <div className="min-w-0 flex-1 text-base">
+          <p className="text-mc-50">Couldn’t finish this response</p>
+          <p className="mt-[4px] break-words text-mc-50">{content || "The connection dropped or the model timed out."}</p>
           {onRegenerate && (
-            <button type="button" onClick={onRegenerate} className={`mt-2 rounded-md text-[12.5px] font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-neutral-100 ${focus}`}>
+            <button type="button" onClick={onRegenerate} className="mc-button mt-3 h-[44px] whitespace-nowrap px-[10px] text-base">
               Try again
             </button>
           )}
         </div>
       </div>
+      </div>
     );
   }
 
   if (!content) {
-    return <p className={`py-8 text-center text-[13px] ${muted}`}>Ready when you are.</p>;
+    return <p className={`px-5 py-8 text-center text-base ${muted}`}>Ready when you are.</p>;
   }
 
   const lastIdx = blocks.length - 1;
@@ -536,7 +579,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
     <div
       aria-live={streaming ? "polite" : "off"}
       aria-busy={streaming}
-      className={cx("space-y-4 py-5 text-[14.5px] leading-[1.7] tracking-[-0.003em] text-neutral-700 dark:text-neutral-300", className)}
+      className={cx("space-y-5 px-5 py-6 text-base leading-[24px] text-mc-50", className)}
     >
       {blocks.map((b, idx) => {
         const key = `${idx}-${b.type}`;
@@ -549,9 +592,9 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
 
         switch (b.type) {
           case "heading": {
-            const size = { 1: "text-[19px]", 2: "text-[16.5px]", 3: "text-[15px]", 4: "text-[14.5px]" }[b.level];
+            const size = { 1: "text-2xl leading-[36px]", 2: "text-base", 3: "text-base", 4: "text-base" }[b.level];
             return wrap(
-              <h3 className={`${size} pt-2 font-semibold leading-snug tracking-[-0.02em] text-neutral-950 dark:text-white`}>
+              <h3 className={`${size} pt-1 font-normal text-mc-50`}>
                 {renderInline(b.text)}
                 {caret}
               </h3>,
@@ -564,11 +607,19 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
           case "list": {
             const Tag = b.ordered ? "ol" : "ul";
             return wrap(
-              <Tag className={cx("space-y-1.5 pl-5 marker:text-neutral-400", b.ordered ? "list-decimal marker:tabular-nums" : "list-disc")}>
+              <Tag className="list-none space-y-2 pl-1">
                 {b.items.map((it, j) => (
-                  <li key={j} className="break-words pl-1">
-                    {renderInline(it)}
-                    {caret && j === b.items.length - 1 ? caret : null}
+                  <li key={j} className="flex gap-3 break-words">
+                    {/* square pixel bullet / plain number: no round markers */}
+                    {b.ordered ? (
+                      <span className="shrink-0 tabular-nums text-mc-300">{j + 1}.</span>
+                    ) : (
+                      <span aria-hidden className="mt-[8px] size-2 shrink-0 bg-mc-300" />
+                    )}
+                    <span className="min-w-0">
+                      {renderInline(it)}
+                      {caret && j === b.items.length - 1 ? caret : null}
+                    </span>
                   </li>
                 ))}
               </Tag>,
@@ -576,29 +627,29 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
           }
           case "quote":
             return wrap(
-              <blockquote className="border-l-2 border-black/10 pl-4 text-neutral-500 dark:border-white/15">
+              <blockquote className="border-l-4 border-mc-500 pl-4 text-mc-200">
                 {renderInline(b.text)}
                 {caret}
               </blockquote>,
             );
           case "hr":
-            return wrap(<hr className="border-black/[0.08] dark:border-white/[0.08]" />);
+            return wrap(<hr className="mc-separator-top border-0" />);
           case "table":
             return wrap(
-              <div className={`overflow-x-auto rounded-xl ${hair}`}>
-                <table className="w-full min-w-[320px] border-collapse text-left text-[13px]">
+              <div className="mc-slot overflow-x-auto">
+                <table className="w-full min-w-[320px] border-collapse text-left text-base">
                   <thead>
-                    <tr className={`${wash} text-[11.5px] font-medium ${muted}`}>
+                    <tr className="border-b-2 border-[#1e1e1f] text-base text-mc-300">
                       {b.headers.map((h, j) => (
-                        <th key={j} scope="col" className="px-3.5 py-2.5 font-medium">{renderInline(h)}</th>
+                        <th key={j} scope="col" className="px-3 py-2 font-normal">{renderInline(h)}</th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
+                  <tbody>
                     {b.rows.map((row, r) => (
                       <tr key={r}>
                         {row.map((cell, c) => (
-                          <td key={c} className="px-3.5 py-2.5 text-neutral-700 dark:text-neutral-300">{renderInline(cell)}</td>
+                          <td key={c} className="px-3 py-2 text-mc-50">{renderInline(cell)}</td>
                         ))}
                       </tr>
                     ))}
@@ -636,16 +687,17 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
   if (!sources?.length) return null;
 
   return (
-    <div className={cx("pt-2", className)}>
+    <div className={cx("px-5 pb-5", className)}>
+      <div className="mc-separator-top mb-3" aria-hidden />
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex h-8 items-center gap-1.5 rounded-lg pr-2 text-[12.5px] text-neutral-500 transition-colors duration-150 [@media(hover:hover)]:hover:text-neutral-900 dark:[@media(hover:hover)]:hover:text-neutral-100 ${focus}`}
+        className={`-ml-2 inline-flex h-11 cursor-pointer items-center gap-2 px-2 text-base text-mc-50 hover:bg-white/10 ${focus}`}
       >
-        <Ico d={PATHS.chevron} className={cx("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")} />
+        {open ? <ChevronUp className="size-6" aria-hidden /> : <ChevronDown className="size-6" aria-hidden />}
         {title}
-        <span className="tabular-nums text-neutral-400">{sources.length}</span>
+        <span className="tabular-nums text-[#b1b2b5]">({sources.length})</span>
       </button>
 
       <AnimatePresence initial={false}>
@@ -662,18 +714,18 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
               const host = href ? hostOf(href) : "";
               const inner = (
                 <>
-                  <span className="mt-px w-4 shrink-0 text-right text-[11.5px] tabular-nums text-neutral-400">{i + 1}</span>
+                  <span className="w-6 shrink-0 text-right text-base tabular-nums text-[#b1b2b5]">{i + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline gap-2">
-                      <span className="truncate text-[13px] font-medium text-neutral-900 dark:text-neutral-100">{s.title}</span>
-                      {host && <span className="shrink-0 text-[11.5px] text-neutral-400">{host}</span>}
+                    <span className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
+                      <span className="truncate text-base text-mc-50 group-hover:underline">{s.title}</span>
+                      {host && <span className="shrink-0 text-base text-[#b1b2b5]">{host}</span>}
                     </span>
-                    {s.snippet && <span className={`mt-0.5 line-clamp-1 block text-[12px] ${muted}`}>{s.snippet}</span>}
+                    {s.snippet && <span className="mt-[2px] block truncate text-base text-[#b1b2b5]">{s.snippet}</span>}
                   </span>
-                  {href && isExternal(href) && <Ico d={PATHS.external} className="mt-0.5 h-3 w-3 shrink-0 text-neutral-400" />}
+                  {href && isExternal(href) && <Ico d={PATHS.external} className="size-6 shrink-0 text-mc-300" />}
                 </>
               );
-              const row = "flex items-start gap-3 rounded-xl px-2.5 py-2";
+              const row = "group flex min-h-11 items-start gap-3 px-1 py-[8px] hover:bg-white/5";
               return (
                 <li key={s.id ?? i}>
                   {href ? (
@@ -681,7 +733,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                       href={href}
                       title={href}
                       {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer nofollow ugc", referrerPolicy: "no-referrer" as const } : {})}
-                      className={`${row} transition-colors duration-150 [@media(hover:hover)]:hover:bg-black/[0.035] dark:[@media(hover:hover)]:hover:bg-white/[0.04] ${focus}`}
+                      className={`${row} ${focus}`}
                     >
                       {inner}
                     </a>
@@ -711,7 +763,7 @@ export interface AIResponseToolsSummaryProps {
   className?: string;
 }
 
-const DOT = { success: "bg-emerald-500", running: "animate-pulse bg-amber-400", error: "bg-rose-500" } as const;
+const DOT = { success: "bg-mc-green", running: "animate-pulse bg-mc-yellow", error: "bg-mc-red" } as const;
 
 export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
   toolCount,
@@ -723,7 +775,9 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
   if (toolCount <= 0) return null;
 
   return (
-    <div className={cx("pt-1", className)}>
+    // A second docked strip under the header (the tools section header); the
+    // tool list opens below it as a sunken well, flush to the card edges.
+    <div className={cx("border-b-2 border-[#1e1e1f]", className)}>
       <button
         type="button"
         aria-expanded={open}
@@ -731,11 +785,16 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
           setOpen((v) => !v);
           onToggleDetails?.();
         }}
-        className={`inline-flex h-8 items-center gap-2 rounded-full bg-black/[0.03] pl-3 pr-2.5 text-[12.5px] text-neutral-500 ${hair} transition-[color,background-color,transform] duration-150 active:scale-[0.98] dark:bg-white/[0.03] [@media(hover:hover)]:hover:text-neutral-900 dark:[@media(hover:hover)]:hover:text-neutral-100 ${focus}`}
+        className={`flex min-h-12 w-full cursor-pointer items-center gap-3 whitespace-nowrap bg-[#48494a] px-5 text-left text-base text-mc-50 shadow-[inset_0_2px_0_rgb(255_255_255/0.1)] hover:bg-[#58585a] ${focus} focus-visible:-outline-offset-2`}
       >
-        <Ico d={PATHS.tool} className="h-3 w-3" />
-        Used {toolCount} {toolCount === 1 ? "tool" : "tools"}
-        <Ico d={PATHS.chevron} className={cx("h-3 w-3 transition-transform duration-200", open && "rotate-180")} />
+        <Ico d={PATHS.tool} className="size-6 shrink-0" />
+        <span className="flex-1 truncate">Used {toolCount} {toolCount === 1 ? "tool" : "tools"}</span>
+        {tools.length > 0 && (
+          <span className="hidden shrink-0 tabular-nums text-[#b1b2b5] sm:inline">
+            {tools.filter((t) => (t.status ?? "success") === "success").length}/{tools.length} done
+          </span>
+        )}
+        {open ? <ChevronUp className="size-6 shrink-0" aria-hidden /> : <ChevronDown className="size-6 shrink-0" aria-hidden />}
       </button>
 
       <AnimatePresence initial={false}>
@@ -745,16 +804,23 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={SPRING}
-            className="overflow-hidden"
+            className="overflow-hidden border-t-2 border-[#1e1e1f] bg-[#313233] shadow-[inset_0_4px_0_#242425]"
           >
             {tools.map((t, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 px-1 py-1.5 text-[12.5px]">
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", DOT[t.status ?? "success"])} aria-hidden />
-                  <span className="truncate font-mono text-neutral-700 dark:text-neutral-300">{t.name}</span>
+              <li
+                key={i}
+                className={cx(
+                  "flex min-h-11 items-center justify-between gap-3 px-5 py-[8px] text-base",
+                  i === 0 && "pt-[12px]",
+                  i === tools.length - 1 && "pb-[10px]",
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className={cx("size-2 shrink-0", DOT[t.status ?? "success"])} aria-hidden />
+                  <span className="truncate font-mono text-mc-50">{t.name}</span>
                   <span className="sr-only">{t.status ?? "success"}</span>
                 </span>
-                {t.duration && <span className="shrink-0 tabular-nums text-neutral-400">{t.duration}</span>}
+                {t.duration && <span className="shrink-0 tabular-nums text-[#b1b2b5]">{t.duration}</span>}
               </li>
             ))}
           </motion.ul>
@@ -777,18 +843,19 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
   const busy = status === "streaming" || status === "generating";
 
   return (
-    <div className={cx("-ml-2 flex items-center gap-0.5 pt-3", className)}>
+    // Ore popup action strip with seamless icon buttons
+    <div className={cx("mc-popup-actions mt-auto flex items-center gap-1 px-3 py-1", className)}>
       <button type="button" onClick={copyContent} className={iconBtn} aria-label={copied ? "Response copied" : "Copy response"} title="Copy">
-        <Ico d={copied ? PATHS.check : PATHS.copy} className={cx("h-[15px] w-[15px]", copied && "text-emerald-500")} sw={copied ? 2.2 : 1.7} />
+        <Ico d={copied ? PATHS.check : PATHS.copy} className="size-6" />
       </button>
 
       {onRegenerate && (
-        <button type="button" onClick={onRegenerate} disabled={busy} className={`${iconBtn} disabled:pointer-events-none disabled:opacity-30`} aria-label="Regenerate response" title="Regenerate">
-          <Ico d={PATHS.retry} className={cx("h-[15px] w-[15px]", busy && "animate-spin")} />
+        <button type="button" onClick={onRegenerate} disabled={busy} className={iconBtn} aria-label="Regenerate response" title="Regenerate">
+          <Ico d={PATHS.retry} className="size-6" />
         </button>
       )}
 
-      <span className="mx-1 h-4 w-px bg-black/[0.08] dark:bg-white/[0.08]" aria-hidden />
+      <span className="mx-1 h-6 w-[2px] bg-[#1e1e1f]" aria-hidden />
 
       <button
         type="button"
@@ -796,9 +863,9 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
         aria-pressed={feedback === "like"}
         aria-label="Good response"
         title="Good response"
-        className={cx(iconBtn, feedback === "like" && "bg-black/[0.05] !text-neutral-900 dark:bg-white/[0.07] dark:!text-white")}
+        className={cx(iconBtn, feedback === "like" && PRESSED)}
       >
-        <Ico d={PATHS.up} className="h-[15px] w-[15px]" />
+        <Ico d={PATHS.up} className="size-6" />
       </button>
       <button
         type="button"
@@ -806,9 +873,9 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
         aria-pressed={feedback === "dislike"}
         aria-label="Poor response"
         title="Poor response"
-        className={cx(iconBtn, feedback === "dislike" && "bg-black/[0.05] !text-neutral-900 dark:bg-white/[0.07] dark:!text-white")}
+        className={cx(iconBtn, feedback === "dislike" && PRESSED)}
       >
-        <Ico d={PATHS.up} className="h-[15px] w-[15px] rotate-180" />
+        <ArrowDown className="size-6" aria-hidden />
       </button>
     </div>
   );
@@ -869,11 +936,10 @@ export const AIResponse: React.FC<AIResponseProps> = ({
         aria-label="AI response"
         aria-busy={status === "streaming" || status === "generating"}
         className={cx(
-          "w-full rounded-[20px] bg-white p-4 text-neutral-700 antialiased dark:bg-[#0b0b0c] dark:text-neutral-300 sm:p-6",
-          hair,
+          // Ore popup body; the header / action strips dock flush to its edges
+          "mc-popup-frame flex w-full flex-col text-mc-50",
           className,
         )}
-        style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 24px 48px -32px rgba(0,0,0,0.18)" }}
       >
         {children ?? (
           <>
@@ -949,7 +1015,8 @@ export function AIResponseDemo() {
   }, [start]);
 
   return (
-    <div className="flex min-h-dvh items-start justify-center bg-neutral-100 p-4 dark:bg-black sm:p-10">
+    <div className="flex min-h-dvh items-start justify-center bg-transparent p-4 sm:p-10">
+
       <div className="w-full max-w-2xl">
         <AIResponse
           content={text}

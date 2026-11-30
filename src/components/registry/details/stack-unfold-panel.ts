@@ -16,11 +16,11 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stack-unfold-panel",
-  "installPromptHash": "569a59b23f3e05658343204209b44b1c2d0b81df4ad77eed352036a8d64569bc",
+  "installPromptHash": "95d35ac765d0603863a95477db747734dabdd24e9ee55846587a116cd88fec57",
   "features": [
     "Progressive vertical expansion with GPU-accelerated height calculation",
     "Automatic single-card accordion mode or multi-card unfolding",
-    "Rotating chevron indicators with smooth 180-degree spring flip",
+    "Chevron indicators that swap glyphs as panels open and close",
     "Full accessibility with aria-expanded, aria-controls, and keyboard triggers"
   ],
   "props": [

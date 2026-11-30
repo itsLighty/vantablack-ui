@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Zero Overhead"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/scrollvelocitytext",
-  "installPromptHash": "8868c2fec0aeae6bca1796702ebb1cc2e0514c7f16162704a6538b9ee6b1f18e",
+  "installPromptHash": "d2a5d8fdac410861bcaab47efcfc96e713263d3f7fc2f580e473bfb0e6d0b4b9",
   "features": [
     "Direction-aware scroll physics: expands on downward scroll, winds back on upward scroll, and holds position on idle",
     "Zero per-frame React re-renders: progress is written directly to the DOM via requestAnimationFrame batching",

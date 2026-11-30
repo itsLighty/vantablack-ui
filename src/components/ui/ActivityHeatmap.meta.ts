@@ -25,7 +25,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'weeks', type: 'number', default: '53', description: 'Maximum number of weeks to show in calendar mode' },
     { name: 'endDate', type: 'string | Date', description: 'Last day displayed; defaults to the latest date in the data' },
     { name: 'weekStart', type: '0 | 1', default: '0', description: 'First day of the week: 0 for Sunday, 1 for Monday' },
-    { name: 'color', type: 'string', default: '"#34d399"', description: 'Base color mixed into the activity levels' },
+    { name: 'color', type: 'string', default: '"#2ccea6"', description: 'Base color mixed into the activity levels' },
     { name: 'unit', type: 'string', default: '"contributions"', description: 'Plural noun used in the summary and tooltip' },
     { name: 'minCell', type: 'number', default: '11', description: 'Smallest cell size before calendar columns are dropped' },
     { name: 'animated', type: 'boolean', default: 'true', description: 'Enables the staggered cell entrance animation' },
@@ -50,7 +50,7 @@ const data = [
 
 export function Demo() {
   return (
-    <div className="w-full max-w-3xl rounded-2xl bg-white p-5 dark:bg-neutral-950">
+    <div className="w-full max-w-3xl rounded-none bg-white p-5 dark:bg-neutral-950">
       <ActivityHeatmap data={data} weekStart={1} unit="contributions" />
     </div>
   );

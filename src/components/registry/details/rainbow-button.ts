@@ -6,21 +6,21 @@ import type { EasyComponentMeta } from '../../../types/component';
 const component: EasyComponentMeta = {
   "id": "rainbow-button",
   "name": "Rainbow Button",
-  "tagline": "Vibrant chromatic rainbow border button with animated glowing under-reflection",
-  "description": "A vibrant button featuring an animated chromatic rainbow gradient border, dynamic 3D surface reflections, and an ambient blurred rainbow underglow.",
+  "tagline": "Ore button with a marching inset rainbow strip",
+  "description": "An Ore UI button with a marching rainbow strip of solid Ore colours inset on its face, clear of the outline and focus ring.",
   "category": "Motion",
   "badges": [
     "Button",
-    "Gradient",
+    "Ore Palette",
     "Interactive",
     "New"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/rainbow-button",
-  "installPromptHash": "fb4be4d343532addaa5feb5124ef58cbcb8ea499ab9f13c3f6b35d7f67e72fa9",
+  "installPromptHash": "602278d6fddc67825a7d2426b1b185aeb46f0c7c250e5d1099fb3a03bb60563d",
   "features": [
-    "Continuous seamless multi-stop chromatic rainbow border animation",
-    "Ambient blurred rainbow underglow shadow reflecting beneath the button surface",
-    "Customizable chromatic color variables (color1 through color5) with vivid defaults",
+    "1-unit stepped strip of six hard Ore colour bands (red, gold, green, turquoise, blue, purple; no gradient) marching in 2px steps",
+    "Strip follows the face when the button is pressed into its ledge",
+    "Customizable band colours (color1 through color6, literal colour values), Ore palette by default",
     "Zero external library requirements: native CSS animation and self-contained Slot component for asChild support",
     "Variants: default and outline, with sizes: default, sm, lg, and icon",
     "Fully accessible: keyboard focus ring, aria attributes pass-through, and prefers-reduced-motion support"
@@ -30,7 +30,7 @@ const component: EasyComponentMeta = {
       "name": "variant",
       "type": "'default' | 'outline'",
       "default": "'default'",
-      "description": "Visual presentation style of the button surface"
+      "description": "Face: dark Ore button (default) or light stone general button (outline)"
     },
     {
       "name": "size",
@@ -48,7 +48,7 @@ const component: EasyComponentMeta = {
       "name": "glow",
       "type": "boolean",
       "default": "true",
-      "description": "Whether to show the ambient blurred rainbow glow drop-shadow beneath the button"
+      "description": "Keep the rainbow strip lit at rest; when false it lights on hover and keyboard focus only"
     },
     {
       "name": "speed",
@@ -59,32 +59,38 @@ const component: EasyComponentMeta = {
     {
       "name": "color1",
       "type": "string",
-      "default": "'hsl(0 100% 63%)'",
-      "description": "First chromatic gradient stop (red/pink)"
+      "default": "'#ce2727'",
+      "description": "First band colour (Ore red)"
     },
     {
       "name": "color2",
       "type": "string",
-      "default": "'hsl(270 100% 63%)'",
-      "description": "Second chromatic gradient stop (purple)"
+      "default": "'#e1b922'",
+      "description": "Second band colour (Ore gold)"
     },
     {
       "name": "color3",
       "type": "string",
-      "default": "'hsl(210 100% 63%)'",
-      "description": "Third chromatic gradient stop (blue)"
+      "default": "'#387e24'",
+      "description": "Third band colour (Ore green)"
     },
     {
       "name": "color4",
       "type": "string",
-      "default": "'hsl(195 100% 63%)'",
-      "description": "Fourth chromatic gradient stop (cyan)"
+      "default": "'#2ccea6'",
+      "description": "Fourth band colour (Ore turquoise)"
     },
     {
       "name": "color5",
       "type": "string",
-      "default": "'hsl(90 100% 63%)'",
-      "description": "Fifth chromatic gradient stop (green)"
+      "default": "'#2e6be5'",
+      "description": "Fifth band colour (Ore blue)"
+    },
+    {
+      "name": "color6",
+      "type": "string",
+      "default": "'#7345e5'",
+      "description": "Sixth band colour (Ore purple)"
     },
     {
       "name": "className",

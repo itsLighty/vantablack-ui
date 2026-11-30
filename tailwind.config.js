@@ -33,15 +33,15 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Geist', '"Geist Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        heading: ['Geist', '"Geist Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        body: ['Geist', '"Geist Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        sans: ['Minecraft', 'ui-monospace', 'monospace'],
+        heading: ['Minecraft', 'ui-monospace', 'monospace'],
+        body: ['Minecraft', 'ui-monospace', 'monospace'],
+        inter: ['Minecraft', 'ui-monospace', 'monospace'],
+        mono: ['Minecraft', 'ui-monospace', 'monospace'],
       },
       letterSpacing: {
-        'tight-heading': '-0.035em',
-        'snug-heading': '-0.02em',
+        'tight-heading': '0em',
+        'snug-heading': '0em',
       },
       animation: {
         'pulse-subtle': 'pulseSubtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

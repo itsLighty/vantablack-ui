@@ -2,6 +2,7 @@ import React from 'react';
 import { Container } from './Container';
 import { EasyUISnail } from './EasyUISnail';
 import { GITHUB_URL } from '../../lib/constants';
+import { mcButton, mcLink } from './mc-chrome';
 
 export interface FooterProps {
   onNavigateHome?: () => void;
@@ -36,127 +37,61 @@ export const Footer: React.FC<FooterProps> = ({
   return (
     <>
       <style>{`
-        .easyui-footer-track {
-          position: relative;
-          height: 1px;
-          container-type: inline-size;
-        }
-
-        .easyui-footer-snail {
-          position: absolute;
-          top: -35px;
-          left: 0;
-          width: 36px;
-          height: 36px;
-          color: var(--text-primary);
-          animation: easyui-footer-travel 60s ease-in-out infinite;
-          will-change: transform;
-        }
-
-        .easyui-footer-snail .easyui-snail-mark {
-          display: block;
-          width: 100%;
-          height: 100%;
-          animation: easyui-footer-turn 60s steps(1, end) infinite;
-        }
-
-        .easyui-footer-snail .easyui-snail-pupil {
-          transform-box: fill-box;
-          transform-origin: center;
-          animation: easyui-footer-look 4s ease-in-out infinite;
-        }
-
-        .easyui-footer-snail .easyui-snail-pupil-right {
-          animation-delay: 80ms;
-        }
-
         .easyui-footer-nav {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          column-gap: 22px;
-          row-gap: 12px;
-          font-family: 'Geist', sans-serif;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
         }
 
-        @keyframes easyui-footer-travel {
-          0%, 4% { transform: translateX(0); }
-          46%, 54% { transform: translateX(calc(100cqi - 36px)); }
-          96%, 100% { transform: translateX(0); }
+        @media (min-width: 640px) {
+          .easyui-footer-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
 
-        @keyframes easyui-footer-turn {
-          0%, 49.9% { transform: scaleX(1); }
-          50%, 100% { transform: scaleX(-1); }
-        }
-
-        @keyframes easyui-footer-look {
-          0%, 100% { transform: translateX(0); }
-          45%, 55% { transform: translateX(2px); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .easyui-footer-snail,
-          .easyui-footer-snail .easyui-snail-mark,
-          .easyui-footer-snail .easyui-snail-pupil {
-            animation: none;
-          }
-          .easyui-footer-snail { left: 0; }
+        @media (min-width: 1024px) {
+          .easyui-footer-nav { grid-template-columns: repeat(6, 144px); }
         }
       `}</style>
 
-      <footer className="relative border-t border-border-subtle bg-background text-text-muted">
-        <div className="pointer-events-none absolute inset-x-0 top-0" aria-hidden="true">
-          <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-            <div className="easyui-footer-track">
-              <div className="easyui-footer-snail"><EasyUISnail size={36} /></div>
-            </div>
-          </div>
-        </div>
+      <footer className="relative text-mc-300">
+        {/* Footer separator. The snail that used to walk along it moved off
+            the 2px grid, so the footer keeps only the logo mark below. */}
+        <div className="mc-separator-bottom" aria-hidden="true" />
         <Container size="xl">
-          <div className="pt-12 pb-20 sm:py-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="pt-10 pb-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-col items-start gap-2">
                 <a
                   href="/"
                   aria-label="EasyUI home"
                   onClick={handleInternalNavigation(onNavigateHome)}
-                  className="group inline-flex items-center gap-2.5 rounded focus-ring"
+                  className="group inline-flex items-center gap-2 focus-visible:outline-none"
                 >
-                  <img
-                    src="/logo.png"
-                    alt=""
-                    width="24"
-                    height="24"
-                    className="h-6 w-6 object-contain invert dark:invert-0 transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <span className="font-mono text-sm font-medium tracking-tight text-text-primary group-hover:text-black dark:group-hover:text-white transition-colors">
-                    easyui
-                  </span>
+                  <EasyUISnail size={40} className="text-mc-50" />
+                  <span className="text-base text-mc-50 group-hover:underline group-focus-visible:underline">easyui</span>
                 </a>
-                <p className="max-w-xs text-sm leading-5 text-text-muted">
-                  Open-source, thoughtful components
-                  <br className="sm:hidden" /> for modern React interfaces
+                <p className="max-w-xs text-base text-mc-300">
+                  Open-source, thoughtful components for modern React interfaces
                 </p>
               </div>
 
-              <nav
-                className="easyui-footer-nav text-sm"
-                aria-label="Footer navigation"
-              >
-                <a href="/components" onClick={handleInternalNavigation(onNavigateComponents)} className="whitespace-nowrap rounded text-text-secondary transition-colors hover:text-text-primary focus-ring">Components</a>
-                <a href="/docs/introduction" onClick={handleInternalNavigation(onNavigateDocs)} className="whitespace-nowrap rounded text-text-secondary transition-colors hover:text-text-primary focus-ring">Docs</a>
-                <a href="/skill" onClick={handleInternalNavigation(onNavigateSkill)} className="whitespace-nowrap rounded text-text-secondary transition-colors hover:text-text-primary focus-ring">Skill</a>
-                <a href="/sponsors" onClick={handleInternalNavigation(onNavigateSponsors)} className="whitespace-nowrap rounded text-text-secondary transition-colors hover:text-text-primary focus-ring">Sponsors</a>
-                <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap rounded text-text-secondary transition-colors hover:text-text-primary focus-ring">GitHub</a>
-                <a href="/llms.txt" className="whitespace-nowrap rounded text-text-secondary transition-colors hover:text-text-primary focus-ring">LLMs</a>
+              {/* Footer links: a grid of GUI buttons, like the game's menu screens */}
+              <nav className="easyui-footer-nav" aria-label="Footer navigation">
+                <a href="/components" onClick={handleInternalNavigation(onNavigateComponents)} className={mcButton}>Components</a>
+                <a href="/docs/introduction" onClick={handleInternalNavigation(onNavigateDocs)} className={mcButton}>Docs</a>
+                <a href="/skill" onClick={handleInternalNavigation(onNavigateSkill)} className={mcButton}>Skill</a>
+                <a href="/sponsors" onClick={handleInternalNavigation(onNavigateSponsors)} className={mcButton}>Sponsors</a>
+                <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={mcButton}>GitHub</a>
+                <a href="/llms.txt" className={mcButton}>LLMs</a>
               </nav>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 border-t border-border-subtle pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-text-muted sm:text-right">
-                © {new Date().getFullYear()} EasyUI <span className="px-1.5 text-text-subtle">·</span> Built by{' '}
-                <a href="https://x.com/surajmaurya_m" target="_blank" rel="noopener noreferrer" className="text-text-secondary transition-colors hover:text-text-primary">Suraj</a>
+            {/* Title-screen corner text: version left, credit right */}
+            <div className="mc-separator-top mt-8" aria-hidden="true" />
+            <div className="mt-4 flex flex-col gap-2 text-base sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-mc-50">EasyUI {new Date().getFullYear()}</p>
+              <p className="text-mc-50">
+                © {new Date().getFullYear()} EasyUI <span className="px-2 text-mc-700">·</span> Built by{' '}
+                <a href="https://x.com/surajmaurya_m" target="_blank" rel="noopener noreferrer" className={mcLink}>Suraj</a>
               </p>
             </div>
           </div>

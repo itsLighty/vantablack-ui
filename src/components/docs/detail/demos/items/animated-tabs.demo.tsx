@@ -10,7 +10,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-8 flex flex-col items-center justify-center">
+        <div className="py-8 px-4 w-full max-w-lg mx-auto flex flex-col">
           <AnimatedTabs
             key={demoKey}
             tabs={[
@@ -18,7 +18,7 @@ return (
                 id: 'tab1',
                 label: 'Overview',
                 content: (
-                  <div className="text-xs text-text-secondary p-4 bg-surface-raised rounded-xl border border-border dark:bg-[#141414] dark:border-[#1F1F1F] dark:text-[#A1A1A1]">
+                  <div className="mc-popup p-2 text-base text-mc-50">
                     Overview metrics & telemetry
                   </div>
                 ),
@@ -27,7 +27,7 @@ return (
                 id: 'tab2',
                 label: 'Integration',
                 content: (
-                  <div className="text-xs text-text-secondary p-4 bg-surface-raised rounded-xl border border-border dark:bg-[#141414] dark:border-[#1F1F1F] dark:text-[#A1A1A1]">
+                  <div className="mc-popup p-2 text-base text-mc-50">
                     Next.js App Router setup
                   </div>
                 ),
@@ -36,7 +36,7 @@ return (
                 id: 'tab3',
                 label: 'Security',
                 content: (
-                  <div className="text-xs text-text-secondary p-4 bg-surface-raised rounded-xl border border-border dark:bg-[#141414] dark:border-[#1F1F1F] dark:text-[#A1A1A1]">
+                  <div className="mc-popup p-2 text-base text-mc-50">
                     Zero external runtime network dependencies
                   </div>
                 ),

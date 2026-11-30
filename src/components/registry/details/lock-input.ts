@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/lock-input",
-  "installPromptHash": "ffef272ddc3eca31cb151034b734dfffb4e4e2108cc5046a9897ce9d9b52d120",
+  "installPromptHash": "4c3eda1683cd7006cb9e04319229eaece25c6b4be47cde4198133b8441a4f571",
   "features": [
     "Focus ring scales in from 0.94 to 1.0 with a snappy spring, producing a physical \"lock\" feel",
     "Inset border ring fades in alongside the outer focus halo for a layered lock effect",

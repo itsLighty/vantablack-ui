@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Spring Physics"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/animated-file-upload",
-  "installPromptHash": "72dac80c7563e6553e6392895d604656b728bcff9f99c22832958b5d38bb6258",
+  "installPromptHash": "87873bc1d92b8754aa2605255b912997f62da83ff6048ae0f8b9372ae506b9b9",
   "features": [
     "Subtle physical dropzone scaling and border reaction without exaggerated AI glow",
     "Automatic mime-type detection and contextual file icon attribution",
@@ -118,6 +118,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/motion-tokens.ts",
       "type": "registry:lib",
       "target": "lib/motion-tokens.ts"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ]
 };

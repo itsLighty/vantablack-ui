@@ -2,7 +2,6 @@
 
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, Command } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -28,6 +27,21 @@ export interface IOSSearchBarProps {
   /** Custom CSS class names. */
   className?: string;
 }
+
+/** Ore searchbox glyph: 11×11-unit pixel magnifier (1 unit = 2px), #b1b2b5. */
+export const OreSearchGlyph: React.FC<{ className?: string }> = ({ className }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 11 11"
+    width={22}
+    height={22}
+    fill="currentColor"
+    shapeRendering="crispEdges"
+    className={cn('shrink-0', className)}
+  >
+    <path d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h2v1H6zM7 7h2v1H7zM8 8h2v1H8zM9 9h2v2H9z" />
+  </svg>
+);
 
 export const IOSSearchBar: React.FC<IOSSearchBarProps> = ({
   value,
@@ -67,22 +81,17 @@ export const IOSSearchBar: React.FC<IOSSearchBarProps> = ({
         width: isExpanded ? expandedWidth : collapsedWidth,
       }}
       transition={motionTransitions.springSmooth}
-      className={cn('relative flex items-center', className)}
+      className={cn('relative flex items-center max-w-full', className)}
     >
+      {/* Ore searchbox (sm): #313233 well with #242425 top shadow, 3u/6u
+          padding, grey pixel magnifier, white ring on focus. */}
       <div
         className={cn(
-          'relative w-full flex items-center h-10 px-3.5 rounded-full border transition-all duration-200',
-          isFocused
-            ? 'bg-[#141414] border-[#4A4A4A] shadow-xs'
-            : 'bg-[#0E0E0E] border-[#1F1F1F] hover:border-[#4A4A4A]'
+          'mc-field relative w-full flex items-center h-[46px] px-3 py-[6px] gap-4',
+          disabled && 'cursor-not-allowed'
         )}
       >
-        <Search
-          className={cn(
-            'w-4 h-4 shrink-0 transition-colors mr-2.5',
-            isFocused ? 'text-[#FAFAFA]' : 'text-[#525252]'
-          )}
-        />
+        <OreSearchGlyph className={isFocused ? 'text-mc-50' : 'text-mc-300'} />
 
         <input
           ref={inputRef}
@@ -96,7 +105,7 @@ export const IOSSearchBar: React.FC<IOSSearchBarProps> = ({
           autoFocus={autoFocus}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="w-full bg-transparent text-[16px] text-[#FAFAFA] placeholder-[#6B6B6B] focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:hidden [&::-webkit-search-results-button]:hidden [&::-webkit-search-results-decoration]:hidden disabled:opacity-40 disabled:cursor-not-allowed"
+          className="min-w-0 w-full bg-transparent text-base leading-5 text-mc-50 caret-white placeholder:text-mc-300 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:hidden [&::-webkit-search-results-button]:hidden [&::-webkit-search-results-decoration]:hidden disabled:text-mc-disabled disabled:cursor-not-allowed"
         />
 
         {/* Clear Button */}
@@ -110,19 +119,17 @@ export const IOSSearchBar: React.FC<IOSSearchBarProps> = ({
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.15 }}
               aria-label="Clear search"
-              className="p-1 rounded-full bg-[#141414] text-[#525252] hover:text-white hover:bg-[#1F1F1F] transition-colors shrink-0 ml-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white cursor-pointer"
+              className="size-7 shrink-0 cursor-pointer mc-cross-button focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
-              <X className="w-3 h-3" />
             </motion.button>
           )}
         </AnimatePresence>
 
         {/* Keyboard shortcut indicator when idle */}
         {!isExpanded && value.length === 0 && (
-          <div className="hidden sm:flex items-center gap-0.5 text-[9px] font-mono text-[#6B6B6B] shrink-0 ml-1">
-            <Command className="w-2.5 h-2.5" />
-            <span>K</span>
-          </div>
+          <kbd className="hidden sm:inline-flex items-center font-sans text-base leading-5 text-mc-400 shrink-0">
+            ⌘K
+          </kbd>
         )}
       </div>
     </motion.div>

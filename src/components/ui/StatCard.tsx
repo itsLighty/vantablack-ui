@@ -17,24 +17,20 @@ import {
   useTransform,
 } from "framer-motion";
 import {
-  CHART_COLORS,
   EASE_OUT,
   clamp,
   cx,
   defaultFormat,
-  focus,
-  muted,
-  ring,
   useDismissOutside,
   useElementWidth,
 } from "../../lib/chart-primitives";
-import { monotonePath, pctText } from "../../lib/dashboard-chart-utils";
+import { pctText } from "../../lib/dashboard-chart-utils";
 
 /* -------------------------------------------------------------------------- */
 /*  StatCard / StatGrid                                                       */
 /*                                                                            */
 /*  KPI tiles with a count-up value, a delta pill, and a scrubable sparkline. */
-/*  Hand-written SVG · light and dark · measures its own container.            */
+/*  Hand-written pixel-grid SVG · measures its own container.                  */
 /* -------------------------------------------------------------------------- */
 
 export interface StatCardProps {
@@ -69,7 +65,8 @@ export function StatCard({
   goodWhen = "up",
   period = "vs previous period",
   format = defaultFormat,
-  color = CHART_COLORS[0],
+  // neutral Ore grey by default; pass one Ore accent when the card needs one
+  color = "#d0d1d5",
   animated = true,
   className = "",
 }: StatCardProps) {
@@ -88,8 +85,6 @@ export function StatCard({
   const span = (n ? Math.max(...trend) : 1) - min || 1;
   const stepX = n > 1 ? (width - padX * 2) / (n - 1) : 0;
   const pts = trend.map((v, i) => [padX + i * stepX, padT + (1 - (v - min) / span) * (H - padT - padB)] as [number, number]);
-  const line = monotonePath(pts);
-  const area = n > 1 ? `${line}L${pts[n - 1][0].toFixed(2)} ${H}L${pts[0][0].toFixed(2)} ${H}Z` : "";
 
   const pct =
     delta ??
@@ -151,6 +146,39 @@ export function StatCard({
 
   const sub = active === null ? period : (trendLabels?.[active] ?? `Point ${active + 1}`);
 
+  /* Pixel sparkline: points snapped to the 2px GUI grid, the line drawn as
+     square 2px pixels (Bresenham), the area as a dithered checkerboard. */
+  const GP = 2;
+  const snap = (v: number) => Math.round(v / GP) * GP;
+  const linePixels: string[] = [];
+  const columns = new Map<number, number>(); // x → highest (smallest) y of the line
+  for (let i = 0; i < n - 1; i++) {
+    let x0 = Math.round(pts[i][0] / GP), y0 = Math.round(pts[i][1] / GP);
+    const x1 = Math.round(pts[i + 1][0] / GP), y1 = Math.round(pts[i + 1][1] / GP);
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (let guard = 0; guard < 2048; guard++) {
+      linePixels.push(`M${x0 * GP} ${y0 * GP}h${GP}v${GP}h-${GP}Z`);
+      const prev = columns.get(x0);
+      if (prev === undefined || y0 < prev) columns.set(x0, y0);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+  const linePath = linePixels.join("");
+  const areaPath = Array.from(columns, ([x, y]) => `M${x * GP} ${(y + 1) * GP}h${GP}V${H}h-${GP}Z`).join("");
+  const last = n ? [snap(pts[n - 1][0]), snap(pts[n - 1][1])] : [0, 0];
+  const curXs = useTransform(curX, snap);
+  const curYs = useTransform(curY, snap);
+  const curLineX = useTransform(curXs, (v) => v + 1);
+  const curRectX = useTransform(curXs, (v) => v - 3);
+  const curRectY = useTransform(curYs, (v) => v - 3);
+
+  const deltaText = `${rounded > 0 ? "+" : rounded < 0 ? "-" : ""}${pctText(Math.abs(rounded))}`;
+
   return (
     <div
       ref={cardRef}
@@ -162,34 +190,29 @@ export function StatCard({
       onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
       onKeyDown={onKey}
       onBlur={() => setActive(null)}
-      className={`group relative min-w-0 select-none overflow-hidden rounded-2xl bg-white pt-4 text-neutral-700 transition-[box-shadow] duration-200 dark:bg-[#0b0b0c] dark:text-neutral-300 ${ring} ${focus} [@media(hover:hover)]:hover:ring-black/15 dark:[@media(hover:hover)]:hover:ring-white/15 ${className}`}
-      style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 18px 36px -28px rgba(0,0,0,0.2)" }}
+      className={`group relative min-w-0 select-none overflow-hidden mc-popup pt-2 text-mc-50 outline-none focus-visible:mc-field-highlighted ${className}`}
     >
-      <div className="flex items-start justify-between gap-3 px-4">
-        <p className={`truncate text-[12.5px] ${muted}`}>{label}</p>
+      <p className="truncate px-1 text-base leading-5 text-mc-300">{label}</p>
+
+      <p className="mt-2 px-1 text-2xl leading-9 tabular-nums text-mc-50 truncate">
+        <motion.span>{text}</motion.span>
+      </p>
+      <div className="mt-1 flex items-start justify-between gap-2 px-1 text-base leading-5">
+        <p className="min-w-0 truncate text-mc-300">{sub}</p>
+        {/* delta in Ore pastels: green = good news, red = bad news */}
         <span
           className={cx(
-            "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums",
-            good === null && "bg-black/[0.05] text-neutral-500 dark:bg-white/[0.06]",
-            good === true && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-            good === false && "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+            "shrink-0 tabular-nums",
+            good === null && "text-mc-300",
+            good === true && "text-mc-green",
+            good === false && "text-mc-red",
           )}
         >
-          {rounded !== 0 && (
-            <svg viewBox="0 0 10 10" className={cx("h-2 w-2", rounded < 0 && "rotate-180")} fill="currentColor" aria-hidden>
-              <path d="M5 1.5 9 7.5H1Z" />
-            </svg>
-          )}
-          {pctText(Math.abs(rounded))}
+          {deltaText}
         </span>
       </div>
 
-      <p className="mt-1.5 px-4 text-[28px] font-semibold leading-none tracking-[-0.035em] tabular-nums text-neutral-900 dark:text-neutral-50 sm:text-[30px]">
-        <motion.span>{text}</motion.span>
-      </p>
-      <p className={`mt-1.5 truncate px-4 text-[12px] ${muted}`}>{sub}</p>
-
-      <div ref={boxRef} className="mt-3" style={{ height: H }}>
+      <div ref={boxRef} className="mt-4" style={{ height: H }}>
         {n > 1 && (
           <svg
             ref={svgRef}
@@ -198,50 +221,58 @@ export function StatCard({
             role="img"
             aria-label={`${label} trend from ${format(trend[0])} to ${format(trend[n - 1])}`}
             className="block overflow-visible"
+            shapeRendering="crispEdges"
           >
             <defs>
-              <linearGradient id={`${uid}-g`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor={color} stopOpacity="0.28" />
-                <stop offset="1" stopColor={color} stopOpacity="0" />
-              </linearGradient>
+              {/* 1-GUI-px checkerboard: the pixel-art way to draw a translucent fill */}
+              <pattern id={`${uid}-d`} width={4} height={4} patternUnits="userSpaceOnUse">
+                <rect x={0} y={0} width={2} height={2} fill={color} />
+                <rect x={2} y={2} width={2} height={2} fill={color} />
+              </pattern>
+              {/* draw-in: a left-to-right reveal (replaces the pathLength stroke) */}
+              <clipPath id={`${uid}-c`}>
+                <motion.rect
+                  x={0}
+                  y={-8}
+                  height={H + 16}
+                  initial={anim ? { width: 0 } : false}
+                  animate={{ width: width + 8 }}
+                  transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.15 }}
+                />
+              </clipPath>
             </defs>
-            <motion.path
-              d={area}
-              fill={`url(#${uid}-g)`}
-              initial={anim ? { opacity: 0 } : false}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-            />
-            <motion.path
-              d={line}
-              fill="none"
-              stroke={color}
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={anim ? { pathLength: 0 } : false}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.15 }}
-            />
-            {/* latest point */}
-            <g style={{ opacity: active === null ? 1 : 0, transition: "opacity .15s" }}>
+            <g clipPath={`url(#${uid}-c)`}>
+              <motion.path
+                d={areaPath}
+                fill={`url(#${uid}-d)`}
+                opacity={0.5}
+                initial={anim ? { opacity: 0 } : false}
+                animate={{ opacity: 0.5 }}
+                transition={{ duration: 0.8, delay: 0.5 }}
+              />
+              <path d={linePath} fill={color} />
+            </g>
+            {/* latest point: a 3-GUI-px square that blinks */}
+            <g style={{ opacity: active === null ? 1 : 0 }}>
               {anim && (
-                <motion.circle
-                  cx={pts[n - 1][0]}
-                  cy={pts[n - 1][1]}
-                  r={3.5}
-                  fill={color}
-                  style={{ transformBox: "fill-box", transformOrigin: "center" }}
-                  animate={{ scale: [1, 2.8], opacity: [0.4, 0] }}
-                  transition={{ repeat: Infinity, duration: 1.8, ease: "easeOut" }}
+                <motion.rect
+                  x={last[0] - 5}
+                  y={last[1] - 5}
+                  width={12}
+                  height={12}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={2}
+                  animate={{ opacity: [1, 1, 0, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.8, times: [0, 0.5, 0.5, 1], ease: "linear" }}
                 />
               )}
-              <circle cx={pts[n - 1][0]} cy={pts[n - 1][1]} r={3.5} fill={color} />
+              <rect x={last[0] - 2} y={last[1] - 2} width={6} height={6} fill={color} />
             </g>
             {/* scrubber */}
             <motion.g initial={false} animate={{ opacity: active === null ? 0 : 1 }} transition={{ duration: 0.12 }}>
-              <motion.line y1={0} y2={H} x1={curX} x2={curX} className="stroke-black/15 dark:stroke-white/20" strokeDasharray="2 3" />
-              <motion.circle cx={curX} cy={curY} r={4.5} fill={color} className="stroke-white dark:stroke-[#0b0b0c]" strokeWidth={2} />
+              <motion.line y1={0} y2={H} x1={curLineX} x2={curLineX} stroke="#b1b2b5" strokeWidth={2} strokeDasharray="2 2" />
+              <motion.rect x={curRectX} y={curRectY} width={8} height={8} fill={color} stroke="#ffffff" strokeWidth={2} />
             </motion.g>
           </svg>
         )}
@@ -256,8 +287,8 @@ export function StatCard({
 export function StatGrid({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`grid gap-3 sm:gap-4 ${className}`}
-      style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 210px), 1fr))" }}
+      className={`grid gap-2 sm:gap-4 ${className}`}
+      style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
     >
       {children}
     </div>

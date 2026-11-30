@@ -83,17 +83,19 @@ export interface EarningsProps {
 /*  Helpers                                                                   */
 /* ========================================================================== */
 
-export const SOURCE_COLORS = ["#6d7cff", "#34d1bf", "#ffb44c", "#ff6b8b", "#a78bfa", "#5ac8fa"];
+// Ore series fills: the primary source is Ore green, the rest step down the
+// Ore greys (one accent per view). The trend line uses the green text pastel.
+export const SOURCE_COLORS = ["#387e24", "#d0d1d5", "#8c8d90", "#6d6d6e", "#58585a"];
+const ACCENT_TEXT = "#9ddf77";
+/** Readable label colour on a series fill (dark on the light greys). */
+const inkOn = (fill: string) => (/^#(d0d1d5|e3e3e5|b1b2b5|b1b2b6|8c8d90|ffffff)$/i.test(fill) ? "#1e1e20" : "#ffffff");
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 const pct = (x: number) => `${Math.abs(x) >= 10 ? Math.round(Math.abs(x)) : Math.abs(x).toFixed(1)}%`;
 
-const focus =
-  "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-white/40";
-const ring = "ring-1 ring-black/[0.07] dark:ring-white/[0.07]";
-const muted = "text-neutral-500";
+const muted = "text-mc-300";
 
 function useElementWidth<T extends HTMLElement>(initial: number) {
   const ref = useRef<T>(null);
@@ -155,6 +157,60 @@ export function resample(v: number[], n: number): number[] {
   });
 }
 
+/**
+ * Rasterise a polyline onto the 2px GUI grid (Bresenham). Returns the path of
+ * 2×2 squares for the line and, per grid column, the topmost line cell
+ * (used for the dithered area under the line).
+ */
+export function pixelTrend(pts: [number, number][]): { line: string; tops: Map<number, number> } {
+  const seen = new Set<string>();
+  const tops = new Map<number, number>();
+  let line = "";
+  const cells = pts.map(([x, y]) => [Math.round(x / 2), Math.round(y / 2)] as [number, number]);
+  for (let i = 0; i < cells.length - 1; i++) {
+    let [x0, y0] = cells[i];
+    const [x1, y1] = cells[i + 1];
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      const k = `${x0},${y0}`;
+      if (!seen.has(k)) {
+        seen.add(k);
+        line += `M${x0 * 2} ${y0 * 2}h2v2h-2z`;
+        const t = tops.get(x0);
+        if (t === undefined || y0 < t) tops.set(x0, y0);
+      }
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+  return { line, tops };
+}
+
+/** Area under a pixel trend: one column per 2px, from just below the line to the bottom. */
+export function pixelArea(tops: Map<number, number>, height: number): string {
+  let d = "";
+  tops.forEach((y, x) => {
+    d += `M${x * 2} ${y * 2 + 2}h2V${height}h-2z`;
+  });
+  return d;
+}
+
+/** 5×3 GUI-px triangle, drawn (never rotated). */
+function PixelArrow({ down = false }: { down?: boolean }) {
+  const rows = down ? [0, 2, 4] : [4, 2, 0];
+  return (
+    <svg viewBox="0 0 10 6" width={10} height={6} className="shrink-0" fill="currentColor" aria-hidden shapeRendering="crispEdges">
+      <rect x="0" y={rows[0]} width="10" height="2" />
+      <rect x="2" y={rows[1]} width="6" height="2" />
+      <rect x="4" y={rows[2]} width="2" height="2" />
+    </svg>
+  );
+}
+
 function AnimatedNumber({
   value,
   format,
@@ -178,6 +234,7 @@ function AnimatedNumber({
   return <motion.span>{text}</motion.span>;
 }
 
+/** Period switcher, Minecraft-style: a row of tabs (widget/tab sprites). */
 function SegmentedControl<T extends string>({
   value,
   onChange,
@@ -189,10 +246,9 @@ function SegmentedControl<T extends string>({
   options: { value: T; label: string }[];
   label: string;
 }) {
-  const id = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="relative inline-flex shrink-0 rounded-full bg-black/[0.04] p-0.5 dark:bg-white/[0.05]">
-      {options.map((o) => {
+    <div role="radiogroup" aria-label={label} className="relative inline-flex shrink-0 py-[2px]">
+      {options.map((o, i) => {
         const on = o.value === value;
         return (
           <button
@@ -201,17 +257,13 @@ function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            className={`relative z-10 h-9 rounded-full px-3.5 text-[12px] font-medium transition-colors duration-150 [-webkit-tap-highlight-color:transparent] sm:h-8 sm:px-3 ${focus} ${
-              on ? "text-neutral-900 dark:text-white" : "text-neutral-500"
-            }`}
-          >
-            {on && (
-              <motion.span
-                layoutId={id}
-                className="absolute inset-0 -z-10 rounded-full bg-white shadow-sm dark:bg-neutral-800"
-                transition={{ type: "spring", duration: 0.3, bounce: 0.15 }}
-              />
+            // Ore segmented choice: joined light stone buttons, current = green & sunk
+            className={cx(
+              "mc-button mc-selectable min-w-[52px] px-[12px] text-base whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
+              i > 0 && "-ml-[2px]",
+              on ? "mc-button-current" : "mc-button-general",
             )}
+          >
             {o.label}
           </button>
         );
@@ -297,7 +349,7 @@ export function Earnings({
     ? { label: src.label, value: src.amount, change: src.change, note: `${pct(sum ? (src.amount / sum) * 100 : 0)} of earnings` }
     : scrub !== null && n
       ? { label: period.trendLabels?.[scrub] ?? `Point ${scrub + 1}`, value: trend[scrub], change: undefined, note: "earned" }
-      : { label: title, value: total, change: deltaRounded, note: period?.comparison ?? "vs previous period" };
+      : { label: "Total", value: total, change: deltaRounded, note: period?.comparison ?? "vs previous period" };
 
   /* -------------------------------- trend -------------------------------- */
   const padX = 2, padT = 10, padB = 6;
@@ -307,12 +359,47 @@ export function Earnings({
   const xOf = (f: number) => padX + f * (width - padX * 2);
   const smooth = resample(trend, N_POINTS);
   const pts = smooth.map((v, i) => [xOf(i / (N_POINTS - 1)), yOf(v)] as [number, number]);
-  const line = monotonePath(pts);
-  const area = n > 1 ? `${line}L${pts[N_POINTS - 1][0].toFixed(2)} ${SPARK_H}L${pts[0][0].toFixed(2)} ${SPARK_H}Z` : "";
-  const accent = SOURCE_COLORS[0];
+  const accent = ACCENT_TEXT;
+
+  // Morph between periods: spring a 0→1 mix from the previous points to the new
+  // ones and re-rasterise each frame, so the line stays on the pixel grid.
+  const fromPts = useRef(pts);
+  const shownPts = useRef(pts);
+  const mix = useMotionValue(1);
+  const [shape, setShape] = useState(() => pixelTrend(pts));
+  const ptsKey = pts.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(";");
+  useEffect(() => {
+    fromPts.current = shownPts.current;
+    const target = pts;
+    const draw = (t: number) => {
+      const cur = target.map(([x, y], i) => {
+        const f = fromPts.current[i] ?? [x, y];
+        return [f[0] + (x - f[0]) * t, f[1] + (y - f[1]) * t] as [number, number];
+      });
+      shownPts.current = cur;
+      setShape(pixelTrend(cur));
+    };
+    mix.set(0);
+    const unsub = mix.on("change", draw);
+    const c = animate(mix, 1, reduce ? { duration: 0 } : { type: "spring", duration: 0.6, bounce: 0 });
+    draw(reduce ? 1 : 0);
+    return () => {
+      unsub();
+      c.stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ptsKey]);
+  const line = shape.line;
+  const area = n > 1 ? pixelArea(shape.tops, SPARK_H) : "";
 
   const curX = useSpring(0, { stiffness: 600, damping: 44, mass: 0.5 });
   const curY = useSpring(0, { stiffness: 600, damping: 44, mass: 0.5 });
+  // the scrub cursor moves in whole GUI pixels
+  const curXs = useTransform(curX, (v) => Math.round(v / 2) * 2);
+  const curYs = useTransform(curY, (v) => Math.round(v / 2) * 2 - 4);
+  const markOuterX = useTransform(curXs, (v) => v - 4);
+  const markInnerX = useTransform(curXs, (v) => v - 2);
+  const markInnerY = useTransform(curYs, (v) => v + 2);
   const seen = useRef(false);
   useEffect(() => {
     if (scrub === null || n < 2) {
@@ -366,21 +453,28 @@ export function Earnings({
     <section
       ref={cardRef}
       aria-label={title}
-      className={`w-full min-w-0 rounded-[22px] bg-white p-4 text-neutral-700 antialiased dark:bg-[#0b0b0c] dark:text-neutral-300 sm:p-6 ${ring} ${className}`}
-      style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 28px 56px -36px rgba(0,0,0,0.25)" }}
+      // Ore UI: popup frame + 47px #585959 header strip (title), 20px body
+      // (period selector on top), #585959 action strip for the payout.
+      // 16px text except the total.
+      className={`mc-popup-frame w-full min-w-0 ${className}`}
     >
-      {/* header */}
-      <div className="flex items-center justify-between gap-3">
-        <h3 className={`text-[13px] font-medium ${muted}`}>{title}</h3>
-        {periods.length > 1 && (
-          <SegmentedControl label="Period" value={period.id} onChange={choosePeriod} options={periods.map((p) => ({ value: p.id, label: p.label }))} />
-        )}
+      {/* header strip */}
+      <div className="mc-popup-header flex min-h-[47px] items-center px-[14px] py-[6px]">
+        <h3 className="truncate text-base text-[#ffffff]">{title}</h3>
       </div>
 
+      <div className="mc-popup-body">
+      {/* period selector (54px Ore selectable group) */}
+      {periods.length > 1 && (
+        <div className="mb-4 flex">
+          <SegmentedControl label="Period" value={period.id} onChange={choosePeriod} options={periods.map((p) => ({ value: p.id, label: p.label }))} />
+        </div>
+      )}
+
       {/* readout */}
-      <div className="mt-4" aria-live="polite">
-        <p className={`h-[18px] truncate text-[12.5px] ${muted}`}>{readout.label}</p>
-        <p className="mt-1 text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-neutral-900 dark:text-neutral-50 sm:text-[44px]">
+      <div aria-live="polite">
+        <p className={`h-[18px] truncate text-base ${muted}`}>{readout.label}</p>
+        <p className="mt-1 truncate text-2xl tabular-nums text-[#ffffff] sm:text-5xl">
           <AnimatedNumber
             value={readout.value}
             format={readout.value === total && !src && scrub === null ? money : moneyExact}
@@ -388,17 +482,10 @@ export function Earnings({
             fromZero={anim}
           />
         </p>
-        <p className="mt-2 flex min-h-[24px] flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
+        <p className="mt-1 flex min-h-[24px] flex-wrap items-center gap-x-3 gap-y-1 text-base">
           {good !== null && (
-            <span
-              className={cx(
-                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums",
-                good ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-              )}
-            >
-              <svg viewBox="0 0 10 10" className={cx("h-2 w-2", !good && "rotate-180")} fill="currentColor" aria-hidden>
-                <path d="M5 1.5 9 7.5H1Z" />
-              </svg>
+            <span className={cx("inline-flex items-center gap-2 tabular-nums", good ? "text-[#9ddf77]" : "text-[#ff8a8a]")}>
+              <PixelArrow down={!good} />
               {pct(readout.change as number)}
             </span>
           )}
@@ -423,50 +510,59 @@ export function Earnings({
               if (e.pointerType === "mouse") setScrub(null);
             }}
             onBlur={() => setScrub(null)}
-            className="block touch-pan-y overflow-visible rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/60 dark:focus-visible:ring-white/30"
+            shapeRendering="crispEdges"
+            className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-[#ffffff]"
           >
             <defs>
-              <linearGradient id={`${uid}-a`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor={accent} stopOpacity="0.26" />
-                <stop offset="1" stopColor={accent} stopOpacity="0" />
-              </linearGradient>
+              {/* 50% ordered dither instead of a gradient */}
+              <pattern id={`${uid}-a`} width="4" height="4" patternUnits="userSpaceOnUse">
+                <rect x="0" y="0" width="2" height="2" fill={accent} />
+                <rect x="2" y="2" width="2" height="2" fill={accent} />
+              </pattern>
+              <clipPath id={`${uid}-r`}>
+                {/* draw-in: left-to-right wipe in place of pathLength */}
+                <motion.rect
+                  x={0}
+                  y={-8}
+                  height={SPARK_H + 16}
+                  initial={anim ? { width: 0 } : false}
+                  animate={{ width: width + 8 }}
+                  transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.1 }}
+                />
+              </clipPath>
             </defs>
-            <motion.path
-              fill={`url(#${uid}-a)`}
-              initial={anim ? { opacity: 0, d: area } : false}
-              animate={{ opacity: 1, d: area }}
-              transition={{ d: spring, opacity: { duration: 0.8, delay: anim ? 0.4 : 0 } }}
-            />
-            <motion.path
-              fill="none"
-              stroke={accent}
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={anim ? { pathLength: 0, d: line } : false}
-              animate={{ pathLength: 1, d: line }}
-              transition={{ d: spring, pathLength: { duration: 1.1, ease: EASE_OUT, delay: 0.1 } }}
-            />
+            <g clipPath={`url(#${uid}-r)`}>
+              <motion.path
+                d={area}
+                fill={`url(#${uid}-a)`}
+                initial={anim ? { opacity: 0 } : false}
+                animate={{ opacity: 0.35 }}
+                transition={{ duration: 0.8, delay: anim ? 0.4 : 0 }}
+              />
+              <path d={line} fill={accent} />
+            </g>
             <motion.g initial={false} animate={{ opacity: scrub === null ? 0 : 1 }} transition={{ duration: 0.12 }}>
-              <motion.line y1={0} y2={SPARK_H} x1={curX} x2={curX} strokeDasharray="2 3" className="stroke-black/20 dark:stroke-white/25" />
-              <motion.circle cx={curX} cy={curY} r={4.5} fill={accent} strokeWidth={2} className="stroke-white dark:stroke-[#0b0b0c]" />
+              {/* dotted 1-GUI-px cursor line + a square marker with a black outline */}
+              <motion.rect x={curXs} y={0} width={2} height={SPARK_H} fill="#b1b2b5" opacity={0.5} />
+              <motion.rect x={markOuterX} y={curYs} width={10} height={10} fill="#1e1e1f" />
+              <motion.rect x={markInnerX} y={markInnerY} width={6} height={6} fill={accent} />
             </motion.g>
           </svg>
         )}
       </div>
 
-      {/* split bar */}
-      <div className="mt-6 flex h-3 w-full gap-[3px]" role="presentation">
+      {/* split bar: Ore progress frame holding one segment per source */}
+      <div className="mt-6 flex h-[16px] w-full gap-[2px] border-2 border-[#1e1e1f] bg-[#1e1e1f]" role="presentation">
         {sources.map((s, i) => {
           const share = sum ? Math.max(0, s.amount) / sum : 0;
           const dim = activeSource !== null && activeSource !== s.id;
           return (
             <motion.div
               key={s.id}
-              className="h-full min-w-[3px] cursor-pointer rounded-full"
+              className="h-full min-w-[2px] cursor-pointer shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]"
               style={{ background: colorOf(s, i), opacity: dim ? 0.3 : 1, transition: "opacity .2s" }}
               initial={anim ? { flexGrow: 0 } : false}
-              animate={{ flexGrow: Math.max(share, 0.004), scaleY: activeSource === s.id ? 1.5 : 1 }}
+              animate={{ flexGrow: Math.max(share, 0.004) }}
               transition={anim ? { type: "spring", duration: 0.8, bounce: 0.1, delay: i * 0.06 } : spring}
               onPointerEnter={(e) => e.pointerType === "mouse" && (setActiveSource(s.id), setScrub(null))}
               onPointerLeave={(e) => e.pointerType === "mouse" && setActiveSource(null)}
@@ -479,8 +575,8 @@ export function Earnings({
         })}
       </div>
 
-      {/* sources */}
-      <ul className="mt-3" aria-label="Earnings by source">
+      {/* sources: a selection list (no hover fill; the active row gets the selection box) */}
+      <ul className="@container mt-3" aria-label="Earnings by source">
         {sources.map((s, i) => {
           const c = colorOf(s, i);
           const on = activeSource === s.id;
@@ -500,45 +596,46 @@ export function Earnings({
                   setScrub(null);
                 }}
                 className={cx(
-                  "group relative flex min-h-[56px] w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-[background-color,opacity] duration-150 [-webkit-tap-highlight-color:transparent]",
-                  on ? "bg-black/[0.04] dark:bg-white/[0.05]" : "[@media(hover:hover)]:hover:bg-black/[0.03] dark:[@media(hover:hover)]:hover:bg-white/[0.04]",
+                  "group relative flex min-h-[60px] w-full items-center gap-3 px-[10px] py-[8px] text-left outline-none [-webkit-tap-highlight-color:transparent]",
+                  on && "mc-selected",
                   activeSource !== null && !on && "opacity-55",
-                  focus,
                 )}
               >
+                {/* series badge: flat Ore chip in the series fill, so the legend matches the bar */}
                 <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[13px] font-semibold"
-                  style={{ background: `color-mix(in srgb, ${c} 16%, transparent)`, color: c }}
+                  className="grid size-[40px] shrink-0 place-items-center border-2 border-[#1e1e1f] text-base shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]"
+                  style={{ background: c, color: inkOn(c) }}
                   aria-hidden
                 >
                   {s.icon ?? s.label.slice(0, 1).toUpperCase()}
                 </span>
 
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-[13.5px] font-medium text-neutral-900 dark:text-neutral-100">{s.label}</span>
-                    <span className="shrink-0 text-[13.5px] font-medium tabular-nums text-neutral-900 dark:text-neutral-100">
-                      <AnimatedNumber value={s.amount} format={moneyExact} fromZero={anim} />
-                    </span>
+                {/* Wide: label | amount over bar | change+share. Narrow cards
+                    (container < 360px) stack the full label, then the amount, each on
+                    its own line, over bar | change+share, so nothing truncates. */}
+                <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[6px] [grid-template-areas:'label_amount'_'bar_meta'] @max-[360px]:[grid-template-areas:'label_label'_'amount_amount'_'bar_meta']">
+                  <span className="min-w-0 text-base break-words text-[#ffffff] [grid-area:label]">{s.label}</span>
+                  <span className="justify-self-end text-base tabular-nums text-[#ffffff] [grid-area:amount] @max-[360px]:justify-self-start">
+                    <AnimatedNumber value={s.amount} format={moneyExact} fromZero={anim} />
                   </span>
-                  <span className="mt-1.5 flex items-center gap-3">
-                    <span className="relative h-1 flex-1 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.07]">
-                      <motion.span
-                        className="absolute inset-y-0 left-0 rounded-full"
-                        style={{ background: c, width: "100%", originX: 0 }}
-                        initial={anim ? { scaleX: 0 } : false}
-                        animate={{ scaleX: Math.max(0.01, s.amount / maxAmount) }}
-                        transition={anim ? { duration: 0.9, ease: EASE_OUT, delay: 0.1 + i * 0.06 } : spring}
-                      />
-                    </span>
-                    <span className="flex w-[84px] shrink-0 items-center justify-end gap-1.5 text-[11.5px] tabular-nums text-neutral-500">
-                      {s.change !== undefined && s.change !== 0 && (
-                        <span className={up ? "text-emerald-500" : "text-rose-500"}>
-                          {up ? "▲" : "▼"} {pct(s.change)}
-                        </span>
-                      )}
-                      <span>{pct(share)}</span>
-                    </span>
+                  {/* Ore progress bar: #48494a track, #6d6d6e frame, fill laid over the frame */}
+                  <span className="mc-progress block min-w-0 overflow-hidden [grid-area:bar]">
+                    <motion.span
+                      className="mc-progress-fill absolute! inset-y-0 left-0 block"
+                      style={{ background: c }}
+                      initial={anim ? { width: "0%" } : false}
+                      animate={{ width: `${Math.max(1, (s.amount / maxAmount) * 100)}%` }}
+                      transition={anim ? { duration: 0.9, ease: EASE_OUT, delay: 0.1 + i * 0.06 } : spring}
+                    />
+                  </span>
+                  <span className="flex items-center justify-end gap-2 justify-self-end text-base tabular-nums text-[#b1b2b5] [grid-area:meta]">
+                    {s.change !== undefined && s.change !== 0 && (
+                      <span className={cx("inline-flex items-center gap-1", up ? "text-[#9ddf77]" : "text-[#ff8a8a]")}>
+                        <PixelArrow down={!up} />
+                        {pct(s.change)}
+                      </span>
+                    )}
+                    <span className="w-12 text-right">{pct(share)}</span>
                   </span>
                 </span>
               </button>
@@ -547,12 +644,14 @@ export function Earnings({
         })}
       </ul>
 
+      </div>
+
       {payout && (
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-black/[0.06] pt-4 text-[12.5px] dark:border-white/[0.07]">
-          <span className={muted}>
-            {payout.label ?? "Next payout"} · <span className="text-neutral-700 dark:text-neutral-300">{payout.date}</span>
+        <div className="mc-popup-actions flex min-h-[44px] items-center justify-between gap-3 px-[20px] py-[8px] text-base">
+          <span className="min-w-0 text-[#e3e3e5]">
+            {payout.label ?? "Next payout"} · <span className="text-[#ffffff]">{payout.date}</span>
           </span>
-          {payout.amount !== undefined && <span className="font-medium tabular-nums text-neutral-900 dark:text-neutral-100">{moneyExact(payout.amount)}</span>}
+          {payout.amount !== undefined && <span className="shrink-0 tabular-nums text-[#ffffff]">{moneyExact(payout.amount)}</span>}
         </div>
       )}
 

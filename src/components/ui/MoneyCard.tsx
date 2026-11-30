@@ -34,9 +34,9 @@ import { CircleUserRound } from "lucide-react";
 export type Contact = {
   id: string;
   name: string;
-  /** Emoji, Lucide icon, or an image URL (https:, /, data:) */
+  /** A 1–2 letter monogram, an icon, or an image URL (https:, /, data:) */
   avatar: ReactNode;
-  /** Avatar background color */
+  /** Monogram colour (drawn on a neutral Ore tile) */
   tint: string;
 };
 
@@ -73,8 +73,6 @@ export type MoneyCardProps = {
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const MAX_INT_DIGITS = 8;
 const MAX_VISIBLE_CONTACTS = 5;
-const BLUE =
-  "radial-gradient(120% 95% at 36% 0%, #e6edff 0%, #b4c8f7 24%, #6f98ee 52%, #4f80e8 78%, #4a79e3 100%)";
 
 /* --------------------------------- Helpers --------------------------------- */
 
@@ -138,61 +136,72 @@ function useMedia(query: string) {
 
 /* ---------------------------------- Icons ---------------------------------- */
 
-function Ico({ d, className = "h-5 w-5", sw = 1.8 }: { d: string; className?: string; sw?: number }) {
+// Pixel icons (pixelarticons, MIT): filled 24-unit art drawn at 2px per art pixel.
+function Ico({ d, className = "size-6", sw = 0 }: { d: string; className?: string; sw?: number }) {
+  void sw;
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" shapeRendering="crispEdges" aria-hidden>
       <path d={d} />
     </svg>
   );
 }
 const P = {
-  up: "M12 20V5M6 11l6-6 6 6",
-  down: "M12 4v15M6 13l6 6 6-6",
-  swap: "M7 20V5M3.5 8.5 7 5l3.5 3.5M17 4v15M13.5 15.5 17 19l3.5-3.5",
-  close: "M6 6l12 12M18 6 6 18",
-  back: "M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9L3 12ZM12.5 9.5l5 5M17.5 9.5l-5 5",
-  copy: "M9 9h10v10H9zM5 15V5h10",
+  up: "M11 20h2V4h-2zm2-12h2V6h-2zm2 2h2V8h-2zm2 2h2v-2h-2zm-6-4H9V6h2zM15 10H7V8h8zm2 2H5v-2h12z",
+  down: "M13 12h6v2h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5v-2h6V4h2v8Z",
+  swap: "M16 4h2v16h-2zm-2 10h2v4h-2zm-2 0h2v2h-2zm6 0h2v4h-2zm2 0h2v2h-2zM6 20h2V4H6zM4 10h2V6H4zm-2 0h2V8H2zm6 0h2V6H8zm2 0h2V8h-2z",
+  close: "M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z",
+  back: "M6 7h2v2H6zm14 0h2v10h-2zM8 5h12v2H8zM4 9h2v2H4zm-2 2h2v2H2zm2 2h2v2H4zm2 2h2v2H6zm2 2h12v2H8zm6-6h2v2h-2zm2 2h2v2h-2zm0-4h2v2h-2zm-4 4h2v2h-2zm0-4h2v2h-2z",
+  copy: "M8 6h12v2H8zM4 2h12v2H4zm2 6h2v12H6zM2 4h2v12H2zm6 16h12v2H8zM20 8h2v12h-2zm-4-4h2v2h-2zM4 16h2v2H4z",
+  check: "M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z",
+  cog: "M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z",
 };
 
 function HexIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round" aria-hidden>
-      <path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3Z" />
-      <circle cx="12" cy="12" r="3.2" />
-    </svg>
-  );
+  return <Ico d={P.cog} className="size-6" />;
 }
 
+// A 12x12-unit pixel ball in neutral Ore greys, drawn at 2px per unit.
+const BALL_ROWS = [
+  "....####....",
+  "..########..",
+  ".####x#####.",
+  ".####x#####.",
+  "#####x######",
+  "xxxxxxxxxxxx",
+  "#####x######",
+  "#####x######",
+  ".####x#####.",
+  ".####x#####.",
+  "..########..",
+  "....####....",
+];
 export function BallIcon() {
   const id = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 48 48" className="h-full w-full" aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#d9c4f6" />
-          <stop offset="55%" stopColor="#b98be8" />
-          <stop offset="100%" stopColor="#f0a7c8" />
-        </linearGradient>
-      </defs>
-      <circle cx="24" cy="24" r="19" fill={`url(#${id})`} />
-      <g fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="2" strokeLinecap="round">
-        <path d="M7 19c10 4 23 4 34-3" />
-        <path d="M9 35c9-8 20-9 31-2" />
-        <path d="M19 5.5c5 10 5 27-1 37" />
-      </g>
+    <svg viewBox="0 0 12 12" className="size-6" shapeRendering="crispEdges" aria-hidden data-ball={id}>
+      {BALL_ROWS.flatMap((row, y) =>
+        row.split("").map((ch, x) =>
+          ch === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={ch === "x" ? "#6d6d6e" : "#d0d1d5"} />,
+        ),
+      )}
     </svg>
   );
 }
 
 /* --------------------------------- Avatars --------------------------------- */
 
-function Face({ src }: { src: ReactNode }) {
+function Face({ src, tint }: { src: ReactNode; tint?: string }) {
   if (typeof src === "string") {
     return isSrc(src) ? (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
     ) : (
-      <span aria-hidden className="flex h-full w-full items-center justify-center leading-none">
+      // Pixel monogram on a neutral tile (no colour emoji)
+      <span
+        aria-hidden
+        className="flex h-full w-full items-center justify-center text-base leading-none"
+        style={{ color: tint ?? "#ffffff" }}
+      >
         {src}
       </span>
     );
@@ -207,13 +216,13 @@ function Face({ src }: { src: ReactNode }) {
 function TxIcon({ tx }: { tx: Transaction }) {
   const icon = tx.icon;
   return (
-    <span className="grid h-full w-full place-items-center overflow-hidden rounded-full bg-white text-[1.3em] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+    <span className="grid h-full w-full place-items-center overflow-hidden text-base leading-none">
       {typeof icon === "string" ? (
         <Face src={icon} />
       ) : icon ? (
         icon
       ) : (
-        <Ico d={tx.amount < 0 ? P.up : P.down} className="h-[45%] w-[45%] text-neutral-600" />
+        <Ico d={tx.amount < 0 ? P.up : P.down} className="size-6 text-mc-300" />
       )}
     </span>
   );
@@ -302,7 +311,8 @@ function Sheet({
   };
 
   const enter = desktop ? { opacity: 1, scale: 1, y: 0 } : { y: 0 };
-  const leave = desktop ? { opacity: 0, scale: 0.96, y: 12 } : { y: "100%" };
+  // whole-pixel slide + fade on desktop (no fractional scale on the sprite)
+  const leave = desktop ? { opacity: 0, scale: 1, y: 12 } : { y: "100%" };
 
   if (!mounted) return null;
   return createPortal(
@@ -316,7 +326,7 @@ function Sheet({
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
         >
-          <div className="absolute inset-0 bg-black/35 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
+          <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
           <div className="pointer-events-none absolute inset-0 flex items-end justify-center sm:items-center sm:p-4">
             <motion.div
               ref={ref}
@@ -325,8 +335,8 @@ function Sheet({
               aria-labelledby={labelId}
               tabIndex={-1}
               onKeyDown={onKeyDown}
-              className="pointer-events-auto relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-white text-neutral-900 shadow-2xl outline-none sm:max-h-[min(88dvh,740px)] sm:max-w-[420px] sm:rounded-[28px] [&_h2]:!text-neutral-900 [&_h3]:!text-neutral-900"
-              style={{ fontFamily: "var(--font-sans, 'Geist', sans-serif)" }}
+              // Ore popup: header strip + #373a39 body
+              className="mc-popup-frame pointer-events-auto relative flex max-h-[94dvh] w-full flex-col overflow-hidden text-mc-50 outline-none sm:max-h-[min(88dvh,740px)] sm:max-w-[420px]"
               initial={leave}
               animate={enter}
               exit={leave}
@@ -341,26 +351,26 @@ function Sheet({
               }}
             >
               <div
-                className="flex touch-none flex-col items-center px-5 pt-2.5 sm:pt-4"
+                className="mc-popup-header flex touch-none flex-col items-center px-[14px] pb-[6px] pt-[6px]"
                 onPointerDown={(e) => !desktop && drag.start(e)}
               >
-                <span className="h-1 w-9 rounded-full bg-neutral-200 sm:hidden" aria-hidden />
-                <div className="mt-1 flex h-12 w-full items-center justify-between">
-                  <h2 id={labelId} className="text-[18px] font-semibold tracking-[-0.01em] text-neutral-900 !text-neutral-900">
+                <span className="mb-1 h-1 w-10 bg-mc-300 sm:hidden" aria-hidden />
+                <div className="flex min-h-9 w-full items-center gap-[8px]">
+                  <h2 id={labelId} className="min-w-0 flex-[1_0_0] break-words text-center text-base font-normal text-mc-50">
                     {title}
                   </h2>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    aria-label="Close"
-                    className="-mr-2 grid h-11 w-11 place-items-center rounded-full text-neutral-500 outline-none transition-[background-color,transform] duration-150 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-blue-500/60 [@media(hover:hover)]:hover:bg-neutral-100"
-                  >
-                    <Ico d={P.close} />
-                  </button>
+                  <span className="inline-flex shrink-0 items-center gap-[8px]">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      aria-label="Close"
+                      className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+                    />
+                  </span>
                 </div>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))]">
                 {children}
               </div>
             </motion.div>
@@ -389,10 +399,10 @@ function CopyLink({ link, className = "" }: { link: string; className?: string }
     <button
       type="button"
       onClick={copy}
-      className={`inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium text-neutral-600 outline-none transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-blue-500/60 [@media(hover:hover)]:hover:bg-neutral-100 ${className}`}
+      className={`mc-button inline-flex h-[52px] max-w-full items-center justify-center gap-2 px-[10px] text-base leading-5 text-mc-50 whitespace-nowrap ${className}`}
     >
-      <Ico d={P.copy} className="h-4 w-4" />
-      <span aria-live="polite">{copied ? "Link copied" : link}</span>
+      <Ico d={P.copy} className="size-6 shrink-0" />
+      <span aria-live="polite" className="truncate">{copied ? "Link copied" : link}</span>
     </button>
   );
 }
@@ -480,29 +490,24 @@ function TransferSheet({
     return (
       <div className="flex flex-col items-center px-2 pb-2 pt-6 text-center">
         <motion.div
-          className="grid h-20 w-20 place-items-center rounded-full bg-emerald-50"
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
+          className="mc-slot grid size-[68px] place-items-center"
+          initial={{ scale: 1, opacity: 0, y: 8 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
         >
-          <svg viewBox="0 0 24 24" className="h-10 w-10 text-emerald-600" aria-hidden>
+          <svg viewBox="0 0 24 24" className="size-12 text-mc-green" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
             <motion.path
-              d="M5 12.5l4.5 4.5L19 7.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
+              d={P.check}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ delay: 0.15, duration: 0.4, ease: EASE_OUT }}
             />
           </svg>
         </motion.div>
-        <h3 className="mt-5 text-[22px] font-semibold tracking-[-0.02em] text-neutral-900 !text-neutral-900" role="status">
+        <h3 className="mt-4 text-base font-normal text-mc-50" role="status">
           {isSend ? "Money sent" : "Request sent"}
         </h3>
-        <p className="mt-1 text-[15px] text-neutral-500 !text-neutral-500">
+        <p className="mt-1 text-base text-mc-300">
           {isSend
             ? `${m.full(done.amount)} to ${done.name}`
             : `${done.name} was asked for ${m.full(done.amount)}`}
@@ -510,7 +515,7 @@ function TransferSheet({
         <button
           type="button"
           onClick={onClose}
-          className="mt-7 h-14 w-full rounded-full bg-neutral-900 text-[17px] font-semibold text-white outline-none transition-transform duration-150 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2"
+          className="mc-button mc-button-colored mt-6 h-[52px] w-full text-base leading-5 text-mc-50"
         >
           Done
         </button>
@@ -519,7 +524,8 @@ function TransferSheet({
   }
 
   const shown = showRaw(raw, m);
-  const size = shown.length > 11 ? 34 : shown.length > 8 ? 44 : 56;
+  // Pixel font scales only: 2x / 3x / 4x
+  const size = shown.length > 11 ? "text-2xl" : shown.length > 8 ? "text-5xl" : "text-6xl";
   const label = status === "pending"
     ? isSend ? "Sending…" : "Requesting…"
     : !contact ? "Choose a recipient"
@@ -528,7 +534,7 @@ function TransferSheet({
           : `${isSend ? "Send" : "Request"} ${m.full(cents / 100)} ${isSend ? "to" : "from"} ${contact.name}`;
 
   return (
-    <div onKeyDown={onKeyDown} className="flex flex-col gap-3.5 pt-1">
+    <div onKeyDown={onKeyDown} className="flex flex-col gap-4 pt-1">
       <div role="group" aria-label="Choose a contact" className="flex justify-between gap-1">
         {contacts.slice(0, MAX_VISIBLE_CONTACTS).map((c) => {
           const on = c.id === contactId;
@@ -538,16 +544,17 @@ function TransferSheet({
               type="button"
               aria-pressed={on}
               onClick={() => setContactId(c.id)}
-              className="flex w-[60px] flex-col items-center gap-1.5 rounded-2xl py-1 outline-none transition-transform duration-150 active:scale-[0.95] focus-visible:ring-2 focus-visible:ring-blue-500/60"
+              // chosen contact = Ore navbar selected (mc-selected); white is focus only
+              className={`group flex w-16 flex-col items-center gap-2 py-[6px] outline-none ${on ? "mc-selected" : ""}`}
             >
               <span
-                className={`grid h-[52px] w-[52px] place-items-center overflow-hidden rounded-full text-[26px] transition-[box-shadow,opacity] duration-200 ${on ? "opacity-100 ring-2 ring-neutral-900 ring-offset-2" : contactId ? "opacity-55" : "opacity-100"
-                  }`}
-                style={{ background: c.tint }}
+                className={`mc-slot mc-slot-hover grid size-12 place-items-center ${on ? "" : `${contactId ? "opacity-50" : ""} group-focus-visible:outline-2 group-focus-visible:outline-solid group-focus-visible:outline-white`}`}
               >
-                <Face src={c.avatar} />
+                <span className="grid size-10 place-items-center overflow-hidden text-base leading-none">
+                  <Face src={c.avatar} tint={c.tint} />
+                </span>
               </span>
-              <span className={`max-w-full truncate text-[12px] ${on ? "font-medium text-neutral-900" : "text-neutral-500"}`}>
+              <span className={`max-w-full truncate text-base ${on ? "text-mc-50" : "text-mc-300"}`}>
                 {c.name}
               </span>
             </button>
@@ -557,15 +564,14 @@ function TransferSheet({
 
       <div className="text-center">
         <div
-          className="flex items-baseline justify-center gap-2 font-semibold tabular-nums tracking-[-0.03em]"
-          style={{ fontSize: size }}
+          className={`flex items-baseline justify-center gap-2 font-normal tabular-nums whitespace-nowrap ${size}`}
           aria-label={`Amount ${m.symbol}${shown}`}
         >
-          <span className="text-neutral-300">{m.symbol}</span>
-          <span className={raw ? "text-neutral-900" : "text-neutral-300"}>{shown}</span>
+          <span className="text-mc-300">{m.symbol}</span>
+          <span className={raw ? "text-mc-50" : "text-mc-300"}>{shown}</span>
         </div>
         <p
-          className={`mt-1 h-5 text-[13px] ${over ? "text-red-600" : "text-neutral-400"}`}
+          className={`mt-1 min-h-5 text-base ${over ? "text-mc-red" : "text-mc-300"}`}
           role={over ? "alert" : undefined}
         >
           {over
@@ -585,7 +591,7 @@ function TransferSheet({
         placeholder="Add a note"
         aria-label="Note (optional)"
         enterKeyHint="send"
-        className="h-11 w-full rounded-2xl bg-neutral-100 px-4 text-[16px] text-neutral-900 !text-neutral-900 outline-none transition-shadow placeholder:text-neutral-400 focus:ring-2 focus:ring-blue-500/50"
+        className="mc-field h-[46px] w-full px-3 pt-[4px] text-base leading-5 text-mc-50 placeholder:text-mc-300"
       />
 
       <div className="grid grid-cols-3 gap-2">
@@ -598,16 +604,16 @@ function TransferSheet({
               setError(null);
               setRaw((r) => press(r, k));
             }}
-            className="grid h-[50px] place-items-center rounded-2xl bg-neutral-100 text-[22px] font-medium tabular-nums text-neutral-900 !text-neutral-900 outline-none transition-[background-color,transform] duration-100 active:scale-[0.95] active:bg-neutral-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 [-webkit-tap-highlight-color:transparent]"
+            className="mc-button grid h-[52px] place-items-center text-base leading-5 tabular-nums text-mc-50 [-webkit-tap-highlight-color:transparent]"
           >
-            {k === "⌫" ? <Ico d={P.back} className="h-6 w-6" /> : k}
+            {k === "⌫" ? <Ico d={P.back} className="size-6" /> : k}
           </button>
         ))}
       </div>
 
       <div className="min-h-5 text-center" aria-live="polite">
         {error && (
-          <p role="alert" className="text-[13px] text-red-600">
+          <p role="alert" className="text-base text-mc-red">
             {error}
           </p>
         )}
@@ -617,14 +623,8 @@ function TransferSheet({
         type="button"
         onClick={submit}
         disabled={!valid || status === "pending"}
-        className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-neutral-900 text-[17px] font-semibold text-white outline-none transition-[background-color,color,transform] duration-150 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 disabled:bg-neutral-200 disabled:text-neutral-400 disabled:active:scale-100"
+        className="mc-button mc-button-colored flex h-[52px] w-full items-center justify-center gap-2 text-base leading-5 text-mc-50 whitespace-nowrap"
       >
-        {status === "pending" && (
-          <svg viewBox="0 0 24 24" className="h-5 w-5 animate-spin" fill="none" aria-hidden>
-            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".3" strokeWidth="3" />
-            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          </svg>
-        )}
         <span className="truncate px-2">{label}</span>
       </button>
 
@@ -639,21 +639,21 @@ function TransferSheet({
 
 function ActivityList({ transactions, money: m, locale }: { transactions: Transaction[]; money: Money; locale: string }) {
   if (!transactions.length) {
-    return <p className="py-10 text-center text-[15px] text-neutral-400">No transactions yet</p>;
+    return <p className="py-10 text-center text-base text-mc-300">No transactions yet</p>;
   }
   return (
-    <ul className="flex flex-col pt-1">
+    <ul className="mc-list flex flex-col p-1">
       {transactions.map((t) => (
-        <li key={t.id} className="flex items-center gap-3 border-b border-neutral-100 py-3 last:border-0">
-          <span className="h-11 w-11 shrink-0 text-[22px]">
+        <li key={t.id} className="flex min-h-[72px] items-center gap-3 px-2 py-2">
+          <span className="mc-slot size-12 shrink-0 p-[2px]">
             <TxIcon tx={t} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-medium">{t.title}</span>
-            <span className="block text-[13px] text-neutral-400">{fmtDate(t.date, locale)}</span>
+            <span className="block truncate text-base text-mc-50">{t.title}</span>
+            <span className="block truncate text-base text-mc-300">{fmtDate(t.date, locale)}</span>
           </span>
           <span
-            className={`text-[16px] font-semibold tabular-nums ${t.amount > 0 ? "text-emerald-600" : "text-neutral-900"}`}
+            className={`shrink-0 text-base tabular-nums ${t.amount > 0 ? "text-mc-green" : "text-mc-50"}`}
           >
             {t.amount > 0 ? "+" : ""}
             {m.full(Math.abs(t.amount))}
@@ -672,15 +672,9 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: 
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-8 w-[52px] shrink-0 rounded-full outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 ${checked ? "bg-neutral-900" : "bg-neutral-200"
-        }`}
+      className="mc-switch"
     >
-      <motion.span
-        className="absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow-sm"
-        initial={false}
-        animate={{ x: checked ? 20 : 0 }}
-        transition={{ type: "spring", duration: 0.3, bounce: 0.15 }}
-      />
+      <span className="mc-switch-handle" aria-hidden />
     </button>
   );
 }
@@ -694,50 +688,21 @@ type SheetConfig =
 
 const SHEET_TITLES = { send: "Send money", request: "Receive money", activity: "Activity", settings: "Settings" } as const;
 
+// Square Ore icon buttons (52px, dark face).
 const circleBtn =
-  "relative grid shrink-0 place-items-center rounded-full text-neutral-800 outline-none transition-transform duration-150 ease-out active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-blue-500/60 [-webkit-tap-highlight-color:transparent]";
-const lightSurface: CSSProperties = {
-  background: "linear-gradient(180deg,#ffffff 0%,#f1f1f3 100%)",
-  boxShadow: "inset 0 1px 0 #fff, 0 1px 1px rgba(0,0,0,0.05), 0 6px 14px -6px rgba(0,0,0,0.14)",
-};
-const actionH = "clamp(46px,13.2cqw,62px)";
+  "mc-button relative grid size-[52px] shrink-0 place-items-center text-mc-50 [-webkit-tap-highlight-color:transparent]";
 
 export const DEFAULT_USER = {
   name: "Ana",
-  avatar: <CircleUserRound className="h-[65%] w-[65%] text-neutral-800" strokeWidth={2} />,
+  avatar: <CircleUserRound className="size-6 text-mc-50" strokeWidth={2} />,
 };
 
 export const DEFAULT_CONTACTS: Contact[] = [
-  {
-    id: "zane",
-    name: "Zane",
-    avatar: "🦖",
-    tint: "#a6e3b0",
-  },
-  {
-    id: "maya",
-    name: "Maya",
-    avatar: "🐱",
-    tint: "#d3c8f7",
-  },
-  {
-    id: "remy",
-    name: "Remy",
-    avatar: "🦊",
-    tint: "#f7b5bc",
-  },
-  {
-    id: "arjun",
-    name: "Arjun",
-    avatar: "🐼",
-    tint: "#ecc9a6",
-  },
-  {
-    id: "nova",
-    name: "Nova",
-    avatar: <CircleUserRound className="h-[54%] w-[54%] text-[#0d4b73]" strokeWidth={2.2} />,
-    tint: "#aedcf9",
-  },
+  { id: "zane", name: "Zane", avatar: "Z", tint: "#9ddf77" },
+  { id: "maya", name: "Maya", avatar: "M", tint: "#89afff" },
+  { id: "remy", name: "Remy", avatar: "R", tint: "#ffec72" },
+  { id: "arjun", name: "Arjun", avatar: "A", tint: "#ad99e7" },
+  { id: "nova", name: "Nova", avatar: "N", tint: "#89ffe1" },
 ];
 
 export const DEFAULT_TRANSACTIONS: Transaction[] = [
@@ -816,85 +781,57 @@ export function MoneyCard({
       className={`mx-auto w-full max-w-[480px] font-sans ${className}`}
       style={{
         containerType: "inline-size",
-        fontFamily: "var(--font-sans, 'Geist', sans-serif)",
         ...style,
       }}
     >
-      <section
-        aria-label="Wallet"
-        className="relative rounded-[clamp(28px,8cqw,40px)] p-[3cqw]"
-        style={
-          {
-            "--av": "clamp(44px,12.6cqw,62px)",
-            background: "linear-gradient(180deg,#ffffff 0%,#f6f6f7 100%)",
-            boxShadow:
-              "inset 0 0 0 1px rgba(255,255,255,0.9), 0 1px 2px rgba(0,0,0,0.04), 0 10px 20px -10px rgba(20,30,60,0.14), 0 40px 70px -30px rgba(20,30,60,0.28)",
-          } as CSSProperties
-        }
-      >
-        {/* Balance panel */}
-        <div
-          className="relative px-[5cqw] pt-[4.6cqw]"
-          style={{
-            paddingBottom: "calc(var(--av) / 2 + 4.4cqw)",
-            borderRadius:
-              "clamp(26px,11cqw,52px) clamp(26px,11cqw,52px) clamp(30px,13cqw,62px) clamp(30px,13cqw,62px)",
-            background: BLUE,
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.55), 0 18px 30px -20px rgba(59,100,210,0.6)",
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex min-w-0 items-center gap-[2cqw]">
-              <span
-                className="grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/70 ring-2 ring-white/60"
-                style={{ width: "clamp(28px,7.4cqw,36px)", height: "clamp(28px,7.4cqw,36px)", fontSize: "clamp(16px,4.2cqw,20px)" }}
-              >
-                <Face src={user.avatar} />
-              </span>
-              <span className="truncate text-[clamp(13px,3.5cqw,16px)] font-medium text-white/85">{user.name}</span>
-            </div>
-
-            <div ref={infoRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setInfo((v) => !v)}
-                aria-label="About your balance"
-                aria-expanded={info}
-                className="grid h-9 w-9 place-items-center rounded-full bg-white/20 text-[14px] font-semibold text-white ring-1 ring-white/30 outline-none transition-transform duration-150 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-white [@media(hover:hover)]:hover:bg-white/30"
-              >
-                i
-              </button>
-              <AnimatePresence>
-                {info && (
-                  <motion.div
-                    role="status"
-                    className="absolute right-0 top-[calc(100%+8px)] z-20 w-[210px] origin-top-right rounded-2xl bg-white p-3 text-[13px] leading-snug text-neutral-600 shadow-xl ring-1 ring-black/5"
-                    initial={{ opacity: 0, scale: 0.95, y: -4 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: reduce ? 0 : 0.16, ease: EASE_OUT }}
-                  >
-                    Your available balance. It updates the moment a payment is sent or received.
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          <div className="mt-[1.6cqw] flex justify-center">
-            <span className="rounded-full border border-white/35 bg-white/15 px-[3.4cqw] py-[1.2cqw] text-[clamp(10px,2.9cqw,13px)] font-medium uppercase tracking-[0.05em] text-white/85">
-              Your balance
+      {/* The wallet is an Ore popup: header strip (user + info), #373a39 body,
+          action strip with one green CTA. */}
+      <section aria-label="Wallet" className="mc-popup-frame relative flex flex-col">
+        <div className="mc-popup-header flex min-h-[47px] items-center justify-between gap-3 px-[14px] py-[6px]">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-6 shrink-0 place-items-center overflow-hidden text-mc-50">
+              <Face src={user.avatar} />
             </span>
+            <span className="truncate text-base text-mc-50">{user.name}</span>
           </div>
 
+          <div ref={infoRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setInfo((v) => !v)}
+              aria-label="About your balance"
+              aria-expanded={info}
+              className="grid size-11 -m-[6px] place-items-center text-base leading-5 text-mc-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white [-webkit-tap-highlight-color:transparent]"
+            >
+              i
+            </button>
+            <AnimatePresence>
+              {info && (
+                <motion.div
+                  role="status"
+                  className="mc-tooltip absolute right-0 top-[calc(100%+8px)] z-20 w-[260px] text-base text-mc-50"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.16, ease: EASE_OUT }}
+                >
+                  Your available balance. It updates the moment a payment is sent or received.
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        <div className="mc-popup-body flex flex-col">
+          {/* Balance */}
+          <p className="text-center text-base text-mc-300">Your balance</p>
           <p
             aria-hidden
-            className="mt-[4.4cqw] text-center font-semibold leading-none tracking-[-0.035em] text-white tabular-nums"
-            style={{ fontSize: "clamp(30px,10.6cqw,54px)" }}
+            className="mt-2 text-center text-2xl font-normal leading-none text-mc-50 tabular-nums whitespace-nowrap @[400px]:text-5xl"
           >
             {hidden ? (
               <>
-                {m.symbol} ••••••
+                {m.symbol} ******
               </>
             ) : (
               <>
@@ -905,103 +842,85 @@ export function MoneyCard({
           <span className="sr-only" aria-live="polite">
             {hidden ? "Balance hidden" : `Balance ${m.full(balance)}`}
           </span>
-        </div>
 
-        {/* Quick-send contacts straddle the panel edge */}
-        <div
-          role="group"
-          aria-label="Send money to a recent contact"
-          className="relative z-10 flex justify-center gap-[2.2cqw]"
-          style={{ marginTop: "calc(var(--av) / -2)" }}
-        >
-          {people.map((c) => (
-            <motion.button
-              key={c.id}
-              type="button"
-              aria-label={`Send money to ${c.name}`}
-              onClick={() => show({ type: "send", contactId: c.id })}
-              whileTap={reduce ? undefined : { scale: 0.93 }}
-              transition={{ type: "spring", duration: 0.25, bounce: 0.2 }}
-              className="grid shrink-0 place-items-center overflow-hidden rounded-full outline-none transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-blue-600 [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:-translate-y-[3px]"
-              style={{
-                width: "var(--av)",
-                height: "var(--av)",
-                fontSize: "calc(var(--av) * 0.56)",
-                background: c.tint,
-                boxShadow: `0 0 0 3px color-mix(in srgb, ${c.tint} 45%, white), 0 8px 16px -6px rgba(40,70,140,0.35)`,
-              }}
-            >
-              <Face src={c.avatar} />
-            </motion.button>
-          ))}
-        </div>
-
-        {/* Last transaction */}
-        <div
-          className="mt-[3.4cqw] rounded-[clamp(22px,6.4cqw,32px)] p-[4.6cqw]"
-          style={{
-            background: "linear-gradient(180deg,#fcfcfc 0%,#f4f4f5 100%)",
-            boxShadow: "inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,0.04)",
-          }}
-        >
-          <div className="flex items-center justify-between text-[clamp(12px,3.4cqw,15px)]">
-            <span className="text-neutral-400">Last transaction</span>
-            <button
-              type="button"
-              onClick={() => (onViewAll ? onViewAll() : show({ type: "activity" }))}
-              className="-m-2 rounded-lg p-2 text-neutral-800 underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 [-webkit-tap-highlight-color:transparent]"
-            >
-              View all
-            </button>
+          {/* Quick-send contacts: a row of slots with pixel monograms */}
+          <div
+            role="group"
+            aria-label="Send money to a recent contact"
+            className="relative z-10 mt-5 flex justify-center gap-[2px] @[400px]:gap-2"
+          >
+            {people.map((c) => (
+              <motion.button
+                key={c.id}
+                type="button"
+                aria-label={`Send money to ${c.name}`}
+                onClick={() => show({ type: "send", contactId: c.id })}
+                transition={{ type: "spring", duration: 0.25, bounce: 0.2 }}
+                className="mc-slot mc-slot-hover grid size-11 shrink-0 place-items-center outline-none @[400px]:size-12 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white [-webkit-tap-highlight-color:transparent]"
+              >
+                <span className="grid size-10 place-items-center overflow-hidden text-base leading-none">
+                  <Face src={c.avatar} tint={c.tint} />
+                </span>
+              </motion.button>
+            ))}
           </div>
 
-          <div className="relative mt-[3cqw] min-h-[clamp(44px,12cqw,56px)]">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {last ? (
-                <motion.div
-                  key={last.id}
-                  className="flex items-center gap-[3.2cqw]"
-                  initial={{ opacity: 0, y: reduce ? 0 : 14, filter: "blur(3px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: reduce ? 0 : -10, filter: "blur(3px)" }}
-                  transition={{ duration: reduce ? 0 : 0.28, ease: EASE_OUT }}
-                >
-                  <span className="shrink-0" style={{ width: "clamp(44px,12.4cqw,58px)", height: "clamp(44px,12.4cqw,58px)", fontSize: "clamp(20px,5.6cqw,26px)" }}>
-                    <TxIcon tx={last} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[clamp(15px,4.2cqw,19px)] font-semibold tracking-[-0.01em] text-neutral-900">
-                      {last.title}
-                    </span>
-                    <span className="mt-0.5 block text-[clamp(12px,3.3cqw,15px)] text-neutral-400">
-                      {fmtDate(last.date, locale)}
-                    </span>
-                  </span>
-                  <span
-                    className={`self-end text-[clamp(18px,5.2cqw,24px)] font-semibold tabular-nums tracking-[-0.02em] ${last.amount > 0 ? "text-emerald-600" : "text-neutral-900"
-                      }`}
+          {/* Last transaction */}
+          <div className="mc-separator-top mt-5" aria-hidden />
+          <div className="mt-4">
+            <div className="flex items-center justify-between gap-2 text-base">
+              <span className="text-mc-300">Last transaction</span>
+              <button
+                type="button"
+                onClick={() => (onViewAll ? onViewAll() : show({ type: "activity" }))}
+                className="shrink-0 whitespace-nowrap text-mc-50 underline outline-none hover:text-mc-yellow focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white [-webkit-tap-highlight-color:transparent]"
+              >
+                View all
+              </button>
+            </div>
+
+            <div className="relative mt-3 min-h-12">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {last ? (
+                  <motion.div
+                    key={last.id}
+                    className="flex items-center gap-3"
+                    initial={{ opacity: 0, y: reduce ? 0 : 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: reduce ? 0 : -10 }}
+                    transition={{ duration: reduce ? 0 : 0.28, ease: EASE_OUT }}
                   >
-                    {last.amount > 0 ? "+" : ""}
-                    {m.full(Math.abs(last.amount))}
-                  </span>
-                </motion.div>
-              ) : (
-                <motion.p key="empty" className="py-3 text-[15px] text-neutral-400" initial={false}>
-                  No transactions yet
-                </motion.p>
-              )}
-            </AnimatePresence>
+                    <span className="mc-slot size-12 shrink-0 p-[2px]">
+                      <TxIcon tx={last} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-base text-mc-50">{last.title}</span>
+                      <span className="block truncate text-base text-mc-300">{fmtDate(last.date, locale)}</span>
+                    </span>
+                    <span
+                      className={`shrink-0 text-base font-normal tabular-nums ${last.amount > 0 ? "text-mc-green" : "text-mc-50"}`}
+                    >
+                      {last.amount > 0 ? "+" : "-"}
+                      {m.full(Math.abs(last.amount))}
+                    </span>
+                  </motion.div>
+                ) : (
+                  <motion.p key="empty" className="py-3 text-base text-mc-300" initial={false}>
+                    No transactions yet
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="mt-[3.4cqw] flex items-center gap-[1.8cqw]">
+        {/* Actions: Ore action strip */}
+        <div className="mc-popup-actions flex flex-wrap items-center gap-2 px-2 py-3">
           <button
             type="button"
             aria-label="Settings"
             onClick={() => show({ type: "settings" })}
             className={circleBtn}
-            style={{ ...lightSurface, width: actionH, height: actionH }}
           >
             <HexIcon />
           </button>
@@ -1010,31 +929,23 @@ export function MoneyCard({
             aria-label="Activity"
             onClick={() => show({ type: "activity" })}
             className={circleBtn}
-            style={{ ...lightSurface, width: actionH, height: actionH }}
           >
-            <Ico d={P.swap} className="h-[22px] w-[22px]" />
+            <Ico d={P.swap} className="size-6" />
           </button>
           <button
             type="button"
             onClick={() => show({ type: "request" })}
-            className="relative flex min-w-0 flex-[1.15] items-center justify-center gap-[1.4cqw] rounded-full text-[clamp(15px,4.6cqw,21px)] font-medium text-neutral-900 outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-blue-500/60 [-webkit-tap-highlight-color:transparent]"
-            style={{ ...lightSurface, height: actionH }}
+            className="mc-button mc-button-general relative flex h-[52px] min-w-[96px] flex-1 items-center justify-center gap-2 px-[10px] text-base leading-5 whitespace-nowrap [-webkit-tap-highlight-color:transparent]"
           >
-            Receive <Ico d={P.down} className="h-[1.1em] w-[1.1em]" sw={2} />
+            Receive <Ico d={P.down} className="hidden size-6 shrink-0 @[400px]:block" />
           </button>
           <button
             type="button"
             onClick={() => show({ type: "send" })}
-            className="relative flex min-w-0 flex-1 items-center justify-center gap-[1.4cqw] overflow-hidden rounded-full text-[clamp(15px,4.6cqw,21px)] font-medium text-white outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 [-webkit-tap-highlight-color:transparent]"
-            style={{
-              height: actionH,
-              background: "linear-gradient(180deg,#2b2b2e 0%,#000 100%)",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 20px -8px rgba(0,0,0,0.55)",
-            }}
+            className="mc-button mc-button-colored relative flex h-[52px] min-w-[96px] flex-1 items-center justify-center gap-2 px-[10px] text-base leading-5 text-mc-50 whitespace-nowrap [-webkit-tap-highlight-color:transparent]"
           >
-            <span aria-hidden className="pointer-events-none absolute left-[12%] top-[4%] h-[46%] w-[46%] rounded-full bg-white/25 blur-[9px]" />
             <span className="relative">Send</span>
-            <Ico d={P.up} className="relative h-[1.1em] w-[1.1em]" sw={2} />
+            <Ico d={P.up} className="relative hidden size-6 shrink-0 @[400px]:block" />
           </button>
         </div>
       </section>
@@ -1064,19 +975,20 @@ export function MoneyCard({
         )}
         {sheet?.type === "activity" && <ActivityList transactions={transactions} money={m} locale={locale} />}
         {sheet?.type === "settings" && (
-          <div className="flex flex-col gap-2 pt-1">
-            <div className="flex items-center justify-between gap-4 rounded-2xl bg-neutral-50 p-4">
-              <div>
-                <p className="text-[15px] font-medium">Hide balance</p>
-                <p className="text-[13px] text-neutral-500">Mask your balance on the card</p>
+          <div className="flex flex-col gap-4 pt-1">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-base text-mc-50">Hide balance</p>
+                <p className="text-base text-mc-300">Mask your balance on the card</p>
               </div>
               <Switch checked={hidden} onChange={setHidden} label="Hide balance" />
             </div>
             {paymentLink && (
-              <div className="rounded-2xl bg-neutral-50 p-4">
-                <p className="text-[15px] font-medium">Your payment link</p>
-                <p className="mb-1 text-[13px] text-neutral-500">Anyone with this link can pay you</p>
-                <CopyLink link={paymentLink} className="-ml-4" />
+              <div className="pt-1">
+                <div className="mc-separator-top mb-4" aria-hidden />
+                <p className="text-base text-mc-50">Your payment link</p>
+                <p className="mb-2 text-base text-mc-300">Anyone with this link can pay you</p>
+                <CopyLink link={paymentLink} className="w-full" />
               </div>
             )}
           </div>
@@ -1117,7 +1029,7 @@ export function MoneyCardDemo() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[#f0f0f1] p-4 sm:p-8 font-sans">
+    <div className="flex items-center justify-center px-4 py-8 font-sans">
       <MoneyCard
         user={DEFAULT_USER}
         balance={balance}

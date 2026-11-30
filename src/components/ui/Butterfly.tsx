@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 /* -------------------------------------------------------------------------- */
 /*  Butterfly — half line-art, half ASCII, one set of wings.                   */
@@ -325,7 +325,87 @@ export interface ButterflyProps {
   className?: string;
 }
 
-const ASCII_FONT = 0.6; // monospace glyph width ÷ height
+/* --------------------------------------------------------------------------
+   Minecraft rendering: everything is rasterised onto a low-resolution canvas
+   (one art pixel = one GUI pixel = 2 CSS px) that is scaled up with
+   nearest-neighbour, so every edge is a hard 2px stair-step and the sprite
+   never rotates off the pixel grid. Line art is drawn, then thresholded to
+   hard pixels; the ASCII half becomes a dot-matrix of square pixels, one per
+   character cell, its density following the characters.
+   -------------------------------------------------------------------------- */
+
+const ART_PX = 2; // CSS px per art pixel (GUI scale 2)
+
+/** Ore palette defaults (greys + one accent): lines white / #8c8d90 detail /
+ *  turquoise spots · text half white → grey → dark grey, veins in the accent. */
+const DEFAULT_LINES: [string, string, string] = ["#ffffff", "#8c8d90", "#89ffe1"];
+const DEFAULT_TEXT: [string, string, string] = ["#ffffff", "#b1b2b5", "#6d6d6e"];
+const DEFAULT_VEIN = "#89ffe1";
+/** Flat wing fill under the outline, so each wing reads as a solid sprite. */
+const WING_FILL = "#48494a";
+
+const circlePath = (cx: number, cy: number, r: number) =>
+  `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const ellipsePath = (cx: number, cy: number, rx: number, ry: number) =>
+  `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+
+type Ink = 0 | 1 | 2 | 3; // line · detail · accent · wing fill
+interface Stroke { d: string; ink: Ink; fill?: boolean }
+
+function wingStrokes(outline: string, w: WingDetail): Stroke[] {
+  // Pixel-sprite reading: flat fill, outline, a few veins and the band. The
+  // finer cell veins and scallops only turned into noise at 2px art pixels.
+  const out: Stroke[] = [{ d: outline, ink: 3, fill: true }, { d: outline, ink: 0 }];
+  w.veins.forEach((d, i) => i % 2 === 0 && out.push({ d, ink: 1 }));
+  out.push({ d: w.band, ink: 1 });
+  w.pearls.forEach(([x, y, r]) => out.push({ d: circlePath(x, y, Math.max(1.2, r)), ink: 2 }));
+  w.apicalSpots?.forEach((sp) => out.push({ d: ellipsePath(sp.cx, sp.cy, sp.rx, sp.ry), ink: 2 }));
+  w.ocelli.forEach((oc) => {
+    out.push({ d: circlePath(oc.cx, oc.cy, oc.r), ink: 2 });
+    if (oc.inner) out.push({ d: circlePath(oc.cx, oc.cy, oc.inner), ink: 2 });
+    if (oc.pupil) out.push({ d: circlePath(oc.cx, oc.cy, Math.max(1.2, oc.pupil)), ink: 2, fill: true });
+  });
+  return out;
+}
+
+const BODY: Stroke[] = [
+  { d: circlePath(100, 78, 3.8), ink: 0 },
+  { d: ellipsePath(96.2, 77.8, 1.2, 1.9), ink: 0, fill: true },
+  { d: ellipsePath(103.8, 77.8, 1.2, 1.9), ink: 0, fill: true },
+  { d: "M98.8 74.6L98.1 72.1", ink: 0 },
+  { d: "M101.2 74.6L101.9 72.1", ink: 0 },
+  { d: "M96.4 83.2C94.6 90.5 94.8 103 97.2 112C98.8 113.4 101.2 113.4 102.8 112C105.2 103 105.4 90.5 103.6 83.2C102 81.2 98 81.2 96.4 83.2Z", ink: 0 },
+  { d: "M97.8 87.5Q100 94 98.4 107", ink: 1 },
+  { d: "M102.2 87.5Q100 94 101.6 107", ink: 1 },
+  { d: "M97.3 112.2C96.3 128 96.9 149 100 169C103.1 149 103.7 128 102.7 112.2", ink: 0 },
+  ...[120, 129, 138, 147, 155, 162].map((y, i) => {
+    const w = 2.5 - i * 0.34;
+    return { d: `M${(100 - w).toFixed(2)} ${y}Q100 ${(y + 1.5).toFixed(2)} ${(100 + w).toFixed(2)} ${y}`, ink: 1 as Ink };
+  }),
+];
+const ANTENNA_L: Stroke[] = [
+  { d: "M98.6 74.5C95.8 63.5 89.5 55.5 81.8 50.8", ink: 0 },
+  { d: ellipsePath(80.6, 49.9, 2.3, 1.3), ink: 0, fill: true },
+];
+const ANTENNA_R: Stroke[] = [
+  { d: "M101.4 74.5C104.2 63.5 110.5 55.5 118.2 50.8", ink: 0 },
+  { d: ellipsePath(119.4, 49.9, 2.3, 1.3), ink: 0, fill: true },
+];
+
+/** Dot size (art px) for each ASCII character: dense glyphs get bigger pixels */
+const DOT: Record<string, [number, number]> = {
+  ".": [1, 1], "-": [1, 1], "o": [1, 1], "=": [2, 1], "+": [2, 2], "*": [2, 2], "#": [2, 2], "O": [2, 2], "@": [2, 2],
+  "/": [1, 2], "\\": [1, 2], "|": [1, 2],
+};
+const VEIN = new Set(["/", "\\", "|"]);
+
+const hexRgb = (c: string): [number, number, number] | null => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(c.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
 
 export function Butterfly({
   variant = "split",
@@ -340,17 +420,8 @@ export function Butterfly({
   ariaLabel = "A butterfly slowly beating its wings",
   className = "",
 }: ButterflyProps) {
-  const uid = useId().replace(/:/g, "");
-  const strokeId = `bf-stroke-${uid}`;
-  const fillId = `bf-fill-${uid}`;
   const wrapRef = useRef<HTMLDivElement>(null);
-  const moverRef = useRef<HTMLDivElement>(null);
-  const bobRef = useRef<SVGGElement>(null);
-  const foreL = useRef<SVGGElement>(null), hindL = useRef<SVGGElement>(null);
-  const foreR = useRef<SVGGElement>(null), hindR = useRef<SVGGElement>(null);
-  const antL = useRef<SVGGElement>(null), antR = useRef<SVGGElement>(null);
-  const asciiA = useRef<HTMLPreElement>(null); // the ASCII half (or the right half when both are text)
-  const asciiB = useRef<HTMLPreElement>(null); // the left half when both are text
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const live = useRef({ speed, float, behavior, paused, variant, asciiSide });
   live.current = { speed, float, behavior, paused, variant, asciiSide };
   const startle = useRef(0);
@@ -366,22 +437,144 @@ export function Butterfly({
     return () => ro.disconnect();
   }, [size]);
 
+  /** art-pixel grid size; the canvas is G×G drawn at G·2 CSS px */
+  const G = Math.max(24, Math.floor(Math.min(px, size) / ART_PX));
+
   const left = variant === "ascii" ? "ascii" : variant === "lines" ? "lines" : asciiSide === "left" ? "ascii" : "lines";
   const right = variant === "ascii" ? "ascii" : variant === "lines" ? "lines" : asciiSide === "right" ? "ascii" : "lines";
 
   // a calm resting pose for SSR / reduced motion
   const rest = useMemo(() => ({ f: wingScale(0, 14, 14), h: wingScale(0, 18, 18) }), []);
-  const restText = useMemo(() => asciiWings(rest.f, rest.h, "right"), [rest]);
-  const restTextLeft = useMemo(() => asciiWings(rest.f, rest.h, "left"), [rest]);
 
-  const paths = useMemo(() => ({
-    fore: smoothClosedPath(FORE),
-    hind: smoothClosedPath(HIND),
+  const strokes = useMemo(() => ({
+    fore: wingStrokes(smoothClosedPath(FORE), FORE_DETAIL),
+    hind: wingStrokes(smoothClosedPath(HIND), HIND_DETAIL),
   }), []);
+
+  const lineInks = useMemo<[string, string, string, string]>(
+    () => [...(colors ? [colors[0], colors[1], colors[2] ?? colors[1]] : DEFAULT_LINES), WING_FILL] as [string, string, string, string],
+    [colors],
+  );
+  const textInks = useMemo<[string, string, string]>(
+    () => (colors ? [colors[0], colors[1], colors[2] ?? colors[1]] : DEFAULT_TEXT),
+    [colors],
+  );
 
   /* ------------------------------- animation ------------------------------- */
   useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d", { willReadFrequently: true });
+    if (!canvas || !ctx) return;
+    canvas.width = G;
+    canvas.height = G;
+    const k = G / 200; // viewBox unit → art px
+    const pal = lineInks.map(hexRgb).filter((c): c is [number, number, number] => c !== null);
+    const veinInk = colors ? textInks[2] : DEFAULT_VEIN;
+    const path2d = new Map<string, Path2D>();
+    const P = (d: string) => {
+      let p = path2d.get(d);
+      if (!p) path2d.set(d, (p = new Path2D(d)));
+      return p;
+    };
+
+    const draw = (fs: number, hs: number, bob: number, ant: number, dx: number, dy: number, rot: number, doText: boolean, prevText: { r?: string; l?: string }) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, G, G);
+      // base: drift (snapped to whole art pixels) + viewBox scale. The sprite is
+      // drawn upright and never rotated, so its stair-steps stay axis-aligned.
+      void rot;
+      const base = new DOMMatrix()
+        .translateSelf(G / 2 + Math.round(dx / ART_PX), G / 2 + Math.round(dy / ART_PX))
+        .translateSelf(-G / 2, -G / 2)
+        .scaleSelf(k, k);
+      const bobbed = base.translate(0, bob);
+      const fy = 0.92 + 0.08 * fs, hy = 0.92 + 0.08 * hs;
+
+      // Non-scaling 1-art-px strokes: transform the geometry, stroke in pixel space.
+      ctx.lineWidth = 1.15;
+      ctx.lineJoin = "miter";
+      ctx.lineCap = "butt";
+      const paint = (list: Stroke[], m: DOMMatrix) => {
+        for (const s of list) {
+          const p = new Path2D();
+          p.addPath(P(s.d), m);
+          if (s.fill) {
+            ctx.fillStyle = lineInks[s.ink];
+            ctx.fill(p);
+          } else {
+            ctx.strokeStyle = lineInks[s.ink];
+            ctx.stroke(p);
+          }
+        }
+      };
+      const wing = (list: Stroke[], s: number, sy: number, mirror: boolean) =>
+        paint(list, bobbed.translate(100, 0).scale(mirror ? -s : s, sy));
+      if (left === "lines") {
+        wing(strokes.hind, hs, hy, true);
+        wing(strokes.fore, fs, fy, true);
+      }
+      if (right === "lines") {
+        wing(strokes.hind, hs, hy, false);
+        wing(strokes.fore, fs, fy, false);
+      }
+      paint(BODY, bobbed);
+      paint(ANTENNA_L, bobbed.translate(98, 78).rotate(-ant).translate(-98, -78));
+      paint(ANTENNA_R, bobbed.translate(102, 78).rotate(ant).translate(-102, -78));
+
+      // Hard pixels: anything at least ~40% covered becomes solid, the rest vanishes.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const img = ctx.getImageData(0, 0, G, G);
+      const a = img.data;
+      for (let i = 0; i < a.length; i += 4) {
+        if (a[i + 3] < 100) {
+          a[i + 3] = 0;
+          continue;
+        }
+        a[i + 3] = 255;
+        // snap blended edge pixels back onto the ink palette (no in-between colours)
+        if (pal.length) {
+          let best = pal[0], bd = Infinity;
+          for (const c of pal) {
+            const d = (a[i] - c[0]) ** 2 + (a[i + 1] - c[1]) ** 2 + (a[i + 2] - c[2]) ** 2;
+            if (d < bd) (bd = d), (best = c);
+          }
+          a[i] = best[0];
+          a[i + 1] = best[1];
+          a[i + 2] = best[2];
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      // The ASCII half: one square pixel-dot per character cell, axis-aligned on the grid.
+      const cw = 100 / ASCII_COLS, ch = 200 / ASCII_ROWS;
+      const sides: ["right" | "left", number][] = [];
+      if (right === "ascii") sides.push(["right", 100]);
+      if (left === "ascii") sides.push(["left", 0]);
+      for (const [side, x0] of sides) {
+        const text = doText || !prevText[side === "right" ? "r" : "l"]
+          ? asciiWings(fs, hs, side)
+          : (prevText[side === "right" ? "r" : "l"] as string);
+        prevText[side === "right" ? "r" : "l"] = text;
+        const rows = text.split("\n");
+        for (let r = 0; r < rows.length; r++) {
+          const line = rows[r];
+          for (let c = 0; c < line.length; c++) {
+            const chr = line[c];
+            const dot = DOT[chr];
+            if (!dot) continue;
+            const vx = x0 + (c + 0.5) * cw, vy = (r + 0.5) * ch;
+            const q = base.transformPoint(new DOMPoint(vx, vy));
+            // stepped "gradient": three diagonal bands of the palette
+            const t = (vx + vy) / 400;
+            ctx.fillStyle = VEIN.has(chr) ? veinInk : t < 0.42 ? textInks[0] : t < 0.62 ? textInks[1] : textInks[2];
+            ctx.fillRect(Math.round(q.x - dot[0] / 2), Math.round(q.y - dot[1] / 2), dot[0], dot[1]);
+          }
+        }
+      }
+    };
+
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const textCache: { r?: string; l?: string } = {};
     let raf = 0;
     let last = performance.now();
     let t = 0;
@@ -395,33 +588,8 @@ export function Butterfly({
     const cur = { ...MODE_PARAMS.flap };
     let drift = 0;
 
-    const apply = (fs: number, hs: number, bob: number, ant: number, dx: number, dy: number, rot: number, doText: boolean) => {
-      const fy = 0.92 + 0.08 * fs, hy = 0.92 + 0.08 * hs;
-      const tf = (s: number, sy: number, mirror: boolean) => `translate(100 0) scale(${(mirror ? -s : s).toFixed(3)} ${sy.toFixed(3)}) translate(-100 0)`;
-      // Wings fold toward the body, so each wing's own height pivots about its root
-      foreL.current?.setAttribute("transform", tf(fs, fy, true));
-      hindL.current?.setAttribute("transform", tf(hs, hy, true));
-      foreR.current?.setAttribute("transform", tf(fs, fy, false));
-      hindR.current?.setAttribute("transform", tf(hs, hy, false));
-      bobRef.current?.setAttribute("transform", `translate(0 ${bob.toFixed(2)})`);
-      antL.current?.setAttribute("transform", `rotate(${(-ant).toFixed(2)} 98 78)`);
-      antR.current?.setAttribute("transform", `rotate(${ant.toFixed(2)} 102 78)`);
-      const m = moverRef.current;
-      if (m) m.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
-      if (doText) {
-        const L = live.current;
-        if (asciiA.current && (L.variant !== "split" || L.asciiSide === "right")) {
-          if (right === "ascii") asciiA.current.textContent = asciiWings(fs, hs, "right");
-        }
-        if (asciiB.current && left === "ascii") asciiB.current.textContent = asciiWings(fs, hs, "left");
-        if (asciiA.current && right !== "ascii" && left === "ascii" && L.variant === "split") asciiA.current.textContent = "";
-      }
-    };
-
-    if (reduce.matches) {
-      apply(rest.f, rest.h, 0, 0, 0, 0, 0, true);
-      return;
-    }
+    draw(rest.f, rest.h, 0, 0, 0, 0, 0, true, textCache);
+    if (reduce.matches) return;
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
@@ -450,11 +618,11 @@ export function Butterfly({
         }
       }
       const target = excited ? EXCITED : MODE_PARAMS[mode];
-      const k = 1 - Math.exp(-dt * 3.2);
-      cur.lo += (target.lo - cur.lo) * k;
-      cur.hi += (target.hi - cur.hi) * k;
-      cur.freq += (target.freq - cur.freq) * k;
-      cur.float += (target.float - cur.float) * k;
+      const kk = 1 - Math.exp(-dt * 3.2);
+      cur.lo += (target.lo - cur.lo) * kk;
+      cur.hi += (target.hi - cur.hi) * kk;
+      cur.freq += (target.freq - cur.freq) * kk;
+      cur.float += (target.float - cur.float) * kk;
       phase += dt * cur.freq * L.speed;
 
       const wF = beat(phase);
@@ -468,12 +636,12 @@ export function Butterfly({
 
       const fl = L.float ? cur.float : 0;
       drift += dt * L.speed;
-      const unit = (moverRef.current?.clientWidth ?? 300) / 200;
+      const unit = (G * ART_PX) / 200;
       const dx = (7 * Math.sin(drift * 0.55) + 3 * Math.sin(drift * 1.3 + 1)) * fl * unit;
       const dy = (5 * Math.sin(drift * 0.7 + 1.2) + (0.5 - wF) * -3 * flapAmp) * fl * unit;
       const rot = 3.5 * Math.sin(drift * 0.6) * fl;
 
-      apply(fs, hs, bob, ant, dx, dy, rot, frame % 2 === 0); // text at ~30 fps, vectors at full rate
+      draw(fs, hs, bob, ant, dx, dy, rot, frame % 2 === 0, textCache); // text at ~30 fps, lines at full rate
     };
 
     const run = () => {
@@ -504,118 +672,13 @@ export function Butterfly({
       document.removeEventListener("visibilitychange", onVis);
       reduce.removeEventListener("change", onMotion);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [left, right, rest]);
+  }, [G, left, right, rest, strokes, lineInks, textInks, colors]);
 
   const poke = () => {
     if (interactive) startle.current = performance.now() + 2800;
   };
 
   /* --------------------------------- render -------------------------------- */
-  const half = px / 2;
-  const fontPx = half / (ASCII_COLS * ASCII_FONT);
-
-  const vars = {
-    "--bf-1": colors?.[0],
-    "--bf-2": colors?.[1],
-    "--bf-3": colors?.[2] ?? colors?.[1],
-    ...(colors
-      ? {
-        "--bf-ascii-1": colors[0],
-        "--bf-ascii-2": colors[1],
-        "--bf-ascii-3": colors[2] ?? colors[1],
-      }
-      : {}),
-  } as React.CSSProperties;
-
-  const asciiStyle: React.CSSProperties = {
-    fontSize: fontPx,
-    lineHeight: 1,
-    fontFamily: 'var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace)',
-    backgroundImage: "linear-gradient(135deg, var(--bf-ascii-1), var(--bf-ascii-2) 55%, var(--bf-ascii-3))",
-    backgroundSize: `${px}px ${px}px`,
-    WebkitBackgroundClip: "text",
-    backgroundClip: "text",
-    color: "transparent",
-    whiteSpace: "pre",
-    letterSpacing: 0,
-    margin: 0,
-    userSelect: "none",
-  };
-
-  const wingLines = (fore: React.RefObject<SVGGElement | null>, hind: React.RefObject<SVGGElement | null>, mirror: boolean) => {
-    const rest0 = (s: number) => `translate(100 0) scale(${mirror ? -s : s} 1) translate(-100 0)`;
-    const wing = (
-      ref: React.RefObject<SVGGElement | null>,
-      d: string,
-      detail: WingDetail,
-      s0: number,
-    ) => (
-      <g ref={ref} transform={rest0(s0)}>
-        <g transform="translate(100 0)">
-          {/* outer wing silhouette */}
-          <path d={d} fill={`url(#${fillId})`} stroke={`url(#${strokeId})`} strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-
-          {/* anatomical discal cell + internal hairlines */}
-          <path d={detail.cell} fill="none" stroke={`url(#${strokeId})`} strokeWidth={1.05} strokeOpacity={0.78} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-          {detail.cellVeins.map((v, i) => (
-            <path key={i} d={v} fill="none" stroke={`url(#${strokeId})`} strokeWidth={0.75} strokeOpacity={0.34} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          ))}
-
-          {/* branching organic veins */}
-          {detail.veins.map((v, i) => (
-            <path key={i} d={v} fill="none" stroke={`url(#${strokeId})`} strokeWidth={0.9} strokeOpacity={0.62} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          ))}
-
-          {/* submarginal border band & scalloped edge arches */}
-          <path d={detail.band} fill="none" stroke={`url(#${strokeId})`} strokeWidth={0.85} strokeOpacity={0.44} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          {detail.scallops.map((sc, i) => (
-            <path key={i} d={sc} fill="none" stroke={`url(#${strokeId})`} strokeWidth={0.85} strokeOpacity={0.5} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          ))}
-          {detail.pearls.map(([px2, py2, r], i) => (
-            <circle key={i} cx={px2} cy={py2} r={r} fill="none" stroke={`url(#${strokeId})`} strokeWidth={0.85} strokeOpacity={0.62} vectorEffect="non-scaling-stroke" />
-          ))}
-
-          {/* apical spots */}
-          {detail.apicalSpots?.map((sp, i) => (
-            <ellipse
-              key={i}
-              cx={sp.cx}
-              cy={sp.cy}
-              rx={sp.rx}
-              ry={sp.ry}
-              fill="none"
-              stroke={`url(#${strokeId})`}
-              strokeWidth={0.95}
-              strokeOpacity={0.72}
-              transform={`rotate(${sp.rot} ${sp.cx} ${sp.cy})`}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-
-          {/* detailed ocelli (eyespots) */}
-          {detail.ocelli.map((oc, i) => (
-            <g key={i}>
-              <circle cx={oc.cx} cy={oc.cy} r={oc.r} fill="none" stroke={`url(#${strokeId})`} strokeWidth={1.05} strokeOpacity={0.82} vectorEffect="non-scaling-stroke" />
-              {oc.inner && (
-                <circle cx={oc.cx} cy={oc.cy} r={oc.inner} fill="none" stroke={`url(#${strokeId})`} strokeWidth={0.85} strokeOpacity={0.58} vectorEffect="non-scaling-stroke" />
-              )}
-              {oc.pupil && (
-                <circle cx={oc.cx} cy={oc.cy} r={oc.pupil} fill={`url(#${strokeId})`} fillOpacity={0.78} />
-              )}
-            </g>
-          ))}
-        </g>
-      </g>
-    );
-    return (
-      <g>
-        {wing(hind, paths.hind, HIND_DETAIL, rest.h)}
-        {wing(fore, paths.fore, FORE_DETAIL, rest.f)}
-      </g>
-    );
-  };
-
   return (
     <div
       ref={wrapRef}
@@ -623,86 +686,17 @@ export function Butterfly({
       aria-label={ariaLabel}
       onPointerEnter={(e) => e.pointerType === "mouse" && poke()}
       onPointerDown={poke}
-      className={`relative mx-auto aspect-square w-full touch-manipulation select-none text-[var(--text-primary,#0A0A0A)] [--bf-1:#0A0A0A] [--bf-2:#334155] [--bf-3:#2563EB] [--bf-ascii-1:#166534] [--bf-ascii-2:#15803D] [--bf-ascii-3:#15803D] dark:[--bf-1:#F2F2F3] dark:[--bf-2:#CBD5E1] dark:[--bf-3:#60A5FA] dark:[--bf-ascii-1:#86EFAC] dark:[--bf-ascii-2:#4ADE80] dark:[--bf-ascii-3:#22C55E] ${className}`}
-      style={{ maxWidth: size, ...vars }}
+      className={`relative mx-auto flex aspect-square w-full touch-manipulation select-none items-center justify-center ${className}`}
+      style={{ maxWidth: size }}
     >
-      <div className="absolute inset-0" style={{ transform: "rotate(-35deg)" }}>
-        <div ref={moverRef} className="absolute inset-0 will-change-transform">
-          {/* vector layer: body + whichever wings are line-art */}
-          <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-            <defs>
-              <linearGradient id={strokeId} x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-                <stop offset="0" style={{ stopColor: "var(--bf-1)" }} />
-                <stop offset="0.55" style={{ stopColor: "var(--bf-2)" }} />
-                <stop offset="1" style={{ stopColor: "var(--bf-3)" }} />
-              </linearGradient>
-              <linearGradient id={fillId} x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-                <stop offset="0" style={{ stopColor: "var(--bf-1)", stopOpacity: 0.05 }} />
-                <stop offset="1" style={{ stopColor: "var(--bf-3)", stopOpacity: 0.025 }} />
-              </linearGradient>
-            </defs>
-
-            <g ref={bobRef}>
-              {left === "lines" && (
-                <g transform="translate(100 0) scale(-1 1) translate(-100 0)">{wingLines(foreL, hindL, false)}</g>
-              )}
-              {right === "lines" && wingLines(foreR, hindR, false)}
-
-              {/* body */}
-              <g fill="none" stroke={`url(#${strokeId})`} strokeWidth={1.35} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
-                {/* head + compound eyes + palps */}
-                <circle cx="100" cy="78" r="3.8" />
-                <ellipse cx="96.2" cy="77.8" rx="1.2" ry="1.9" fill={`url(#${strokeId})`} fillOpacity={0.3} />
-                <ellipse cx="103.8" cy="77.8" rx="1.2" ry="1.9" fill={`url(#${strokeId})`} fillOpacity={0.3} />
-                <path d="M98.8 74.6L98.1 72.1" strokeWidth={0.95} />
-                <path d="M101.2 74.6L101.9 72.1" strokeWidth={0.95} />
-
-                {/* sculpted thorax + pronotum lines */}
-                <path d="M96.4 83.2C94.6 90.5 94.8 103 97.2 112C98.8 113.4 101.2 113.4 102.8 112C105.2 103 105.4 90.5 103.6 83.2C102 81.2 98 81.2 96.4 83.2Z" />
-                <path d="M97.8 87.5Q100 94 98.4 107" strokeWidth={0.8} strokeOpacity={0.45} />
-                <path d="M102.2 87.5Q100 94 101.6 107" strokeWidth={0.8} strokeOpacity={0.45} />
-
-                {/* tapered abdomen + curved chitin segments */}
-                <path d="M97.3 112.2C96.3 128 96.9 149 100 169C103.1 149 103.7 128 102.7 112.2" />
-                <path d="M100 115V164" strokeWidth={0.7} strokeOpacity={0.28} />
-                {[120, 129, 138, 147, 155, 162].map((y, i) => {
-                  const w = 2.5 - i * 0.34;
-                  return (
-                    <path
-                      key={y}
-                      d={`M${(100 - w).toFixed(2)} ${y}Q100 ${(y + 1.5).toFixed(2)} ${(100 + w).toFixed(2)} ${y}`}
-                      strokeWidth={0.85}
-                      strokeOpacity={0.55}
-                    />
-                  );
-                })}
-
-                {/* antennae with clubbed tips */}
-                <g ref={antL} style={{ transformOrigin: "98px 78px" }}>
-                  <path d="M98.6 74.5C95.8 63.5 89.5 55.5 81.8 50.8" />
-                  <ellipse cx="80.6" cy="49.9" rx="2.3" ry="1.15" transform="rotate(28 80.6 49.9)" fill={`url(#${strokeId})`} />
-                </g>
-                <g ref={antR} style={{ transformOrigin: "102px 78px" }}>
-                  <path d="M101.4 74.5C104.2 63.5 110.5 55.5 118.2 50.8" />
-                  <ellipse cx="119.4" cy="49.9" rx="2.3" ry="1.15" transform="rotate(-28 119.4 49.9)" fill={`url(#${strokeId})`} />
-                </g>
-              </g>
-            </g>
-          </svg>
-
-          {/* text layers: sit exactly on their half of the butterfly */}
-          {right === "ascii" && (
-            <pre ref={asciiA} aria-hidden className="absolute left-1/2 top-0 overflow-hidden" style={{ ...asciiStyle, backgroundPosition: `-${half}px 0`, height: "100%" }}>
-              {restText}
-            </pre>
-          )}
-          {left === "ascii" && (
-            <pre ref={asciiB} aria-hidden className="absolute left-0 top-0 overflow-hidden" style={{ ...asciiStyle, backgroundPosition: "0 0", height: "100%" }}>
-              {restTextLeft}
-            </pre>
-          )}
-        </div>
-      </div>
+      <canvas
+        ref={canvasRef}
+        aria-hidden
+        width={G}
+        height={G}
+        className="block shrink-0 [image-rendering:pixelated]"
+        style={{ width: G * ART_PX, height: G * ART_PX }}
+      />
     </div>
   );
 }
@@ -715,28 +709,29 @@ export default Butterfly;
 
 export function ButterflyDemo() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-10 bg-[var(--bg,#FAFAFA)] px-5 py-12 text-[var(--text-primary,#0A0A0A)] antialiased dark:bg-[var(--bg,#111113)] dark:text-[var(--text-primary,#F2F2F3)]">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-10 bg-mc-900 px-4 py-12 text-mc-50">
       <div className="w-full max-w-[400px]">
         <Butterfly />
-        <p className="mt-3 text-center font-mono text-xs tracking-tight text-[var(--text-secondary,#52525B)] dark:text-[var(--text-secondary,#A1A1A6)]">
+        <p className="mt-3 text-center text-base text-mc-300">
           Left: line art · Right: ASCII · Hover or tap to startle
         </p>
       </div>
 
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-8 border-t border-[var(--border-subtle,#EDEDEF)] pt-8 sm:grid-cols-2 dark:border-[var(--border,#29292C)]">
-        {(
-          [
-            ["lines", "All lines"],
-            ["ascii", "All ASCII"],
-          ] as const
-        ).map(([v, label]) => (
-          <figure key={v} className="m-0">
-            <Butterfly variant={v} behavior="flap" size={240} />
-            <figcaption className="mt-2 text-center font-mono text-xs tracking-tight text-[var(--text-secondary,#52525B)] dark:text-[var(--text-secondary,#A1A1A6)]">
-              {label}
-            </figcaption>
-          </figure>
-        ))}
+      <div className="w-full max-w-2xl">
+        <div className="mc-separator-top" aria-hidden />
+        <div className="grid grid-cols-1 gap-8 pt-8 sm:grid-cols-2">
+          {(
+            [
+              ["lines", "All lines"],
+              ["ascii", "All ASCII"],
+            ] as const
+          ).map(([v, label]) => (
+            <figure key={v} className="m-0">
+              <Butterfly variant={v} behavior="flap" size={240} />
+              <figcaption className="mt-2 text-center text-base text-mc-300">{label}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </div>
   );

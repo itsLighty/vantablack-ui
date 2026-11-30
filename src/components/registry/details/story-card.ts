@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/story-card",
-  "installPromptHash": "7dd2278fa19b9c1436990e94ffa33d3ffc092336f5193bbdf680e71bc3ef8bfc",
+  "installPromptHash": "f49d35714aaa7a77f000833f558878daec5bbf99a87729a2647552fdc8839437",
   "features": [
     "Infinite loop carousel with continuous smooth transitions",
     "Responsive horizontal story card layout",
@@ -105,7 +105,8 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-09-12T10:03:04.539Z",
   "usageCode": "import { StoryCards } from \"@/components/ui/StoryCard\";\n\nexport function Demo() {\n  return (\n    <StoryCards\n      cards={[\n        {\n          id: 1,\n          title: \"Annual letter 2025\",\n          description:\n            \"We survived another year of meetings, deadlines, bugs, and pretending everything was part of the plan.\",\n          image:\n            \"https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=85\",\n          imageAlt: \"Modern office interior\",\n          ctaLabel: \"Read the damage\",\n        },\n        {\n          id: 2,\n          title: \"Building for the future\",\n          description:\n            \"A deep dive into how we build things nobody asked for, then spend three weeks fixing them.\",\n          image:\n            \"https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=85\",\n          imageAlt: \"Team collaborating in an office\",\n          ctaLabel: \"See the chaos\",\n        },\n        {\n          id: 3,\n          title: \"Inside the journey\",\n          description:\n            \"One person's inspiring journey from 'this should be easy' to 47 browser tabs and a Stack Overflow account.\",\n          image:\n            \"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85\",\n          imageAlt: \"Person exploring a landscape\",\n          ctaLabel: \"Join the adventure\",\n        },\n        {\n          id: 4,\n          title: \"The internet economy\",\n          description:\n            \"An extremely serious investigation into why everything costs money, including things that used to be free.\",\n          image:\n            \"https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=85\",\n          imageAlt: \"Technology infrastructure\",\n          ctaLabel: \"Understand capitalism\",\n        }\n        }\n    />\n  );\n}",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {

@@ -13,17 +13,24 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   void props;
 return (
-        <div className="py-12 flex flex-col items-center justify-center gap-6">
+        <div className="flex w-full min-w-0 flex-col items-center justify-center gap-6 px-4 py-12">
           <CursorFollower />
-          <div className="max-w-md w-full p-8 rounded-2xl bg-surface border border-border text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-raised border border-border text-xs text-text-secondary font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Spring Tracked (stiffness: 450, damping: 32)</span>
+          {/* Ore popup: header strip + body */}
+          <div className="mc-popup-frame max-w-md w-full text-center">
+            <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px] text-base">
+              Interactive Follower Stage
             </div>
-            <h3 className="text-xl font-semibold text-text-primary">Interactive Follower Stage</h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Move your pointer across this page to experience fluid spring-damped momentum and velocity scaling.
-            </p>
+            <div className="mc-popup-body flex flex-col items-center gap-3">
+              <p className="text-base text-[#b1b2b5]">
+                Move your pointer across this page: the crosshair follows with spring momentum, and the progress bar fills while it moves.
+              </p>
+              {/* Ore tags stay one 32px line: one tag per spring value */}
+              <div className="flex flex-wrap justify-center gap-2">
+                <span className="mc-tag mc-tag-dark text-base">Spring</span>
+                <span className="mc-tag mc-tag-dark text-base">Stiffness 450</span>
+                <span className="mc-tag mc-tag-dark text-base">Damping 32</span>
+              </div>
+            </div>
           </div>
         </div>
       );

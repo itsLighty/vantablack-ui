@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "SVG"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stat-card",
-  "installPromptHash": "e3a2d5c340ecd3e13877715a43102d59f62e4635cafe25721d9e254dffa90cbc",
+  "installPromptHash": "4bb250ec5da23d0bf75c0a4fd60369da930c620461ab8343beeaba0b9697f9b7",
   "features": [
     "Count-up headline number on mount that follows the sparkline while scrubbing",
     "Delta pill computes change from a previous value or accepts an explicit percentage",
@@ -115,7 +115,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion disables the count-up, line draw, and pulse animations"
   ],
   "createdAt": "2026-10-23",
-  "usageCode": "import { StatCard, StatGrid } from \"@/components/ui/stat-card\";\n\nconst revenue = [41200, 42100, 41800, 43600, 44200, 45800, 47100];\n\nexport function Demo() {\n  return (\n    <StatGrid>\n      <StatCard\n        label=\"Revenue\"\n        value={revenue[revenue.length - 1]}\n        previous={revenue[0]}\n        trend={revenue}\n        period=\"Last 7 days\"\n      />\n      <StatCard\n        label=\"Churn\"\n        value={2.4}\n        previous={2.9}\n        trend={[2.9, 2.8, 2.7, 2.6, 2.5, 2.4]}\n        goodWhen=\"down\"\n        format={(n) => `${n.toFixed(1)}%`}\n        period=\"Last 6 weeks\"\n        color=\"#ff6b8b\"\n      />\n    </StatGrid>\n  );\n}",
+  "usageCode": "import { StatCard, StatGrid } from \"@/components/ui/stat-card\";\n\nconst revenue = [41200, 42100, 41800, 43600, 44200, 45800, 47100];\n\nexport function Demo() {\n  return (\n    <StatGrid>\n      <StatCard\n        label=\"Revenue\"\n        value={revenue[revenue.length - 1]}\n        previous={revenue[0]}\n        trend={revenue}\n        period=\"Last 7 days\"\n      />\n      <StatCard\n        label=\"Churn\"\n        value={2.4}\n        previous={2.9}\n        trend={[2.9, 2.8, 2.7, 2.6, 2.5, 2.4]}\n        goodWhen=\"down\"\n        format={(n) => `${n.toFixed(1)}%`}\n        period=\"Last 6 weeks\"\n        color=\"#ff8a8a\"\n      />\n    </StatGrid>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

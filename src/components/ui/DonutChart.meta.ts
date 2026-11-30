@@ -46,7 +46,7 @@ const data = [
 
 export function Demo() {
   return (
-    <div className="w-full max-w-md rounded-2xl bg-white p-5 dark:bg-neutral-950">
+    <div className="w-full max-w-md rounded-none bg-white p-5 dark:bg-neutral-950">
       <DonutChart
         data={data}
         centerLabel="Total spend"

@@ -52,7 +52,7 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   const models = [
-    { id: "fast", name: "Fast", description: "Quick answers", badge: "Fast" },
+    { id: "fast", name: "Fast", description: "Quick answers" },
     { id: "reasoning", name: "Reasoning", description: "Thinks longer", badge: "Deep" },
   ];
 

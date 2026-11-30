@@ -132,7 +132,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
       }}
       onBlur={() => setIsOpen(false)}
       tabIndex={0}
-      className={cn('relative inline-flex items-center cursor-pointer select-none font-sans focus-ring rounded', className)}
+      className={cn('relative inline-flex items-center cursor-pointer select-none font-sans outline-none', className)}
     >
       {/* Anchor Trigger Component */}
       {children}
@@ -144,93 +144,93 @@ export const PeekCard: React.FC<PeekCardProps> = ({
             initial={{
               opacity: 0,
               y: calculatedPlacement === 'top' ? 6 : -6,
-              scale: 0.96,
             }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={{ opacity: 1, y: 0 }}
             exit={{
               opacity: 0,
               y: calculatedPlacement === 'top' ? 4 : -4,
-              scale: 0.96,
               transition: { duration: 0.12 },
             }}
             transition={motionTransitions.springSnappy}
             className={cn(
-              'absolute left-1/2 -translate-x-1/2 z-50 w-72 sm:w-80 rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-4 text-left shadow-[0_16px_40px_rgba(0,0,0,0.6)] cursor-default',
-              calculatedPlacement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+              'absolute left-1/2 -translate-x-1/2 z-50 w-[360px] max-w-[calc(100vw-32px)] text-left text-base leading-[20px] cursor-default',
+              calculatedPlacement === 'top' ? 'bottom-full mb-[8px]' : 'top-full mt-[8px]'
             )}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Ore popup card: #585959 header strip (title + amount) over #373a39 body */}
+            <div className="mc-popup-frame">
             {renderContent ? (
-              renderContent()
+              <div className="p-[16px]">{renderContent()}</div>
             ) : isLoading ? (
-              <div className="space-y-2.5 animate-pulse">
-                <div className="h-4 bg-[#141414] rounded w-2/3" />
-                <div className="h-10 bg-[#141414] rounded" />
-                <div className="h-4 bg-[#141414] rounded w-1/2" />
+              <div className="flex flex-col gap-[8px] p-[16px]" aria-busy="true">
+                <div className="h-[20px] w-2/3 bg-[#48494a]" />
+                <div className="mc-slot h-[44px]" />
+                <div className="h-[20px] w-1/2 bg-[#48494a]" />
               </div>
             ) : (
-              <div className="space-y-3 text-xs">
-                {/* Header */}
-                <div className="flex items-start justify-between gap-2 border-b border-[#1F1F1F] pb-2.5">
-                  <div>
-                    <p className="font-semibold text-sm text-[#FAFAFA]">{data.title}</p>
-                    {data.subtitle && <p className="text-[11px] text-[#6B6B6B]">{data.subtitle}</p>}
+              <>
+                <div className="mc-popup-header flex items-start justify-between gap-[12px] px-[14px] py-[10px]">
+                  <div className="min-w-0">
+                    <p className="truncate text-mc-50">{data.title}</p>
+                    {data.subtitle && <p className="truncate text-[#b1b2b5]">{data.subtitle}</p>}
                   </div>
-                  {data.amount && (
-                    <span className="font-mono text-sm font-semibold text-[#FAFAFA] bg-[#141414] px-2 py-0.5 rounded border border-[#1F1F1F]">
-                      {data.amount}
-                    </span>
-                  )}
+                  {data.amount && <span className="shrink-0 text-mc-50 tabular-nums">{data.amount}</span>}
                 </div>
 
-                {/* Customer / Actor Profile */}
-                {data.customer && (
-                  <div className="flex items-center justify-between p-2 rounded-lg bg-[#141414] border border-[#1F1F1F]">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-full bg-[#0E0E0E] border border-[#1F1F1F] flex items-center justify-center text-[10px] text-[#FAFAFA]">
-                        {data.customer.name.slice(0, 2).toUpperCase()}
+                <div className="flex flex-col gap-[12px] p-[16px]">
+                  {/* Customer */}
+                  {data.customer && (
+                    <div className="flex items-center justify-between gap-[12px]">
+                      <div className="flex min-w-0 items-center gap-[12px]">
+                        <div className="mc-slot grid size-11 shrink-0 place-items-center pt-[2px] text-mc-50">
+                          {data.customer.name.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-mc-50">{data.customer.name}</p>
+                          <p className="truncate text-[#b1b2b5]">{data.customer.email}</p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-[#FAFAFA] truncate">{data.customer.name}</p>
-                        <p className="text-[10px] text-[#6B6B6B] truncate">{data.customer.email}</p>
-                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCopyEmail(data.customer?.email)}
+                        className="mc-button grid size-11 shrink-0 place-items-center p-0"
+                        title="Copy customer email"
+                        aria-label="Copy customer email"
+                      >
+                        {copied ? <Check className="size-4 text-mc-green" /> : <Copy className="size-4" />}
+                      </button>
                     </div>
+                  )}
 
-                    <button
-                      type="button"
-                      onClick={() => handleCopyEmail(data.customer?.email)}
-                      className="p-1 rounded text-[#525252] hover:text-white hover:bg-[#0E0E0E] transition-colors cursor-pointer"
-                      title="Copy customer email"
-                    >
-                      {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                    </button>
-                  </div>
-                )}
+                  {/* Metadata rows */}
+                  {data.metadata && (
+                    <div className="flex flex-col">
+                      <div className="mc-separator-top mb-[8px]" aria-hidden />
+                      {data.metadata.map((item, idx) => (
+                        <div key={idx} className="flex min-h-[28px] flex-wrap items-center justify-between gap-x-[12px]">
+                          <span className="text-[#b1b2b5]">{item.label}</span>
+                          <span className="ml-auto text-mc-50">{item.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
-                {/* Metadata key-values */}
-                {data.metadata && (
-                  <div className="space-y-1.5 text-[11px]">
-                    {data.metadata.map((item, idx) => (
-                      <div key={idx} className="flex justify-between text-[#A1A1A1]">
-                        <span>{item.label}</span>
-                        <span className="font-mono text-[#FAFAFA]">{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Footer Timestamp */}
-                {data.timestamp && (
-                  <div className="pt-2 border-t border-[#1F1F1F] flex justify-between items-center text-[10px] text-[#6B6B6B] font-mono">
-                    <span>{data.timestamp}</span>
-                    <span className="text-emerald-400 flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      {data.status || 'Active'}
-                    </span>
-                  </div>
-                )}
-              </div>
+                  {/* Footer */}
+                  {data.timestamp && (
+                    <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
+                      <span className="text-[#8c8d90]">{data.timestamp}</span>
+                      <span className="ml-auto flex items-center gap-[8px] text-mc-green">
+                        <span className="size-2 bg-mc-green" />
+                        {data.status || 'Active'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </>
             )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

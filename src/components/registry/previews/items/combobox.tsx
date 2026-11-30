@@ -1,60 +1,53 @@
 import { motion } from 'framer-motion';
-import { Check, ChevronsUpDown, Search } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
-const OPTIONS = [
-  { label: 'Next.js', selected: true },
-  { label: 'Remix', selected: false },
-  { label: 'Astro', selected: false },
-];
-const ROW = 24; // h-6 rows, so the highlight steps exactly one row
+// Two rows so the popup fits the 208px tile at the native 52px Ore row height.
+const OPTIONS = ['Next.js', 'Remix'];
+const ROW = 50; // 52px Ore menu rows, overlapping by one unit (50px pitch)
 const SPRING = { type: 'spring', stiffness: 520, damping: 40 } as const;
+
+/* 7×7 white pixel check (2px art pixels) */
+const CHECK = ['.......', '......X', '.....X.', 'X...X..', '.X.X...', '..X....', '.......'];
+const PixelCheck = () => (
+  <svg aria-hidden viewBox="0 0 7 7" width={14} height={14} fill="#ffffff" shapeRendering="crispEdges">
+    {CHECK.flatMap((r, y) => Array.from(r).map((c, x) => (c === 'X' ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)))}
+  </svg>
+);
 
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   return (
-    <div className="h-52 flex flex-col items-center justify-center p-4 pointer-events-none">
-      {/* trigger */}
-      <div className="flex h-8 w-48 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 text-[11px] text-[var(--text-primary)]">
+    <div className="h-52 flex flex-col items-center justify-start pt-1 p-2 pointer-events-none">
+      {/* Ore dropdown trigger: General (stone) button + chevron */}
+      <div className="mc-button mc-button-general flex h-11 w-56 items-center gap-2 px-4 text-base">
         <span className="flex-1 truncate text-left">Next.js</span>
-        <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+        <ChevronDown className="size-4 shrink-0" />
       </div>
 
-      {/* listbox */}
+      {/* Ore titled menu popup: centred title strip + joined menu rows */}
       <motion.div
         initial={false}
-        animate={{
-          opacity: isHovered ? 1 : 0,
-          scale: isHovered ? 1 : 0.96,
-          y: isHovered ? 0 : -6,
-        }}
+        animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : -4 }}
         transition={SPRING}
-        style={{ transformOrigin: 'top left' }}
-        className="mt-1.5 w-48 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] shadow-[var(--shadow-elevated)]"
+        className="mt-2 w-56 mc-popup-frame"
       >
-        {/* search */}
-        <div className="flex items-center gap-1.5 border-b border-[var(--border)] px-2.5">
-          <Search className="h-3 w-3 shrink-0 text-[var(--text-muted)]" />
-          <span className="text-[10px] leading-6 text-[var(--text-muted)]">Search…</span>
-        </div>
-
-        <div className="relative p-1">
-          {/* one highlight that glides to the active row */}
+        <div className="mc-popup-header flex h-8 min-h-0 items-center justify-center text-base">Framework</div>
+        <div className="relative flex flex-col">
+          {OPTIONS.map((label) => (
+            <div key={label} className="mc-menu-row relative flex items-center gap-[12px] px-[14px] py-[12px] text-base leading-5 [&>*]:relative [&>*]:z-[2]">
+              <span className="flex-1">{label}</span>
+              {label === 'Next.js' && <PixelCheck />}
+            </div>
+          ))}
+          {/* active row = Ore menu hover face (#373a39 inside the #999999
+              frame), gliding between rows; white is keyboard focus only */}
           <motion.span
             aria-hidden
             initial={false}
             animate={{ y: isHovered ? ROW : 0 }}
             transition={SPRING}
-            className="absolute inset-x-1 top-1 h-6 rounded-md bg-[var(--surface-raised)]"
+            className="absolute inset-x-0 top-0 z-[1] h-[52px] bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]"
           />
-          {OPTIONS.map(({ label, selected }) => (
-            <div
-              key={label}
-              className="relative flex h-6 items-center gap-2 rounded-md px-1.5 text-[10px] text-[var(--text-secondary)]"
-            >
-              <span className="flex-1 truncate">{label}</span>
-              {selected && <Check className="h-3 w-3 text-[var(--text-primary)]" />}
-            </div>
-          ))}
         </div>
       </motion.div>
     </div>

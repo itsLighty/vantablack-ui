@@ -164,9 +164,9 @@ describe('New 8 Components and Card Previews', () => {
 
     it('renders StickyPages card preview', () => {
       render(<StickyPagesPreview isHovered={false} component={{} as any} />);
-      expect(screen.getByText('01. ARCHITECTURE')).toBeInTheDocument();
-      expect(screen.getByText('02. DESIGN SYSTEM')).toBeInTheDocument();
-      expect(screen.getByText('03. PRODUCTION')).toBeInTheDocument();
+      expect(screen.getByText('01. Architecture')).toBeInTheDocument();
+      expect(screen.getByText('02. Design')).toBeInTheDocument();
+      expect(screen.getByText('03. Production')).toBeInTheDocument();
     });
   });
 });

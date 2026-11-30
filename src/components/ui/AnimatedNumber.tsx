@@ -43,7 +43,9 @@ const DigitColumn: React.FC<{
     mass,
   });
 
-  const y = useTransform(spring, (current) => `-${current * 10}%`);
+  // One digit = one Minecraft text line (9 GUI px = 1.125em). The roll is
+  // snapped to whole GUI pixels (0.125em) so glyphs never land between pixels.
+  const y = useTransform(spring, (current) => `-${Math.round(current * 9) * 0.125}em`);
 
   useEffect(() => {
     spring.set(numValue);
@@ -54,13 +56,13 @@ const DigitColumn: React.FC<{
   }
 
   return (
-    <div className="inline-block relative overflow-hidden h-[1.15em] leading-[1.15em] w-[0.58em] text-center">
+    <div className="inline-block relative overflow-hidden h-[1.125em] leading-[1.125em] w-[0.75em] text-center">
       <motion.div
         style={{ y }}
         className="flex flex-col select-none"
       >
         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-          <div key={n} className="h-[1.15em] flex items-center justify-center">
+          <div key={n} className="h-[1.125em] flex items-center justify-center">
             {n}
           </div>
         ))}
@@ -109,7 +111,8 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-baseline font-mono tracking-tight text-[#FAFAFA] select-none',
+        // inherits the font: Minecraft Ten at display sizes (≥32px), Seven at 16px
+        'inline-flex items-baseline tabular-nums text-mc-50 select-none',
         className
       )}
       aria-label={`${prefix}${formattedStr}${suffix}`}

@@ -7,7 +7,7 @@ export const MorphingMegaMenuDemo: React.FC = () => {
     <div className="flex flex-col items-center justify-start gap-4 sm:gap-6 p-0 sm:p-4 w-full min-h-[460px]">
       <div className="w-full max-w-2xl py-2 sm:py-6 flex flex-col items-center">
         <MorphingMegaMenu />
-        <p className="mt-80 sm:mt-28 text-xs text-[var(--text-muted)] text-center px-2">
+        <p className="mt-[480px] sm:mt-[310px] text-base text-mc-300 text-center px-4">
           Hover over or click any trigger to open.
         </p>
       </div>

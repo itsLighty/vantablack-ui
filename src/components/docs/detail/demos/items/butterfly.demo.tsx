@@ -12,24 +12,25 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
   return (
-    <div key={demoKey} className="flex w-full flex-col items-center justify-center gap-8 px-4 py-6 antialiased">
+    <div key={demoKey} className="flex w-full flex-col items-center justify-center gap-8 px-4 py-6">
       <div className="w-full max-w-[380px]">
         <Butterfly />
-        <p className="mt-3 text-center font-mono text-xs tracking-tight text-[var(--text-secondary,#52525B)] dark:text-[var(--text-secondary,#A1A1A6)]">
+        <p className="mt-3 text-center text-base text-[#b1b2b5]">
           Split medium · Hover or tap to startle
         </p>
       </div>
 
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-8 border-t border-[var(--border,#E4E4E7)] pt-8 sm:grid-cols-2 dark:border-[var(--border,#29292C)]">
+      <div className="mc-separator-top w-full max-w-2xl" aria-hidden="true" />
+      <div className="-mt-8 grid w-full max-w-2xl grid-cols-1 gap-8 pt-8 sm:grid-cols-2">
         {(
           [
-            ['lines', 'Vector Lines'],
-            ['ascii', 'Live ASCII'],
+            ['lines', 'Pixel Lines'],
+            ['ascii', 'Pixel ASCII'],
           ] as const
         ).map(([variant, label]) => (
           <figure key={variant} className="m-0 flex flex-col items-center">
             <Butterfly variant={variant} behavior="flap" size={230} />
-            <figcaption className="mt-2 text-center font-mono text-xs tracking-tight text-[var(--text-secondary,#52525B)] dark:text-[var(--text-secondary,#A1A1A6)]">
+            <figcaption className="mt-2 text-center text-base text-[#b1b2b5]">
               {label}
             </figcaption>
           </figure>

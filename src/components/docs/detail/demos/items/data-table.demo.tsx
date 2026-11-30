@@ -86,9 +86,9 @@ const COLUMNS: DataTableColumn<Product>[] = [
     header: 'Product',
     primary: true,
     cell: (r) => (
-      <span className="flex min-w-0 flex-col leading-tight">
+      <span className="flex min-w-0 flex-col">
         <span className="truncate">{r.name}</span>
-        <span className="mt-0.5 truncate text-[12px] font-normal text-neutral-500">{r.category}</span>
+        <span className="truncate text-base text-[#b1b2b5]">{r.category}</span>
       </span>
     ),
   },
@@ -115,7 +115,7 @@ const COLUMNS: DataTableColumn<Product>[] = [
     key: 'trend',
     header: '14-day trend',
     sortable: false,
-    width: '132px',
+    width: '164px',
     fullWidthOnMobile: true,
     cell: (r) => <Sparkline data={r.trend} width={104} />,
   },
@@ -123,7 +123,7 @@ const COLUMNS: DataTableColumn<Product>[] = [
     key: 'change',
     header: 'Change',
     align: 'right',
-    width: '96px',
+    width: '120px',
     cell: (r) => <DeltaPill value={r.change} />,
   },
 ];
@@ -134,10 +134,10 @@ export default function ComponentDemo(props: DemoProps) {
   return (
     <div key={demoKey} className="w-full max-w-5xl min-w-0 py-2">
       <div className="mb-5">
-        <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-neutral-900 dark:text-neutral-50">
+        <h1 className="text-base font-normal text-mc-50">
           Top products
         </h1>
-        <p className="mt-1 text-[13.5px] text-neutral-500">
+        <p className="mt-1 text-base text-mc-300">
           Sort any column, select rows, or search. On a phone it turns into cards.
         </p>
       </div>
@@ -152,7 +152,7 @@ export default function ComponentDemo(props: DemoProps) {
           <button
             type="button"
             onClick={() => alert(`Exporting ${ids.length} products`)}
-            className="h-9 rounded-xl bg-neutral-900 px-3.5 text-[12.5px] font-medium text-white transition-transform active:scale-[0.97] dark:bg-white dark:text-neutral-900"
+            className="mc-button mc-button-colored h-[52px] px-[10px] text-base whitespace-nowrap"
           >
             Export
           </button>

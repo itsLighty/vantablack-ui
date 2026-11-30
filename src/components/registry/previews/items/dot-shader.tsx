@@ -3,10 +3,10 @@ import type { ComponentPreviewProps } from '../types';
 
 export default function Preview({ isHovered = false, isInViewport = true }: ComponentPreviewProps) {
   return (
-    <div className="relative w-full h-full min-h-[260px] sm:min-h-[300px] overflow-hidden bg-transparent flex items-center justify-center select-none">
+    <div className="relative flex h-full min-h-[260px] w-full items-center justify-center overflow-hidden bg-transparent select-none sm:min-h-[300px]">
       <DotShader
-        dotColor="rgba(255, 255, 255, 0.15)"
-        accentColor={isHovered ? '#FFFFFF' : '#D4D4D4'}
+        dotColor="#373a39"
+        accentColor={isHovered ? '#ffffff' : '#d0d1d5'}
         spacing={18}
         dotSize={1.5}
         cursorRadius={140}
@@ -15,15 +15,11 @@ export default function Preview({ isHovered = false, isInViewport = true }: Comp
         speed={isHovered ? 1.2 : 0.8}
         overlay={false}
         paused={!isInViewport}
-        className="absolute inset-0 h-full w-full flex items-center justify-center"
+        className="absolute inset-0 flex h-full w-full items-center justify-center"
       >
-        <div className="flex flex-col items-center justify-center text-center pointer-events-none select-none px-4">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#A3A3A3] bg-[#202020]/90 border border-[#363636] px-3 py-1 rounded-md backdrop-blur-sm shadow-xs">
-            Dot Matrix Shader
-          </span>
-          <span className="text-[10px] text-[#737373] mt-1.5 font-sans">
-            Interactive WebGL Grid
-          </span>
+        <div className="pointer-events-none flex flex-col items-center justify-center px-4 text-center select-none">
+          <span className="mc-tag mc-tag-dark text-base">Dot Matrix Shader</span>
+          <span className="mt-[8px] bg-[#1e1e1f] px-[8px] py-[2px] text-base text-[#b1b2b5]">Interactive WebGL Grid</span>
         </div>
       </DotShader>
     </div>

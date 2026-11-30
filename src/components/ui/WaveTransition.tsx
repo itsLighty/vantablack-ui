@@ -13,23 +13,49 @@ import { cn } from "../../lib/utils";
 /* -------------------------------------------------------------------------- */
 /*  WaveTransition                                                            */
 /*  A coloured wave that carries one view into another. It pulls the old view */
-/*  toward the source, then a softly blurred liquid wave crosses the view.   */
-/*  The wave uses CSS gradients and masking for consistent WebKit support.   */
+/*  toward the source, then a pixel wave crosses the view.                   */
+/*  Minecraft GUI: the wave is painted on a canvas at 2 GUI px per cell with */
+/*  hard, dithered edges, and the reveal is a stepped (blocky) ellipse.      */
 /* -------------------------------------------------------------------------- */
 
 export type WaveType = "vertical" | "horizontal" | "center";
 
+// Minecraft formatting colours only.
 const PALETTES = {
-  colorful: ["#ff63b5", "#79e7ff", "#a78bfa"],
-  rainbow: ["#ff5f9e", "#8b7cff", "#4dd7ff"],
-  ocean: ["#22d3ee", "#38bdf8", "#818cf8"],
-  sunset: ["#fb7185", "#fb923c", "#fbbf24"],
-  green: ["#34d399", "#86efac", "#a7f3d0"],
-  mono: ["#ffffff", "#d4d4d8", "#71717a"],
+  colorful: ["#ad99e7", "#89ffe1", "#89afff"],
+  rainbow: ["#ff8a8a", "#e1b922", "#89ffe1"],
+  ocean: ["#89ffe1", "#2ccea6", "#89afff"],
+  sunset: ["#ff8a8a", "#e1b922", "#ffec72"],
+  green: ["#387e24", "#9ddf77", "#ffec72"],
+  mono: ["#ffffff", "#d0d1d5", "#8c8d90"],
 } as const;
 
-const LIQUID_BAND =
-  "radial-gradient(closest-side, transparent 58%, #000 68%, #000 82%, transparent 96%)";
+// The full rainbow wave cycles through the game's spectrum.
+const RAINBOW = ["#ff8a8a", "#e1b922", "#ffec72", "#9ddf77", "#89ffe1", "#89afff", "#ad99e7"];
+
+/** Size of one wave cell in CSS px (2 GUI px — chunky, block-like). */
+const CELL = 4;
+/** Step of the revealed view's stepped ellipse edge in CSS px. */
+const EDGE_STEP = 8;
+
+/** Ellipse as a staircase polygon, so the reveal edge is blocky, not smooth. */
+function steppedEllipse(ox: number, oy: number, rx: number, ry: number) {
+  if (rx < EDGE_STEP || ry < EDGE_STEP) return "polygon(0 0, 0 0, 0 0)";
+  const snap = (v: number) => Math.round(v / EDGE_STEP) * EDGE_STEP;
+  const cx = snap(ox);
+  const top = snap(oy - ry);
+  const bottom = snap(oy + ry);
+  const right: string[] = [];
+  const left: string[] = [];
+  for (let y = top; y < bottom; y += EDGE_STEP) {
+    const mid = y + EDGE_STEP / 2 - oy;
+    const t = 1 - (mid / ry) ** 2;
+    const hw = t > 0 ? snap(rx * Math.sqrt(t)) : 0;
+    right.push(`${cx + hw}px ${y}px`, `${cx + hw}px ${y + EDGE_STEP}px`);
+    left.push(`${cx - hw}px ${y + EDGE_STEP}px`, `${cx - hw}px ${y}px`);
+  }
+  return `polygon(${right.concat(left.reverse()).join(", ")})`;
+}
 
 export type WavePalette = keyof typeof PALETTES | [string, string, string];
 
@@ -106,12 +132,10 @@ export function WaveTransition({
   const onFinishRef = React.useRef(onFinish);
   onFinishRef.current = onFinish;
 
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const reduced = !!useReducedMotion();
   const colors = typeof palette === "string" ? PALETTES[palette] : palette;
-  const waveGradient =
-    palette === "rainbow"
-      ? "conic-gradient(from 12deg, #ff4d8d, #ffad62, #f3e86b, #7de4a2, #53d7ff, #8c7cff, #ff4d8d)"
-      : `conic-gradient(from 12deg, ${colors[0]}, ${colors[1]}, ${colors[2]}, ${colors[0]})`;
+  const waveColors: readonly string[] = palette === "rainbow" ? RAINBOW : colors;
 
   const progress = useMotionValue(revealed ? 1 : 0);
   const fade = useMotionValue(revealed ? 0 : 1); // glow fade after the run
@@ -146,7 +170,7 @@ export function WaveTransition({
     if (reduced || p >= 1) return "none";
     const { ox, oy, rx, ry } = geom.current;
     const k = p * 0.95;
-    return `ellipse(${rx * k}px ${ry * k}px at ${ox}px ${oy}px)`;
+    return steppedEllipse(ox, oy, rx * k, ry * k);
   });
   const revealedOpacity = useTransform(progress, (p) => (reduced ? p : 1));
   const revealedScale = useTransform(progress, (p) =>
@@ -168,7 +192,48 @@ export function WaveTransition({
     // Keep a brief, low intensity color cue when Reduce Motion is enabled.
     return envelope * (reduced ? 0.28 : 1);
   });
-  const waveScale = useTransform(progress, (p) => p * 1.08);
+
+  /* Paint the wave band on a low-res canvas: solid core, checkerboard-dithered
+     rims (the pixel-art stand-in for the old blur), colours by angle sector. */
+  React.useEffect(() => {
+    const paint = (p: number) => {
+      const root = rootRef.current;
+      const canvas = canvasRef.current;
+      if (!root || !canvas) return;
+      const cols = Math.max(1, Math.ceil(root.offsetWidth / CELL));
+      const rows = Math.max(1, Math.ceil(root.offsetHeight / CELL));
+      if (canvas.width !== cols || canvas.height !== rows) {
+        canvas.width = cols;
+        canvas.height = rows;
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, cols, rows);
+      if (p <= 0 || p >= 1) return;
+      const { ox, oy, rx, ry } = geom.current;
+      const s = p * 1.08; // wave front scale, as before
+      const inner = 0.58 * s;
+      const coreIn = 0.68 * s;
+      const coreOut = 0.82 * s;
+      const outer = 0.96 * s;
+      const sectors = waveColors.length * 4;
+      for (let gy = 0; gy < rows; gy++) {
+        const dy = (gy * CELL + CELL / 2 - oy) / ry;
+        for (let gx = 0; gx < cols; gx++) {
+          const dx = (gx * CELL + CELL / 2 - ox) / rx;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < inner || d > outer) continue;
+          // dithered rims: only every other cell
+          if ((d < coreIn || d > coreOut) && (gx + gy) % 2 === 1) continue;
+          const angle = (Math.atan2(dy, dx) / (Math.PI * 2) + 1.033) % 1;
+          ctx.fillStyle = waveColors[Math.floor(angle * sectors) % waveColors.length];
+          ctx.fillRect(gx, gy, 1, 1);
+        }
+      }
+    };
+    paint(progress.get());
+    return progress.on("change", paint);
+  }, [progress, waveColors]);
 
   /* colour that stays on the edges, then clears */
   const edgeRise = useTransform(progress, [0, 0.5, 1], [0, 1, 1]);
@@ -218,35 +283,26 @@ export function WaveTransition({
         {revealedContent}
       </motion.div>
 
-      <motion.div
+      <motion.canvas
+        ref={canvasRef}
         aria-hidden
-        className="pointer-events-none absolute z-10"
+        className="pointer-events-none absolute left-0 top-0 z-10"
         style={{
-          left: "var(--ox)",
-          top: "var(--oy)",
-          width: "var(--wx)",
-          height: "var(--wy)",
-          borderRadius: "50%",
-          WebkitMaskImage: LIQUID_BAND,
-          maskImage: LIQUID_BAND,
-          x: "-50%",
-          y: "-50%",
-          scale: waveScale,
+          width: "100%",
+          height: "100%",
+          imageRendering: "pixelated",
           opacity: liquidOpacity,
-          backgroundImage: waveGradient,
-          // Avoid inline SVG filters and backdrop-filter here: WebKit can drop
-          // the filtered layer when both are composed, especially on iOS.
-          filter: "blur(7px) saturate(1.35)",
         }}
       />
 
       {/* edge glow */}
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-10 rounded-[inherit]"
+        className="pointer-events-none absolute inset-0 z-10"
         style={{
           opacity: edgeOpacity,
-          boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${colors[0]} 68%, transparent), inset 0 0 30px color-mix(in srgb, ${colors[1]} 24%, transparent), inset 0 0 48px color-mix(in srgb, ${colors[2]} 26%, transparent)`,
+          // 1 GUI px rings in the palette colours, outermost first
+          boxShadow: `inset 0 0 0 2px ${colors[0]}, inset 0 0 0 4px ${colors[1]}`,
         }}
       />
 

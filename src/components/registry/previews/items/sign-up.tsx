@@ -4,20 +4,27 @@ import type { ComponentPreviewProps } from '../types';
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <div className="w-full max-w-[240px] p-3 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] space-y-1.5 pointer-events-none scale-100 sm:scale-100 shadow-xs">
-              <div className="text-[11px] font-semibold text-[#FAFAFA]">Create account</div>
-              <div className="flex gap-1 h-1">
-                <div className="flex-1 rounded-full bg-emerald-400" />
-                <div className="flex-1 rounded-full bg-emerald-400" />
-                <div className="flex-1 rounded-full bg-emerald-400" />
-                <motion.div animate={{ backgroundColor: hovered ? '#34D399' : '#1F1F1F' }} className="flex-1 rounded-full transition-colors" />
-              </div>
-              <div className="text-[9px] font-mono text-emerald-400 flex justify-between">
-                <span>Security</span>
-                <span>{hovered ? 'Maximum' : 'Strong'}</span>
-              </div>
-            </div>
+    <div className="h-52 flex items-center justify-center p-3">
+      <div className="mc-popup-frame w-full max-w-[280px] overflow-hidden pointer-events-none">
+        <div className="mc-popup-header flex h-10 min-h-0 items-center justify-center text-base text-mc-50">Create account</div>
+        <div className="space-y-2 p-2">
+          <div className="mc-field flex h-11 items-center px-3 text-base text-mc-field-text">••••••••</div>
+          <div className="mc-progress flex gap-[2px]">
+            {[0, 1, 2, 3].map((i) => (
+              <motion.div
+                key={i}
+                initial={false}
+                animate={{ backgroundColor: i < (hovered ? 4 : 2) ? (hovered ? '#387e24' : '#e1b922') : 'rgba(0,0,0,0)' }}
+                className="h-full flex-1"
+              />
+            ))}
           </div>
-        );
+          <div className="flex justify-between text-base text-mc-300">
+            <span>Strength</span>
+            <span className={hovered ? 'text-mc-green' : 'text-mc-yellow'}>{hovered ? 'Strong' : 'Fair'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

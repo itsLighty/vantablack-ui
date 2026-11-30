@@ -10,7 +10,7 @@ export default function StatCardPreview({ isHovered = false }: ComponentPreviewP
   return (
     <div className="flex h-52 w-full items-center justify-center overflow-hidden px-3 py-2 select-none">
       <motion.div
-        animate={{ scale: isHovered ? 1.025 : 1 }}
+        animate={{ y: isHovered ? -2 : 0 }}
         transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
         className="pointer-events-none w-full max-w-[300px] origin-center"
       >
@@ -22,7 +22,6 @@ export default function StatCardPreview({ isHovered = false }: ComponentPreviewP
           trendLabels={DASHBOARD_DAYS}
           format={money}
           period="Last 14 days"
-          color="#6d7cff"
         />
       </motion.div>
     </div>

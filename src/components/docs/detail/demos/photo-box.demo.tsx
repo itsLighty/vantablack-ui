@@ -8,7 +8,7 @@ export const PhotoBoxDemo: React.FC = () => {
       <div className="w-full flex items-center justify-center">
         <PhotoBox />
       </div>
-      <p className="text-xs text-[var(--text-muted)] text-center px-2">
+      <p className="text-base leading-[20px] text-[#b1b2b5] text-center px-2">
         Hover to open the box · Click any print to view it large · Click anywhere to return
       </p>
     </div>

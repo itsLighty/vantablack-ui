@@ -179,13 +179,13 @@ export function Calendar(props: CalendarProps) {
   }, [focus, view]);
 
   return (
-    <div className={cn("w-fit select-none p-3", className)}>
-      {/* header */}
-      <div className="mb-2 flex h-8 items-center gap-1">
+    <div className={cn("w-fit select-none text-white", className)}>
+      {/* header: Ore nav buttons around the month title */}
+      <div className="mb-3 flex h-11 items-center gap-1 sm:gap-2 min-w-[252px]">
         <NavButton label="Previous month" disabled={!canPrev} onClick={() => go(addMonths(view, -1), -1)}>
           <ChevronLeft className="size-4" />
         </NavButton>
-        <div className="relative h-5 flex-1 overflow-hidden text-center text-sm font-medium text-neutral-900 dark:text-neutral-100">
+        <div className="relative h-5 flex-1 overflow-hidden text-center text-base leading-5 text-white">
           <AnimatePresence initial={false} custom={dir}>
             <motion.span
               key={y * 12 + m}
@@ -196,7 +196,7 @@ export function Calendar(props: CalendarProps) {
               exit="exit"
               transition={spring}
               aria-live="polite"
-              className="absolute inset-0"
+              className="absolute inset-0 truncate"
             >
               {monthFmt.format(view)}
             </motion.span>
@@ -210,21 +210,22 @@ export function Calendar(props: CalendarProps) {
       {/* weekdays */}
       <div className="flex" aria-hidden>
         {weekdays.map((w, i) => (
-          <div key={i} className="grid h-8 w-9 place-items-center text-xs text-neutral-400 dark:text-neutral-500">
+          <div key={i} className="grid h-8 w-9 sm:w-11 place-items-center text-base leading-5 text-[#8c8d90]">
             {w}
           </div>
         ))}
       </div>
 
-      {/* days */}
-      <div className="-m-1 overflow-hidden p-1">
+      {/* days: 44px Ore cells; the picked day is an Ore selectable button
+          (green face sunk into its ledge, white indicator bar) */}
+      <div className="overflow-hidden">
         <div
           ref={gridRef}
           role="grid"
           aria-label={monthFmt.format(view)}
           onKeyDown={onKeyDown}
           onMouseLeave={() => setHover(null)}
-          className="relative h-[216px]"
+          className="relative h-[216px] sm:h-[264px]"
         >
           <AnimatePresence initial={false} custom={dir}>
             <motion.div
@@ -240,7 +241,7 @@ export function Calendar(props: CalendarProps) {
               {Array.from({ length: 6 }, (_, r) => (
                 <div key={r} role="row" className="flex">
                   {cells.slice(r * 7, r * 7 + 7).map((d, col) => {
-                    if (!d) return <div key={col} role="gridcell" className="h-9 w-9" />;
+                    if (!d) return <div key={col} role="gridcell" className="size-9 sm:size-11" />;
 
                     const isStart = isSameDay(d, from);
                     const isEnd = !isStart && isRange && isSameDay(d, to);
@@ -255,12 +256,7 @@ export function Calendar(props: CalendarProps) {
                         key={col}
                         role="gridcell"
                         aria-selected={picked || inBand}
-                        className={cn(
-                          "relative h-9 w-9",
-                          inBand && "bg-neutral-100 dark:bg-neutral-800/70",
-                          inBand && (isSameDay(d, from) || col === 0 || d.getDate() === 1) && "rounded-l-lg",
-                          inBand && (isSameDay(d, rangeEnd) || col === 6 || d.getDate() === dim) && "rounded-r-lg"
-                        )}
+                        className={cn("relative size-9 sm:size-11", inBand && !picked && "bg-[#275b1a]")}
                       >
                         <button
                           type="button"
@@ -272,28 +268,24 @@ export function Calendar(props: CalendarProps) {
                           onClick={() => pick(d)}
                           onMouseEnter={() => setHover(d)}
                           className={cn(
-                            "group relative grid size-9 place-items-center rounded-lg text-sm tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-neutral-400/60 dark:focus-visible:ring-neutral-600",
-                            picked ? "text-white dark:text-neutral-900" : "text-neutral-900 dark:text-neutral-100",
-                            !picked &&
-                              !off &&
-                              (inBand
-                                ? "hover:bg-neutral-200/80 dark:hover:bg-neutral-700/60"
-                                : "hover:bg-neutral-100 dark:hover:bg-neutral-800"),
-                            off && "cursor-not-allowed opacity-30"
+                            "group absolute inset-0 grid place-items-center text-base leading-5 tabular-nums outline-none",
+                            "focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-white focus-visible:-outline-offset-2",
+                            picked || inBand ? "text-white" : isToday ? "text-[#9ddf77]" : "text-white",
+                            !off && !picked && "cursor-pointer hover:bg-[#424444]",
+                            off && "cursor-not-allowed text-[#8c8d90] opacity-50"
                           )}
                         >
                           {picked && (
                             <motion.span
                               layoutId={isRange ? `${uid}-${isStart ? "start" : "end"}` : `${uid}-sel`}
                               transition={spring}
-                              className="absolute inset-0 rounded-lg bg-neutral-900 dark:bg-white"
+                              aria-hidden
+                              className="mc-button mc-button-current pointer-events-none absolute inset-0 !min-h-0 !min-w-0"
                             />
                           )}
-                          <span className="relative transition-transform duration-150 group-active:scale-90">
-                            {d.getDate()}
-                          </span>
+                          <span className={cn("relative", picked && "translate-y-[2px]")}>{d.getDate()}</span>
                           {isToday && !picked && (
-                            <span className="absolute bottom-1 size-1 rounded-full bg-neutral-400 dark:bg-neutral-500" />
+                            <span aria-hidden className="absolute bottom-[4px] sm:bottom-[6px] h-0.5 w-3 bg-[#9ddf77]" />
                           )}
                         </button>
                       </div>
@@ -326,7 +318,7 @@ function NavButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-8 place-items-center rounded-lg text-neutral-500 outline-none transition hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400/60 active:scale-95 disabled:pointer-events-none disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:ring-neutral-600"
+      className="mc-button grid size-11 shrink-0 place-items-center"
     >
       {children}
     </button>

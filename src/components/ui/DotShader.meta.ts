@@ -33,7 +33,7 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'accentColor',
       type: 'string',
-      default: "'#00F0FF'",
+      default: "'#89ffe1'",
       description: 'Luminous highlight color of dots illuminated by cursor proximity',
     },
     {
@@ -105,10 +105,10 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   return (
-    <div className="relative w-full min-h-[500px] rounded-2xl overflow-hidden bg-background border border-border">
+    <div className="relative w-full min-h-[500px] rounded-none overflow-hidden bg-background border-2 border-border">
       <DotShader
         dotColor="rgba(255, 255, 255, 0.15)"
-        accentColor="#00F0FF"
+        accentColor="#89ffe1"
         spacing={24}
         dotSize={1.5}
         cursorRadius={200}

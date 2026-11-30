@@ -45,22 +45,22 @@ export class PreviewErrorBoundary extends Component<
           data-testid="preview-error-fallback"
           className="h-52 w-full flex flex-col items-center justify-center p-4 text-center select-none"
         >
-          <div className="w-9 h-9 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 mb-2">
-            <AlertCircle className="w-4 h-4" />
+          <div className="mc-slot size-11 flex items-center justify-center text-mc-yellow mb-3">
+            <AlertCircle className="size-6" />
           </div>
-          <span className="text-xs font-semibold text-text-primary mb-0.5">
+          <span className="text-base text-mc-50">
             Preview unavailable
           </span>
-          <span className="text-[11px] text-text-muted mb-3 max-w-[200px] line-clamp-1">
+          <span className="text-base text-mc-300 mb-3 max-w-[240px] truncate">
             {this.props.componentName || 'Component preview could not be loaded'}
           </span>
           <button
             type="button"
             onClick={this.handleRetry}
-            className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium rounded-md border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-colors focus-ring cursor-pointer shadow-xs"
+            className="mc-button inline-flex h-11 items-center gap-2 px-3 text-base text-mc-50"
             aria-label="Retry loading preview"
           >
-            <RotateCcw className="w-3 h-3" />
+            <RotateCcw className="size-6" />
             <span>Retry</span>
           </button>
         </div>

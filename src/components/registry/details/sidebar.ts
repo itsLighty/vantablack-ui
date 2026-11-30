@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Mobile Drawer"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sidebar",
-  "installPromptHash": "c56f1c838e1ba3c9ad3c3b680f40566c05e5c208167bf9cb562c4bea9645ac79",
+  "installPromptHash": "0408cbc8760486a943080da2e7a102a9554d93dbd0892b372ba248ab79ea398d",
   "features": [
     "Hover pill tracks the cursor; active pill glides between items with a shared layout spring",
     "Nested items with animated expand/collapse and active dot indicator",

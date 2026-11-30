@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useRef, useId } from 'react';
+import React, { useState, useMemo, useRef, useId, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Minus, Activity, Copy, Check } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
@@ -32,11 +32,15 @@ export interface MetricHUDProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
 }
 
+// Sparkline surface height in CSS px (even, so it maps to whole GUI pixels).
+const PLOT_H = 104;
+
 export const MetricHUD: React.FC<MetricHUDProps> = ({
   metrics = [],
   timeRanges = ['1h', '24h', '7d', '30d'],
   defaultTimeRange = '24h',
   className,
+  style,
   ...props
 }) => {
   const [selectedMetricId, setSelectedMetricId] = useState<string>(metrics[0]?.id || '');
@@ -44,7 +48,18 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const plotRef = useRef<HTMLDivElement | null>(null);
   const hudId = useId();
+
+  // The sparkline is drawn in GUI pixels (1 unit = 2 CSS px), so it needs the real width.
+  const [plotW, setPlotW] = useState(400);
+  useEffect(() => {
+    const el = plotRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setPlotW(Math.max(40, Math.floor(e.contentRect.width / 2) * 2)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const activeMetric = useMemo(() => {
     return metrics.find((m) => m.id === selectedMetricId) || metrics[0];
@@ -61,51 +76,50 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
   const minVal = useMemo(() => Math.min(...activeData, 0), [activeData]);
   const maxVal = useMemo(() => Math.max(...activeData, 1), [activeData]);
 
-  // Compute SVG smooth Path
+  // Pixel sparkline: points in GUI px, then one 1-GUI-px column per x joined
+  // vertically into an unbroken staircase, with a flat translucent fill below.
+  const gw = plotW / 2;
+  const gh = PLOT_H / 2;
   const { pathD, areaD, points } = useMemo(() => {
     if (activeData.length < 2) {
-      return { pathD: '', areaD: '', points: [] };
+      return { pathD: '', areaD: '', points: [] as { x: number; y: number; val: number }[] };
     }
 
-    const width = 400;
-    const height = 120;
-    const padding = 10;
-    const usableHeight = height - padding * 2;
-    const usableWidth = width - padding * 2;
+    const padding = 4;
+    const usableHeight = gh - padding * 2;
+    const usableWidth = gw - padding * 2;
 
     const pts = activeData.map((val, idx) => {
-      const x = padding + (idx / (activeData.length - 1)) * usableWidth;
+      const x = Math.round(padding + (idx / (activeData.length - 1)) * usableWidth);
       const normalizedY = (val - minVal) / (maxVal - minVal || 1);
-      const y = height - padding - normalizedY * usableHeight;
+      const y = Math.round(gh - padding - normalizedY * usableHeight);
       return { x, y, val };
     });
 
-    // Generate smooth cubic bezier SVG path
-    let d = `M ${pts[0].x} ${pts[0].y}`;
+    let d = '';
+    let area = '';
+    let prev: number | null = null;
     for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i === 0 ? 0 : i - 1];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[i + 2] || p2;
-
-      const cp1x = p1.x + (p2.x - p0.x) / 6;
-      const cp1y = p1.y + (p2.y - p0.y) / 6;
-      const cp2x = p2.x - (p3.x - p1.x) / 6;
-      const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      const a = pts[i];
+      const b = pts[i + 1];
+      for (let x = a.x; x < b.x || (i === pts.length - 2 && x === b.x); x++) {
+        const y = Math.round(a.y + ((x - a.x) / (b.x - a.x || 1)) * (b.y - a.y));
+        const top = prev === null ? y : Math.min(prev, y);
+        const bot = prev === null ? y : Math.max(prev, y);
+        d += `M${x} ${top}h1v${bot - top + 1}h-1z`;
+        area += `M${x} ${y + 1}h1v${gh - y - 1}h-1z`;
+        prev = y;
+      }
     }
 
-    const area = `${d} L ${pts[pts.length - 1].x} 120 L ${pts[0].x} 120 Z`;
-
     return { pathD: d, areaD: area, points: pts };
-  }, [activeData, minVal, maxVal]);
+  }, [activeData, minVal, maxVal, gw, gh]);
 
   const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!svgRef.current || points.length === 0) return;
     const rect = svgRef.current.getBoundingClientRect();
     const clientX = e.clientX - rect.left;
-    const relativeX = (clientX / rect.width) * 400;
+    const relativeX = (clientX / rect.width) * gw;
 
     let closestIdx = 0;
     let closestDist = Infinity;
@@ -128,35 +142,32 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
   };
 
   const renderTrendIcon = (delta: MetricDelta) => {
-    if (delta.trend === 'up') return <TrendingUp className="w-3 h-3" />;
-    if (delta.trend === 'down') return <TrendingDown className="w-3 h-3" />;
-    return <Minus className="w-3 h-3" />;
+    if (delta.trend === 'up') return <TrendingUp className="size-6 shrink-0" />;
+    if (delta.trend === 'down') return <TrendingDown className="size-6 shrink-0" />;
+    return <Minus className="size-6 shrink-0" />;
   };
 
+  // Meaning only through §-colours: green good, red bad, grey neutral.
   const getDeltaStyle = (delta: MetricDelta) => {
     const isGood = delta.isPositiveGood !== false;
     if (delta.trend === 'up') {
-      return isGood
-        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-        : 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+      return isGood ? 'text-mc-green' : 'text-mc-red';
     }
     if (delta.trend === 'down') {
-      return isGood
-        ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-        : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+      return isGood ? 'text-mc-red' : 'text-mc-green';
     }
-    return 'bg-[#181818] text-[#888888] border-[#252525]';
+    return 'text-mc-300';
   };
 
   const getStatusIndicator = (status?: 'normal' | 'warning' | 'critical') => {
     switch (status) {
       case 'critical':
-        return <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />;
+        return <span className="size-2 shrink-0 bg-mc-red animate-pulse" />;
       case 'warning':
-        return <span className="w-2 h-2 rounded-full bg-amber-400" />;
+        return <span className="size-2 shrink-0 bg-mc-yellow" />;
       case 'normal':
       default:
-        return <span className="w-2 h-2 rounded-full bg-emerald-400" />;
+        return <span className="size-2 shrink-0 bg-mc-green" />;
     }
   };
 
@@ -167,94 +178,89 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
       role="region"
       aria-label="Developer telemetry and metrics HUD"
       className={cn(
-        'w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-3.5 sm:p-5 text-[#FAFAFA] overflow-hidden',
+        // Ore popup: #585959 header strip, #373a39 body with 20px padding.
+        'mc-popup-frame w-full text-mc-50 overflow-hidden',
         className
       )}
+      style={style}
       {...props}
     >
-      {/* HUD Header Bar: Title + Status + Time Range Switcher */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-[#1F1F1F]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-[#FAFAFA] shrink-0">
-            <Activity className="w-3.5 h-3.5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-xs sm:text-sm font-semibold text-[#FAFAFA]">System Telemetry HUD</h3>
-              {getStatusIndicator(activeMetric?.status)}
-            </div>
-            <p className="text-[10px] sm:text-[11px] text-[#6B6B6B]">Live hardware-accelerated telemetry telemetry</p>
-          </div>
-        </div>
-
-        {/* Time Range Selector */}
-        <div className="flex items-center p-0.5 bg-[#141414] rounded-lg border border-[#1F1F1F]">
-          {timeRanges.map((range) => {
-            const isSelected = selectedTimeRange === range;
-            return (
-              <button
-                key={range}
-                type="button"
-                onClick={() => setSelectedTimeRange(range)}
-                className={cn(
-                  'relative py-1 px-2.5 text-[11px] font-mono rounded-md transition-colors cursor-pointer',
-                  isSelected ? 'text-[#FAFAFA]' : 'text-[#6B6B6B] hover:text-[#A1A1A1]'
-                )}
-              >
-                {isSelected && (
-                  <motion.div
-                    layoutId={`metricHudTimeTab-${hudId}`}
-                    className="absolute inset-0 bg-[#0E0E0E] border border-[#1F1F1F] rounded-md -z-10"
-                    transition={motionTransitions.springSnappy}
-                  />
-                )}
-                <span>{range}</span>
-              </button>
-            );
-          })}
+      {/* HUD Header Strip (Ore 47px): Title + Status; the range picker sits in the body */}
+      <div className="mc-popup-header flex min-h-[47px] items-center px-[14px] py-[6px]">
+        <div className="flex min-w-0 items-center gap-3">
+          <Activity className="size-6 shrink-0 text-mc-50" />
+          <h3 className="text-base font-normal text-mc-50 truncate">System Telemetry HUD</h3>
+          {getStatusIndicator(activeMetric?.status)}
         </div>
       </div>
 
-      {/* Metrics Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+      <div className="mc-popup-body">
+        {/* Time Range Selector: Ore selectable group — stone options joined at one unit; current = sunk green + white line */}
+      <div className="mb-4 flex items-center self-start" role="tablist" aria-label="Time range">
+        {timeRanges.map((range, i) => {
+          const isSelected = selectedTimeRange === range;
+          return (
+            <button
+              key={range}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              id={`${hudId}-tab-${range}`}
+              onClick={() => setSelectedTimeRange(range)}
+              className={cn(
+                'mc-button mc-selectable relative h-[54px] min-w-14 px-3 text-base leading-5 cursor-pointer whitespace-nowrap focus-visible:z-10',
+                i > 0 && '-ml-[2px]',
+                isSelected ? 'mc-button-current z-[1]' : 'mc-button-general'
+              )}
+            >
+              <span>{range}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-base text-mc-300 mb-4">Live hardware-accelerated telemetry</p>
+
+      {/* Metrics: Ore list; the chosen entry is the Ore navbar selected face (mc-selected) */}
+      <div className="mc-list grid grid-cols-1 sm:grid-cols-3 gap-2 p-1 mb-5" role="listbox" aria-label="Metrics">
         {metrics.map((m) => {
           const isSelected = selectedMetricId === m.id;
           return (
             <div
               key={m.id}
+              role="option"
+              aria-selected={isSelected}
               onClick={() => setSelectedMetricId(m.id)}
               className={cn(
-                'p-3 rounded-lg border transition-all cursor-pointer relative flex flex-col justify-between',
-                isSelected
-                  ? 'bg-[#141414] border-[#3B82F6]/60 shadow-xs ring-1 ring-[#3B82F6]/20'
-                  : 'bg-[#0E0E0E] border-[#1F1F1F] hover:border-[#4A4A4A] hover:bg-[#141414]'
+                'min-w-0 px-3 py-2 cursor-pointer relative flex flex-col justify-between',
+                isSelected && 'mc-selected'
               )}
             >
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="text-[11px] text-[#A1A1A1] font-medium truncate">{m.label}</span>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-base text-mc-300 truncate">{m.label}</span>
                 <button
                   type="button"
                   onClick={(e) => handleCopyStat(e, `${m.value} ${m.unit || ''}`, m.id)}
-                  className="text-[#525252] hover:text-white p-0.5 cursor-pointer"
+                  className="size-11 -m-[10px] shrink-0 flex items-center justify-center text-mc-300 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
                   title="Copy value"
+                  aria-label={`Copy ${m.label}`}
                 >
                   {copiedId === m.id ? (
-                    <Check className="w-3 h-3 text-white" />
+                    <Check className="size-6 text-white" />
                   ) : (
-                    <Copy className="w-3 h-3" />
+                    <Copy className="size-6" />
                   )}
                 </button>
               </div>
 
-              <div className="flex items-baseline justify-between gap-2">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-lg sm:text-xl font-bold font-mono text-[#FAFAFA]">{m.value}</span>
-                  {m.unit && <span className="text-[10px] font-mono text-[#6B6B6B]">{m.unit}</span>}
+              <div className="flex flex-wrap items-end justify-between gap-x-2">
+                <div className="flex items-baseline gap-2 min-w-0">
+                  <span className="text-2xl font-normal tabular-nums text-mc-50">{m.value}</span>
+                  {m.unit && <span className="text-base text-mc-300">{m.unit}</span>}
                 </div>
 
                 <span
                   className={cn(
-                    'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border',
+                    'inline-flex items-center gap-1 text-base tabular-nums',
                     getDeltaStyle(m.delta)
                   )}
                 >
@@ -267,105 +273,89 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
         })}
       </div>
 
-      {/* Main Interactive SVG Sparkline HUD Surface */}
+      {/* Main Interactive Sparkline surface (black well) */}
       {activeMetric && (
-        <div className="rounded-lg border border-[#1F1F1F] bg-[#050505] p-3 sm:p-3.5 relative">
+        <div className="mc-slot p-3 pt-4 relative">
           {/* Sparkline Header & Scrub value display */}
-          <div className="flex items-center justify-between mb-2 text-xs">
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono text-[#FAFAFA] text-xs font-semibold">{activeMetric.label}</span>
-              <span className="text-[#6B6B6B] text-[11px] font-mono">({selectedTimeRange})</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 mb-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-base text-mc-50 truncate">{activeMetric.label}</span>
+              <span className="text-base text-mc-300 shrink-0">({selectedTimeRange})</span>
             </div>
 
-            <div className="text-right font-mono">
+            <div className="text-right">
               {hoveredPoint ? (
-                <span className="text-[#FAFAFA] text-[11px] font-semibold bg-[#141414] px-2 py-0.5 rounded border border-[#1F1F1F]">
+                <span className="text-base text-mc-50 tabular-nums">
                   Indexed: {hoveredPoint.val.toFixed(1)} {activeMetric.unit || ''}
                 </span>
               ) : (
-                <span className="text-[10px] text-[#6B6B6B]">
-                  Hover canvas to inspect timeline values
-                </span>
+                <span className="text-base text-mc-300">Hover to inspect values</span>
               )}
             </div>
           </div>
 
-          {/* SVG Sparkline Surface */}
-          <div className="relative w-full h-[100px] sm:h-[110px] flex items-center justify-center">
+          {/* Pixel sparkline */}
+          <div ref={plotRef} className="relative w-full" style={{ height: PLOT_H }}>
             <svg
               ref={svgRef}
-              viewBox="0 0 400 120"
-              className="w-full h-full cursor-crosshair overflow-visible"
-              preserveAspectRatio="none"
+              width={plotW}
+              height={PLOT_H}
+              viewBox={`0 0 ${gw} ${gh}`}
+              shapeRendering="crispEdges"
+              className="block cursor-crosshair overflow-visible"
               onMouseMove={handleMouseMove}
               onMouseLeave={() => setHoverIndex(null)}
             >
               <defs>
-                <linearGradient id={`grad-${hudId}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.0" />
-                </linearGradient>
+                <clipPath id={`reveal-${hudId}`}>
+                  {/* Draw-on reveal, left to right (replaces the pathLength sweep) */}
+                  <motion.rect
+                    key={`${activeMetric.id}-${selectedTimeRange}`}
+                    x={0}
+                    y={0}
+                    height={gh}
+                    initial={{ width: 0 }}
+                    animate={{ width: gw }}
+                    transition={motionTransitions.springGentle}
+                  />
+                </clipPath>
               </defs>
 
-              {/* Area Under Curve */}
-              {areaD && <path d={areaD} fill={`url(#grad-${hudId})`} />}
+              <g clipPath={`url(#reveal-${hudId})`}>
+                {/* Area Under Curve */}
+                {areaD && <path d={areaD} fill="#48494a" />}
+                {/* Line */}
+                {pathD && <path d={pathD} fill="#89afff" />}
+              </g>
 
-              {/* Stroke Path with Motion */}
-              {pathD && (
-                <motion.path
-                  d={pathD}
-                  fill="none"
-                  stroke="#3B82F6"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={motionTransitions.springGentle}
-                />
-              )}
-
-              {/* Interactive Scrub Hover Line and Indicator Dot */}
+              {/* Interactive Scrub Hover Line and Indicator Block */}
               {hoveredPoint && (
                 <g>
-                  {/* Vertical Guide Line */}
                   <line
-                    x1={hoveredPoint.x}
+                    x1={hoveredPoint.x + 0.5}
                     y1="0"
-                    x2={hoveredPoint.x}
-                    y2="120"
-                    stroke="#4A4A4A"
+                    x2={hoveredPoint.x + 0.5}
+                    y2={gh}
+                    stroke="#ffffff"
                     strokeWidth="1"
-                    strokeDasharray="3 3"
+                    strokeDasharray="2 2"
                   />
-                  {/* Outer Pulsing Dot */}
-                  <circle
-                    cx={hoveredPoint.x}
-                    cy={hoveredPoint.y}
-                    r="6"
-                    fill="rgba(59, 130, 246, 0.2)"
-                  />
-                  {/* Core White Dot */}
-                  <circle
-                    cx={hoveredPoint.x}
-                    cy={hoveredPoint.y}
-                    r="3.5"
-                    fill="#3B82F6"
-                    stroke="#050505"
-                    strokeWidth="1.5"
-                  />
+                  <rect x={hoveredPoint.x - 2} y={hoveredPoint.y - 2} width={5} height={5} fill="#1e1e1f" />
+                  <rect x={hoveredPoint.x - 1} y={hoveredPoint.y - 1} width={3} height={3} fill="#89afff" />
                 </g>
               )}
             </svg>
           </div>
 
           {/* Min & Max Labels */}
-          <div className="flex items-center justify-between pt-2 border-t border-[#1F1F1F] text-[10px] font-mono text-[#6B6B6B]">
+          <div className="mc-separator-top mt-3" aria-hidden="true" />
+          <div className="flex items-center justify-between pt-2 text-base text-mc-300 tabular-nums">
             <span>Min: {minVal.toFixed(1)}</span>
             <span>Max: {maxVal.toFixed(1)}</span>
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

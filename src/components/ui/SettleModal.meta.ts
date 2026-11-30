@@ -52,7 +52,7 @@ export function Demo() {
           </>
         }
       >
-        <p className="text-sm text-[#A1A1A1] leading-relaxed">
+        <p className="text-sm text-mc-300 leading-relaxed">
           This project and its 14 components will be moved to the archive.
         </p>
       </SettleModal>

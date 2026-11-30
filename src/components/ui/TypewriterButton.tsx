@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '../../lib/utils';
-import { motionTransitions } from '../../lib/motion-tokens';
 
 export interface TypewriterButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Full text label revealed character-by-character. */
@@ -124,10 +123,12 @@ export const TypewriterButton: React.FC<TypewriterButtonProps> = ({
     if (onClick) onClick();
   };
 
+  // Ore button hierarchy: primary = green CTA, secondary = light stone
+  // (general), outline = default dark face.
   const variantClasses = {
-    primary: 'bg-[#FAFAFA] text-[#050505] hover:bg-white border-transparent shadow-xs cursor-pointer',
-    secondary: 'bg-[#0E0E0E] text-[#FAFAFA] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] cursor-pointer',
-    outline: 'bg-transparent text-[#FAFAFA] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] cursor-pointer',
+    primary: 'mc-button mc-button-colored',
+    secondary: 'mc-button mc-button-general',
+    outline: 'mc-button',
   };
 
   return (
@@ -135,12 +136,9 @@ export const TypewriterButton: React.FC<TypewriterButtonProps> = ({
       type="button"
       onClick={handleClick}
       disabled={disabled}
-      whileHover={!isTyping && !disabled ? { scale: 1.02, y: -1 } : {}}
-      whileTap={!isTyping && !disabled ? { scale: 0.97 } : {}}
-      transition={motionTransitions.springSnappy}
       aria-label={fullText}
       className={cn(
-        'relative inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-mono font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40 disabled:cursor-not-allowed min-w-[120px]',
+        'relative inline-flex h-[52px] items-center justify-center px-[10px] text-base font-normal leading-5 whitespace-nowrap select-none min-w-[120px]',
         variantClasses[variant],
         className
       )}
@@ -149,11 +147,15 @@ export const TypewriterButton: React.FC<TypewriterButtonProps> = ({
       <span className="flex items-center">
         <span>{displayedText}</span>
         {isTyping && (
+          // The game's EditBox cursor: a blinking "_" after the last character.
           <motion.span
+            aria-hidden="true"
             animate={{ opacity: [1, 0] }}
             transition={{ duration: 0.5, repeat: Infinity }}
-            className="inline-block w-1.5 h-3.5 bg-current ml-0.5"
-          />
+            className="inline-block"
+          >
+            _
+          </motion.span>
         )}
       </span>
     </motion.button>

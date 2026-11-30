@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/recovery-ledger",
-  "installPromptHash": "af84e9bd3afd1f7a1515080aba77468a6a726ab1983fcd4a96773c95c5006f33",
+  "installPromptHash": "b999ae0608ecc643b75271ae5168b35feac29bfb6229d06b1defcb59410e1152",
   "features": [
     "Chronological version ledger with vertical timeline rail and active head marker",
     "One-click state rollback action with loading animation feedback",
@@ -80,6 +80,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/motion-tokens.ts",
       "type": "registry:lib",
       "target": "lib/motion-tokens.ts"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ]
 };

@@ -47,7 +47,7 @@ export function Demo() {
         goodWhen="down"
         format={(n) => `${n.toFixed(1)}%`}
         period="Last 6 weeks"
-        color="#ff6b8b"
+        color="#ff8a8a"
       />
     </StatGrid>
   );

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Background"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sparkles-core",
-  "installPromptHash": "0aba539f4cc45c2d33591f213837ecfcb60b3954613f737a1deb636e487c38dc",
+  "installPromptHash": "cab70b4385530217cf0a5aa2f65df31b68d8fc4e28469da21783782ad0e406b9",
   "features": [
     "Zero external particle dependencies: 100% native HTML5 Canvas 2D with sub-pixel DPR scaling",
     "Full backward compatibility with Aceternity SparklesCore props signature",
@@ -163,7 +163,7 @@ const component: EasyComponentMeta = {
     "Children render in a stratified foreground container with native keyboard and focus semantics intact"
   ],
   "createdAt": "2026-09-20",
-  "usageCode": "import { SparklesCore } from \"@/components/ui/sparkles-core\";\n\nexport function SparklesDemo() {\n  return (\n    <div className=\"relative w-full h-80 rounded-2xl overflow-hidden bg-slate-950 flex flex-col items-center justify-center\">\n      <SparklesCore\n        id=\"tsparticlesfullpage\"\n        background=\"transparent\"\n        minSize={0.6}\n        maxSize={2}\n        particleDensity={100}\n        className=\"w-full h-full\"\n        particleColor=\"#FFFFFF\"\n        particleShape=\"mixed\"\n        particleColors={[\"#60A5FA\", \"#C084FC\", \"#F472B6\", \"#FFFFFF\"]}\n        cursorMode=\"repulse\"\n        clickPush={10}\n      >\n        <div className=\"flex flex-col items-center justify-center h-full px-4 text-center\">\n          <h1 className=\"text-3xl md:text-5xl font-bold text-white tracking-tight\">\n            Build Stunning Interfaces\n          </h1>\n          <p className=\"mt-3 text-sm text-slate-400 max-w-sm\">\n            Zero-dependency canvas particle sparkle system with celestial stars and cursor dynamics.\n          </p>\n        </div>\n      </SparklesCore>\n    </div>\n  );\n}",
+  "usageCode": "import { SparklesCore } from \"@/components/ui/sparkles-core\";\n\nexport function SparklesDemo() {\n  return (\n    <div className=\"relative w-full h-80 rounded-none overflow-hidden bg-slate-950 flex flex-col items-center justify-center\">\n      <SparklesCore\n        id=\"tsparticlesfullpage\"\n        background=\"transparent\"\n        minSize={0.6}\n        maxSize={2}\n        particleDensity={100}\n        className=\"w-full h-full\"\n        particleColor=\"#FFFFFF\"\n        particleShape=\"mixed\"\n        particleColors={[\"#2ccea6\", \"#ad99e7\", \"#ff8a8a\", \"#FFFFFF\"]}\n        cursorMode=\"repulse\"\n        clickPush={10}\n      >\n        <div className=\"flex flex-col items-center justify-center h-full px-4 text-center\">\n          <h1 className=\"text-3xl md:text-5xl font-bold text-white tracking-tight\">\n            Build Stunning Interfaces\n          </h1>\n          <p className=\"mt-3 text-sm text-slate-400 max-w-sm\">\n            Zero-dependency canvas particle sparkle system with celestial stars and cursor dynamics.\n          </p>\n        </div>\n      </SparklesCore>\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

@@ -1,8 +1,51 @@
-import React, { useState } from 'react';
-import { cn } from '../../../../lib/utils';
+import React, { useId, useState } from 'react';
 import { DEMO_COMPONENTS } from '../demo-registry';
 const { AvatarStack } = DEMO_COMPONENTS;
 import { AVATAR_STACK_DEMO_ITEMS } from '../demo-shared';
+
+const SIZES = ['sm', 'md', 'lg', 'xl'] as const;
+const OVERLAPS = ['sm', 'md', 'lg'] as const;
+const MAXES = [3, 4, 5, 6] as const;
+
+/** Ore selectable-button group: label above, joined buttons, current = green sunk face. */
+function OreChoice<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <span id={id} className="text-base text-mc-300">
+        {label}
+      </span>
+      <div role="radiogroup" aria-labelledby={id} className="flex min-w-0 p-[2px]">
+        {options.map((o, i) => (
+          <button
+            key={String(o)}
+            type="button"
+            role="radio"
+            aria-checked={o === value}
+            onClick={() => onChange(o)}
+            className={[
+              'mc-button mc-selectable min-w-0 flex-1 px-2 text-base whitespace-nowrap',
+              i > 0 ? '-ml-[2px]' : '',
+              o === value ? 'mc-button-current' : 'mc-button-general',
+            ].join(' ')}
+          >
+            {typeof o === 'string' ? o.toUpperCase() : o}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export const AvatarStackShowcase: React.FC = () => {
   const [size, setSize] = useState<'sm' | 'md' | 'lg' | 'xl'>('lg');
@@ -10,8 +53,9 @@ export const AvatarStackShowcase: React.FC = () => {
   const [max, setMax] = useState<number>(5);
 
   return (
-    <div className="py-10 flex flex-col items-center justify-center gap-8 w-full max-w-lg mx-auto">
-      <div className="p-8 rounded-2xl bg-surface-raised/60 border border-border flex items-center justify-center min-h-[140px] w-full shadow-inner">
+    <div className="py-10 px-4 flex flex-col items-center justify-center gap-5 w-full max-w-xl mx-auto">
+      {/* stage: Ore popup body, room above for the name tooltip */}
+      <div className="mc-popup pt-14 pb-6 px-6 flex items-center justify-center min-h-[140px] w-full">
         <AvatarStack
           avatars={AVATAR_STACK_DEMO_ITEMS}
           size={size}
@@ -22,57 +66,10 @@ export const AvatarStackShowcase: React.FC = () => {
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
-        <div className="flex items-center gap-1.5 bg-surface-raised border border-border p-1 rounded-xl">
-          <span className="px-2 font-mono text-[10px] text-text-muted">Size:</span>
-          {(['sm', 'md', 'lg', 'xl'] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setSize(s)}
-              className={cn(
-                'px-2.5 py-1 rounded-lg font-medium transition-colors',
-                size === s ? 'bg-text-primary text-background' : 'text-text-secondary hover:text-text-primary'
-              )}
-            >
-              {s.toUpperCase()}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-1.5 bg-surface-raised border border-border p-1 rounded-xl">
-          <span className="px-2 font-mono text-[10px] text-text-muted">Overlap:</span>
-          {(['sm', 'md', 'lg'] as const).map((o) => (
-            <button
-              key={o}
-              type="button"
-              onClick={() => setOverlap(o)}
-              className={cn(
-                'px-2.5 py-1 rounded-lg font-medium transition-colors',
-                overlap === o ? 'bg-text-primary text-background' : 'text-text-secondary hover:text-text-primary'
-              )}
-            >
-              {o.toUpperCase()}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-1.5 bg-surface-raised border border-border p-1 rounded-xl">
-          <span className="px-2 font-mono text-[10px] text-text-muted">Max:</span>
-          {[3, 4, 5, 6].map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMax(m)}
-              className={cn(
-                'px-2.5 py-1 rounded-lg font-medium transition-colors',
-                max === m ? 'bg-text-primary text-background' : 'text-text-secondary hover:text-text-primary'
-              )}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
+      <div className="mc-popup p-2 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+        <OreChoice label="Size" options={SIZES} value={size} onChange={setSize} />
+        <OreChoice label="Overlap" options={OVERLAPS} value={overlap} onChange={setOverlap} />
+        <OreChoice label="Max" options={MAXES} value={max} onChange={setMax} />
       </div>
     </div>
   );

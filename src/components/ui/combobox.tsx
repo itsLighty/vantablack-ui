@@ -2,8 +2,26 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronsUpDown, Search } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "../../lib/utils";
+
+/* Monochrome Ore pixel glyphs (2px art pixels): the shared Search/Check icons
+   are coloured game sprites, so the menu draws its own white ones. */
+const PixelGlyph = ({ rows, className }: { rows: string[]; className?: string }) => (
+  <svg
+    aria-hidden
+    viewBox={`0 0 ${rows[0].length} ${rows.length}`}
+    width={rows[0].length * 2}
+    height={rows.length * 2}
+    fill="currentColor"
+    shapeRendering="crispEdges"
+    className={className}
+  >
+    {rows.flatMap((r, y) => Array.from(r).map((c, x) => (c === "X" ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)))}
+  </svg>
+);
+const SEARCH_GLYPH = [".XXXX...", "X....X..", "X....X..", "X....X..", "X....X..", ".XXXX...", ".....XX.", "......XX"];
+const CHECK_GLYPH = [".......", "......X", ".....X.", "X...X..", ".X.X...", "..X....", "......."];
 
 function useControllableState<T>(
   value: T | undefined,
@@ -74,9 +92,10 @@ function usePopover({
 
 const popoverMotion = (side: Side, align: "start" | "end" = "start") =>
   ({
-    initial: { opacity: 0, scale: 0.96 },
-    animate: { opacity: 1, scale: 1 },
-    exit: { opacity: 0, scale: 0.97, transition: { duration: 0.1 } },
+    // no fractional scaling of the popup sprite: fade + a 2-GUI-px slide
+    initial: { opacity: 0, y: side === "top" ? 4 : -4 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: side === "top" ? 4 : -4, transition: { duration: 0.1 } },
     transition: { type: "spring", stiffness: 520, damping: 38, mass: 0.7 },
     style: {
       transformOrigin: `${side === "top" ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`,
@@ -165,24 +184,21 @@ export function Combobox({
           }
         }}
         className={cn(
-          "flex h-10 w-full items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none transition-colors hover:border-neutral-300 focus-visible:ring-2 focus-visible:ring-neutral-400/40 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-700 dark:focus-visible:ring-neutral-600/50",
-          open && "border-neutral-400 hover:border-neutral-400 dark:border-neutral-600 dark:hover:border-neutral-600"
+          // Ore dropdown trigger: General (light stone) button + chevron, dark label
+          "mc-button mc-button-general flex h-[52px] w-full items-center gap-2 px-4 text-base leading-5",
+          open && "mc-button-highlighted"
         )}
       >
         {current?.icon && (
-          <span className="grid size-4 shrink-0 place-items-center text-neutral-500 [&>svg]:size-4">
+          <span className="grid size-4 shrink-0 place-items-center [&>svg]:size-4">
             {current.icon}
           </span>
         )}
-        <span
-          className={cn(
-            "flex-1 truncate text-left",
-            current ? "text-neutral-900 dark:text-neutral-100" : "text-neutral-400 dark:text-neutral-500"
-          )}
-        >
+        <span className={cn("flex-1 truncate text-left", !current && "opacity-60")}>
           {current?.label ?? placeholder}
         </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-neutral-400" />
+        {/* pixel art never rotates: the chevron swaps direction instead */}
+        {open ? <ChevronUp className="size-4 shrink-0" aria-hidden /> : <ChevronDown className="size-4 shrink-0" aria-hidden />}
       </button>
 
       <AnimatePresence>
@@ -190,11 +206,27 @@ export function Combobox({
           <motion.div
             {...popoverMotion(side, align)}
             className={cn(
-              "absolute z-50 w-full min-w-[14rem] overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg shadow-neutral-900/5 dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-black/40",
+              // Ore menu popup: #1e1e1f frame, header strip, menu rows
+              "absolute z-50 w-full min-w-[256px] overflow-hidden mc-popup-frame shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]",
               side === "top" ? "bottom-full mb-2" : "top-full mt-2",
               align === "end" ? "right-0" : "left-0"
             )}
           >
+            {/* Ore popup header: centred title + seamless close */}
+            <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px] text-base leading-5">
+              <span className="min-w-0 flex-[1_0_0] truncate text-center">{ariaLabel ?? placeholder}</span>
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
+                <button
+                  type="button"
+                  aria-label="Close"
+                  className="mc-cross-button"
+                  onClick={() => {
+                    setOpen(false);
+                    triggerRef.current?.focus();
+                  }}
+                />
+              </span>
+            </div>
             <Panel
               id={listId}
               options={options}
@@ -302,36 +334,41 @@ function Panel({
 
   return (
     <>
-      <div className="flex items-center gap-2 border-b border-neutral-200 px-3 dark:border-neutral-800">
-        <Search className="size-4 shrink-0 text-neutral-400" />
-        <input
-          ref={inputRef}
-          value={query}
-          onChange={(e) => {
-            const v = e.target.value;
-            setQuery(v);
-            setActive(firstEnabled(filterOptions(options, v.trim().toLowerCase())));
-          }}
-          onKeyDown={onKeyDown}
-          placeholder={searchPlaceholder}
-          role="combobox"
-          aria-expanded
-          aria-controls={id}
-          aria-autocomplete="list"
-          aria-activedescendant={items[active] ? `${id}-${active}` : undefined}
-          className="h-10 w-full bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
-        />
+      {/* Ore searchbox */}
+      <div className="p-[10px]">
+        <div className="mc-field flex h-[46px] items-center gap-3 px-3">
+          <PixelGlyph rows={SEARCH_GLYPH} className="shrink-0 text-[#b1b2b5]" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => {
+              const v = e.target.value;
+              setQuery(v);
+              setActive(firstEnabled(filterOptions(options, v.trim().toLowerCase())));
+            }}
+            onKeyDown={onKeyDown}
+            placeholder={searchPlaceholder}
+            role="combobox"
+            aria-expanded
+            aria-controls={id}
+            aria-autocomplete="list"
+            aria-activedescendant={items[active] ? `${id}-${active}` : undefined}
+            className="h-full w-full min-w-0 bg-transparent text-base leading-5 text-white outline-none placeholder:text-[#b1b2b5]"
+          />
+        </div>
       </div>
 
-      <div ref={scrollRef} className="max-h-64 overflow-y-auto overscroll-contain">
-        <div id={id} role="listbox" className="relative p-1">
+      <div ref={scrollRef} className="max-h-[320px] overflow-y-auto overscroll-contain">
+        <div id={id} role="listbox" className="relative flex flex-col">
           {box && items.length > 0 && (
             <motion.div
               aria-hidden
               initial={false}
               animate={{ y: box.y, height: box.h }}
               transition={spring}
-              className="pointer-events-none absolute inset-x-1 top-0 rounded-lg bg-neutral-100 dark:bg-neutral-800/80"
+              // the active row's Ore hover face (#373a39 gutter + face inside the
+              // #999999 frame) glides between rows; white stays for focus only
+              className="pointer-events-none absolute inset-x-0 top-0 z-[1] bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]"
             />
           )}
 
@@ -345,12 +382,15 @@ function Panel({
               role="option"
               aria-selected={o.value === selected}
               aria-disabled={o.disabled || undefined}
+              // the gliding face paints the active row; data-active stays as the
+              // static fallback until the glider has measured its first row
+              data-active={!box && i === active && !o.disabled ? "true" : undefined}
               onMouseMove={() => !o.disabled && active !== i && setActive(i)}
               onClick={() => !o.disabled && onSelect(o.value)}
               className={cn(
-                "relative flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
-                active === i ? "text-neutral-900 dark:text-white" : "text-neutral-600 dark:text-neutral-400",
-                o.disabled && "cursor-not-allowed opacity-40"
+                // OreMenuButton rows, joined (1-unit overlap); content 8px/10px, min 48px
+                "mc-menu-row relative flex min-h-[52px] items-center gap-[12px] px-[14px] py-[12px] text-base leading-5 [&>*]:z-[2]",
+                o.disabled && "cursor-not-allowed"
               )}
             >
               {o.icon && (
@@ -361,19 +401,19 @@ function Panel({
                   <Highlight text={o.label} query={q} />
                 </span>
                 {o.description && (
-                  <span className="block truncate text-xs text-neutral-400 dark:text-neutral-500">
+                  <span className="block truncate text-base text-[#b1b2b5]">
                     {o.description}
                   </span>
                 )}
               </span>
               {o.value === selected && (
                 <motion.span
-                  initial={{ scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={spring}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.12 }}
                   className="relative"
                 >
-                  <Check className="size-4" />
+                  <PixelGlyph rows={CHECK_GLYPH} />
                 </motion.span>
               )}
             </div>
@@ -383,7 +423,7 @@ function Panel({
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="px-3 py-6 text-center text-sm text-neutral-400 dark:text-neutral-500"
+              className="px-2 py-6 text-center text-base text-[#b1b2b5]"
             >
               {emptyText}
             </motion.p>
@@ -400,7 +440,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, i)}
-      <span className="text-neutral-950 underline decoration-neutral-300 underline-offset-[3px] dark:text-white dark:decoration-neutral-600">
+      <span className="text-[#ffec72]">
         {text.slice(i, i + query.length)}
       </span>
       {text.slice(i + query.length)}

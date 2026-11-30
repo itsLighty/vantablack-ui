@@ -13,9 +13,9 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-12 flex flex-col items-center gap-4">
+        <div className="py-12 px-4 flex flex-col items-center gap-4">
           <TextScrambleDecoder key={demoKey} text="EASYUI.REGISTRY.SYNCED" trigger="manual" duration={1000} />
-          <p className="text-xs text-[#6B6B6B]">Replay the controlled decode sequence.</p>
+          <p className="text-base text-mc-300 text-center">Replay the controlled decode sequence.</p>
         </div>
       );
 }

@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-8 w-full max-w-3xl mx-auto flex flex-col items-center justify-center">
+        <div className="py-8 px-4 w-full max-w-3xl mx-auto flex flex-col items-center justify-center">
           <MacOSFolderCards key={demoKey} />
         </div>
       );

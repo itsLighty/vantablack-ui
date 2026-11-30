@@ -5,6 +5,8 @@ import { Container } from '../layout/Container';
 import { getActiveSponsors, getOpenSlots, getSponsorHref } from '../../lib/sponsors';
 import { trackSponsorClick, trackSponsorCta } from '../../lib/sponsor-tracking';
 import { SponsorLogo } from './SponsorLogo';
+import { mcRail, mcSlotTile } from '../layout/mc-chrome';
+import { cn } from '../../lib/utils';
 
 export interface SponsoredByProps {
   onNavigateSponsors?: () => void;
@@ -49,17 +51,19 @@ export const SponsoredBy: React.FC<SponsoredByProps> = ({ onNavigateSponsors }) 
           initial={shouldReduceMotion ? false : 'hidden'}
           animate={shouldReduceMotion ? undefined : 'show'}
           variants={shouldReduceMotion ? undefined : containerVariants}
-          className="flex flex-col items-center gap-3"
+          className="flex justify-center"
         >
+          {/* Ore rail: label + a row of 44px slots */}
+          <div className={cn(mcRail, 'inline-flex flex-wrap items-center justify-center gap-3 p-2 pl-4')}>
           <motion.span
             id="sponsored-by-label"
             variants={shouldReduceMotion ? undefined : itemVariants}
-            className="text-[10px] uppercase tracking-[0.18em] text-text-muted"
+            className="text-base text-mc-300"
           >
             Sponsored by
           </motion.span>
 
-          <ul className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5" aria-label="Analytics provider and sponsors">
+          <ul className="flex flex-wrap items-center justify-center gap-2" aria-label="Analytics provider and sponsors">
             <motion.li variants={shouldReduceMotion ? undefined : itemVariants}>
               <a
                 href={TRACWELL_HREF}
@@ -68,9 +72,9 @@ export const SponsoredBy: React.FC<SponsoredByProps> = ({ onNavigateSponsors }) 
                 aria-label="Visit Tracwell, EasyUI’s analytics provider (opens in a new tab)"
                 title="Tracwell"
                 onClick={() => trackSponsorClick('Tracwell', 'home')}
-                className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-border bg-surface p-2 transition-colors duration-200 hover:border-border-hover focus-ring"
+                className={cn(mcSlotTile, 'size-11')}
               >
-                <img src="/tracwell-icon-dark.svg" alt="" width="22" height="22" className="h-[22px] w-[22px] object-contain" />
+                <img src="/tracwell-icon-dark.svg" alt="" width="24" height="24" className="size-6 object-contain" />
               </a>
             </motion.li>
 
@@ -83,12 +87,12 @@ export const SponsoredBy: React.FC<SponsoredByProps> = ({ onNavigateSponsors }) 
                   aria-label={`Visit ${sponsor.name} (opens in a new tab)`}
                   onClick={() => trackSponsorClick(sponsor.name, 'home')}
                   title={sponsor.name}
-                  className="group flex h-10 w-10 items-center justify-center rounded-[14px] border border-border bg-surface p-2 transition-colors duration-200 hover:border-border-hover focus-ring"
+                  className={cn(mcSlotTile, 'group size-11')}
                 >
                   <SponsorLogo
                     sponsor={sponsor}
-                    imgClassName="h-5 max-w-6"
-                    className="opacity-70 grayscale transition-[opacity,filter] duration-200 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0"
+                    imgClassName="h-6 max-w-6"
+                    className="h-6"
                   />
                 </a>
               </motion.li>
@@ -103,12 +107,13 @@ export const SponsoredBy: React.FC<SponsoredByProps> = ({ onNavigateSponsors }) 
                   trackSponsorCta({ placement: 'home' });
                   handlePlaceholderClick(event);
                 }}
-                className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-dashed border-border text-text-muted transition-colors duration-200 hover:border-border-hover hover:text-text-primary focus-ring"
+                className={cn(mcSlotTile, 'size-11 text-mc-300 hover:text-mc-50')}
               >
-                <Plus className="h-4 w-4" aria-hidden="true" />
+                <Plus className="size-6" aria-hidden="true" />
               </a>
             </motion.li>
           </ul>
+          </div>
         </motion.div>
       </Container>
     </section>

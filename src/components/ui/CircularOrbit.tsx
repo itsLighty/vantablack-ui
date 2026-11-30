@@ -55,7 +55,9 @@ const DEFAULT_ITEMS: OrbitItem[] = [
   { id: '14', src: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=500&q=90', alt: 'Artwork' },
 ];
 
-const TILE_RADIUS = 6;
+/** Snap to the 2px GUI-pixel grid. */
+const even = (v: number) => Math.round(v / 2) * 2;
+
 const FRONT_SCALE = 1;
 const BACK_SCALE = 0.42;
 const FRONT_OPACITY = 1;
@@ -66,7 +68,7 @@ const BACK_OPACITY = 0.42;
  *
  * Animation runs entirely on a single `MotionValue` driven by
  * `useAnimationFrame` — no React state updates per frame. Each tile
- * derives its x/y, scale, opacity, blur, and z-index from the same
+ * derives its x/y, slot size, stepped opacity and z-index from the same
  * rotation value, so the depth field stays internally consistent.
  */
 export const CircularOrbit: React.FC<CircularOrbitProps> = ({
@@ -109,7 +111,8 @@ export const CircularOrbit: React.FC<CircularOrbitProps> = ({
 
   // Effective radius: a fraction of the container width so the full
   // circle (radius + tile size) never overflows on any screen size.
-  const TILE_SIZE = 92;
+  // Tiles shrink (in even-pixel steps) on narrow containers so the ring never crowds.
+  const TILE_SIZE = containerSize !== null ? Math.min(92, even(containerSize / 5)) : 92;
   const effectiveRadius = containerSize !== null
     ? Math.max(40, Math.min(radius, containerSize / 2 - TILE_SIZE / 2 - 8))
     : radius;
@@ -166,6 +169,7 @@ export const CircularOrbit: React.FC<CircularOrbitProps> = ({
             total={items.length}
             rotation={rotation}
             radius={effectiveRadius}
+            maxSize={TILE_SIZE}
           />
         ))}
 
@@ -176,9 +180,10 @@ export const CircularOrbit: React.FC<CircularOrbitProps> = ({
         >
           <div
             className={cn(
-              'whitespace-nowrap font-normal leading-none tracking-[-0.065em]',
-              'text-5xl sm:text-7xl md:text-8xl',
-              'text-[#050505] dark:text-[#FAFAFA]',
+              // Ore display title (Minecraft Ten at 48/64px), white, no shadow
+              'whitespace-nowrap',
+              'text-5xl sm:text-6xl',
+              'text-white',
               titleClassName
             )}
           >
@@ -201,32 +206,33 @@ const OrbitItemCard: React.FC<{
   total: number;
   rotation: ReturnType<typeof useMotionValue<number>>;
   radius: number;
-}> = ({ item, index, total, rotation, radius }) => {
+  maxSize: number;
+}> = ({ item, index, total, rotation, radius, maxSize }) => {
   // Each tile starts at an evenly-distributed angle around the circle.
   const startingAngle = (Math.PI * 2 * index) / total;
 
   const angle = useTransform(rotation, (value) => value + startingAngle);
 
-  // True circular motion — X and Y share the same radius.
-  const x = useTransform(angle, (value) => Math.cos(value) * radius);
-  const y = useTransform(angle, (value) => Math.sin(value) * radius);
+  // True circular motion — X and Y share the same radius (snapped to 2px steps).
+  const x = useTransform(angle, (value) => even(Math.cos(value) * radius));
+  const y = useTransform(angle, (value) => even(Math.sin(value) * radius));
 
   // Depth: 0 on the back of the circle, 1 on the front.
   const depth = useTransform(angle, (value) => (Math.cos(value) + 1) / 2);
 
-  const scale = useTransform(depth, (value) => BACK_SCALE + value * (FRONT_SCALE - BACK_SCALE));
-  const opacity = useTransform(depth, (value) => BACK_OPACITY + value * (FRONT_OPACITY - BACK_OPACITY));
+  const imageSize = Math.min(item.size ?? 92, maxSize);
 
-  // Subtle tilt — keeps the orbit feeling alive without spinning aggressively.
-  const rotate = useTransform(angle, (value) => Math.sin(value) * 4);
+  // Depth is shown by size, not by scaling the sprite: the slot is laid out at an even pixel size
+  // so its 1-GUI-px frame stays crisp. Opacity steps in hard 0.2 increments.
+  const scale = useTransform(depth, (value) => BACK_SCALE + value * (FRONT_SCALE - BACK_SCALE));
+  const size = useTransform(scale, (value) => even(imageSize * value));
+  const offset = useTransform(size, (value) => -value / 2);
+  const opacity = useTransform(depth, (value) =>
+    Math.round((BACK_OPACITY + value * (FRONT_OPACITY - BACK_OPACITY)) * 5) / 5
+  );
 
   // Closest tile paints on top.
   const zIndex = useTransform(depth, (value) => Math.round(10 + value * 100));
-
-  // Slight blur for tiles further away.
-  const blur = useTransform(depth, (value) => `${(1 - value) * 1.2}px`);
-
-  const imageSize = item.size ?? 92;
 
   return (
     <motion.div
@@ -235,22 +241,21 @@ const OrbitItemCard: React.FC<{
       style={{
         x,
         y,
-        scale,
         opacity,
-        rotate,
         zIndex,
-        filter: blur,
-        marginLeft: -imageSize / 2,
-        marginTop: -imageSize / 2,
+        width: size,
+        height: size,
+        marginLeft: offset,
+        marginTop: offset,
       }}
     >
+      {/* each tile is an Ore frame: 1-unit #1e1e1f outline, dark face with a
+          light top/left bevel, the picture muted toward the monochrome palette */}
       <div
         className={cn(
-          'relative overflow-hidden bg-neutral-200 dark:bg-neutral-800',
-          'shadow-[0_12px_40px_rgba(0,0,0,0.10)]',
+          'relative h-full w-full overflow-hidden border-2 border-[#1e1e1f] bg-[#48494a] p-[2px] shadow-[inset_2px_2px_0_0_rgb(255_255_255/0.2)]',
           item.className
         )}
-        style={{ width: imageSize, height: imageSize, borderRadius: TILE_RADIUS }}
       >
         <img
           src={item.src}
@@ -258,10 +263,8 @@ const OrbitItemCard: React.FC<{
           draggable={false}
           loading="lazy"
           decoding="async"
-          className="block h-full w-full select-none object-cover"
+          className="block h-full w-full select-none object-cover [filter:saturate(0.35)_contrast(1.05)]"
         />
-        {/* Hairline edge so light tiles don't bleed into the background. */}
-        <span className="pointer-events-none absolute inset-0 border border-black/[0.04] dark:border-white/[0.06]" />
       </div>
     </motion.div>
   );

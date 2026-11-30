@@ -10,7 +10,6 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
               text="EASYUI.SYNCED"
               trigger="mount"
               duration={650}
-              className="text-xs"
             />
           </div>
         );

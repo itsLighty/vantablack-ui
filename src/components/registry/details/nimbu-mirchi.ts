@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Layered Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/nimbu-mirchi",
-  "installPromptHash": "f5d4092d90bf1cf67d91fe7d876410eadeb92b94b27f27dd3159f85dc9bbeba3",
+  "installPromptHash": "a26a9c9d75750fbbcd75f2cb06555d5e47f14e77287b40cdbb90ba2e5069d877",
   "features": [
     "Pointer position drives a normalized MotionValue pipeline (no React renders per frame)",
     "Layered secondary motion — chillies, lemon, and trailing strings each swing independently",
@@ -69,7 +69,7 @@ const component: EasyComponentMeta = {
     "Decorative SVG and dot textures marked aria-hidden"
   ],
   "createdAt": "2026-08-31",
-  "usageCode": "import { NimbuMirchi } from \"@/components/ui/nimbu-mirchi\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-md mx-auto rounded-2xl border border-[#1F1F1F] overflow-hidden\">\n      <NimbuMirchi\n        maxRotation={13}\n        stiffnessX={55}\n        stiffnessY={45}\n        damping={9}\n        caption=\"Hanging nimbu-mirchi charm\"\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { NimbuMirchi } from \"@/components/ui/nimbu-mirchi\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-md mx-auto rounded-none border-2 border-mc-800 overflow-hidden\">\n      <NimbuMirchi\n        maxRotation={13}\n        stiffnessX={55}\n        stiffnessY={45}\n        damping={9}\n        caption=\"Hanging nimbu-mirchi charm\"\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

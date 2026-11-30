@@ -1,53 +1,67 @@
 import React, { useState } from 'react';
-import { cn } from '../../../../lib/utils';
 import { DEMO_COMPONENTS } from '../demo-registry';
 const { Loader } = DEMO_COMPONENTS;
 
+const VARIANTS = ['arc', 'dots', 'line', 'rings'] as const;
+const VARIANT_NAMES: Record<(typeof VARIANTS)[number], string> = {
+  arc: 'Spin',
+  dots: 'Dots',
+  line: 'Bar',
+  rings: 'Rings',
+};
+// Ore spinner presets: 28px (md), 42px, 56px (lg).
+const SIZES = [28, 42, 56];
+
+/** Ore selectable button group: joined buttons, current one green and sunk. */
+function Segmented<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  format,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T;
+  onChange: (v: T) => void;
+  format: (v: T) => string;
+}) {
+  return (
+    <div className="w-full flex flex-col gap-2">
+      <span className="text-base text-mc-300">{label}</span>
+      <div role="radiogroup" aria-label={label} className="flex w-full">
+        {options.map((o, i) => (
+          <button
+            key={String(o)}
+            type="button"
+            role="radio"
+            aria-checked={o === value}
+            onClick={() => onChange(o)}
+            className={`mc-button ${o === value ? 'mc-button-current' : 'mc-button-general'} ${i > 0 ? '-ml-[2px]' : ''} mc-selectable min-w-0 flex-1 px-[6px] sm:px-[10px] text-base leading-5 whitespace-nowrap`}
+          >
+            {format(o)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const LoaderShowcase: React.FC = () => {
   const [variant, setVariant] = useState<'arc' | 'dots' | 'line' | 'rings'>('arc');
-  const [size, setSize] = useState(36);
+  const [size, setSize] = useState(28);
 
   return (
-    <div className="py-8 sm:py-12 flex flex-col items-center justify-center gap-6 max-w-full overflow-hidden">
-      <div className="p-4 sm:p-8 rounded-2xl bg-[#0E0E0E] border border-[#1F1F1F] flex flex-col items-center gap-6 max-w-full shadow-md">
-        <Loader variant={variant} size={size} />
-
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#141414] border border-[#1F1F1F]">
-            {(['arc', 'dots', 'line', 'rings'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setVariant(v)}
-                className={cn(
-                  'px-2.5 py-1 rounded-lg text-xs font-mono transition-colors cursor-pointer',
-                  variant === v ? 'bg-[#FAFAFA] text-[#050505] font-semibold shadow-xs' : 'text-[#8A8A8A] hover:text-white'
-                )}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2 text-xs font-mono text-[#6B6B6B]">
-            <span>Size:</span>
-            {[24, 32, 40, 48].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setSize(s)}
-                className={cn(
-                  'px-2 py-0.5 rounded border transition-colors cursor-pointer',
-                  size === s ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]' : 'border-[#1F1F1F] bg-[#141414] text-[#8A8A8A] hover:text-white'
-                )}
-              >
-                {s}px
-              </button>
-            ))}
-          </div>
+    <div className="py-8 sm:py-12 px-4 w-full flex flex-col items-center justify-center gap-6 max-w-full overflow-hidden">
+      <div className="mc-popup w-[436px] max-w-full p-2 flex flex-col items-center gap-6">
+        <div className="h-28 w-full flex items-center justify-center">
+          <Loader variant={variant} size={size} />
         </div>
+
+        <Segmented label="Variant" options={VARIANTS} value={variant} onChange={setVariant} format={(v) => VARIANT_NAMES[v]} />
+        <Segmented label="Size" options={SIZES} value={size} onChange={setSize} format={(s) => `${s}px`} />
       </div>
-      <p className="text-xs text-[#6B6B6B]">Calm, continuous motion indicators with zero visual stress</p>
+      <p className="text-base text-mc-300 text-center">Calm, continuous motion indicators with zero visual stress</p>
     </div>
   );
 };

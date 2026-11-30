@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Check, RotateCcw, Copy, CheckCircle2, Store, CreditCard, Printer } from 'lucide-react';
+import { Check, RotateCcw, Copy, CheckCircle2, Store, Printer } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -33,6 +33,40 @@ const defaultSpringSnappy = motionTransitions?.springSnappy || {
   mass: 0.5,
 };
 
+
+// Pixel helpers --------------------------------------------------------------
+
+// Torn-paper edge: stepped teeth on the 2px GUI grid (used as a CSS mask).
+const TEETH_MASK =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 2' shape-rendering='crispEdges'><rect x='1' y='0' width='2' height='1'/><rect x='0' y='1' width='4' height='1'/></svg>\")";
+
+// Barcode bars in GUI pixels: [bar, gap, bar, gap, …]. 1 GUI px = 2 CSS px.
+const BARCODE = [2, 1, 1, 1, 2, 1, 1, 2, 3, 1, 1, 1, 2, 1, 1, 1, 3, 2, 1, 1, 2, 1, 1, 2, 2, 1, 3, 1, 1, 1, 2, 2, 1, 1, 3, 1, 2, 1, 1, 1, 2, 1, 1, 2, 3, 1, 1, 1, 2];
+
+function Barcode() {
+  let x = 0;
+  const bars: { x: number; w: number }[] = [];
+  BARCODE.forEach((w, i) => {
+    if (i % 2 === 0) bars.push({ x, w });
+    x += w;
+  });
+  return (
+    <svg width={x * 2} height={32} viewBox={`0 0 ${x} 16`} fill="currentColor" shapeRendering="crispEdges" aria-hidden>
+      {bars.map((b) => (
+        <rect key={b.x} x={b.x} y={0} width={b.w} height={16} />
+      ))}
+    </svg>
+  );
+}
+
+// Dashed receipt rule: 4px dashes, 4px gaps, 2px tall.
+const Rule = () => (
+  <div
+    aria-hidden
+    className="h-[2px] w-full opacity-40"
+    style={{ background: 'repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px)' }}
+  />
+);
 
 export interface ReceiptItem {
   name: string;
@@ -219,69 +253,62 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Paper Theme Background & Text Colors
+  // Paper colours: flat, hard 4px drop. Light papers use the GUI's #1e1e20 ink, no text shadow.
   const paperThemeStyles = {
-    light: 'bg-[#F9F9F8] text-[#111111] border-[#E2E2E0] shadow-[0_15px_35px_rgba(0,0,0,0.4)]',
-    dark: 'bg-[#0E0E0E] text-[#FAFAFA] border-[#1F1F1F] shadow-[0_15px_35px_rgba(0,0,0,0.6)]',
-    cream: 'bg-[#FDFBF7] text-[#1F1C18] border-[#EAE3D9] shadow-[0_15px_35px_rgba(0,0,0,0.4)]',
+    light: 'bg-mc-50 text-[#1e1e20] mc-no-shadow',
+    dark: 'bg-mc-800 text-mc-50',
+    cream: 'bg-mc-100 text-[#1e1e20] mc-no-shadow',
   };
-
+  const paperFill = { light: 'bg-mc-50', dark: 'bg-mc-800', cream: 'bg-mc-100' }[paperTheme];
   const isDarkPaper = paperTheme === 'dark';
+
+  const fmt = (v: string | number) => (typeof v === 'number' ? `${currency}${v.toFixed(2)}` : v);
+
+  // Step-blink (on/off), like a redstone lamp: no soft fades.
+  const blink = (t: number) => (t < 0.5 ? 0 : 1);
 
   return (
     <div
       className={cn(
-        'w-full max-w-[360px] mx-auto flex flex-col items-center select-none font-sans',
+        'w-full max-w-[420px] mx-auto flex flex-col items-center select-none font-sans text-base leading-[20px]',
         className
       )}
       role="region"
       aria-label="Payment Receipt Printer"
     >
-      {/* 1. Top Success / Status Banner (Optional) */}
+      {/* 1. Status banner: the advancement toast (160×32 GUI px; icon at 8,8; title at 30,7; text at 30,18) */}
       {showStatusCard && (
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: -10, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={defaultSpringSnappy}
-          className="w-full mb-3 p-3 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] flex items-center justify-between shadow-md"
+          className="mc-toast relative mb-4 h-16 w-[320px] max-w-full shrink-0"
           aria-live="polite"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0">
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-xs font-semibold text-[#FAFAFA] truncate">{statusTitle}</h4>
-              <p className="text-[10px] text-[#A1A1A1] truncate">{statusSubtitle}</p>
-            </div>
+          <div className="absolute left-2 top-[10px] size-8 flex items-center justify-center text-mc-green">
+            <Check className="size-6" />
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span
-              className={cn(
-                'w-2 h-2 rounded-full',
-                isPrinting
-                  ? 'bg-amber-400 animate-ping'
-                  : isCompleted
-                  ? 'bg-emerald-400'
-                  : 'bg-[#555555]'
-              )}
-            />
-            <span className="text-[10px] font-mono text-[#525252]">
-              {isPrinting ? 'Printing' : isCompleted ? 'Ready' : 'Idle'}
-            </span>
-          </div>
+          {/* OreToast type: pixel title (mc-toast-title, 16/20) over Noto
+              Sans 14px body copy on an 18px line */}
+          <h4 className="mc-toast-title absolute left-[52px] right-2 top-[6px] truncate font-normal">
+            {statusTitle}
+          </h4>
+          <p className="absolute left-[52px] right-2 top-[30px] truncate [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">
+            {statusSubtitle}
+          </p>
+          <span className="sr-only">{isPrinting ? 'Printing' : isCompleted ? 'Ready' : 'Idle'}</span>
         </motion.div>
       )}
 
-      {/* 2. Main Printer Chassis Container */}
+      {/* 2. Printer */}
       <div className="w-full relative flex flex-col items-center">
-        {/* Physical Printer Body */}
+        {/* Printer body: light container panel, like a dispenser/furnace GUI */}
         <motion.div
           animate={
             isPrinting && !shouldReduceMotion
               ? {
-                  x: [0, -0.6, 0.6, -0.4, 0.4, 0],
-                  y: [0, -0.2, 0.2, 0],
+                  x: [0, -2, 0, 2, 0],
+                  y: [0, 0, 2, 0],
                 }
               : { x: 0, y: 0 }
           }
@@ -290,60 +317,36 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
             duration: 0.18,
             ease: 'easeInOut',
           }}
-          className={cn(
-            'w-full z-20 relative rounded-2xl bg-gradient-to-b from-[#141414] via-[#0E0E0E] to-[#0B0B0B] border border-[#1F1F1F] p-3.5 shadow-[0_12px_28px_rgba(0,0,0,0.6)]',
-            printerClassName
-          )}
+          className={cn('w-full z-20 relative mc-panel px-[4px] pt-[4px] pb-[8px]', printerClassName)}
         >
-          {/* Printer Bevel Top Highlight */}
-          <div className="absolute inset-x-3 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-          {/* Printer Control Bar */}
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#1F1F1F]">
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-md bg-[#0E0E0E] border border-[#1F1F1F] flex items-center justify-center text-[#A1A1A1]">
-                <Printer className="w-3 h-3" />
+          {/* Control bar */}
+          <div className="flex items-center justify-between gap-[8px] mb-[12px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="mc-slot size-11 flex items-center justify-center text-mc-50 shrink-0">
+                <Printer className="size-6" />
               </div>
-              <span className="text-[11px] font-mono font-medium text-[#FAFAFA] tracking-tight">
-                POS-8000
+              <span className="truncate text-[#1e1e20]">POS-8000</span>
+            </div>
+
+            {/* Status read-out: Ore textbox well (#313233, #242425 top shadow), pastel text */}
+            <div className="flex items-center gap-[8px] h-11 px-[12px] pt-[4px] border-2 border-[#1e1e1f] bg-[#313233] shadow-[inset_0_4px_0_#242425] shrink-0">
+              <motion.span
+                animate={isPrinting ? { opacity: [1, 0, 1] } : { opacity: 1 }}
+                transition={{ repeat: Infinity, duration: 0.8, ease: blink }}
+                className={cn('size-2', isPrinting || isCompleted ? 'bg-mc-green' : 'bg-[#6d6d6e]')}
+              />
+              <span className={cn('uppercase', isPrinting || isCompleted ? 'text-mc-green' : 'text-[#b1b2b5]')}>
+                {isPrinting ? 'FEED' : isCompleted ? 'ONLINE' : 'STANDBY'}
               </span>
             </div>
-
-            {/* LED Status Light */}
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#050505] border border-[#1F1F1F]">
-                <motion.span
-                  animate={
-                    isPrinting
-                      ? { opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9] }
-                      : { opacity: 1, scale: 1 }
-                  }
-                  transition={{ repeat: Infinity, duration: 0.8 }}
-                  className={cn(
-                    'w-1.5 h-1.5 rounded-full',
-                    isPrinting
-                      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
-                      : isCompleted
-                      ? 'bg-emerald-500 shadow-[0_0_5px_rgba(52,211,153,0.4)]'
-                      : 'bg-[#444444]'
-                  )}
-                />
-                <span className="text-[9px] font-mono text-[#6B6B6B] uppercase">
-                  {isPrinting ? 'FEED' : isCompleted ? 'ONLINE' : 'STANDBY'}
-                </span>
-              </div>
-            </div>
           </div>
 
-          {/* Printer Feed Mouth / Exit Slot */}
-          <div className="relative w-full h-3 rounded-full bg-[#050505] border border-[#1F1F1F] overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)] flex items-center justify-center">
-            {/* Dark slot depth & roller guide */}
-            <div className="w-3/4 h-[1px] bg-gradient-to-r from-transparent via-[#1F1F1F] to-transparent" />
-          </div>
+          {/* Paper exit slot: sunken Ore well */}
+          <div className="w-full h-[12px] border-2 border-[#1e1e1f] bg-[#1e1e1f]" />
         </motion.div>
 
-        {/* 3. Extruding Receipt Paper (Emerging from behind printer slot) */}
-        <div className="w-full relative -mt-1.5 z-10 overflow-hidden pt-1 pb-4 flex justify-center">
+        {/* 3. Receipt paper, extruding from the slot */}
+        <div className="w-full relative -mt-2 z-10 overflow-hidden pt-1 pb-4 flex justify-center">
           <motion.div
             key={printKey}
             initial={
@@ -361,235 +364,156 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
               ease: [0.16, 1, 0.3, 1],
             }}
             className={cn(
-              'w-[92%] relative rounded-b-md px-5 pt-5 pb-6 border font-mono text-left transition-colors',
+              'w-[calc(100%-32px)] relative px-4 pt-4 pb-4 text-left',
               paperThemeStyles[paperTheme],
               receiptClassName
             )}
           >
-            {/* Top Serrated Edge (if enabled) */}
+            {/* Top torn edge */}
             {showCutEffect && (
-              <div className="absolute top-0 inset-x-0 h-1.5 overflow-hidden flex -translate-y-full">
-                <svg
-                  className={cn(
-                    'w-full h-1.5',
-                    isDarkPaper ? 'text-[#0E0E0E]' : paperTheme === 'cream' ? 'text-[#FDFBF7]' : 'text-[#F9F9F8]'
-                  )}
-                  preserveAspectRatio="none"
-                  viewBox="0 0 100 10"
-                >
-                  <polygon
-                    fill="currentColor"
-                    points="0,10 5,0 10,10 15,0 20,10 25,0 30,10 35,0 40,10 45,0 50,10 55,0 60,10 65,0 70,10 75,0 80,10 85,0 90,10 95,0 100,10"
-                  />
-                </svg>
-              </div>
+              <div
+                aria-hidden
+                className={cn('absolute top-0 inset-x-0 h-1 -translate-y-full', paperFill)}
+                style={{ maskImage: TEETH_MASK, WebkitMaskImage: TEETH_MASK, maskSize: '8px 4px', WebkitMaskSize: '8px 4px', maskRepeat: 'repeat-x', WebkitMaskRepeat: 'repeat-x' }}
+              />
             )}
 
-            {/* Side Perforation Ticket Notches */}
-            <div className="absolute -left-2 top-28 w-3.5 h-3.5 rounded-full bg-[#050505] border-r border-[#1F1F1F]" />
-            <div className="absolute -right-2 top-28 w-3.5 h-3.5 rounded-full bg-[#050505] border-l border-[#1F1F1F]" />
-
-            {/* Header: Merchant & Star Icon */}
-            <div className="text-center pb-3 border-b border-dashed border-current/25">
-              <div className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-current/5 mb-1.5">
-                {merchantLogo || <Store className="w-3.5 h-3.5" />}
+            {/* Header */}
+            <div className="text-center pb-2">
+              <div className="inline-flex items-center justify-center size-6 mb-1">
+                {merchantLogo || <Store className="size-6" />}
               </div>
-              <h3 className="text-xs font-bold tracking-wider uppercase">{merchant}</h3>
-              {merchantSubtext && (
-                <p className="text-[9px] opacity-60 tracking-tight mt-0.5">{merchantSubtext}</p>
-              )}
+              <h3 className="font-normal uppercase text-current truncate">{merchant}</h3>
+              {merchantSubtext && <p className="opacity-70">{merchantSubtext}</p>}
             </div>
+            <Rule />
 
-            {/* Order Meta Telemetry */}
-            <div className="py-2.5 border-b border-dashed border-current/25 text-[10px] space-y-1">
-              <div className="flex justify-between items-center">
-                <span className="opacity-60">ORDER NO:</span>
-                <span className="font-semibold">{orderNumber}</span>
+            {/* Order meta */}
+            <div className="py-2 space-y-0.5">
+              <div className="flex justify-between gap-2">
+                <span className="opacity-70 shrink-0">ORDER NO:</span>
+                <span className="text-right">{orderNumber}</span>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="opacity-60">DATE:</span>
-                <span>{formattedDate}</span>
+              <div className="flex justify-between gap-2">
+                <span className="opacity-70 shrink-0">DATE:</span>
+                <span className="text-right">{formattedDate}</span>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="opacity-60">PAYMENT:</span>
-                <span className="flex items-center gap-1">
-                  <CreditCard className="w-2.5 h-2.5 opacity-70" />
-                  <span>{paymentMethod}</span>
-                </span>
+              <div className="flex justify-between gap-2">
+                <span className="opacity-70 shrink-0">PAYMENT:</span>
+                <span className="text-right">{paymentMethod}</span>
               </div>
             </div>
+            <Rule />
 
-            {/* Items Breakdown Table */}
-            <div className="py-3 border-b border-dashed border-current/25 space-y-2">
-              <div className="flex justify-between text-[9px] font-bold opacity-60 uppercase">
+            {/* Items */}
+            <div className="py-2 space-y-1">
+              <div className="flex justify-between opacity-70 uppercase">
                 <span>ITEM</span>
                 <span>PRICE</span>
               </div>
 
               {receiptItems.map((itm, idx) => (
-                <div key={idx} className="space-y-0.5">
-                  <div className="flex justify-between text-[10px] items-baseline gap-2">
-                    <span className="font-medium truncate">
+                <div key={idx}>
+                  <div className="flex justify-between items-baseline gap-2">
+                    <span className="truncate">
                       {itm.quantity && itm.quantity > 1 ? `${itm.quantity}x ` : ''}
                       {itm.name}
                     </span>
-                    <span className="font-semibold shrink-0">
-                      {typeof itm.price === 'number' ? `${currency}${itm.price.toFixed(2)}` : itm.price}
-                    </span>
+                    <span className="shrink-0">{fmt(itm.price)}</span>
                   </div>
-                  {itm.description && (
-                    <p className="text-[9px] opacity-60 italic">{itm.description}</p>
-                  )}
+                  {itm.description && <p className="opacity-70">{itm.description}</p>}
                 </div>
               ))}
             </div>
+            <Rule />
 
-            {/* Total Calculation */}
-            <div className="py-2.5 border-b border-dashed border-current/25 text-[10px] space-y-1">
+            {/* Totals */}
+            <div className="py-2 space-y-0.5">
               {subtotal && (
                 <div className="flex justify-between opacity-70">
                   <span>SUBTOTAL:</span>
-                  <span>{typeof subtotal === 'number' ? `${currency}${subtotal.toFixed(2)}` : subtotal}</span>
+                  <span>{fmt(subtotal)}</span>
                 </div>
               )}
               {discount && (
-                <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                <div className={cn('flex justify-between', isDarkPaper ? 'text-mc-green' : 'text-mc-dark-green')}>
                   <span>DISCOUNT:</span>
-                  <span>-{typeof discount === 'number' ? `${currency}${discount.toFixed(2)}` : discount}</span>
+                  <span>-{fmt(discount)}</span>
                 </div>
               )}
               {tax && (
                 <div className="flex justify-between opacity-70">
                   <span>TAX (0%):</span>
-                  <span>{typeof tax === 'number' ? `${currency}${tax.toFixed(2)}` : tax}</span>
+                  <span>{fmt(tax)}</span>
                 </div>
               )}
-              <div className="flex justify-between items-baseline text-xs font-bold pt-1 border-t border-current/15">
+              <div className="flex justify-between items-baseline pt-[4px]">
                 <span>TOTAL:</span>
-                <span className="text-sm">
-                  {typeof total === 'number' ? `${currency}${total.toFixed(2)}` : total}
-                </span>
+                <span>{fmt(total)}</span>
               </div>
             </div>
+            <Rule />
 
-            {/* Barcode & Bottom Perforation */}
+            {/* Barcode */}
             {showBarcode && (
-              <div className="pt-3 pb-1 text-center flex flex-col items-center">
-                {/* SVG Barcode */}
-                <div className="w-full max-w-[200px] h-7 opacity-80 flex items-center justify-center">
-                  <svg
-                    className="w-full h-full"
-                    preserveAspectRatio="none"
-                    viewBox="0 0 160 40"
-                    fill="currentColor"
-                  >
-                    {/* Authentic thermal barcode pattern */}
-                    <rect x="0" y="0" width="3" height="40" />
-                    <rect x="5" y="0" width="1.5" height="40" />
-                    <rect x="9" y="0" width="4" height="40" />
-                    <rect x="15" y="0" width="2" height="40" />
-                    <rect x="19" y="0" width="1" height="40" />
-                    <rect x="22" y="0" width="3" height="40" />
-                    <rect x="27" y="0" width="1.5" height="40" />
-                    <rect x="31" y="0" width="5" height="40" />
-                    <rect x="38" y="0" width="2" height="40" />
-                    <rect x="42" y="0" width="1" height="40" />
-                    <rect x="45" y="0" width="4" height="40" />
-                    <rect x="51" y="0" width="2" height="40" />
-                    <rect x="55" y="0" width="1.5" height="40" />
-                    <rect x="58" y="0" width="3" height="40" />
-                    <rect x="63" y="0" width="5" height="40" />
-                    <rect x="70" y="0" width="1.5" height="40" />
-                    <rect x="73" y="0" width="3" height="40" />
-                    <rect x="78" y="0" width="2" height="40" />
-                    <rect x="82" y="0" width="4" height="40" />
-                    <rect x="88" y="0" width="1.5" height="40" />
-                    <rect x="92" y="0" width="3" height="40" />
-                    <rect x="97" y="0" width="1" height="40" />
-                    <rect x="100" y="0" width="4" height="40" />
-                    <rect x="106" y="0" width="2" height="40" />
-                    <rect x="110" y="0" width="3" height="40" />
-                    <rect x="115" y="0" width="1.5" height="40" />
-                    <rect x="118" y="0" width="5" height="40" />
-                    <rect x="125" y="0" width="2" height="40" />
-                    <rect x="129" y="0" width="1" height="40" />
-                    <rect x="132" y="0" width="4" height="40" />
-                    <rect x="138" y="0" width="2" height="40" />
-                    <rect x="142" y="0" width="1.5" height="40" />
-                    <rect x="145" y="0" width="3" height="40" />
-                    <rect x="150" y="0" width="2" height="40" />
-                    <rect x="154" y="0" width="4" height="40" />
-                    <rect x="159" y="0" width="1" height="40" />
-                  </svg>
-                </div>
-                <span className="text-[8px] font-mono tracking-widest opacity-60 mt-1">
-                  * {orderNumber.replace('#', '')} *
-                </span>
+              <div className="pt-3 text-center flex flex-col items-center">
+                <Barcode />
+                <span className="opacity-70 mt-1">* {orderNumber.replace('#', '')} *</span>
               </div>
             )}
 
-            {/* Friendly Message & EasyUI Stamp */}
-            <div className="pt-2 text-center text-[9px] opacity-70">
-              <p className="font-medium">{message}</p>
-              <p className="text-[8px] opacity-50 mt-0.5">AUTH #99824 · EASYUI ECOSYSTEM</p>
+            {/* Message */}
+            <div className="pt-2 text-center">
+              <p>{message}</p>
+              <p className="opacity-50">AUTH #99824 · EASYUI ECOSYSTEM</p>
             </div>
 
-            {/* Bottom Serrated Edge (if enabled) */}
+            {/* Bottom torn edge */}
             {showCutEffect && (
-              <div className="absolute bottom-0 inset-x-0 h-1.5 overflow-hidden flex translate-y-full">
-                <svg
-                  className={cn(
-                    'w-full h-1.5',
-                    isDarkPaper ? 'text-[#0E0E0E]' : paperTheme === 'cream' ? 'text-[#FDFBF7]' : 'text-[#F9F9F8]'
-                  )}
-                  preserveAspectRatio="none"
-                  viewBox="0 0 100 10"
-                >
-                  <polygon
-                    fill="currentColor"
-                    points="0,0 5,10 10,0 15,10 20,0 25,10 30,0 35,10 40,0 45,10 50,0 55,10 60,0 65,10 70,0 75,10 80,0 85,10 90,0 95,10 100,0"
-                  />
-                </svg>
-              </div>
+              <div
+                aria-hidden
+                className={cn('absolute bottom-0 inset-x-0 h-1 translate-y-full -scale-y-100', paperFill)}
+                style={{ maskImage: TEETH_MASK, WebkitMaskImage: TEETH_MASK, maskSize: '8px 4px', WebkitMaskSize: '8px 4px', maskRepeat: 'repeat-x', WebkitMaskRepeat: 'repeat-x' }}
+              />
             )}
           </motion.div>
         </div>
       </div>
 
-      {/* 4. Action Control Bar (Replay, Copy, Print) */}
+      {/* 4. Actions: stone buttons */}
       {showActions && (
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={defaultSpringSnappy}
-          className="mt-3 flex items-center justify-center gap-2 w-full"
+          className="mt-[8px] grid grid-cols-1 gap-[8px] w-full sm:grid-cols-2"
         >
           <button
             type="button"
             onClick={handleReplay}
             disabled={isPrinting}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#A1A1A1] hover:text-[#FAFAFA] transition-all disabled:opacity-40 disabled:cursor-not-allowed focus-ring cursor-pointer"
+            className="mc-button h-[52px] flex items-center justify-center gap-[8px] px-[10px] text-base leading-[20px]"
             title="Replay printing animation"
           >
-            <RotateCcw className={cn('w-3.5 h-3.5', isPrinting && 'animate-spin')} />
-            <span>Replay Print</span>
+            <RotateCcw className="size-6 shrink-0" />
+            <span className="truncate">Replay Print</span>
           </button>
 
           <button
             type="button"
             onClick={handleCopyOrder}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#A1A1A1] hover:text-[#FAFAFA] transition-all focus-ring cursor-pointer"
+            className="mc-button h-[52px] flex items-center justify-center gap-[8px] px-[10px] text-base leading-[20px]"
             title="Copy order number"
           >
             {copied ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Copied</span>
+                <CheckCircle2 className="size-6 shrink-0 text-mc-green" />
+                <span className="truncate">Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-[#525252]" />
-                <span>Copy Order</span>
+                <Copy className="size-6 shrink-0" />
+                <span className="truncate">Copy Order</span>
               </>
             )}
           </button>

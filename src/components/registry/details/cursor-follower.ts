@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Micro-Animation"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/cursor-follower",
-  "installPromptHash": "06a23bdab5cab1b4d0dfa7313c3ba2ec2b6bb974c8ba3039a46924b71c8a6d6c",
+  "installPromptHash": "0a69a25a9c6e65b0b70be8329588bfc2ad73035870c4485d3a2060c3a156a81b",
   "features": [
     "Configurable spring dynamics (stiffness, damping, and mass)",
     "Dynamic velocity scaling when pointer is in motion",
@@ -91,7 +91,7 @@ const component: EasyComponentMeta = {
     "Bypasses spring oscillation under prefers-reduced-motion for zero visual vestibular strain"
   ],
   "createdAt": "2026-09-09",
-  "usageCode": "import { CursorFollower } from \"@/components/ui/cursor-follower\";\nimport { ArrowUpRight } from \"lucide-react\";\n\nexport function Demo() {\n  return (\n    <CursorFollower size={44}>\n      <div className=\"flex h-full w-full items-center justify-center rounded-full bg-white text-black shadow-lg\">\n        <ArrowUpRight className=\"h-4 w-4\" />\n      </div>\n    </CursorFollower>\n  );\n}",
+  "usageCode": "import { CursorFollower } from \"@/components/ui/cursor-follower\";\nimport { ArrowUpRight } from \"lucide-react\";\n\nexport function Demo() {\n  return (\n    <CursorFollower size={44}>\n      <div className=\"flex h-full w-full items-center justify-center rounded-none bg-white text-black shadow-lg\">\n        <ArrowUpRight className=\"h-4 w-4\" />\n      </div>\n    </CursorFollower>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

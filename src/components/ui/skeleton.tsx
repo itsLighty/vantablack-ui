@@ -6,19 +6,24 @@ import { cn } from "../../lib/utils";
 
 export interface SkeletonProps extends React.ComponentProps<"div"> {}
 
-/** A quiet block with a slow light sweep. Size it with className. */
+// The sweep moves in hard steps (no gradient, no smooth blur), like a GUI
+// animation that updates once per game tick.
+const SWEEP_STEPS = 16;
+const steppedEase = (t: number) => Math.round(t * SWEEP_STEPS) / SWEEP_STEPS;
+
+/** A sunken Ore well (#242425, 1-unit #1e1e1f top shadow) with a slow stepped light sweep. Size it with className. */
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
       aria-hidden
-      className={cn("relative overflow-hidden rounded-md bg-neutral-200/70 dark:bg-neutral-800/70", className)}
+      className={cn("relative overflow-hidden bg-mc-850 shadow-[inset_0_2px_0_#1e1e1f]", className)}
       {...props}
     >
       <motion.span
-        className="absolute inset-0 bg-[linear-gradient(90deg,transparent,var(--sk),transparent)] [--sk:rgb(255_255_255/0.65)] dark:[--sk:rgb(255_255_255/0.07)]"
+        className="absolute inset-y-0 left-0 w-1/3 bg-mc-50/10"
         initial={{ x: "-100%" }}
-        animate={{ x: "100%" }}
-        transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.2 }}
+        animate={{ x: "300%" }}
+        transition={{ duration: 1.6, ease: steppedEase, repeat: Infinity, repeatDelay: 0.2 }}
       />
     </div>
   );
@@ -36,11 +41,11 @@ export function SkeletonText({
   className,
 }: SkeletonTextProps) {
   return (
-    <div aria-hidden className={cn("space-y-2.5", className)}>
+    <div aria-hidden className={cn("space-y-2", className)}>
       {Array.from({ length: lines }, (_, i) => (
         <Skeleton
           key={i}
-          className="h-3.5"
+          className="h-4"
           style={{ width: i === lines - 1 && lines > 1 ? "62%" : WIDTHS[i % WIDTHS.length] }}
         />
       ))}
@@ -54,7 +59,7 @@ export interface SkeletonAvatarProps {
 }
 
 export function SkeletonAvatar({ size = 40, className }: SkeletonAvatarProps) {
-  return <Skeleton className={cn("shrink-0 rounded-full", className)} style={{ width: size, height: size }} />;
+  return <Skeleton className={cn("shrink-0", className)} style={{ width: size, height: size }} />;
 }
 
 export interface SkeletonRevealProps {
@@ -65,7 +70,7 @@ export interface SkeletonRevealProps {
 }
 
 /**
- * Swap a skeleton for real content. Content eases in (fade, rise, un-blur).
+ * Swap a skeleton for real content. Content eases in (fade, rise).
  * Make the skeleton roughly the same size as the content so nothing jumps.
  */
 export function SkeletonReveal({
@@ -93,8 +98,8 @@ export function SkeletonReveal({
         ) : (
           <motion.div
             key="content"
-            initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
           >
             {children}

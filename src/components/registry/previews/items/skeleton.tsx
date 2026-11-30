@@ -1,13 +1,28 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
+const steppedEase = (t: number) => Math.round(t * 16) / 16;
+
+function Bar({ className }: { className: string }) {
+  return (
+    <div className={`relative overflow-hidden bg-mc-850 shadow-[inset_0_2px_0_#1e1e1f] ${className}`}>
+      <motion.span
+        className="absolute inset-y-0 left-0 w-1/3 bg-mc-50/10"
+        initial={{ x: '-100%' }}
+        animate={{ x: '300%' }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: steppedEase }}
+      />
+    </div>
+  );
+}
+
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
-  // on hover, reveal the actual card with unblur + rise!
+  // on hover, reveal the actual card
   const showContent = isHovered;
 
   return (
     <div className="h-52 flex flex-col items-center justify-center p-4 pointer-events-none select-none">
-      <div className="w-full max-w-[220px] rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 shadow-xs">
+      <div className="mc-popup w-full max-w-[260px] p-2">
         <AnimatePresence mode="wait" initial={false}>
           {!showContent ? (
             <motion.div
@@ -18,55 +33,25 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
               transition={{ duration: 0.15 }}
               className="flex items-center gap-3"
             >
-              {/* avatar skeleton with light sweep */}
-              <div className="relative size-10 shrink-0 overflow-hidden rounded-full bg-neutral-200/80 dark:bg-neutral-800">
-                <motion.span
-                  className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent)] dark:bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent)]"
-                  initial={{ x: '-100%' }}
-                  animate={{ x: '100%' }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                />
-              </div>
-
-              {/* text skeletons */}
+              <Bar className="size-10 shrink-0" />
               <div className="flex-1 space-y-2">
-                <div className="relative h-3 w-3/4 overflow-hidden rounded-sm bg-neutral-200/80 dark:bg-neutral-800">
-                  <motion.span
-                    className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent)] dark:bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent)]"
-                    initial={{ x: '-100%' }}
-                    animate={{ x: '100%' }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                  />
-                </div>
-                <div className="relative h-2.5 w-1/2 overflow-hidden rounded-sm bg-neutral-200/80 dark:bg-neutral-800">
-                  <motion.span
-                    className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent)] dark:bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent)]"
-                    initial={{ x: '-100%' }}
-                    animate={{ x: '100%' }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                  />
-                </div>
+                <Bar className="h-4 w-3/4" />
+                <Bar className="h-4 w-1/2" />
               </div>
             </motion.div>
           ) : (
             <motion.div
               key="content"
-              initial={{ opacity: 0, y: 5, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
               className="flex items-center gap-3"
             >
-              <div className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 text-xs font-semibold text-white">
-                EU
-              </div>
+              <div className="mc-slot grid size-10 shrink-0 place-items-center text-base text-mc-50">EU</div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                  EasyUI Studio
-                </p>
-                <p className="truncate text-[10px] text-[var(--text-muted)]">
-                  Active designer
-                </p>
+                <p className="truncate text-base text-mc-50">EasyUI Studio</p>
+                <p className="truncate text-base text-mc-300">Active designer</p>
               </div>
             </motion.div>
           )}

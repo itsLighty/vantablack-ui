@@ -13,11 +13,11 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   void props;
 return (
-        <div className="py-12 flex flex-col items-center justify-center gap-3">
-          <PressButton variant="primary" size="md" onClick={() => { }}>
+        <div className="py-12 px-4 flex flex-col items-center justify-center gap-[8px] w-full">
+          <PressButton variant="primary" size="lg" onClick={() => { }}>
             Save changes
           </PressButton>
-          <PressButton variant="outline" size="md" onClick={() => { }}>
+          <PressButton variant="secondary" size="lg" onClick={() => { }}>
             Cancel
           </PressButton>
         </div>

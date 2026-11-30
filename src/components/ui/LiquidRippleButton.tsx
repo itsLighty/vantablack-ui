@@ -4,13 +4,61 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Droplets } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { motionTransitions } from '../../lib/motion-tokens';
 
 export interface LiquidRippleButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children?: React.ReactNode;
   variant?: 'primary' | 'secondary';
   showIcon?: boolean;
 }
+
+// A 64×8px water tile on the 2px Ore grid: 4px-wide columns whose surface
+// steps up and down in 2px increments (0/2/4px) with a 2px light surface line
+// on top. Tiled horizontally and scrolled in 2px steps, it reads as pixel
+// water. Hard rects only (crispEdges), no gradients.
+function waterTile(surface: string, body: string, phase: number): string {
+  let rects = '';
+  for (let x = 0; x < 64; x += 4) {
+    const y = (1 + Math.round(Math.sin(((x + phase) / 64) * Math.PI * 2))) * 2;
+    rects += `<rect x='${x}' y='${y}' width='4' height='${8 - y}' fill='${body}'/>`;
+    rects += `<rect x='${x}' y='${y}' width='4' height='2' fill='${surface}'/>`;
+  }
+  return `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='64' height='8' shape-rendering='crispEdges'>${rects}</svg>`
+  )}")`;
+}
+
+// Monochrome water: Ore greys on the dark face (secondary), or the view's one
+// accent, Ore green with its pastel surface line (primary).
+const WATER = {
+  primary: {
+    back: waterTile('#50913d', '#275b1a', 24),
+    front: waterTile('#9ddf77', '#387e24', 0),
+  },
+  secondary: {
+    back: waterTile('#6d6d6e', '#58585a', 24),
+    front: waterTile('#b1b2b5', '#6d6d6e', 0),
+  },
+};
+
+// The Ore face sits inside a 1-unit outline + 1-unit bevel/stroke; the strip
+// below it is the 2-unit extrusion (--_s), which sinks away on press (--_p).
+const FACE_INSET: React.CSSProperties = {
+  left: 4,
+  right: 4,
+  top: 'calc(var(--_p) + 4px)',
+  bottom: 'calc(var(--_s) + 4px)',
+};
+
+// The water strip: one more unit in from the bevel and stroke on every side,
+// along the bottom of the face, so it never touches the frame or focus ring.
+const STRIP_INSET: React.CSSProperties = {
+  left: 6,
+  right: 6,
+  bottom: 'calc(var(--_s) + 6px)',
+};
+
+/** Ripple rings grow in whole 2-unit steps (no sub-pixel scaling). */
+const stepped = (n: number) => (t: number) => Math.round(t * n) / n;
 
 interface WaterDropRipple {
   id: number;
@@ -31,11 +79,13 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
   const reducedMotion = useReducedMotion();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const isPrimary = variant === 'primary';
+  const water = WATER[isPrimary ? 'primary' : 'secondary'];
 
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+    // Relative to the face strip (4px outline+bevel inset), snapped to 2px.
+    const x = Math.round((event.clientX - rect.left - 4) / 2) * 2;
+    const y = Math.round((event.clientY - rect.top - 4) / 2) * 2;
 
     const newRippleId = Date.now() + Math.random();
     setRipples((prev) => [...prev.slice(-3), { id: newRippleId, x, y }]);
@@ -47,88 +97,62 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
     <motion.button
       ref={buttonRef}
       type="button"
-      whileHover={reducedMotion ? undefined : { scale: 1.02 }}
-      whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-      transition={motionTransitions.springSnappy}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onPointerDown={handlePointerDown}
       className={cn(
-        'focus-ring group relative inline-flex min-h-12 items-center justify-center overflow-hidden rounded-xl px-6 py-3 text-xs sm:text-sm font-medium tracking-tight select-none cursor-pointer transition-all duration-300',
-        isPrimary
-          ? 'bg-[#FAFAFA] text-[#050505] hover:bg-white shadow-[0_2px_10px_rgba(0,0,0,0.3)]'
-          : 'border border-[#3A3A3A] bg-[#161616] text-[#FAFAFA] hover:border-[#525252] hover:bg-[#0B0B0B] shadow-[0_4px_16px_rgba(0,0,0,0.4)]',
+        // Ore button as the basin: the water lives in an inset strip on the
+        // face, clear of the outline, bevel, stroke and the 2-unit ledge.
+        'mc-button group relative inline-flex h-[52px] items-center justify-center px-[10px] text-base leading-5 font-normal whitespace-nowrap select-none',
+        'text-mc-50',
         className
       )}
       {...(props as any)}
     >
       <style>{`
         @keyframes easyui-wave-flow-1 {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
+          0% { background-position: 0 0; }
+          100% { background-position: -64px 0; }
         }
         @keyframes easyui-wave-flow-2 {
-          0% { transform: translateX(-50%); }
-          100% { transform: translateX(0); }
+          0% { background-position: -64px 0; }
+          100% { background-position: 0 0; }
         }
       `}</style>
 
-      {/* ========================================================== */}
-      {/* 1. VISIBLE UNDULATING WATER RESERVOIR & WAVES (NO SEAM)    */}
-      {/* ========================================================== */}
-      {!reducedMotion && (
-        <div
-          className={cn(
-            'pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden transition-all duration-500 ease-out',
-            isHovered ? 'h-[65%]' : 'h-[50%]'
-          )}
-        >
-          {/* Back Deeper Liquid Wave Layer (Continuous Single Path) */}
-          <div
-            className={cn(
-              'absolute inset-y-0 left-0 h-full w-[200%]',
-              isPrimary ? 'opacity-20' : 'opacity-35'
-            )}
-            style={{
-              animation: 'easyui-wave-flow-2 6s linear infinite',
-            }}
-          >
-            <svg
-              className="h-full w-full fill-current text-sky-400"
-              viewBox="0 0 2000 100"
-              preserveAspectRatio="none"
-            >
-              <path d="M0,30 Q250,70 500,30 T1000,30 T1500,70 T2000,30 L2000,100 L0,100 Z" />
-            </svg>
-          </div>
+      {/* 1. Water strip: an inset band along the bottom of the face. Two
+             layers scroll in opposite directions in whole 2px steps; the level
+             rises one unit on hover. Reduced motion holds it still. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute overflow-hidden',
+          isHovered ? 'h-[10px]' : 'h-[8px]'
+        )}
+        style={STRIP_INSET}
+      >
+        <span
+          className="absolute inset-0"
+          style={{
+            backgroundImage: water.back,
+            backgroundRepeat: 'repeat-x',
+            backgroundSize: '64px 8px',
+            backgroundPosition: '0 0',
+            animation: reducedMotion ? 'none' : 'easyui-wave-flow-2 6s steps(32) infinite',
+          }}
+        />
+        <span
+          className="absolute inset-x-0 bottom-0 top-[2px]"
+          style={{
+            backgroundImage: water.front,
+            backgroundRepeat: 'repeat-x',
+            backgroundSize: '64px 8px',
+            animation: reducedMotion ? 'none' : 'easyui-wave-flow-1 4s steps(32) infinite',
+          }}
+        />
+      </span>
 
-          {/* Front Dynamic Water Surface Wave (Continuous Single Path) */}
-          <div
-            className={cn(
-              'absolute inset-y-0 left-0 h-full w-[200%]',
-              isPrimary ? 'opacity-30' : 'opacity-55'
-            )}
-            style={{
-              animation: 'easyui-wave-flow-1 4s linear infinite',
-            }}
-          >
-            <svg
-              className="h-full w-full fill-current text-cyan-300"
-              viewBox="0 0 2000 100"
-              preserveAspectRatio="none"
-            >
-              <path d="M0,45 Q250,10 500,45 T1000,45 T1500,10 T2000,45 L2000,100 L0,100 Z" />
-            </svg>
-          </div>
-
-          {/* Water Surface Glow Line */}
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/80 to-transparent shadow-[0_0_8px_rgba(103,232,249,0.8)]" />
-        </div>
-      )}
-
-      {/* Top Subtle Specular Sheen */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.1] to-transparent" />
-
+      <span aria-hidden="true" className="pointer-events-none absolute overflow-hidden" style={FACE_INSET}>
       {/* ========================================================== */}
       {/* 2. CLEARLY VISIBLE WATER DROPLET RIPPLES ON CLICK          */}
       {/* ========================================================== */}
@@ -139,18 +163,16 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
               {/* Outer Glowing Water Shockwave Ring */}
               <motion.span
                 aria-hidden="true"
-                initial={{ scale: 0, opacity: isPrimary ? 0.6 : 0.95 }}
-                animate={{ scale: 4.5, opacity: 0 }}
+                initial={{ width: 0, height: 0, opacity: 1 }}
+                animate={{ width: 112, height: 112, opacity: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.75, ease: stepped(8) }}
                 onAnimationComplete={() =>
                   setRipples((prev) => prev.filter((r) => r.id !== ripple.id))
                 }
                 className={cn(
-                  'pointer-events-none absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2',
-                  isPrimary
-                    ? 'border-black/50 bg-black/20'
-                    : 'border-cyan-300 bg-sky-400/30 shadow-[0_0_20px_rgba(103,232,249,0.8)]'
+                  'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 border-2',
+                  isPrimary ? 'border-mc-green' : 'border-mc-300'
                 )}
                 style={{ left: ripple.x, top: ripple.y }}
               />
@@ -158,29 +180,31 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
               {/* Inner Concentric Meniscus Ring */}
               <motion.span
                 aria-hidden="true"
-                initial={{ scale: 0, opacity: isPrimary ? 0.5 : 0.85 }}
-                animate={{ scale: 2.8, opacity: 0 }}
+                initial={{ width: 0, height: 0, opacity: 0.9 }}
+                animate={{ width: 64, height: 64, opacity: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.55, ease: stepped(8) }}
+                // water tones, not white (white is keyboard focus only)
                 className={cn(
-                  'pointer-events-none absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border',
-                  isPrimary ? 'border-black/40' : 'border-white/80'
+                  'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 border-2',
+                  isPrimary ? 'border-[#50913d]' : 'border-mc-200'
                 )}
                 style={{ left: ripple.x, top: ripple.y }}
               />
             </React.Fragment>
           ))}
       </AnimatePresence>
+      </span>
 
       {/* ========================================================== */}
       {/* 3. BUTTON CONTENT & WATER DROPLET ICON                      */}
       {/* ========================================================== */}
-      <span className="relative z-10 inline-flex items-center gap-2 drop-shadow-sm font-medium">
+      <span className="relative z-10 inline-flex items-center gap-2">
         {showIcon && (
           <Droplets
             className={cn(
-              'h-4 w-4 transition-all duration-300',
-              isHovered ? 'scale-115 text-cyan-300 rotate-12' : 'opacity-90 text-current'
+              'size-6 shrink-0',
+              isHovered && isPrimary ? 'text-mc-green' : 'text-current'
             )}
           />
         )}

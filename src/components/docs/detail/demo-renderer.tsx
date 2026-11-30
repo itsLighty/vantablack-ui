@@ -11,8 +11,8 @@ export const InteractiveDemoRenderer: React.FC<DemoProps> = (props) => {
   if (Demo) return <Demo {...props} />;
 
   return (
-          <div className="py-12 text-center text-xs text-[#808080]">
-            <p className="font-mono text-[#D4D4D4] mb-1">{component.name}</p>
+          <div className="py-12 text-center text-xs text-[#8c8d90]">
+            <p className="font-mono text-mc-200 mb-1">{component.name}</p>
             <p>{component.tagline || 'Interactive preview ready for customization.'}</p>
           </div>
         );

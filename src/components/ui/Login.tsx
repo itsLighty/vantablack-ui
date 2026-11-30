@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Sparkles } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 import { Button } from './Button';
@@ -45,8 +45,8 @@ export const Login: React.FC<LoginProps> = ({
   title = 'Welcome back',
   description = 'Sign in to access your EasyUI workspace',
   logo = (
-    <div className="w-10 h-10 rounded-xl bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-[#FAFAFA] shadow-xs">
-      <Sparkles className="w-5 h-5 text-[#FAFAFA]" />
+    <div className="mc-slot size-9 flex items-center justify-center text-mc-50">
+      <Sparkles className="size-6 text-mc-50" />
     </div>
   ),
   error,
@@ -90,187 +90,196 @@ export const Login: React.FC<LoginProps> = ({
     }
   };
 
+  const formId = `login-form-${React.useId().replace(/:/g, '')}`;
+
   return (
     <div
       className={cn(
-        'w-full max-w-md mx-auto rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.6)] relative overflow-hidden transition-all duration-300',
+        // Ore popup: 1-unit #1e1e1f outline, #585959 title strip, #373a39
+        // body with 20px padding, #585959 action strip with the buttons.
+        'mc-popup-frame w-full max-w-md mx-auto relative flex flex-col',
         className
       )}
     >
-      {/* Subtle top atmospheric glow */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-white/5 to-transparent blur-2xl pointer-events-none"
-        aria-hidden="true"
-      />
-
-      {/* Header */}
-      <div className="flex flex-col items-center text-center mb-6 relative z-10">
-        {logo && <div className="mb-3.5">{logo}</div>}
-        <h2 className="text-xl sm:text-2xl font-semibold text-[#FAFAFA] tracking-tight">
-          {title}
-        </h2>
-        {description && (
-          <p className="text-xs sm:text-sm text-[#A1A1A1] mt-1.5 leading-relaxed max-w-xs">
-            {description}
-          </p>
-        )}
+      {/* Header strip: centred 16px title */}
+      <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px]">
+        <h2 className="text-base font-normal text-mc-50 text-center">{title}</h2>
       </div>
 
-      {/* Top Error Alert Banner */}
-      <AnimatePresence>
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -6, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: 'auto' }}
-            exit={{ opacity: 0, y: -6, height: 0 }}
-            transition={motionTransitions.springSnappy}
-            className="mb-5 overflow-hidden"
-          >
-            <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          </motion.div>
+      <div className="mc-popup-body flex flex-col">
+        {/* Intro */}
+        {(logo || description) && (
+          <div className="flex flex-col items-center text-center mb-5 relative z-10">
+            {logo && <div className={cn(description && 'mb-3')}>{logo}</div>}
+            {description && <p className="text-base text-mc-300 max-w-xs">{description}</p>}
+          </div>
         )}
-      </AnimatePresence>
 
-      {/* Social Login Options */}
-      {showSocialLogins && (
-        <div className="space-y-3 mb-5">
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => onSocialLogin?.('github')}
-              className="w-full text-xs font-normal"
-              leftIcon={
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                </svg>
-              }
+        {/* Top Error Alert Banner: Ore danger message strip */}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={motionTransitions.springSnappy}
+              className="mb-5 overflow-hidden"
             >
-              GitHub
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => onSocialLogin?.('google')}
-              className="w-full text-xs font-normal"
-              leftIcon={
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M12.24 10.285V14.4h6.806c-.275 1.765-2.056 5.174-6.806 5.174-4.095 0-7.439-3.389-7.439-7.574s3.344-7.574 7.439-7.574c2.33 0 3.891.989 4.785 1.849l3.254-3.138C18.189 1.186 15.479 0 12.24 0c-6.635 0-12 5.365-12 12s5.365 12 12 12c6.926 0 11.52-4.869 11.52-11.726 0-.788-.085-1.39-.189-1.989H12.24z" />
-                </svg>
-              }
-            >
-              Google
-            </Button>
-          </div>
-
-          <div className="relative flex items-center justify-center my-4">
-            <div className="border-t border-[#1F1F1F] w-full" />
-            <span className="bg-[#0E0E0E] px-3 text-[10px] uppercase font-mono tracking-widest text-[#6B6B6B] absolute">
-              Or continue with
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Main Login Form */}
-      <Form onSubmit={handleSubmit} className="space-y-4">
-        {/* Email Field */}
-        <FormItem>
-          <FormLabel required>Email</FormLabel>
-          <FormControl>
-            <Input
-              type="email"
-              placeholder="name@company.com"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (validationErrors.email) {
-                  setValidationErrors((prev) => ({ ...prev, email: undefined }));
-                }
-              }}
-              leftIcon={<Mail className="w-3.5 h-3.5" />}
-              error={!!validationErrors.email}
-            />
-          </FormControl>
-          <FormMessage error={validationErrors.email} />
-        </FormItem>
-
-        {/* Password Field */}
-        <FormItem>
-          <div className="flex items-center justify-between">
-            <FormLabel required>Password</FormLabel>
-            {onForgotPassword && (
-              <button
-                type="button"
-                onClick={onForgotPassword}
-                className="text-[11px] text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring rounded cursor-pointer"
+              {/* Ore message strip (flat, no outline): red face, white ink
+                  from --msg-text, 16px icon slot on the first text line. */}
+              <div
+                role="alert"
+                className="mc-message flex items-start gap-2 text-base leading-5"
+                style={{ '--msg': '#ce2727', '--msg-text': '#ffffff' } as React.CSSProperties}
               >
-                Forgot password?
-              </button>
-            )}
-          </div>
-          <FormControl>
-            <Input
-              type="password"
-              placeholder="••••••••"
-              autoComplete="current-password"
-              showPasswordToggle
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (validationErrors.password) {
-                  setValidationErrors((prev) => ({ ...prev, password: undefined }));
+                <span aria-hidden="true" className="flex h-5 w-4 shrink-0 items-center justify-center">
+                  {/* 8×8-unit Ore "!" glyph: exactly fills the 16px slot */}
+                  <svg viewBox="0 0 8 8" width={16} height={16} fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+                    <path d="M3 0h2v5H3zM3 6h2v2H3z" />
+                  </svg>
+                </span>
+                <span className="min-w-0 flex-1">{error}</span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Social Login Options */}
+        {showSocialLogins && (
+          <div className="mb-5">
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant="default"
+                size="md"
+                onClick={() => onSocialLogin?.('github')}
+                className="w-full min-w-0 px-[10px]"
+                leftIcon={
+                  <svg className="size-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    {/* pixelarticons "github" (MIT) */}
+                    <path d="M5 2h4v2H7v2H5V2Zm0 10H3V6h2v6Zm2 2H5v-2h2v2Zm2 2v-2H7v2H3v-2H1v2h2v2h4v4h2v-4h2v-2H9Zm0 0v2H7v-2h2Zm6-12v2H9V4h6Zm4 2h-2V4h-2V2h4v4Zm0 6V6h2v6h-2Zm-2 2v-2h2v2h-2Zm-2 2v-2h2v2h-2Zm0 2h-2v-2h2v2Zm0 0h2v4h-2v-4Z" />
+                  </svg>
                 }
-              }}
-              leftIcon={<Lock className="w-3.5 h-3.5" />}
-              error={!!validationErrors.password}
+              >
+                GitHub
+              </Button>
+              <Button
+                type="button"
+                variant="default"
+                size="md"
+                onClick={() => onSocialLogin?.('google')}
+                className="w-full min-w-0 px-[10px]"
+                leftIcon={
+                  <svg className="size-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    {/* pixelarticons "google" (MIT) */}
+                    <path d="M17 21H7v-2h10v2ZM7 19H5v-2h2v2Zm12 0h-2v-2h2v2ZM5 17H3V7h2v10Zm16 0h-2v-4h-6v-2h8v6ZM7 7H5V5h2v2Zm12 0h-2V5h2v2Zm-2-2H7V3h10v2Z" />
+                  </svg>
+                }
+              >
+                Google
+              </Button>
+            </div>
+
+            {/* Ore labeled divider */}
+            <div className="relative flex items-center gap-3 mt-5">
+              <div className="mc-separator-top flex-1" />
+              <span className="shrink-0 text-base text-mc-300">or continue with</span>
+              <div className="mc-separator-top flex-1" />
+            </div>
+          </div>
+        )}
+
+        {/* Main Login Form */}
+        <Form id={formId} onSubmit={handleSubmit} className="space-y-4">
+          {/* Email Field */}
+          <FormItem>
+            <FormLabel required>Email</FormLabel>
+            <FormControl>
+              <Input
+                type="email"
+                placeholder="name@company.com"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (validationErrors.email) {
+                    setValidationErrors((prev) => ({ ...prev, email: undefined }));
+                  }
+                }}
+                leftIcon={<Mail className="size-6" />}
+                error={!!validationErrors.email}
+                className="h-[46px]"
+              />
+            </FormControl>
+            <FormMessage error={validationErrors.email} />
+          </FormItem>
+
+          {/* Password Field */}
+          <FormItem>
+            <div className="flex flex-wrap items-center justify-between gap-x-2">
+              <FormLabel required>Password</FormLabel>
+              {onForgotPassword && (
+                <button
+                  type="button"
+                  onClick={onForgotPassword}
+                  className="text-base text-mc-300 hover:text-mc-50 hover:underline focus-visible:underline outline-none cursor-pointer whitespace-nowrap"
+                >
+                  Forgot password?
+                </button>
+              )}
+            </div>
+            <FormControl>
+              <Input
+                type="password"
+                placeholder="••••••••"
+                autoComplete="current-password"
+                showPasswordToggle
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (validationErrors.password) {
+                    setValidationErrors((prev) => ({ ...prev, password: undefined }));
+                  }
+                }}
+                leftIcon={<Lock className="size-6" />}
+                error={!!validationErrors.password}
+                className="h-[46px]"
+              />
+            </FormControl>
+            <FormMessage error={validationErrors.password} />
+          </FormItem>
+
+          {/* Remember Me */}
+          <div className="pt-1">
+            <Checkbox
+              label="Remember this device"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
             />
-          </FormControl>
-          <FormMessage error={validationErrors.password} />
-        </FormItem>
+          </div>
+        </Form>
+      </div>
 
-        {/* Remember Me */}
-        <div className="pt-1">
-          <Checkbox
-            label="Remember this device"
-            checked={rememberMe}
-            onChange={(e) => setRememberMe(e.target.checked)}
-          />
-        </div>
-
-        {/* Submit Button */}
+      {/* Action strip: one green CTA, stone secondary */}
+      <div className="mc-popup-actions flex flex-col gap-2 px-2 py-3">
         <Button
           type="submit"
+          form={formId}
           variant="primary"
           size="md"
           fullWidth
           isLoading={isLoading}
           loadingText="Authenticating..."
-          rightIcon={!isLoading ? <ArrowRight className="w-4 h-4" /> : undefined}
-          className="mt-2"
+          rightIcon={!isLoading ? <ArrowRight className="size-6" /> : undefined}
         >
           Sign In
         </Button>
-      </Form>
-
-      {/* Secondary Action */}
-      {onSignUpClick && (
-        <div className="mt-6 text-center pt-4 border-t border-[#1F1F1F]">
-          <button
-            type="button"
-            onClick={onSignUpClick}
-            className="text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring rounded cursor-pointer"
-          >
+        {onSignUpClick && (
+          <Button type="button" variant="secondary" size="md" fullWidth onClick={onSignUpClick} className="h-auto min-h-[52px] px-[10px] py-2 whitespace-normal text-center">
             {signUpText}
-          </button>
-        </div>
-      )}
+          </Button>
+        )}
+      </div>
     </div>
   );
 };

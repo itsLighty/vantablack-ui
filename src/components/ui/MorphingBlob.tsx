@@ -49,6 +49,61 @@ function catmullRomPath(coords: { x: number; y: number }[]) {
   return d + 'Z';
 }
 
+// Ore port: the morphing path is rasterised every frame onto a canvas whose
+// pixels are whole Ore cells (2–8 CSS px, always on the 2px grid) and shaded
+// like an Ore control: a 1-cell #1e1e1f outline, a light colors[1] bevel on
+// the top/left inner edge, a darker stroke on the bottom/right inner edge and
+// a flat colors[0] face. No gradient, no anti-aliasing.
+function hexRgb(hex: string): [number, number, number] {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+const OUTLINE: [number, number, number] = [0x1e, 0x1e, 0x1f];
+
+function drawPixelBlob(
+  canvas: HTMLCanvasElement,
+  d: string,
+  margin: number,
+  colors: [string, string],
+  cell: number
+) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.setTransform(1 / cell, 0, 0, 1 / cell, margin / cell, margin / cell);
+  ctx.fillStyle = '#000';
+  ctx.fill(new Path2D(d));
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const src = ctx.getImageData(0, 0, w, h);
+  const a = src.data;
+  const out = ctx.createImageData(w, h);
+  const o = out.data;
+  const body = hexRgb(colors[0]);
+  const light = hexRgb(colors[1]);
+  const shade = body.map((v) => Math.round(v * 0.72)) as [number, number, number];
+  const ins = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 127;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!ins(x, y)) continue;
+      let c = body;
+      if (!ins(x - 1, y) || !ins(x + 1, y) || !ins(x, y - 1) || !ins(x, y + 1)) c = OUTLINE;
+      else if (!ins(x - 2, y) || !ins(x, y - 2)) c = light;
+      else if (!ins(x + 2, y) || !ins(x, y + 2)) c = shade;
+      const i = (y * w + x) * 4;
+      o[i] = c[0];
+      o[i + 1] = c[1];
+      o[i + 2] = c[2];
+      o[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+}
+
 export const MorphingBlob: React.FC<MorphingBlobProps> = ({
   width = 400,
   height = 400,
@@ -61,12 +116,21 @@ export const MorphingBlob: React.FC<MorphingBlobProps> = ({
   cursorFollow = true,
   cursorStrength = 0.35,
   cursorSmoothness = 0.08,
-  colors = ['#7C3AED', '#06B6D4'],
+  colors = ['#2e6be5', '#89afff'],
   className,
   ...props
 }) => {
   const pathRef = useRef<SVGPathElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Ore cell size: 2px for small blobs up to 8px for large ones (2px grid).
+  const cell = Math.min(8, Math.max(2, Math.round(baseRadius / 45) * 2));
+  // Room around the box so the cursor pull can move the blob past its edges.
+  const margin = Math.round((Math.max(width, height) * 0.25) / cell) * cell;
+  const cw = Math.ceil((width + margin * 2) / cell);
+  const ch = Math.ceil((height + margin * 2) / cell);
+  const colorsRef = useRef(colors);
+  colorsRef.current = colors;
 
   const cursor = useRef({
     x: width / 2,
@@ -77,12 +141,6 @@ export const MorphingBlob: React.FC<MorphingBlobProps> = ({
     x: width / 2,
     y: height / 2,
   });
-
-  const rawId = React.useId();
-  const gradientId = useMemo(
-    () => `blob-gradient-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`,
-    [rawId]
-  );
 
   const prefersReducedMotion = useRef(
     typeof window !== 'undefined' &&
@@ -209,10 +267,9 @@ export const MorphingBlob: React.FC<MorphingBlobProps> = ({
       };
     });
 
-    pathRef.current.setAttribute(
-      'd',
-      catmullRomPath(coords)
-    );
+    const d = catmullRomPath(coords);
+    pathRef.current.setAttribute('d', d);
+    if (canvasRef.current) drawPixelBlob(canvasRef.current, d, margin, colorsRef.current, cell);
   });
 
   const staticPath = useMemo(() => {
@@ -239,6 +296,11 @@ export const MorphingBlob: React.FC<MorphingBlobProps> = ({
     return catmullRomPath(coords);
   }, [width, height, points, baseRadius]);
 
+  // First frame / reduced motion: draw the resting shape.
+  useEffect(() => {
+    if (canvasRef.current) drawPixelBlob(canvasRef.current, staticPath, margin, colorsRef.current, cell);
+  }, [staticPath, margin, cell]);
+
   return (
     <svg
       ref={svgRef}
@@ -253,37 +315,25 @@ export const MorphingBlob: React.FC<MorphingBlobProps> = ({
       role="presentation"
       {...props}
     >
-      <defs>
-        <linearGradient
-          id={gradientId}
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="100%"
-        >
-          <stop
-            offset="0%"
-            stopColor={colors[0]}
-          />
-          <stop
-            offset="100%"
-            stopColor={colors[1]}
-          />
-        </linearGradient>
-      </defs>
-
+      {/* The vector path still drives the shape; it is drawn as pixels below. */}
       <path
         ref={pathRef}
         d={staticPath}
-        fill={`url(#${gradientId})`}
-        fillOpacity={1}
+        fill="none"
         stroke="none"
         strokeWidth={0}
         style={{
-          filter: 'blur(10px)',
           transformOrigin: 'center',
         }}
       />
+      <foreignObject x={-margin} y={-margin} width={cw * cell} height={ch * cell}>
+        <canvas
+          ref={canvasRef}
+          width={cw}
+          height={ch}
+          style={{ width: cw * cell, height: ch * cell, imageRendering: 'pixelated', display: 'block' }}
+        />
+      </foreignObject>
     </svg>
   );
 };

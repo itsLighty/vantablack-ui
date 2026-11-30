@@ -5,6 +5,7 @@ import {
   motion,
   useMotionValue,
   useSpring,
+  useTransform,
   useReducedMotion,
   type HTMLMotionProps,
 } from 'framer-motion';
@@ -33,6 +34,43 @@ export interface CursorFollowerProps
   /** Additional custom Tailwind styling */
   className?: string;
 }
+
+/** Snap to the 2px GUI-pixel grid. */
+const even = (v: number) => Math.round(v / 2) * 2;
+
+/**
+ * Ore pixel crosshair: a 15×15-unit plus drawn on the 2px grid with an
+ * inverting blend (always readable on light or dark). While the pointer moves,
+ * a small Ore progress bar (#48494a track, #6d6d6e frame, green fill) fills in
+ * underneath it, in hard steps.
+ */
+const Crosshair: React.FC<{ moving: boolean }> = ({ moving }) => (
+  <div className="relative size-8">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 15 15"
+      width={30}
+      height={30}
+      shapeRendering="crispEdges"
+      className="absolute left-px top-px mix-blend-difference"
+      fill="#ffffff"
+    >
+      <rect x={7} y={0} width={1} height={15} />
+      <rect x={0} y={7} width={7} height={1} />
+      <rect x={8} y={7} width={7} height={1} />
+    </svg>
+    {moving && (
+      <div className="absolute left-0 top-[36px] h-2 w-8 border-2 border-[#6d6d6e] border-r-black/50 border-b-black/50 bg-[#48494a]">
+        <motion.div
+          className="h-full bg-[#387e24]"
+          initial={{ width: 0 }}
+          animate={{ width: 28 }}
+          transition={{ duration: 0.3, ease: (t: number) => Math.round(t * 14) / 14 }}
+        />
+      </div>
+    )}
+  </div>
+);
 
 export const CursorFollower: React.FC<CursorFollowerProps> = ({
   children,
@@ -114,16 +152,16 @@ export const CursorFollower: React.FC<CursorFollowerProps> = ({
     };
   }, [offsetX, offsetY, hideOnLeave, scaleOnMove, mouseX, mouseY]);
 
-  // Direct positioning for users with reduced motion preferences
-  const x = shouldReduceMotion ? mouseX : springX;
-  const y = shouldReduceMotion ? mouseY : springY;
+  // Direct positioning for users with reduced motion preferences; always on whole GUI pixels.
+  const x = useTransform(shouldReduceMotion ? mouseX : springX, (v) => even(v - size / 2));
+  const y = useTransform(shouldReduceMotion ? mouseY : springY, (v) => even(v - size / 2));
 
   return (
     <motion.div
       aria-hidden="true"
       className={cn(
         'pointer-events-none fixed left-0 top-0 z-[9999]',
-        'flex items-center justify-center rounded-full',
+        'flex items-center justify-center',
         'will-change-transform select-none',
         className
       )}
@@ -132,13 +170,13 @@ export const CursorFollower: React.FC<CursorFollowerProps> = ({
         y,
         width: size,
         height: size,
-        translateX: '-50%',
-        translateY: '-50%',
         ...style,
       }}
       animate={{
         opacity: visible ? 1 : 0,
-        scale: scaleOnMove && isMoving ? 1.15 : 1,
+        // custom content may grow while moving; the default crosshair never scales (it shows the
+        // progress indicator instead), so its pixels stay on the grid
+        scale: children && scaleOnMove && isMoving ? 1.15 : 1,
       }}
       transition={{
         opacity: { duration: 0.15 },
@@ -146,11 +184,7 @@ export const CursorFollower: React.FC<CursorFollowerProps> = ({
       }}
       {...props}
     >
-      {children || (
-        <div className="relative flex h-full w-full items-center justify-center rounded-full border-1 border-text-primary/30 bg-text-primary/10">
-          <div className="h-1 w-1 rounded-full bg-text-primary" />
-        </div>
-      )}
+      {children || <Crosshair moving={scaleOnMove && isMoving} />}
     </motion.div>
   );
 };

@@ -10,8 +10,6 @@ import {
 } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  CHART_COLORS,
-  Dot,
   EASE_OUT,
   SPRING,
   Tooltip,
@@ -19,8 +17,6 @@ import {
   cx,
   defaultFormat,
   defaultTick,
-  focus,
-  muted,
   niceStep,
   useDismissOutside,
   useElementWidth,
@@ -48,9 +44,21 @@ export interface BarChartProps {
   className?: string;
 }
 
-// Rounded-top bar. Always the same command structure, so any two bars can morph into each other
-function barPath(x: number, y: number, w: number, h: number, r: number) {
-  const rr = Math.max(0, Math.min(r, w / 2, h));
+// Ore data palette: neutral greys + ONE Ore accent (green fill) for the lead
+// series. Pass `color` on a series to override.
+const ORE_BAR_COLORS = ["#387e24", "#b1b2b5", "#6d6d6e", "#e3e3e5", "#8c8d90", "#48494a"];
+
+// One GUI pixel = 2px: every bar edge is snapped to the even-pixel grid.
+const snap = (v: number) => Math.round(v / 2) * 2;
+
+// Square bar (Minecraft has no rounded corners). The path keeps the same command
+// structure (with zero-radius curves), so any two bars can still morph into each other.
+function barPath(x0: number, y0: number, w0: number, h0: number, _r: number) {
+  const x = snap(x0);
+  const y = snap(y0);
+  const w = Math.max(0, snap(x0 + w0) - x);
+  const h = Math.max(0, snap(y0 + h0) - y);
+  const rr = 0;
   return `M${x} ${y + h}V${y + rr}Q${x} ${y} ${x + rr} ${y}H${x + w - rr}Q${x + w} ${y} ${x + w} ${y + rr}V${y + h}Z`;
 }
 
@@ -70,11 +78,16 @@ function LegendChip({
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`inline-flex h-8 items-center gap-2 rounded-full px-3 text-[12px] transition-[opacity,background-color] duration-150 [-webkit-tap-highlight-color:transparent] ${
-        on ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-400 line-through opacity-60"
-      } [@media(hover:hover)]:hover:bg-black/[0.04] dark:[@media(hover:hover)]:hover:bg-white/[0.05] ${focus}`}
+      className={`inline-flex h-10 cursor-pointer items-center gap-2 px-2 text-base [-webkit-tap-highlight-color:transparent] outline-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 ${
+        on ? "text-mc-50" : "text-mc-400"
+      }`}
     >
-      <Dot color={on ? color : "currentColor"} />
+      {/* 12px square swatch with the Ore outline; hollow when the series is hidden */}
+      <span
+        aria-hidden="true"
+        className="size-3 shrink-0 border-2 border-[#1e1e1f]"
+        style={{ background: on ? color : "transparent", boxShadow: on ? undefined : "inset 0 0 0 2px #6d6d6e" }}
+      />
       {label}
     </button>
   );
@@ -107,7 +120,7 @@ export function BarChart({
   }, [anim]);
   useDismissOutside(wrapRef, active !== null, useCallback(() => setActive(null), []));
 
-  const colors = series.map((s, i) => s.color ?? CHART_COLORS[i % CHART_COLORS.length]);
+  const colors = series.map((s, i) => s.color ?? ORE_BAR_COLORS[i % ORE_BAR_COLORS.length]);
   const visible = series.map((s, i) => ({ ...s, color: colors[i], i })).filter((s) => !hidden.includes(s.key));
   const stacked = variant === "stacked";
   const n = data.length;
@@ -126,17 +139,18 @@ export function BarChart({
   const ticks = [0, 1, 2, 3, 4].map((i) => i * step);
   const tickText = ticks.map(formatTick);
 
-  const M = { top: 8, right: 6, bottom: 26, left: Math.ceil(Math.max(...tickText.map((s) => s.length)) * 6.4) + 10 };
+  // the Minecraft font is ~12px per character at 16px
+  const M = { top: 8, right: 6, bottom: 28, left: Math.ceil(Math.max(...tickText.map((s) => s.length)) * 12) + 12 };
   const iw = Math.max(10, width - M.left - M.right);
   const ih = height - M.top - M.bottom;
   const base = M.top + ih;
   const y = (v: number) => base - (v / yMax) * ih;
   const stepX = iw / Math.max(1, n);
   const k = Math.max(1, visible.length);
-  const gapIn = 3;
+  const gapIn = 2;
   const barW = stacked ? clamp(stepX * 0.62, 4, 46) : clamp((stepX * 0.74 - gapIn * (k - 1)) / k, 3, 34);
   const groupW = stacked ? barW : barW * k + gapIn * (k - 1);
-  const labelEvery = Math.max(1, Math.ceil((Math.max(...data.map((d) => d.label.length), 1) * 6.4 + 14) / stepX));
+  const labelEvery = Math.max(1, Math.ceil((Math.max(...data.map((d) => d.label.length), 1) * 12 + 12) / stepX));
 
   // Geometry of every bar (hidden series collapse onto their group's centre)
   const groupTop = (i: number) => {
@@ -154,7 +168,7 @@ export function BarChart({
       if (stacked) {
         const y1 = y(cum + v);
         const y0 = y(cum);
-        const h = Math.max(0, y0 - y1 - (cum > 0 && v > 0 ? 1.5 : 0));
+        const h = Math.max(0, y0 - y1 - (cum > 0 && v > 0 ? 2 : 0));
         cum += v;
         return { s, si, d: barPath(centre - barW / 2, y1, barW, h, topSeries?.key === s.key ? Math.min(6, barW / 2) : 0), opacity: 1 };
       }
@@ -180,7 +194,7 @@ export function BarChart({
   const toggle = (key: string) =>
     setHidden((h) => (h.includes(key) ? h.filter((x) => x !== key) : visible.length > 1 ? [...h, key] : h));
 
-  if (!n) return <p className={`py-10 text-center text-[13px] ${muted}`}>No data</p>;
+  if (!n) return <p className="py-10 text-center text-base text-mc-300">No data</p>;
 
   const tr = (i: number, si: number) =>
     reduce ? { duration: 0 } : entered ? SPRING : { duration: 0.8, ease: EASE_OUT, delay: i * 0.04 + si * 0.025 };
@@ -196,21 +210,23 @@ export function BarChart({
           tabIndex={0}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
-          className="block touch-pan-y overflow-visible rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/60 dark:focus-visible:ring-white/30"
+          shapeRendering="crispEdges"
+          className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mc-50"
         >
           {/* grid + y labels */}
           {ticks.map((_, t) => {
             const gy = base - (t / 4) * ih;
+            // 2px (1 unit) grid lines on the even grid: #48494a on the #373a39 popup, baseline #6d6d6e
             return (
               <g key={t}>
-                <line x1={M.left} x2={width - M.right} y1={gy} y2={gy} className={t === 0 ? "stroke-black/15 dark:stroke-white/15" : "stroke-black/[0.06] dark:stroke-white/[0.07]"} />
+                <line x1={snap(M.left)} x2={snap(width - M.right)} y1={snap(gy) + 1} y2={snap(gy) + 1} strokeWidth={2} stroke={t === 0 ? "#6d6d6e" : "#48494a"} />
                 <motion.text
                   key={tickText[t]}
                   x={M.left - 8}
                   y={gy}
                   textAnchor="end"
                   dominantBaseline="middle"
-                  className="fill-neutral-500 text-[11px] tabular-nums"
+                  className="fill-mc-300 text-base tabular-nums"
                   initial={anim ? { opacity: 0 } : false}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.25 }}
@@ -226,8 +242,7 @@ export function BarChart({
             y={M.top}
             height={ih}
             width={stepX}
-            rx={8}
-            className="fill-black/[0.04] dark:fill-white/[0.05]"
+            className="fill-mc-50/10"
             initial={false}
             animate={{ x: M.left + stepX * (active ?? 0), opacity: active === null ? 0 : 1 }}
             transition={reduce ? { duration: 0 } : { x: { type: "spring", duration: 0.3, bounce: 0.1 }, opacity: { duration: 0.15 } }}
@@ -256,7 +271,7 @@ export function BarChart({
                 x={M.left + stepX * i + stepX / 2}
                 y={height - 8}
                 textAnchor="middle"
-                className={cx("text-[11px]", active === i ? "fill-neutral-900 dark:fill-neutral-100" : "fill-neutral-500")}
+                className={cx("text-base", active === i ? "fill-mc-50" : "fill-mc-300")}
               >
                 {d.label}
               </text>
@@ -279,22 +294,22 @@ export function BarChart({
         <Tooltip pos={active === null ? null : { x: M.left + stepX * (active + 0.5), y: groupTop(active) }} boundsWidth={width}>
           {active !== null && (
             <>
-              <p className="mb-1.5 font-medium text-neutral-900 dark:text-neutral-100">{data[active].label}</p>
-              <ul className="space-y-1">
+              <p className="mb-1 text-base text-mc-50">{data[active].label}</p>
+              <ul className="space-y-0.5">
                 {visible.map((s) => (
-                  <li key={s.key} className="flex items-center justify-between gap-4">
-                    <span className="flex items-center gap-2 text-neutral-500">
-                      <Dot color={s.color} />
+                  <li key={s.key} className="flex items-center justify-between gap-4 text-base">
+                    <span className="flex items-center gap-2 text-mc-300">
+                      <span aria-hidden="true" className="size-3 shrink-0 border-2 border-[#1e1e1f]" style={{ background: s.color }} />
                       {s.label}
                     </span>
-                    <span className="tabular-nums text-neutral-900 dark:text-neutral-100">{formatValue(val(data[active], s.key))}</span>
+                    <span className="tabular-nums text-mc-50">{formatValue(val(data[active], s.key))}</span>
                   </li>
                 ))}
               </ul>
               {stacked && visible.length > 1 && (
-                <p className="mt-1.5 flex justify-between gap-4 border-t border-black/[0.06] pt-1.5 dark:border-white/[0.08]">
-                  <span className="text-neutral-500">Total</span>
-                  <span className="tabular-nums text-neutral-900 dark:text-neutral-100">
+                <p className="mt-1 flex justify-between gap-4 border-t-2 border-[#1e1e1f] pt-1 text-base">
+                  <span className="text-mc-300">Total</span>
+                  <span className="tabular-nums text-mc-50">
                     {formatValue(visible.reduce((s, x) => s + val(data[active], x.key), 0))}
                   </span>
                 </p>
@@ -305,7 +320,8 @@ export function BarChart({
       </div>
 
       {showLegend && series.length > 1 && (
-        <div className="mt-3 flex flex-wrap gap-x-1 gap-y-0.5" role="group" aria-label="Series">
+        <div className="mt-2 flex flex-wrap gap-x-2 gap-y-0" role="group" aria-label="Series">
+
           {series.map((s, i) => (
             <LegendChip key={s.key} color={colors[i]} label={s.label} on={!hidden.includes(s.key)} onClick={() => toggle(s.key)} />
           ))}

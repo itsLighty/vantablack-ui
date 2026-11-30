@@ -42,10 +42,10 @@ export function Demo() {
 
 Declared props:
 - `label` (string); default: 'Slide to confirm' — Action instruction text rendered along track
-- `confirmedLabel` (string); default: 'Confirmed ✓' — Text shown when slider locks into completion
+- `confirmedLabel` (string); default: 'Confirmed' — Text shown when slider locks into completion
 - `actionType` ('delete' | 'archive' | 'confirm' | 'submit' | 'unlock' | 'continue'); default: 'confirm' — Action preset style and icon archetype
 - `variant` ('default' | 'danger' | 'warning' | 'info' | 'success'); default: undefined — Visual tone variant override
-- `size` ('sm' | 'md' | 'lg'); default: 'md' — Slider dimension profile (sm: 40px, md: 48px, lg: 54px)
+- `size` ('sm' | 'md' | 'lg'); default: 'md' — Slider dimension profile handle width (sm: 44px, md: 52px, lg: 64px); track 52px
 - `icon` (React.ReactNode); default: undefined — Custom idle state icon rendered inside thumb
 - `confirmedIcon` (React.ReactNode); default: undefined — Custom confirmed state icon rendered inside thumb
 - `isConfirmed` (boolean); default: undefined — Controlled confirmation state

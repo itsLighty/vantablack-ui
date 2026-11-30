@@ -29,7 +29,7 @@ import { CircularOrbit } from "@/components/ui/circular-orbit";
 
 export function Demo() {
   return (
-    <div className="w-full max-w-3xl mx-auto rounded-2xl border border-[#1F1F1F] overflow-hidden">
+    <div className="w-full max-w-3xl mx-auto rounded-none border-2 border-mc-800 overflow-hidden">
       <CircularOrbit
         title="Push"
         speed={0.00022}

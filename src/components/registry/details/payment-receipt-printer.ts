@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/payment-receipt-printer",
-  "installPromptHash": "7c48ae19755d9ae1c371aa78b877c87f6fc695ffdd8f1ae9d5ff50153465a131",
+  "installPromptHash": "dc71e257e8a44fbc224503a49c16eaedcb942765c75bbfb54f7355561cab7e67",
   "features": [
     "Authentic thermal paper extrusion animation emerging downward from printer slot",
     "Subtle chassis vibration physics during active printing phase",

@@ -10,7 +10,7 @@ export interface ShootingStarsProps
   className?: string;
   /** Foreground content rendered above the starry sky */
   children?: React.ReactNode;
-  /** Deep space background color or CSS gradient. Default: "#020617" */
+  /** Deep space background color or CSS gradient. Default: "#1e1e1f" */
   background?: string;
   /** Number of ambient background stars. Default: 120 */
   starCount?: number;
@@ -22,7 +22,7 @@ export interface ShootingStarsProps
   maxStarSize?: number;
   /** Twinkle pulsation frequency multiplier. Default: 1 */
   twinkleSpeed?: number;
-  /** Primary trail color of shooting stars. Default: "#38BDF8" */
+  /** Primary trail color of shooting stars. Default: "#2ccea6" */
   trailColor?: string;
   /** Glowing meteor head burst color. Default: "#FFFFFF" */
   headColor?: string;
@@ -100,13 +100,13 @@ interface Meteor {
 export const ShootingStars: React.FC<ShootingStarsProps> = ({
   className,
   children,
-  background = "#020617",
+  background = "#1e1e1f",
   starCount = 120,
-  starColors = ["#FFFFFF", "#E0F2FE", "#C7D2FE", "#FEF08A"],
+  starColors = ["#FFFFFF", "#e3e3e5", "#89ffe1", "#ffec72"],
   minStarSize = 0.6,
   maxStarSize = 2.2,
   twinkleSpeed = 1,
-  trailColor = "#38BDF8",
+  trailColor = "#2ccea6",
   headColor = "#FFFFFF",
   interval = 2200,
   speed = [12, 22],
@@ -198,8 +198,8 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
       const maxLife = Math.max(12, Math.ceil(burnDistance / Math.max(1, meteorSpeed)));
 
       // Subtle color variation in meteors (white-hot core with cyan, electric blue, or gold sheath)
-      const sheathColors = [trailColor, "#67E8F9", "#93C5FD", "#A5F3FC", "#FDE047"];
-      const chosenSheath = isFireball ? "#FDE047" : sheathColors[Math.floor(Math.random() * sheathColors.length)];
+      const sheathColors = [trailColor, "#89ffe1", "#89ffe1", "#89ffe1", "#ffec72"];
+      const chosenSheath = isFireball ? "#ffec72" : sheathColors[Math.floor(Math.random() * sheathColors.length)];
 
       meteorsRef.current.push({
         x: startX,
@@ -301,25 +301,67 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
     });
     observer.observe(container);
 
-    // Draw 4-point radiant celestial cross
-    const drawRadiantStar = (cx: number, cy: number, r: number, fill: string, alpha: number) => {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = fill;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - r * 2.4);
-      ctx.quadraticCurveTo(cx, cy, cx + r * 2.4, cy);
-      ctx.quadraticCurveTo(cx, cy, cx, cy + r * 2.4);
-      ctx.quadraticCurveTo(cx, cy, cx - r * 2.4, cy);
-      ctx.quadraticCurveTo(cx, cy, cx, cy - r * 2.4);
-      ctx.closePath();
-      ctx.fill();
+    // Minecraft port: everything is drawn in whole GUI pixels (2 CSS px),
+    // snapped to the grid, with flat formatting colours and stepped alpha.
+    const GP = 2;
+    const snap = (v: number) => Math.round(v / GP) * GP;
+    const stepAlpha = (a: number) => Math.max(0, Math.min(1, Math.round(a * 4) / 4));
+    const block = (x: number, y: number, size: number) => {
+      ctx.fillRect(snap(x - size / 2), snap(y - size / 2), size, size);
+    };
 
-      // Soft center core
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    // 4-point radiant star: a plus of GUI pixels.
+    const drawRadiantStar = (cx: number, cy: number, r: number, fill: string, alpha: number) => {
+      const x = snap(cx);
+      const y = snap(cy);
+      const arm = r > 2 ? 3 : 2;
+      ctx.globalAlpha = stepAlpha(alpha);
+      ctx.fillStyle = fill;
+      ctx.fillRect(x - arm * GP, y, (arm * 2 + 1) * GP, GP);
+      ctx.fillRect(x, y - arm * GP, GP, (arm * 2 + 1) * GP);
+      ctx.globalAlpha = 1;
+    };
+
+    // Stepped nebula: 4x4-GUI-px blocks in three flat bands, baked once per size.
+    const nebulaCanvas = document.createElement("canvas");
+    let nebulaKey = "";
+    const bakeNebula = () => {
+      const key = `${width}x${height}x${dpr}`;
+      if (key === nebulaKey) return;
+      nebulaKey = key;
+      nebulaCanvas.width = canvas.width;
+      nebulaCanvas.height = canvas.height;
+      const n = nebulaCanvas.getContext("2d");
+      if (!n) return;
+      n.setTransform(dpr, 0, 0, dpr, 0, 0);
+      n.clearRect(0, 0, width, height);
+      const clouds = [
+        { x: 0.25, y: 0.35, r: 0.55, a: 0.12, c: "#89afff" },
+        { x: 0.8, y: 0.65, r: 0.45, a: 0.09, c: "#7345e5" },
+        { x: 0.5, y: 0.15, r: 0.4, a: 0.08, c: "#2ccea6" },
+      ];
+      const cell = 8;
+      for (let y = 0; y < height; y += cell) {
+        for (let x = 0; x < width; x += cell) {
+          let best = 0;
+          let colour = clouds[0].c;
+          for (const cl of clouds) {
+            const d = Math.hypot(x - cl.x * width, y - cl.y * height) / (cl.r * width);
+            const v = Math.max(0, 1 - d) * cl.a;
+            if (v > best) {
+              best = v;
+              colour = cl.c;
+            }
+          }
+          // three hard bands, with a checker dither on the faintest one
+          const level = Math.floor(best / 0.03);
+          if (level <= 0) continue;
+          if (level === 1 && (x / cell + y / cell) % 2 === 1) continue;
+          n.globalAlpha = Math.min(3, level) * 0.06;
+          n.fillStyle = colour;
+          n.fillRect(x, y, cell, cell);
+        }
+      }
     };
 
     // Render loop
@@ -333,48 +375,13 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
         mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.05;
       }
 
-      // Optional Cosmic Nebula Glow
+      // Optional cosmic nebula (stepped blocks, no gradients)
       if (nebula) {
-        const radG1 = ctx.createRadialGradient(
-          width * 0.25,
-          height * 0.35,
-          10,
-          width * 0.25,
-          height * 0.35,
-          width * 0.55
-        );
-        radG1.addColorStop(0, "rgba(99, 102, 241, 0.12)");
-        radG1.addColorStop(0.6, "rgba(79, 70, 229, 0.04)");
-        radG1.addColorStop(1, "rgba(15, 23, 42, 0)");
-        ctx.fillStyle = radG1;
-        ctx.fillRect(0, 0, width, height);
-
-        const radG2 = ctx.createRadialGradient(
-          width * 0.8,
-          height * 0.65,
-          10,
-          width * 0.8,
-          height * 0.65,
-          width * 0.45
-        );
-        radG2.addColorStop(0, "rgba(168, 85, 247, 0.09)");
-        radG2.addColorStop(0.5, "rgba(126, 34, 206, 0.03)");
-        radG2.addColorStop(1, "rgba(15, 23, 42, 0)");
-        ctx.fillStyle = radG2;
-        ctx.fillRect(0, 0, width, height);
-
-        const radG3 = ctx.createRadialGradient(
-          width * 0.5,
-          height * 0.15,
-          10,
-          width * 0.5,
-          height * 0.15,
-          width * 0.4
-        );
-        radG3.addColorStop(0, "rgba(6, 182, 212, 0.08)");
-        radG3.addColorStop(1, "rgba(15, 23, 42, 0)");
-        ctx.fillStyle = radG3;
-        ctx.fillRect(0, 0, width, height);
+        bakeNebula();
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(nebulaCanvas, 0, 0);
+        ctx.restore();
       }
 
       // Draw background twinkling stars
@@ -396,22 +403,13 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
         if (star.isRadiant) {
           drawRadiantStar(star.x, star.y, star.size, star.color, star.opacity);
         } else {
-          ctx.beginPath();
-          ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+          // 1 GUI px for small stars, 2 GUI px for the big ones
           ctx.fillStyle = star.color;
-          ctx.globalAlpha = star.opacity;
-          ctx.fill();
-
-          // Delicate ambient star halo for larger stars
-          if (star.size > 1.2) {
-            ctx.beginPath();
-            ctx.arc(star.x, star.y, star.size * 2.2, 0, Math.PI * 2);
-            ctx.fillStyle = star.color;
-            ctx.globalAlpha = star.opacity * 0.18;
-            ctx.fill();
-          }
+          ctx.globalAlpha = stepAlpha(star.opacity);
+          block(star.x, star.y, star.size > 1.4 ? GP * 2 : GP);
         }
       }
+      ctx.globalAlpha = 1;
 
       // Spawn meteors periodically
       if (!reducedMotion) {
@@ -446,8 +444,6 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
             meteor.length,
             (meteor.life + 1) * meteor.speed * 1.5
           );
-          const tailX = meteor.x - meteor.dirX * currentTrailLen;
-          const tailY = meteor.y - meteor.dirY * currentTrailLen;
 
           // Real astronomical bell-curve incandescence
           let alpha = Math.sin(progress * Math.PI);
@@ -460,85 +456,47 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
           }
           alpha = Math.min(1, alpha + flareBoost);
 
-          // Fireball momentary ambient sky flash
+          // Fireball momentary sky flash: one flat yellow wash, no glow
           if (meteor.isFireball && flareBoost > 0.18) {
-            const flashGrad = ctx.createRadialGradient(
-              meteor.x, meteor.y, 2,
-              meteor.x, meteor.y, Math.min(width, height) * 0.45
-            );
-            flashGrad.addColorStop(0, "rgba(253, 224, 71, 0.07)");
-            flashGrad.addColorStop(0.6, "rgba(254, 240, 138, 0.02)");
-            flashGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-            ctx.save();
-            ctx.fillStyle = flashGrad;
+            ctx.globalAlpha = 0.05;
+            ctx.fillStyle = "#ffec72";
             ctx.fillRect(0, 0, width, height);
-            ctx.restore();
           }
 
-          // Layer 1: Outer ionized atmospheric sheath
-          const sheathGrad = ctx.createLinearGradient(tailX, tailY, meteor.x, meteor.y);
-          sheathGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
-          sheathGrad.addColorStop(0.5, meteor.trailColor);
-          sheathGrad.addColorStop(1, meteor.headColor);
+          // Trail: a staircase of GUI-pixel blocks from tail to head in three
+          // hard colour bands (faded trail, trail colour, white-hot head).
+          const thick = meteor.width > 2 ? GP * 2 : GP;
+          for (let d = 0; d <= currentTrailLen; d += GP) {
+            const t = 1 - d / Math.max(1, currentTrailLen); // 0 at tail, 1 at head
+            const px = meteor.x - meteor.dirX * d;
+            const py = meteor.y - meteor.dirY * d;
+            if (t > 0.8) {
+              ctx.fillStyle = meteor.headColor;
+              ctx.globalAlpha = stepAlpha(alpha);
+            } else if (t > 0.4) {
+              ctx.fillStyle = meteor.trailColor;
+              ctx.globalAlpha = stepAlpha(alpha * 0.75);
+            } else {
+              ctx.fillStyle = meteor.trailColor;
+              ctx.globalAlpha = stepAlpha(alpha * 0.25);
+            }
+            block(px, py, thick);
+          }
 
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.75));
-          ctx.strokeStyle = sheathGrad;
-          ctx.lineWidth = meteor.width * 2.6;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(tailX, tailY);
-          ctx.lineTo(meteor.x, meteor.y);
-          ctx.stroke();
-          ctx.restore();
-
-          // Layer 2: Core razor-sharp white incandescence
-          const coreGrad = ctx.createLinearGradient(tailX, tailY, meteor.x, meteor.y);
-          coreGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
-          coreGrad.addColorStop(0.65, "rgba(255, 255, 255, 0.8)");
-          coreGrad.addColorStop(1, "#FFFFFF");
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-          ctx.strokeStyle = coreGrad;
-          ctx.lineWidth = Math.max(0.7, meteor.width * 0.9);
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(
-            tailX + (meteor.x - tailX) * 0.2,
-            tailY + (meteor.y - tailY) * 0.2
-          );
-          ctx.lineTo(meteor.x, meteor.y);
-          ctx.stroke();
-          ctx.restore();
-
-          // Radiant meteor head flare
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 1.1));
-          ctx.beginPath();
-          ctx.arc(meteor.x, meteor.y, meteor.width * 1.1, 0, Math.PI * 2);
+          // Head: a white block, plus a trail-coloured cross for fireballs
+          ctx.globalAlpha = stepAlpha(alpha);
           ctx.fillStyle = "#FFFFFF";
-          ctx.fill();
-
-          // Atmospheric shockwave bloom around head
-          const bloomRadius = meteor.width * (meteor.isFireball ? 6.5 : 4.2);
-          const headGlow = ctx.createRadialGradient(
-            meteor.x,
-            meteor.y,
-            0.5,
-            meteor.x,
-            meteor.y,
-            bloomRadius
-          );
-          headGlow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-          headGlow.addColorStop(0.35, meteor.trailColor);
-          headGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-
-          ctx.fillStyle = headGlow;
-          ctx.beginPath();
-          ctx.arc(meteor.x, meteor.y, bloomRadius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          block(meteor.x, meteor.y, thick + GP);
+          if (meteor.isFireball) {
+            ctx.fillStyle = meteor.trailColor;
+            const hx = snap(meteor.x);
+            const hy = snap(meteor.y);
+            ctx.fillRect(hx - GP * 3, hy - GP / 2, GP, GP);
+            ctx.fillRect(hx + GP * 2, hy - GP / 2, GP, GP);
+            ctx.fillRect(hx - GP / 2, hy - GP * 3, GP, GP);
+            ctx.fillRect(hx - GP / 2, hy + GP * 2, GP, GP);
+          }
+          ctx.globalAlpha = 1;
 
           // Emit spark stardust embers
           if (showEmbers && (Math.random() < 0.35 || flareBoost > 0.08)) {
@@ -559,7 +517,7 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
           return true;
         });
 
-        // Update and draw glowing embers
+        // Update and draw embers: square GUI-pixel sparks that blink out
         embersRef.current = embersRef.current.filter((ember) => {
           ember.life++;
           ember.x += ember.vx;
@@ -568,13 +526,9 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
           if (ember.life >= ember.maxLife) return false;
 
           const emberAlpha = (1 - ember.life / ember.maxLife) * ember.alpha;
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, emberAlpha));
+          ctx.globalAlpha = stepAlpha(emberAlpha);
           ctx.fillStyle = ember.color;
-          ctx.beginPath();
-          ctx.arc(ember.x, ember.y, ember.size, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          block(ember.x, ember.y, GP);
 
           return true;
         });

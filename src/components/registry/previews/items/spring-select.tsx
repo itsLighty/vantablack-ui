@@ -1,31 +1,30 @@
 import { motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { cn } from '../../../../lib/utils';
 import type { ComponentPreviewProps } from '../types';
 
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3 pointer-events-none">
-            <div className="w-full max-w-[220px]">
-              <div className="text-[10px] font-medium text-[var(--text-primary)] tracking-tight mb-1.5">Workspace</div>
-              <div
-                className="relative h-8 px-3 rounded-lg border flex items-center justify-between text-[11px] text-[var(--text-primary)]"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  borderColor: hovered ? 'var(--border-hover)' : 'var(--border)',
-                  transition: 'border-color 0.2s ease',
-                }}
-              >
-                <span className="text-[var(--text-primary)]">Design Team</span>
-                <motion.span
-                  animate={{ rotate: hovered ? 192 : 0 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  className="text-[var(--text-secondary)]"
-                >
-                  <ChevronDown className="w-3 h-3" />
-                </motion.span>
-              </div>
-            </div>
-          </div>
-        );
+    <div className="h-52 flex items-center justify-center p-3 pointer-events-none">
+      <div className="w-full max-w-[240px]">
+        <div className="text-base leading-5 text-mc-300 mb-2">Workspace</div>
+        <div
+          className={cn(
+            'mc-button mc-button-general relative h-[52px] px-4 flex items-center justify-between gap-2 text-base leading-5',
+            hovered && 'mc-button-highlighted'
+          )}
+        >
+          <span className="truncate">Design Team</span>
+          <motion.span
+            animate={{ y: hovered ? -2 : 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+            className="flex size-4 shrink-0"
+          >
+            {hovered ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+          </motion.span>
+        </div>
+      </div>
+    </div>
+  );
 }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
-import { Check, X, AlertTriangle, AlertCircle, Info } from 'lucide-react';
+import { Check, AlertTriangle, AlertCircle, Info } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -29,27 +29,27 @@ export interface VelocityToastProps {
 }
 
 const positionClasses: Record<VelocityToastPosition, string> = {
-  'top-left': 'top-5 left-5 items-start',
-  'top-center': 'top-5 left-1/2 -translate-x-1/2 items-center',
-  'top-right': 'top-5 right-5 items-end',
-  'bottom-left': 'bottom-5 left-5 items-start',
-  'bottom-center': 'bottom-5 left-1/2 -translate-x-1/2 items-center',
-  'bottom-right': 'bottom-5 right-5 items-end',
+  'top-left': 'top-4 left-4 items-start',
+  'top-center': 'top-4 inset-x-4 items-center',
+  'top-right': 'top-4 right-4 items-end',
+  'bottom-left': 'bottom-4 left-4 items-start',
+  'bottom-center': 'bottom-4 inset-x-4 items-center',
+  'bottom-right': 'bottom-4 right-4 items-end',
 };
 
 const variantIcon = (variant: VelocityToastVariant, custom?: React.ReactNode) => {
   if (custom) return custom;
   switch (variant) {
     case 'success':
-      return <Check className="w-4 h-4 text-emerald-400" />;
+      return <Check className="size-4 text-mc-green" />;
     case 'warning':
-      return <AlertTriangle className="w-4 h-4 text-amber-400" />;
+      return <AlertTriangle className="size-4 text-mc-yellow" />;
     case 'error':
-      return <AlertCircle className="w-4 h-4 text-rose-400" />;
+      return <AlertCircle className="size-4 text-mc-red" />;
     case 'info':
-      return <Info className="w-4 h-4 text-sky-400" />;
+      return <Info className="size-4 text-mc-blue" />;
     default:
-      return <Info className="w-4 h-4 text-[var(--text-secondary)]" />;
+      return <Info className="size-4 text-mc-50" />;
   }
 };
 
@@ -153,45 +153,55 @@ export const VelocityToast: React.FC<VelocityToastProps> = ({
         {isVisible && (
           <motion.div
             // Entry: starts further out for a higher perceived velocity, then settles
-            initial={{ opacity: 0, y: isTop ? -22 : 22, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96, y: isTop ? -12 : 12 }}
+            initial={{ opacity: 0, y: isTop ? -22 : 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: isTop ? -12 : 12 }}
             transition={motionTransitions.springSnappy}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
+            // Ore toast: #1e1e1f surface, 2u/4u padding, hard 2-unit shadow,
+            // 16px leading icon, white title, secondary description.
             className={cn(
-              'pointer-events-auto relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-[var(--shadow-elevated)] p-3.5 sm:p-4 min-w-[280px] sm:min-w-[340px] max-w-md font-sans select-none',
+              'mc-toast pointer-events-auto relative w-[360px] max-w-[calc(100vw-32px)] select-none',
               className
             )}
             role="status"
             aria-live="polite"
           >
-            <div className="flex items-center justify-between gap-3 relative z-10">
-              <div className="w-8 h-8 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)] flex items-center justify-center shrink-0">
-                {variantIcon(variant, icon)}
+            {/* Ore toast layout: [16px icon slot · title/body] · close.
+                Icon-to-text gap 4u (8px), leading group to close 6u (12px). */}
+            <div className="relative z-10 flex min-h-[52px] items-center gap-[12px] py-[6px] pl-[2px]">
+              {/* icon slot sits on the title line (20px), not the block centre */}
+              <div className="flex min-w-0 flex-1 items-start gap-[8px]">
+                <span className="flex h-5 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+                  {variantIcon(variant, icon)}
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  {/* OreToast type: pixel title (mc-toast-title), Noto Sans
+                      14px body copy on an 18px line */}
+                  <p className="mc-toast-title truncate">{title}</p>
+                  {description && (
+                    <p className="mt-[4px] truncate [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">{description}</p>
+                  )}
+                </div>
               </div>
 
-              <div className="flex-1 min-w-0 pr-1">
-                <p className="text-xs font-semibold text-[var(--text-primary)] truncate">{title}</p>
-                {description && (
-                  <p className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">{description}</p>
-                )}
-              </div>
-
+              {/* Ore seamless close */}
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="p-1 rounded-md text-[var(--text-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors focus-ring cursor-pointer"
+                className="mc-cross-button"
                 aria-label="Close notification"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              />
             </div>
 
+            {/* Countdown: 2-unit Ore loading strip flush along the bottom edge
+                (#48494a track, green fill). */}
             {showProgress && (
-              <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--border)] overflow-hidden">
+              <div className="absolute -bottom-[4px] -left-[8px] -right-[8px] h-[4px] overflow-hidden bg-mc-700">
                 <motion.div
-                  className="h-full bg-[var(--text-primary)]"
+                  className="h-full bg-mc-dark-green"
                   style={{ width: progressWidth }}
                 />
               </div>

@@ -291,17 +291,43 @@ export function ThinkingOrb({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = size * pixelRatio;
-    canvas.height = size * pixelRatio;
+    // Pixel grid: one canvas pixel = one Minecraft GUI pixel (2 CSS px).
+    // The canvas is upscaled with image-rendering: pixelated, so every dot
+    // is a crisp square and nothing is anti-aliased.
+    const grid = Math.max(8, Math.round(size / 2));
+    canvas.width = grid;
+    canvas.height = grid;
     canvas.style.width = `${size}px`;
     canvas.style.height = `${size}px`;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
 
-    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
+    const toGrid = grid / size;
     const center = size / 2;
+    const gridCenter = Math.floor(grid / 2);
     const config = STATE_CONFIG[state] || STATE_CONFIG.working;
     const baseRadius = size * 0.36;
+
+    // Brightness ramps built only from the Minecraft GUI greys.
+    // Dark: white dots on dark GUI; light: near-black dots on light panels.
+    const ramp = isDark
+      ? ["#373a39", "#58585a", "#8c8d90", "#d0d1d5", "#ffffff"]
+      : ["#d0d1d5", "#8c8d90", "#58585a", "#373a39", "#1e1e1f"];
+    const shade = (alpha: number) =>
+      ramp[Math.min(ramp.length - 1, Math.max(0, Math.floor(alpha * ramp.length)))];
+
+    interface Dot {
+      gx: number;
+      gy: number;
+      s: number;
+      z: number;
+      color: string;
+      sparkle: boolean;
+      tx: number;
+      ty: number;
+      trailColor: string | null;
+    }
+    const dots: Dot[] = [];
 
     const render = (timestamp: number) => {
       const previous = lastTimeRef.current;
@@ -315,38 +341,11 @@ export function ThinkingOrb({
 
       const time = timeRef.current;
 
-      // Clear frame
-      ctx.clearRect(0, 0, size, size);
+      // Clear frame (transparent: the orb sits on whatever GUI surface it is on)
+      ctx.clearRect(0, 0, grid, grid);
 
       /* =================================================
-         1. ATMOSPHERIC MINIMAL HALO
-      ================================================= */
-      const halo = ctx.createRadialGradient(
-        center,
-        center,
-        0,
-        center,
-        center,
-        baseRadius * 1.55
-      );
-
-      if (isDark) {
-        halo.addColorStop(0, "rgba(255, 255, 255, 0.06)");
-        halo.addColorStop(0.35, "rgba(255, 255, 255, 0.02)");
-        halo.addColorStop(0.7, "rgba(255, 255, 255, 0.005)");
-        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
-      } else {
-        halo.addColorStop(0, "rgba(0, 0, 0, 0.05)");
-        halo.addColorStop(0.4, "rgba(0, 0, 0, 0.015)");
-        halo.addColorStop(0.8, "rgba(0, 0, 0, 0.003)");
-        halo.addColorStop(1, "rgba(255, 255, 255, 0)");
-      }
-
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, size, size);
-
-      /* =================================================
-         2. BREATHING DYNAMICS & GLOBAL PRECESSION
+         1. BREATHING DYNAMICS & GLOBAL PRECESSION
       ================================================= */
       const breathing =
         1 + Math.sin(time * config.pulse * 1.35) * 0.045 * config.energy;
@@ -354,8 +353,9 @@ export function ThinkingOrb({
       const rotation = time * config.rotation * 0.65;
 
       /* =================================================
-         3. PARTICLES SPHERICAL ENGINE
+         2. PARTICLES SPHERICAL ENGINE (projected to the pixel grid)
       ================================================= */
+      dots.length = 0;
       for (const particle of particlesRef.current) {
         let theta =
           particle.theta +
@@ -403,7 +403,7 @@ export function ThinkingOrb({
         // Spherical to 3D Cartesian coordinates
         let x = Math.sin(phi) * Math.cos(theta) * r;
         let y = Math.cos(phi) * r;
-        let z = Math.sin(phi) * Math.sin(theta);
+        const z = Math.sin(phi) * Math.sin(theta);
 
         // Subtle laminar stream modulation
         const flow =
@@ -435,148 +435,82 @@ export function ThinkingOrb({
         }
         alpha = Math.min(Math.max(alpha, 0.05), 0.95);
 
-        // Particle subtle motion trail for active states
+        // Square dot: 1 GUI px, near/large particles 2 GUI px.
+        const s = pSize > 1.6 && size >= 40 ? 2 : 1;
+        const gx = Math.floor(screenX * toGrid - s / 2);
+        const gy = Math.floor(screenY * toGrid - s / 2);
+
+        // Motion trail for active states: one dimmer pixel behind the dot.
+        let tx = 0;
+        let ty = 0;
+        let trailColor: string | null = null;
         if (config.energy > 0.8 && pSize > 0.85 && size >= 48) {
           const trailLen = particle.speed * config.rotation * 2.2;
-          const trailX = screenX - Math.cos(theta) * trailLen;
-          const trailY = screenY - Math.sin(theta) * trailLen;
-
-          const trail = ctx.createLinearGradient(
-            trailX,
-            trailY,
-            screenX,
-            screenY
-          );
-
-          if (isDark) {
-            trail.addColorStop(0, "rgba(255, 255, 255, 0)");
-            trail.addColorStop(1, `rgba(255, 255, 255, ${alpha * 0.18})`);
-          } else {
-            trail.addColorStop(0, "rgba(20, 20, 26, 0)");
-            trail.addColorStop(1, `rgba(20, 20, 26, ${alpha * 0.22})`);
-          }
-
-          ctx.strokeStyle = trail;
-          ctx.lineWidth = Math.max(pSize * 0.5, 0.35);
-          ctx.beginPath();
-          ctx.moveTo(trailX, trailY);
-          ctx.lineTo(screenX, screenY);
-          ctx.stroke();
+          tx = Math.floor((screenX - Math.cos(theta) * trailLen) * toGrid);
+          ty = Math.floor((screenY - Math.sin(theta) * trailLen) * toGrid);
+          if (tx !== gx || ty !== gy) trailColor = shade(alpha * 0.35);
         }
 
-        // Particle Soft Ambient Glow
-        if (size >= 40 && depth > 0.4) {
-          ctx.shadowBlur = pSize * 4.5;
-          ctx.shadowColor = isDark
-            ? `rgba(255, 255, 255, ${alpha * 0.35})`
-            : `rgba(0, 0, 0, ${alpha * 0.2})`;
-        } else {
-          ctx.shadowBlur = 0;
-        }
-
-        // Render Particle Point
-        ctx.beginPath();
-        ctx.arc(
-          screenX,
-          screenY,
-          Math.max(pSize, 0.35),
-          0,
-          Math.PI * 2
-        );
-
-        ctx.fillStyle = isDark
-          ? `rgba(255, 255, 255, ${alpha})`
-          : `rgba(20, 20, 28, ${alpha})`;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        // Occasional refined micro-sparkle
-        const sparkle = Math.sin(
+        // Occasional micro-sparkle (a 1 GUI px plus sign)
+        const sparkleWave = Math.sin(
           time * (1.5 + particle.speed) + particle.phase * 5
         );
-        if (sparkle > 0.99 && depth > 0.7 && size >= 48) {
-          const sSize = pSize * 2.0;
-          ctx.strokeStyle = isDark
-            ? `rgba(255, 255, 255, ${alpha * 0.7})`
-            : `rgba(20, 20, 28, ${alpha * 0.75})`;
-          ctx.lineWidth = 0.4;
 
-          ctx.beginPath();
-          ctx.moveTo(screenX - sSize, screenY);
-          ctx.lineTo(screenX + sSize, screenY);
-          ctx.moveTo(screenX, screenY - sSize);
-          ctx.lineTo(screenX, screenY + sSize);
-          ctx.stroke();
+        dots.push({
+          gx,
+          gy,
+          s,
+          z,
+          color: shade(alpha),
+          sparkle: sparkleWave > 0.99 && depth > 0.7 && size >= 48,
+          tx,
+          ty,
+          trailColor,
+        });
+      }
+
+      // Painter's order: far dots first, near dots overwrite them.
+      dots.sort((p, q) => p.z - q.z);
+      for (const dot of dots) {
+        if (dot.trailColor) {
+          ctx.fillStyle = dot.trailColor;
+          ctx.fillRect(dot.tx, dot.ty, 1, 1);
+        }
+        ctx.fillStyle = dot.color;
+        ctx.fillRect(dot.gx, dot.gy, dot.s, dot.s);
+        if (dot.sparkle) {
+          ctx.fillRect(dot.gx - 2, dot.gy, 2, 1);
+          ctx.fillRect(dot.gx + dot.s, dot.gy, 2, 1);
+          ctx.fillRect(dot.gx, dot.gy - 2, 1, 2);
+          ctx.fillRect(dot.gx, dot.gy + dot.s, 1, 2);
         }
       }
 
       /* =================================================
-         4. RADIANT OPTICAL NUCLEUS (BREATHING CORE)
+         3. NUCLEUS: stepped diamond bloom + solid hot core
       ================================================= */
       const corePulse =
         1 + Math.sin(time * config.pulse * 1.7) * 0.1 * config.coreGlow;
-      const coreRadius = size * 0.046 * corePulse;
+      const coreRadius = Math.max(1, Math.round(size * 0.046 * corePulse * toGrid));
+      const bloom = coreRadius * 2;
 
-      const coreBloom = ctx.createRadialGradient(
-        center,
-        center,
-        0,
-        center,
-        center,
-        coreRadius * 4.2
-      );
-
-      if (isDark) {
-        coreBloom.addColorStop(0, "rgba(255, 255, 255, 0.92)");
-        coreBloom.addColorStop(0.18, "rgba(255, 255, 255, 0.55)");
-        coreBloom.addColorStop(0.4, "rgba(240, 240, 248, 0.18)");
-        coreBloom.addColorStop(0.7, "rgba(220, 220, 235, 0.04)");
-        coreBloom.addColorStop(1, "rgba(0, 0, 0, 0)");
-      } else {
-        coreBloom.addColorStop(0, "rgba(18, 18, 24, 0.92)");
-        coreBloom.addColorStop(0.2, "rgba(35, 35, 45, 0.5)");
-        coreBloom.addColorStop(0.45, "rgba(70, 70, 85, 0.16)");
-        coreBloom.addColorStop(0.75, "rgba(100, 100, 120, 0.03)");
-        coreBloom.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = ramp[2];
+      for (let dy = -bloom; dy <= bloom; dy++) {
+        const span = bloom - Math.abs(dy);
+        ctx.fillRect(gridCenter - span, gridCenter + dy, span * 2 + 1, 1);
       }
-
-      ctx.shadowBlur = size * 0.14;
-      ctx.shadowColor = isDark
-        ? "rgba(255, 255, 255, 0.25)"
-        : "rgba(0, 0, 0, 0.15)";
-
-      ctx.beginPath();
-      ctx.arc(center, center, coreRadius * 4.2, 0, Math.PI * 2);
-      ctx.fillStyle = coreBloom;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      /* =================================================
-         5. PINPOINT HOT CENTER
-      ================================================= */
-      const hotCenter = ctx.createRadialGradient(
-        center,
-        center,
-        0,
-        center,
-        center,
-        coreRadius * 0.95
-      );
-
-      if (isDark) {
-        hotCenter.addColorStop(0, "rgba(255, 255, 255, 0.98)");
-        hotCenter.addColorStop(0.45, "rgba(255, 255, 255, 0.45)");
-        hotCenter.addColorStop(1, "rgba(255, 255, 255, 0)");
-      } else {
-        hotCenter.addColorStop(0, "rgba(10, 10, 15, 0.98)");
-        hotCenter.addColorStop(0.45, "rgba(30, 30, 40, 0.45)");
-        hotCenter.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = ramp[3];
+      for (let dy = -coreRadius - 1; dy <= coreRadius + 1; dy++) {
+        const span = coreRadius + 1 - Math.abs(dy);
+        ctx.fillRect(gridCenter - span, gridCenter + dy, span * 2 + 1, 1);
       }
-
-      ctx.beginPath();
-      ctx.arc(center, center, coreRadius * 0.95, 0, Math.PI * 2);
-      ctx.fillStyle = hotCenter;
-      ctx.fill();
+      ctx.fillStyle = ramp[4];
+      ctx.fillRect(
+        gridCenter - coreRadius + 1,
+        gridCenter - coreRadius + 1,
+        coreRadius * 2 - 1,
+        coreRadius * 2 - 1
+      );
 
       if (!isIntersecting || paused || reducedMotionRef.current) {
         animationRef.current = null;
@@ -644,6 +578,7 @@ export function ThinkingOrb({
           display: "block",
           width: size,
           height: size,
+          imageRendering: "pixelated",
         }}
       />
     </span>

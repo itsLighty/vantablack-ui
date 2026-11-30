@@ -11,8 +11,8 @@ const CursorFollowerCardPreview: React.FC<{ isHovered?: boolean }> = ({ isHovere
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     setPos({
-      x: e.clientX - rect.left - rect.width / 2,
-      y: e.clientY - rect.top - rect.height / 2,
+      x: Math.round((e.clientX - rect.left - rect.width / 2) / 2) * 2,
+      y: Math.round((e.clientY - rect.top - rect.height / 2) / 2) * 2,
     });
     setActive(true);
   };
@@ -34,7 +34,6 @@ const CursorFollowerCardPreview: React.FC<{ isHovered?: boolean }> = ({ isHovere
         animate={{
           x: active ? pos.x : 0,
           y: active ? pos.y : 0,
-          scale: isHovered || active ? 1.15 : 1,
         }}
         transition={{
           type: 'spring',
@@ -44,20 +43,22 @@ const CursorFollowerCardPreview: React.FC<{ isHovered?: boolean }> = ({ isHovere
         }}
         className="relative flex items-center justify-center pointer-events-none"
       >
-        {/* Outer Spring Ring */}
-        <div className="w-10 h-10 rounded-full border border-text-primary/30 bg-text-primary/5 backdrop-blur-xs flex items-center justify-center shadow-xs" />
-        {/* Inner Solid Dot */}
-        <div className="absolute w-2 h-2 rounded-full bg-text-primary shadow-xs" />
+        {/* Ore pixel crosshair (inverting blend), 15×15 units */}
+        <svg aria-hidden viewBox="0 0 15 15" width={30} height={30} shapeRendering="crispEdges" fill="#ffffff" className="mix-blend-difference">
+          <rect x={7} y={0} width={1} height={15} />
+          <rect x={0} y={7} width={7} height={1} />
+          <rect x={8} y={7} width={7} height={1} />
+        </svg>
       </motion.div>
 
       {/* Dynamic Telemetry Badge */}
       <div className="absolute bottom-4 inset-x-0 flex justify-center pointer-events-none">
-        <span className="text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 rounded-md border bg-surface-raised border-border text-text-secondary shadow-xs transition-colors">
+        <span className="text-base text-[#b1b2b5]">
           {active
-            ? `x: ${Math.round(pos.x)} • y: ${Math.round(pos.y)}`
+            ? `X: ${Math.round(pos.x)} / Y: ${Math.round(pos.y)}`
             : isHovered
-            ? 'spring tracking active'
-            : 'hover to track pointer'}
+            ? 'Spring tracking active'
+            : 'Hover to track pointer'}
         </span>
       </div>
     </div>

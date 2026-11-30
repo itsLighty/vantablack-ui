@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/donut-chart",
-  "installPromptHash": "149dff8db2a75f3272ac141231923adc6434d5c9f8cb5dd3765eb43200c7a693",
+  "installPromptHash": "f9f933adac5780ea5f91dce95d3f17328bd6569d62578a3f148d099c2a10dcce",
   "features": [
     "Full donut and semi-circle gauge variants from the same component",
     "Spring-animated arcs that grow in on mount and stretch on hover or focus",
@@ -96,7 +96,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion disables arc growth, number counting, and readout transitions"
   ],
   "createdAt": "2026-10-23",
-  "usageCode": "import { DonutChart } from \"@/components/ui/donut-chart\";\n\nconst data = [\n  { label: \"Compute\", value: 5240 },\n  { label: \"Storage\", value: 3180 },\n  { label: \"Bandwidth\", value: 2260 },\n  { label: \"Databases\", value: 1610 },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-md rounded-2xl bg-white p-5 dark:bg-neutral-950\">\n      <DonutChart\n        data={data}\n        centerLabel=\"Total spend\"\n        formatValue={(value) => `$${value.toLocaleString()}`}\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { DonutChart } from \"@/components/ui/donut-chart\";\n\nconst data = [\n  { label: \"Compute\", value: 5240 },\n  { label: \"Storage\", value: 3180 },\n  { label: \"Bandwidth\", value: 2260 },\n  { label: \"Databases\", value: 1610 },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-md rounded-none bg-white p-5 dark:bg-neutral-950\">\n      <DonutChart\n        data={data}\n        centerLabel=\"Total spend\"\n        formatValue={(value) => `$${value.toLocaleString()}`}\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

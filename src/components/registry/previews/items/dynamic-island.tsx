@@ -17,7 +17,7 @@ export default function DynamicIslandPreview({ isHovered = false }: ComponentPre
           email: 'mailto:suraj@example.com',
         }}
       />
-      <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-4 select-none">
+      <span className="mt-4 text-base text-[#b1b2b5] select-none">
         Hover to expand • Click to interact
       </span>
     </div>

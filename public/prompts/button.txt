@@ -2,7 +2,7 @@
 
 Install and integrate the EasyUI Button component into my project.
 
-A versatile, production-ready button system with 8 visual variants, 4 sizes, loading spinner states, icon slots, and spring tap feedback.
+A versatile, production-ready button system with 8 visual variants, 4 sizes, an Ore pixel-spinner loading state, icon slots, and spring tap feedback.
 
 Category: Buttons.
 
@@ -18,7 +18,7 @@ Compare the project with requirements declared by the component. The available m
 
 npx shadcn@latest add Surajmaurya1/easyui/button
 
-Dependencies (install only those missing): framer-motion, lucide-react.
+Dependencies (install only those missing): framer-motion.
 
 ## Usage
 
@@ -46,12 +46,12 @@ export function Demo() {
 Declared props:
 - `variant` ('primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success' | 'link' | 'gradient'); default: 'primary' — Visual presentation style
 - `size` ('sm' | 'md' | 'lg' | 'icon'); default: 'md' — Dimensions and typography scale
-- `isLoading` (boolean); default: false — Displays an animated spinner and disables user interaction
-- `loadingText` (string); default: undefined — Optional text displayed alongside the loading spinner
+- `isLoading` (boolean); default: false — Shows the Ore pixel spinner before the label and disables interaction
+- `loadingText` (string); default: undefined — Optional label shown after the spinner while loading
 - `leftIcon` (React.ReactNode); default: undefined — Icon element placed before children
 - `rightIcon` (React.ReactNode); default: undefined — Icon element placed after children
 - `fullWidth` (boolean); default: false — Stretches button to 100% width of parent container
-- `disabled` (boolean); default: false — Prevents interaction and applies 30% disabled opacity
+- `disabled` (boolean); default: false — Prevents interaction and applies the Ore disabled face
 
 ## Unverified items
 

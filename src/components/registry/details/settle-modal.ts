@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/settle-modal",
-  "installPromptHash": "09402b4ce8095167f90061f1d67bbccb2354b25b169b6fc357d7a15bbed3be2b",
+  "installPromptHash": "53514841c2f02f71c5f43413a49747cd6065da6a7d9e77e045dad3de2dc7f14a",
   "features": [
     "Panel animates scale 0.94 -> 1.02 -> 1.0 with ease-soft curve for a tactile \"settle\"",
     "Inner content has its own layered scale-up (0.98 -> 1.0) for a nested feel",
@@ -87,10 +87,9 @@ const component: EasyComponentMeta = {
     "Reduced-motion users get the same content but the entry curve is shorter"
   ],
   "createdAt": "2026-09-03",
-  "usageCode": "import { useState } from \"react\";\nimport { SettleModal } from \"@/components/ui/settle-modal\";\nimport { PressButton } from \"@/components/ui/press-button\";\n\nexport function Demo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <PressButton onClick={() => setOpen(true)}>Open modal</PressButton>\n      <SettleModal\n        open={open}\n        onClose={() => setOpen(false)}\n        title=\"Confirm archive\"\n        description=\"Archived projects can be restored within 30 days.\"\n        footer={\n          <>\n            <PressButton variant=\"ghost\" onClick={() => setOpen(false)}>Cancel</PressButton>\n            <PressButton variant=\"primary\" onClick={() => setOpen(false)}>Archive</PressButton>\n          </>\n        }\n      >\n        <p className=\"text-sm text-[#A1A1A1] leading-relaxed\">\n          This project and its 14 components will be moved to the archive.\n        </p>\n      </SettleModal>\n    </>\n  );\n}",
+  "usageCode": "import { useState } from \"react\";\nimport { SettleModal } from \"@/components/ui/settle-modal\";\nimport { PressButton } from \"@/components/ui/press-button\";\n\nexport function Demo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <PressButton onClick={() => setOpen(true)}>Open modal</PressButton>\n      <SettleModal\n        open={open}\n        onClose={() => setOpen(false)}\n        title=\"Confirm archive\"\n        description=\"Archived projects can be restored within 30 days.\"\n        footer={\n          <>\n            <PressButton variant=\"ghost\" onClick={() => setOpen(false)}>Cancel</PressButton>\n            <PressButton variant=\"primary\" onClick={() => setOpen(false)}>Archive</PressButton>\n          </>\n        }\n      >\n        <p className=\"text-sm text-mc-300 leading-relaxed\">\n          This project and its 14 components will be moved to the archive.\n        </p>\n      </SettleModal>\n    </>\n  );\n}",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {

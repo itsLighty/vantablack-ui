@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/faq",
-  "installPromptHash": "ec4838e99f36ec3ac45ac8e59cb8b556b414896f30422ea8957a3de4e4ef2ee9",
+  "installPromptHash": "55c6b991d694e6445a5a30e925baeee7bdcd864010ea373a67d78f2f67d66e95",
   "features": [
     "Smooth height calculation and rotation via Framer Motion springGentle",
     "Single-open accordion or multi-open simultaneous expansion modes",
@@ -85,7 +85,7 @@ const component: EasyComponentMeta = {
   "accessibility": [
     "aria-expanded state and aria-controls linking button headers to content regions",
     "Semantic role=\"region\" and aria-labelledby on accordion content panels",
-    "Keyboard activation via Space and Enter with sky focus ring",
+    "Keyboard activation via Space and Enter with a white focus ring",
     "Respects prefers-reduced-motion media query"
   ],
   "createdAt": "2026-08-19",

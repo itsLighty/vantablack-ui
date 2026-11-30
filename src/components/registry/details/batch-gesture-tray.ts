@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/batch-gesture-tray",
-  "installPromptHash": "d1377c75bb45c2c1c436561d3677ce9565185ef543e286919aca71c3028896a2",
+  "installPromptHash": "f1f347d8c26b830ff5e8d2c10012b4786241dd0665f691c8309347221a5d5778",
   "features": [
     "Spring slide-up bottom tray appearing automatically when 1 or more items are selected",
     "Integrated selection counter badge with Select-All / Deselect-All triggers",
@@ -61,8 +61,7 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-08-24",
   "usageCode": "import { BatchGestureTray } from \"@/components/ui/batch-gesture-tray\";\nimport { Trash2, Archive, Download } from \"lucide-react\";\n\nexport function Demo() {\n  const items = [\n    { id: '1', title: 'serverless-edge-fn.ts', subtitle: 'Modified 4m ago' },\n    { id: '2', title: 'redis-cache-layer.ts', subtitle: 'Modified 1h ago' },\n    { id: '3', title: 'schema-validation.ts', subtitle: 'Modified 3h ago' },\n  ];\n\n  const actions = [\n    { id: 'download', label: 'Export', icon: <Download className=\"w-3.5 h-3.5\" />, action: async () => {} },\n    { id: 'archive', label: 'Archive', icon: <Archive className=\"w-3.5 h-3.5\" />, action: async () => {} },\n    { id: 'delete', label: 'Delete', color: 'danger' as const, icon: <Trash2 className=\"w-3.5 h-3.5\" />, action: async () => {} },\n  ];\n\n  return <BatchGestureTray items={items} actions={actions} />;\n}",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {
@@ -79,6 +78,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/motion-tokens.ts",
       "type": "registry:lib",
       "target": "lib/motion-tokens.ts"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ]
 };

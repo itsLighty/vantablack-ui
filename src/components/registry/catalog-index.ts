@@ -304,7 +304,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
     "id": "button",
     "name": "Button",
     "tagline": "Multi-variant button system with tactile physics",
-    "description": "A versatile, production-ready button system with 8 visual variants, 4 sizes, loading spinner states, icon slots, and spring tap feedback.",
+    "description": "A versatile, production-ready button system with 8 visual variants, 4 sizes, an Ore pixel-spinner loading state, icon slots, and spring tap feedback.",
     "category": "Buttons",
     "badges": [
       "Multi-variant",
@@ -873,13 +873,13 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
     "id": "intro-loader",
     "name": "Intro Loader",
     "tagline": "Apple-style multilingual greeting welcome splash",
-    "description": "An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles localized greetings with fluid blur transitions, progress tracking, and accessible skip controls.",
+    "description": "An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles Latin-script greetings (Minecraft fonts) with stepped slide transitions, an Ore loading bar, and accessible skip controls.",
     "category": "Overlays",
     "badges": [
       "Apple Welcome",
       "Multilingual",
       "Splash Screen",
-      "Fluid Blur",
+      "Ore Loading Bar",
       "Accessible"
     ],
     "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/intro-loader",
@@ -1168,13 +1168,13 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
   {
     "id": "neon-edge-button",
     "name": "Neon Edge Button",
-    "tagline": "Precise travelling edge light button",
-    "description": "A button with a restrained light source travelling around the border while the label remains primary.",
+    "tagline": "Plain Ore construction button",
+    "description": "A plain Ore UI button (dark face, 1-unit outline, bevel and extrusion) with a 16px icon slot; the white ring outside the outline is kept for keyboard focus.",
     "category": "Buttons",
     "badges": [
       "Button",
-      "CSS Motion",
-      "Reduced Motion"
+      "Ore UI",
+      "Accessible"
     ],
     "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/neon-edge-button",
     "createdAt": "2026-08-28",
@@ -1482,12 +1482,12 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
   {
     "id": "rainbow-button",
     "name": "Rainbow Button",
-    "tagline": "Vibrant chromatic rainbow border button with animated glowing under-reflection",
-    "description": "A vibrant button featuring an animated chromatic rainbow gradient border, dynamic 3D surface reflections, and an ambient blurred rainbow underglow.",
+    "tagline": "Ore button with a marching inset rainbow strip",
+    "description": "An Ore UI button with a marching rainbow strip of solid Ore colours inset on its face, clear of the outline and focus ring.",
     "category": "Motion",
     "badges": [
       "Button",
-      "Gradient",
+      "Ore Palette",
       "Interactive",
       "New"
     ],

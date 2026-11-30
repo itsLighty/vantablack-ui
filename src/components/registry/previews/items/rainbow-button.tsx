@@ -9,9 +9,9 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
         size="default"
         speed={isHovered ? 2 : 3.5}
         glow={true}
-        className="shadow-lg pointer-events-none"
+        className="pointer-events-none"
       >
-        <Sparkles className="w-3.5 h-3.5 text-white" />
+        <Sparkles className="size-4" />
         <span>Rainbow Button</span>
       </RainbowButton>
     </div>

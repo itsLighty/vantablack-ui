@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-response",
-  "installPromptHash": "37f0ee49a1111a1b62ed1b889145c8a3868e788124d8d2ee1bb6f8861ca60c08",
+  "installPromptHash": "59bff815b5a23f44d6d931fc09497aeefc9a3ebf58087683f6662f25fb35cec1",
   "features": [
     "Progressive streaming state with typing indicator and loading skeleton",
     "Rich Markdown rendering with headings, lists, blockquotes, and tables",
@@ -85,13 +85,19 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-09-21",
   "usageCode": "import { AIResponse, AIResponseHeader, AIResponseContent, AIResponseSources, AIResponseActions } from \"@/components/ui/ai-response\";\n\nexport function Demo() {\n  return (\n    <AIResponse\n      status=\"complete\"\n      modelName=\"Claude 3.7 Sonnet\"\n      content=\"Here is a verified solution using **EasyUI** motion tokens:\\n\\n```typescript\\nimport { motionTransitions } from '@/lib/motion-tokens';\\n\\nexport const config = motionTransitions.springSnappy;\\n```\"\n      sources={[\n        { id: 1, title: \"EasyUI Motion Tokens\", url: \"https://easyui.pro/docs\" },\n        { id: 2, title: \"Framer Motion Spring Spec\", url: \"https://www.framer.com/motion/\" }\n      ]}\n      onRegenerate={() => console.log('Regenerating...')}\n    />\n  );\n}",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {
       "path": "src/components/ui/AIResponse.tsx",
       "type": "registry:ui",
       "target": "components/ui/ai-response.tsx"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ]
 };

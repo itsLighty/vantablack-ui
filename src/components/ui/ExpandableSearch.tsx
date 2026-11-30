@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, Command } from 'lucide-react';
+import { X, Command, Search } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -12,6 +12,9 @@ export interface ExpandableSearchProps {
   className?: string;
 }
 
+// Ore UI searchbox: a sunken #313233 textbox (1-unit #1e1e1f frame, 2-unit
+// #242425 top shadow, white ring on focus) with a #b1b2b5 leading magnifier,
+// 8-unit icon gap and 3u/6u padding.
 export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
   placeholder = 'Search components, props...',
   onSearch,
@@ -38,18 +41,14 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
   };
 
   return (
-    <div className={cn('relative inline-flex items-center', className)}>
+    <div className={cn('relative inline-flex max-w-full items-center', className)}>
       <motion.div
-        animate={{
-          width: isExpanded ? 280 : 160,
-          borderColor: isExpanded ? '#4A4A4A' : '#1F1F1F',
-          backgroundColor: isExpanded ? '#141414' : '#0E0E0E',
-        }}
+        animate={{ width: isExpanded ? 380 : 300 }}
         transition={motionTransitions.springSnappy}
-        className="flex items-center h-9 px-3 rounded-lg border shadow-xs cursor-text transition-colors"
+        className="mc-field flex h-[52px] max-w-full cursor-text items-center gap-4 px-[12px] text-mc-300"
         onClick={handleOpen}
       >
-        <Search className="w-3.5 h-3.5 text-[#525252] shrink-0 mr-2" />
+        <Search className="size-6 shrink-0" aria-hidden="true" />
         <input
           ref={inputRef}
           type="text"
@@ -58,7 +57,7 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
           onFocus={() => setIsExpanded(true)}
           onBlur={() => !value && setIsExpanded(false)}
           placeholder={isExpanded ? placeholder : 'Quick search...'}
-          className="w-full bg-transparent text-xs sm:text-sm text-[#FAFAFA] placeholder-[#6B6B6B] focus:outline-none"
+          className="h-full w-full min-w-0 bg-transparent text-base leading-5 text-[#ffffff] caret-[#ffffff] placeholder:text-mc-300 focus:outline-none"
         />
         <AnimatePresence>
           {value ? (
@@ -67,19 +66,24 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
                 e.stopPropagation();
                 handleClose();
               }}
-              className="p-0.5 rounded text-[#525252] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+              aria-label="Clear search"
+              className="-mr-[6px] flex size-11 shrink-0 cursor-pointer items-center justify-center text-mc-300 hover:bg-[rgb(255_255_255/0.14)] hover:text-mc-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="size-6" />
             </button>
           ) : (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] text-[10px] text-[#6B6B6B] font-mono shrink-0 select-none"
+              className="hidden shrink-0 select-none items-center gap-[2px] sm:flex"
+              aria-hidden="true"
             >
-              <Command className="w-2.5 h-2.5" />
-              <span>K</span>
+              {/* Ore tag (dark-gray): keyboard hint */}
+              <span className="mc-tag mc-tag-dark text-base">
+                <Command className="size-4" />
+                <span>K</span>
+              </span>
             </motion.div>
           )}
         </AnimatePresence>

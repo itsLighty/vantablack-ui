@@ -1,33 +1,40 @@
 import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
+// Catalog thumbnail: advancement-style toast above a printed receipt slip.
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <div className="w-full max-w-[240px] flex flex-col items-center pointer-events-none scale-100 sm:scale-100">
-              <div className="w-full p-2 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] flex items-center justify-between shadow-md z-10">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-3.5 h-3.5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[9px] font-bold">✓</span>
-                  <span className="text-[10px] font-semibold text-white">Paid #4821</span>
-                </div>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              </div>
-              <motion.div
-                animate={{ y: hovered ? 4 : 0 }}
-                transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-                className="w-[88%] -mt-1 p-2.5 rounded-b-md bg-[#F9F9F8] text-[#111111] font-mono text-[9px] shadow border border-[#E0E0DE] space-y-1"
-              >
-                <div className="flex justify-between font-bold border-b border-dashed border-black/20 pb-1">
-                  <span>EASYUI PRO</span>
-                  <span>$200.00</span>
-                </div>
-                <div className="flex justify-between opacity-70">
-                  <span>TOTAL:</span>
-                  <span className="font-bold">$200.00</span>
-                </div>
-              </motion.div>
-            </div>
+    <div className="h-52 flex items-center justify-center p-3 text-base leading-[18px]">
+      <div className="w-full max-w-[260px] flex flex-col items-center pointer-events-none">
+        <div className="mc-toast relative z-10 h-16 w-full">
+          <span className="absolute left-2 top-[10px] grid size-8 place-items-center text-mc-green">
+            <Check className="size-6" />
+          </span>
+          <span className="mc-toast-title absolute left-[52px] right-2 top-[6px] truncate">Paid #4821</span>
+          <span className="absolute left-[52px] right-2 top-[30px] truncate text-[14px] leading-[18px] text-mc-300">Receipt issued</span>
+        </div>
+        <motion.div
+          animate={{ y: hovered ? 4 : 0 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+          className="mc-no-shadow w-[88%] bg-mc-50 p-2 text-mc-panel-text space-y-1"
+        >
+          <div className="flex justify-between gap-2">
+            <span className="truncate">EASYUI PRO</span>
+            <span>$200.00</span>
           </div>
-        );
+          <div
+            aria-hidden
+            className="h-[2px] w-full opacity-40"
+            style={{ background: 'repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px)' }}
+          />
+          <div className="flex justify-between gap-2">
+            <span className="opacity-70">TOTAL:</span>
+            <span className="font-bold">$200.00</span>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
 }

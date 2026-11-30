@@ -5,45 +5,40 @@ import { motionTransitions } from '../../../../lib/motion-tokens';
 
 export default function ChatPreview({ isHovered = false }: ComponentPreviewProps) {
   return (
-    <div className="h-full flex items-center justify-center p-3 select-none w-full">
+    <div className="h-full flex items-center justify-center p-2 select-none w-full pointer-events-none">
       <motion.div
-        animate={{
-          y: isHovered ? -2 : 0,
-          borderColor: isHovered ? 'var(--border-hover)' : 'var(--border)',
-        }}
+        animate={{ y: isHovered ? -2 : 0 }}
         transition={motionTransitions.springSnappy}
-        className="w-full max-w-[280px] rounded-xl border border-border bg-surface p-3 shadow-xs space-y-2.5 font-sans"
+        className="mc-popup w-full max-w-[340px] p-0 space-y-2"
       >
         {/* User Message */}
-        <div className="flex items-start justify-end gap-1.5">
-          <div className="rounded-xl rounded-tr-none bg-surface-raised border border-border px-2.5 py-1.5 text-[11px] text-text-primary max-w-[200px] shadow-xs">
-            How do I add EasyUI components?
+        <div className="flex items-start justify-end gap-2">
+          <div className="bg-mc-750 border-2 border-mc-950 px-2 py-1 text-base leading-[18px] text-mc-50 max-w-[240px] truncate">
+            How do I add EasyUI?
           </div>
-          <div className="w-5 h-5 rounded-md bg-surface-raised border border-border flex items-center justify-center text-text-primary shrink-0">
-            <User className="w-2.5 h-2.5" />
+          <div className="mc-slot size-9 flex items-center justify-center text-mc-50 shrink-0">
+            <User className="size-6" />
           </div>
         </div>
 
         {/* Assistant Response */}
-        <div className="flex items-start gap-1.5">
-          <div className="w-5 h-5 rounded-md bg-surface border border-border flex items-center justify-center text-text-primary shrink-0">
-            <Bot className="w-2.5 h-2.5" />
+        <div className="flex items-start gap-2">
+          <div className="mc-slot size-9 flex items-center justify-center text-mc-50 shrink-0">
+            <Bot className="size-6" />
           </div>
-          <div className="rounded-xl rounded-tl-none bg-surface border border-border px-2.5 py-1.5 text-[11px] text-text-secondary max-w-[210px] space-y-1 shadow-xs">
-            <p>Run the shadcn CLI registry command:</p>
-            <div className="p-1 rounded bg-surface-raised border border-border font-mono text-[9px] text-text-primary truncate">
-              npx shadcn add easyui/button
-            </div>
+          <div className="min-w-0 bg-mc-950 border-2 border-mc-700 px-2 py-1 text-base leading-[18px] text-mc-50">
+            <p className="truncate">Run the CLI:</p>
+            <p className="truncate text-mc-field-text bg-mc-800 px-1">npx shadcn add easyui</p>
           </div>
         </div>
 
         {/* Mini Composer */}
-        <div className="flex items-center gap-1.5 pt-1 border-t border-border/60">
-          <div className="flex-1 rounded-lg border border-border bg-surface-raised px-2 py-1 text-[10px] text-text-muted">
+        <div className="flex items-center gap-1">
+          <div className="mc-field flex-1 h-10 flex items-center px-2 text-base text-mc-uneditable truncate">
             Ask something...
           </div>
-          <div className="w-6 h-6 rounded-lg bg-text-primary text-background flex items-center justify-center">
-            <Send className="w-2.5 h-2.5" />
+          <div className="mc-button size-10 flex items-center justify-center text-mc-50 shrink-0">
+            <Send className="size-6" />
           </div>
         </div>
       </motion.div>

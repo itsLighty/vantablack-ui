@@ -44,7 +44,7 @@ Declared props:
 - `holdDuration` (number); default: 0.4 — Hold duration at each shape in seconds
 - `loop` (boolean); default: true — Loop the shape sequence
 - `size` (number); default: 96 — Loader size in pixels (square)
-- `color` (string); default: '#FAFAFA' — Stroke or fill color
+- `color` (string); default: '#ffffff' — Stroke or fill color
 - `filled` (boolean); default: false — Filled variant instead of stroke
 
 ## Unverified items

@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, useMotionValue, useTransform, animate, useReducedMotion } from 'framer-motion';
-import { ChevronRight, Check, Trash2, Lock, Unlock, Archive, ArrowRight } from 'lucide-react';
+import { ChevronRight, Trash2, Lock, Unlock, Archive, ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -54,39 +54,37 @@ export interface DragToConfirmProps {
   className?: string;
 }
 
+// Ore UI: the track is a sunken Ore well (#313233, 2-unit #242425 top shadow,
+// 1-unit outline, 52px tall) and the thumb is a General (stone) Ore button
+// block carrying a 2px-grid pixel icon. Sizes change only the handle width
+// (all ≥ the 44px Ore minimum).
 const SIZE_CONFIG = {
   sm: {
-    trackHeight: 'h-10',
-    padding: 'p-1',
-    thumbSize: 32,
-    thumbClass: 'w-8 h-8',
-    offset: 40,
-    text: 'text-[11px]',
-    iconSize: 'w-3.5 h-3.5',
+    thumbSize: 44,
+    thumbClass: 'w-[44px]',
   },
   md: {
-    trackHeight: 'h-12',
-    padding: 'p-1',
-    thumbSize: 40,
-    thumbClass: 'w-10 h-10',
-    offset: 48,
-    text: 'text-xs',
-    iconSize: 'w-4 h-4',
+    thumbSize: 52,
+    thumbClass: 'w-[52px]',
   },
   lg: {
-    trackHeight: 'h-14',
-    padding: 'p-1.5',
-    thumbSize: 44,
-    thumbClass: 'w-11 h-11',
-    offset: 56,
-    text: 'text-sm',
-    iconSize: 'w-4.5 h-4.5',
+    thumbSize: 64,
+    thumbClass: 'w-[64px]',
   },
 };
 
+/** Ore checkbox tick (7×7 units) — the confirmed glyph. */
+function PixelCheck({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" aria-hidden shapeRendering="crispEdges" className={className}>
+      <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
+    </svg>
+  );
+}
+
 export const DragToConfirm: React.FC<DragToConfirmProps> = ({
   label = 'Slide to confirm',
-  confirmedLabel = 'Confirmed ✓',
+  confirmedLabel = 'Confirmed',
   actionType = 'confirm',
   variant,
   size = 'md',
@@ -123,9 +121,10 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
   const calculateMaxDrag = useCallback(() => {
     if (trackRef.current) {
       const trackWidth = trackRef.current.offsetWidth;
-      setDragMax(Math.max(40, trackWidth - currentSize.offset));
+      // snap to the 2px GUI grid
+      setDragMax(Math.max(40, Math.floor((trackWidth - currentSize.thumbSize) / 2) * 2));
     }
-  }, [currentSize.offset]);
+  }, [currentSize.thumbSize]);
 
   useEffect(() => {
     calculateMaxDrag();
@@ -158,7 +157,7 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
   // Progressive fill width right behind the draggable handle
   const progressFillWidth = useTransform(
     x,
-    (val) => `${Math.min(dragMax + currentSize.thumbSize + 4, val + currentSize.thumbSize + 4)}px`
+    (val) => `${Math.round(Math.min(dragMax + currentSize.thumbSize / 2, val + currentSize.thumbSize / 2) / 2) * 2}px`
   );
 
   const triggerHaptic = useCallback(() => {
@@ -215,118 +214,89 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
     confirmAction();
   };
 
-  // Archetype color profiles tailored for balanced light & dark appearance
+  // Meaning is carried by the Ore fill colours: the fill behind the handle is
+  // the tone's vibrant face (with the Ore 1-unit light top edge); the handle is
+  // stone with a dark glyph.
   const getToneClasses = () => {
     switch (resolvedTone) {
       case 'danger':
-        return {
-          fill: 'bg-rose-500/10 dark:bg-rose-500/15 border-r border-rose-500/25',
-          confirmedTrack: 'bg-rose-500/[0.08] border-rose-500/35 dark:bg-rose-500/15 dark:border-rose-500/30',
-          confirmedHandle: 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white border-rose-600 dark:border-rose-500 shadow-xs',
-          confirmedText: 'text-rose-600 dark:text-rose-400 font-semibold',
-          iconColor: 'text-rose-500 dark:text-rose-400',
-        };
+        return { fill: 'bg-[#c93636]', confirmedText: 'text-[#ffffff]', iconColor: 'text-[#ad1d1d]', doneIcon: 'text-[#1e1e20]' };
       case 'warning':
-        return {
-          fill: 'bg-amber-500/10 dark:bg-amber-500/15 border-r border-amber-500/25',
-          confirmedTrack: 'bg-amber-500/[0.08] border-amber-500/35 dark:bg-amber-500/15 dark:border-amber-500/30',
-          confirmedHandle: 'bg-amber-500 text-neutral-950 dark:bg-amber-400 dark:text-neutral-950 border-amber-500 dark:border-amber-400 shadow-xs',
-          confirmedText: 'text-amber-600 dark:text-amber-400 font-semibold',
-          iconColor: 'text-amber-500 dark:text-amber-400',
-        };
+        return { fill: 'bg-[#e1b922]', confirmedText: 'text-[#1e1e20]', iconColor: 'text-[#1e1e20]', doneIcon: 'text-[#1e1e20]' };
       case 'info':
-        return {
-          fill: 'bg-blue-500/10 dark:bg-blue-500/15 border-r border-blue-500/25',
-          confirmedTrack: 'bg-blue-500/[0.08] border-blue-500/35 dark:bg-blue-500/15 dark:border-blue-500/30',
-          confirmedHandle: 'bg-blue-600 text-white dark:bg-blue-500 dark:text-white border-blue-600 dark:border-blue-500 shadow-xs',
-          confirmedText: 'text-blue-600 dark:text-blue-400 font-semibold',
-          iconColor: 'text-blue-500 dark:text-blue-400',
-        };
+        return { fill: 'bg-[#2e6be5]', confirmedText: 'text-[#ffffff]', iconColor: 'text-[#1e1e20]', doneIcon: 'text-[#1e1e20]' };
+      case 'success':
+        return { fill: 'bg-[#387e24]', confirmedText: 'text-[#ffffff]', iconColor: 'text-[#1e1e20]', doneIcon: 'text-[#1e1e20]' };
       default:
-        return {
-          fill: 'bg-neutral-200/70 dark:bg-white/[0.07] border-r border-neutral-300/50 dark:border-white/10',
-          confirmedTrack: 'bg-emerald-500/[0.08] border-emerald-500/35 dark:bg-emerald-500/15 dark:border-emerald-500/30',
-          confirmedHandle: 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-neutral-950 border-emerald-600 dark:border-emerald-500 shadow-xs',
-          confirmedText: 'text-emerald-600 dark:text-emerald-400 font-semibold',
-          iconColor: 'text-neutral-700 dark:text-neutral-200',
-        };
+        return { fill: 'bg-[#387e24]', confirmedText: 'text-[#ffffff]', iconColor: 'text-[#1e1e20]', doneIcon: 'text-[#1e1e20]' };
     }
   };
 
   const tone = getToneClasses();
+  const iconSize = 'size-6';
 
   const getActionIcon = () => {
     switch (actionType) {
       case 'delete':
-        return <Trash2 className={cn(currentSize.iconSize, tone.iconColor)} />;
+        return <Trash2 className={cn(iconSize, tone.iconColor)} />;
       case 'unlock':
         return isConfirmed ? (
-          <Unlock className={cn(currentSize.iconSize)} />
+          <Unlock className={cn(iconSize)} />
         ) : (
-          <Lock className={cn(currentSize.iconSize, tone.iconColor)} />
+          <Lock className={cn(iconSize, tone.iconColor)} />
         );
       case 'archive':
-        return <Archive className={cn(currentSize.iconSize, tone.iconColor)} />;
+        return <Archive className={cn(iconSize, tone.iconColor)} />;
       case 'submit':
-        return <ArrowRight className={cn(currentSize.iconSize, tone.iconColor)} />;
+        return <ArrowRight className={cn(iconSize, tone.iconColor)} />;
       default:
-        return <ChevronRight className={cn(currentSize.iconSize, tone.iconColor)} />;
+        return <ChevronRight className={cn(iconSize, tone.iconColor)} />;
     }
   };
 
   return (
-    <div className={cn('w-full max-w-sm select-none font-sans', className)}>
+    <div className={cn('w-full max-w-sm select-none', className)}>
       <div
         ref={trackRef}
         className={cn(
-          'relative rounded-full border flex items-center overflow-hidden transition-all duration-200',
-          currentSize.trackHeight,
-          currentSize.padding,
-          isConfirmed
-            ? tone.confirmedTrack
-            : 'bg-neutral-100/90 dark:bg-[#121214] border-neutral-200/90 dark:border-[#232327] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]',
-          disabled && 'opacity-40 cursor-not-allowed'
+          'relative flex h-[52px] items-center overflow-hidden border-2 border-[#1e1e1f] bg-[#313233] shadow-[inset_0_4px_0_#242425]',
+          'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#ffffff]',
+          disabled && 'cursor-not-allowed opacity-50'
         )}
       >
-        {/* Progressive Dynamic Fill behind the Thumb */}
+        {/* Progressive fill behind the handle */}
         <motion.div
           style={{
             width: isConfirmed ? '100%' : progressFillWidth,
           }}
-          className={cn(
-            'absolute left-0 top-0 bottom-0 rounded-full pointer-events-none z-0 transition-colors duration-200',
-            tone.fill
-          )}
+          className={cn('pointer-events-none absolute top-0 bottom-0 left-0 z-0 shadow-[inset_0_2px_0_rgb(255_255_255/0.2)]', tone.fill)}
         />
 
-        {/* Track Label Text */}
+        {/* Track label (centred in the space right of the handle, like a slider caption) */}
         <motion.div
-          style={{ opacity: isConfirmed ? 0 : textOpacity, x: textTranslateX }}
-          className={cn(
-            'absolute inset-0 flex items-center justify-center pointer-events-none font-medium tracking-tight z-10 text-neutral-500 dark:text-neutral-400 select-none',
-            currentSize.text
-          )}
+          style={{ opacity: isConfirmed ? 0 : textOpacity, x: textTranslateX, paddingLeft: currentSize.thumbSize }}
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pr-[12px] text-base text-[#ffffff] select-none"
         >
-          {label}
+          <span className="truncate">{label}</span>
         </motion.div>
 
         {/* Confirmed State Label */}
         {isConfirmed && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={motionTransitions.springSnappy}
+            style={{ paddingRight: currentSize.thumbSize }}
             className={cn(
-              'absolute inset-0 flex items-center justify-center pointer-events-none tracking-tight z-10 select-none',
-              currentSize.text,
+              'pointer-events-none absolute inset-0 z-10 flex items-center justify-center pl-[12px] text-base select-none',
               tone.confirmedText
             )}
           >
-            {confirmedLabel}
+            <span className="truncate">{confirmedLabel}</span>
           </motion.div>
         )}
 
-        {/* Draggable Handle Button */}
+        {/* Draggable handle: General (stone) Ore block; sinks while held */}
         <motion.div
           drag={disabled || isConfirmed ? false : 'x'}
           dragConstraints={{ left: 0, right: dragMax }}
@@ -334,16 +304,11 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
           dragMomentum={false}
           style={{ x }}
           onDragEnd={handleDragEnd}
-          whileDrag={{ scale: 1.04 }}
-          whileTap={disabled || isConfirmed ? undefined : { scale: 0.96 }}
           transition={motionTransitions.springSnappy}
           className={cn(
             currentSize.thumbClass,
-            'rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing z-20 relative select-none touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:focus-visible:ring-neutral-500 transition-[background-color,border-color,box-shadow]',
-            isConfirmed
-              ? tone.confirmedHandle
-              : 'bg-white dark:bg-[#1C1C20] border border-neutral-200/90 dark:border-[#2C2C32] text-neutral-800 dark:text-neutral-200 shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)] hover:border-neutral-300 dark:hover:border-[#3A3A42]',
-            disabled && 'cursor-not-allowed opacity-50'
+            'mc-button mc-button-general absolute top-0 bottom-0 left-0 z-20 flex !min-h-0 !cursor-grab items-center justify-center select-none touch-none active:!cursor-grabbing',
+            disabled && 'cursor-not-allowed'
           )}
           tabIndex={disabled ? -1 : 0}
           role="slider"
@@ -360,11 +325,11 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
         >
           {isConfirmed ? (
             <motion.div
-              initial={{ scale: 0, rotate: -20 }}
-              animate={{ scale: 1, rotate: 0 }}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={motionTransitions.springSnappy}
             >
-              {confirmedIcon ?? <Check className={cn(currentSize.iconSize, 'stroke-[2.5]')} />}
+              {confirmedIcon ?? <PixelCheck className={tone.doneIcon} />}
             </motion.div>
           ) : (
             icon ?? getActionIcon()

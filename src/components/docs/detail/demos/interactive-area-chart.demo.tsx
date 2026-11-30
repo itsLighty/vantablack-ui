@@ -4,13 +4,10 @@ const { InteractiveAreaChart } = DEMO_COMPONENTS;
 
 export const InteractiveAreaChartDemo: React.FC = () => {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 sm:gap-6 p-1 sm:p-4 w-full max-w-2xl">
-      <div className="w-full rounded-2xl border border-[var(--border)] bg-card p-3 sm:p-6 shadow-xs">
-        <InteractiveAreaChart
-          title="Portfolio Valuation"
-          height={260}
-          defaultRange="30D"
-        />
+    <div className="flex w-full max-w-2xl flex-col items-center justify-center gap-4 px-4 sm:gap-6 sm:p-4">
+      {/* Ore popup card (12px body inset + 8px = 20px padding) */}
+      <div className="mc-popup w-full p-2">
+        <InteractiveAreaChart title="Portfolio Valuation" height={260} defaultRange="30D" />
       </div>
     </div>
   );

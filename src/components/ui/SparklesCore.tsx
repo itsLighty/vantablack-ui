@@ -202,24 +202,36 @@ export const SparklesCore: React.FC<SparklesCoreProps> = ({
     [direction, palette, particleShape, resolvedMax, resolvedMin, speed, twinkleSpeed]
   );
 
-  // Draw 4-pointed radiant star sparkle
-  const drawStar = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => {
-    ctx.beginPath();
-    ctx.moveTo(x, y - r * 2);
-    ctx.quadraticCurveTo(x, y, x + r * 2, y);
-    ctx.quadraticCurveTo(x, y, x, y + r * 2);
-    ctx.quadraticCurveTo(x, y, x - r * 2, y);
-    ctx.quadraticCurveTo(x, y, x, y - r * 2);
-    ctx.closePath();
-    ctx.fill();
+  // Everything is drawn on the GUI pixel grid: 1 GUI px = 2 CSS px, square
+  // pixels only, like the game's own particle textures.
+  const GP = 2;
+  const snap = (v: number) => Math.round(v / GP) * GP;
+
+  // "circle" = a square dust mote: 1 or 2 GUI px wide
+  const drawDot = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+    const s = r < 1.4 ? GP : GP * 2;
+    ctx.fillRect(snap(x - s / 2), snap(y - s / 2), s, s);
   };
 
-  // Draw 4-pointed cross starlet
+  // 4-pointed sparkle: a plus with arms, plus a 3x3 core on bigger ones
+  const drawStar = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+    const cx = snap(x);
+    const cy = snap(y);
+    const arm = Math.max(1, Math.round(r)); // arm length in GUI px
+    ctx.fillRect(cx, cy - arm * GP, GP, (arm * 2 + 1) * GP);
+    ctx.fillRect(cx - arm * GP, cy, (arm * 2 + 1) * GP, GP);
+    if (arm >= 3) ctx.fillRect(cx - GP, cy - GP, GP * 3, GP * 3);
+  };
+
+  // Thin cross starlet: a 1-GUI-px plus with a hollow centre
   const drawCross = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => {
-    ctx.beginPath();
-    ctx.rect(x - r * 0.3, y - r * 1.6, r * 0.6, r * 3.2);
-    ctx.rect(x - r * 1.6, y - r * 0.3, r * 3.2, r * 0.6);
-    ctx.fill();
+    const cx = snap(x);
+    const cy = snap(y);
+    const arm = Math.max(2, Math.round(r * 0.8));
+    ctx.fillRect(cx, cy - arm * GP, GP, (arm - 1) * GP);
+    ctx.fillRect(cx, cy + 2 * GP, GP, (arm - 1) * GP);
+    ctx.fillRect(cx - arm * GP, cy, (arm - 1) * GP, GP);
+    ctx.fillRect(cx + 2 * GP, cy, (arm - 1) * GP, GP);
   };
 
   // Canvas animation and resize loop
@@ -343,12 +355,13 @@ export const SparklesCore: React.FC<SparklesCoreProps> = ({
         }
 
         ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * opacity));
+        // Twinkle in hard steps (quarters), never a smooth glow
+        const stepped = Math.round(Math.max(0, Math.min(1, alpha * opacity)) * 4) / 4;
+        if (stepped <= 0) continue;
+        ctx.globalAlpha = stepped;
 
         if (p.shape === "circle") {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.currentSize, 0, Math.PI * 2);
-          ctx.fill();
+          drawDot(ctx, p.x, p.y, p.currentSize);
         } else if (p.shape === "star") {
           drawStar(ctx, p.x, p.y, p.currentSize * 1.2);
         } else if (p.shape === "cross") {
@@ -470,7 +483,7 @@ export const SparklesCore: React.FC<SparklesCoreProps> = ({
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 block h-full w-full select-none"
-        style={blur > 0 ? { filter: `blur(${blur}px)` } : undefined}
+        style={blur > 0 ? { filter: `blur(0px)` } : undefined}
       />
 
       {children && (

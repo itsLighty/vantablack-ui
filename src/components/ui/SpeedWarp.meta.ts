@@ -6,7 +6,7 @@ export const SpeedWarpMeta: EasyUIComponentMeta = {
   description: 'A 3D perspective canvas starfield simulation that projects relativistic light streaks toward the viewer, creating an intense hyperspace or warp drive velocity effect.',
   category: 'Motion',
   badges: ['Canvas', 'Background Effect', '3D Perspective'],
-  usageCode: `<div className="relative h-[480px] w-full overflow-hidden rounded-2xl bg-[#050505] border border-border">
+  usageCode: `<div className="relative h-[480px] w-full overflow-hidden rounded-none bg-mc-950 border-2 border-border">
   <SpeedWarp speed={30} starCount={700} />
   <div className="relative z-10 flex h-full items-center justify-center">
     <h2 className="text-3xl font-bold tracking-tight text-white">Engage Warp Drive</h2>

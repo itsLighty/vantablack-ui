@@ -18,7 +18,7 @@ Compare the project with requirements declared by the component. The available m
 
 npx shadcn@latest add Surajmaurya1/easyui/prompt-input
 
-Dependencies (install only those missing): framer-motion.
+Dependencies (install only those missing): framer-motion, lucide-react.
 
 ## Usage
 
@@ -29,7 +29,7 @@ import { PromptInput, type PromptSubmit } from "@/components/ui/prompt-input";
 
 export function Demo() {
   const models = [
-    { id: "fast", name: "Fast", description: "Quick answers", badge: "Fast" },
+    { id: "fast", name: "Fast", description: "Quick answers" },
     { id: "reasoning", name: "Reasoning", description: "Thinks longer", badge: "Deep" },
   ];
 

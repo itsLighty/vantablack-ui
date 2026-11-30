@@ -6,20 +6,20 @@ import type { EasyComponentMeta } from '../../../types/component';
 const component: EasyComponentMeta = {
   "id": "neon-edge-button",
   "name": "Neon Edge Button",
-  "tagline": "Precise travelling edge light button",
-  "description": "A button with a restrained light source travelling around the border while the label remains primary.",
+  "tagline": "Plain Ore construction button",
+  "description": "A plain Ore UI button (dark face, 1-unit outline, bevel and extrusion) with a 16px icon slot; the white ring outside the outline is kept for keyboard focus.",
   "category": "Buttons",
   "badges": [
     "Button",
-    "CSS Motion",
-    "Reduced Motion"
+    "Ore UI",
+    "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/neon-edge-button",
-  "installPromptHash": "30011e00b57284c17e86147a74ff5e3746d8ab579ea4412521e7d8e1cccbe58c",
+  "installPromptHash": "f8ef3d3b54118830de9022443d39e1ccc3def036dec523c5129054e4695031fd",
   "features": [
-    "Travelling light follows the button perimeter instead of animating border color",
-    "Neutral glow keeps the effect aligned with EasyUI surfaces",
-    "Still reads as a polished button when motion is disabled"
+    "Ore default button: #1e1e1f outline, light bevel, stroke and 2-unit extrusion",
+    "Face sinks into the extrusion on press; hover darkens the face",
+    "No edge light or glow: the outer white ring only appears for keyboard focus"
   ],
   "props": [
     {
@@ -32,18 +32,18 @@ const component: EasyComponentMeta = {
       "name": "speed",
       "type": "number",
       "default": "1",
-      "description": "Multiplier for the edge-light travel speed"
+      "description": "Kept for API compatibility (no effect in the Ore edition)"
     },
     {
       "name": "glow",
       "type": "boolean",
       "default": "true",
-      "description": "Enables the subtle static button glow"
+      "description": "Kept for API compatibility (no effect in the Ore edition)"
     }
   ],
   "accessibility": [
     "Uses a semantic button and focus-visible ring",
-    "Reduced motion stops the travelling light and keeps a static edge highlight"
+    "No continuous motion, so nothing to reduce"
   ],
   "createdAt": "2026-08-28",
   "usageCode": "import { NeonEdgeButton } from \"@/components/ui/neon-edge-button\";\n\nexport function Demo() {\n  return <NeonEdgeButton>Deploy preview</NeonEdgeButton>;\n}",

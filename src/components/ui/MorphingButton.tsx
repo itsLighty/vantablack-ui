@@ -2,9 +2,10 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, AlertCircle, Loader2, Save } from 'lucide-react';
+import { Check, AlertCircle, Save } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { OreSpinner } from '../../lib/mc';
 
 export type ButtonStatusState = 'idle' | 'loading' | 'success' | 'error';
 export type MorphingButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -42,9 +43,9 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
   successText = 'Saved',
   errorText = 'Failed',
   variant = 'primary',
-  idleIcon = <Save className="w-3.5 h-3.5" />,
-  successIcon = <Check className="w-3.5 h-3.5 text-emerald-400" />,
-  errorIcon = <AlertCircle className="w-3.5 h-3.5 text-rose-400" />,
+  idleIcon = <Save className="size-6" />,
+  successIcon = <Check className="size-6" />,
+  errorIcon = <AlertCircle className="size-6" />,
   disabled = false,
   onClick,
   className,
@@ -54,27 +55,36 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
   const isSuccess = status === 'success';
   const isError = status === 'error';
 
+  // Ore hierarchy: primary = the green CTA, secondary = light stone,
+  // danger = red, ghost = the default dark face. The outcome re-colours the
+  // face (success → green, error → red) so the morph reads at a glance.
   const variantStyles: Record<MorphingButtonVariant, string> = {
-    primary:
-      'bg-[#FAFAFA] text-[#050505] hover:bg-white border-transparent shadow-xs cursor-pointer',
-    secondary:
-      'bg-[#0E0E0E] text-[#FAFAFA] hover:bg-[#141414] border-[#1F1F1F] hover:border-[#4A4A4A] cursor-pointer',
-    danger:
-      'bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white border border-rose-500/30 cursor-pointer',
-    ghost:
-      'bg-transparent text-[#A1A1A1] hover:text-[#FAFAFA] hover:bg-[#0E0E0E] border-transparent cursor-pointer',
+    primary: 'mc-button-colored',
+    secondary: 'mc-button-general',
+    danger: 'mc-button-destructive',
+    ghost: '',
   };
+  const tone = isSuccess ? 'mc-button-colored' : isError ? 'mc-button-destructive' : variantStyles[variant];
 
   return (
     <motion.button
-      whileTap={disabled || isLoading ? undefined : { scale: 0.97 }}
-      transition={motionTransitions.springSnappy}
-      disabled={disabled || isLoading}
-      onClick={onClick}
+      type="button"
+      disabled={disabled}
+      // Busy = Ore "subtly disabled": the face stays in its colour, sinks
+      // into its ledge and the label dims, instead of the stone disabled slab.
+      data-subtly-disabled={isLoading || undefined}
+      aria-busy={isLoading || undefined}
+      aria-live="polite"
+      onClick={(e) => {
+        if (isLoading) {
+          e.preventDefault();
+          return;
+        }
+        onClick?.(e);
+      }}
       className={cn(
-        'relative inline-flex items-center justify-center font-medium select-none focus-ring px-4 py-2 text-xs sm:text-sm rounded-lg border transition-all duration-200 min-h-[38px] min-w-[120px] overflow-hidden',
-        variantStyles[variant],
-        disabled && 'opacity-30 cursor-not-allowed',
+        'mc-button relative inline-flex h-[52px] w-[240px] max-w-full items-center justify-center px-[10px] text-base leading-[20px] font-normal whitespace-nowrap select-none overflow-hidden',
+        tone,
         className
       )}
       {...props}
@@ -87,10 +97,11 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={motionTransitions.springSnappy}
-            className="flex items-center gap-2"
+            className="flex min-w-0 items-center gap-[8px]"
           >
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            <span>{loadingText}</span>
+            {/* Ore busy state: 14px pixel spinner + label, 8px gap */}
+            <OreSpinner cell={2} />
+            <span className="truncate">{loadingText}</span>
           </motion.span>
         )}
 
@@ -101,10 +112,10 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={motionTransitions.springSnappy}
-            className="flex items-center gap-2 text-emerald-400 font-semibold"
+            className="flex min-w-0 items-center gap-[8px]"
           >
             {successIcon}
-            <span>{successText}</span>
+            <span className="truncate">{successText}</span>
           </motion.span>
         )}
 
@@ -115,10 +126,10 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={motionTransitions.springSnappy}
-            className="flex items-center gap-2 text-rose-400 font-semibold"
+            className="flex min-w-0 items-center gap-[8px]"
           >
             {errorIcon}
-            <span>{errorText}</span>
+            <span className="truncate">{errorText}</span>
           </motion.span>
         )}
 
@@ -129,10 +140,10 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
             transition={motionTransitions.springSnappy}
-            className="flex items-center gap-2"
+            className="flex min-w-0 items-center gap-[8px]"
           >
             {idleIcon}
-            <span>{idleText}</span>
+            <span className="truncate">{idleText}</span>
           </motion.span>
         )}
       </AnimatePresence>

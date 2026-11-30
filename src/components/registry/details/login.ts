@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/login",
-  "installPromptHash": "b3aa0b36366e3ccc081c4078d14361e3b6896aed263418db802b5dc9092a3a30",
+  "installPromptHash": "a0fc8615a0d7cec29fe57af55aa933a38a4e4b224e8c48c5a158a26107d1afb0",
   "features": [
     "Built with EasyUI Form & Button architecture",
     "Interactive password visibility toggle with Lucide icons",

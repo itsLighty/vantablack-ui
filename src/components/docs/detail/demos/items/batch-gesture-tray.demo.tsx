@@ -24,8 +24,8 @@ return (
               { id: '4', title: 'docker-compose.edge.json', subtitle: 'Modified 3h ago by dev' },
             ]}
             actions={[
-              { id: 'export', label: 'Export', icon: <Terminal className="w-3.5 h-3.5" />, action: async () => { } },
-              { id: 'archive', label: 'Archive', icon: <Sparkles className="w-3.5 h-3.5" />, action: async () => { } },
+              { id: 'export', label: 'Export', color: 'success', icon: <Terminal className="size-4" />, action: async () => { } },
+              { id: 'archive', label: 'Archive', icon: <Sparkles className="size-4" />, action: async () => { } },
             ]}
           />
         </div>

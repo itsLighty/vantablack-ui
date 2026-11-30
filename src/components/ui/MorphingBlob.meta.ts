@@ -15,7 +15,7 @@ const meta: EasyUIComponentMeta = {
     'Imperative per-frame path updates for smooth animation without unnecessary React re-renders',
     'Independently configurable SVG width and height',
     'Customizable point count, radius, variance, speed, stiffness, and damping',
-    'Configurable gradient start and end colors',
+    'Stepped Ore pixel art: Ore cells on the 2px grid with outline, bevel and stroke shading',
     'Automatically respects the prefers-reduced-motion accessibility preference',
     'Pointer-events disabled by default so the decorative blob never blocks foreground interactions',
   ],
@@ -97,9 +97,9 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'colors',
       type: '[string, string]',
-      default: "['#7C3AED', '#06B6D4']",
+      default: "['#2e6be5', '#89afff']",
       description:
-        'Two colors used for the blob gradient, from start to end',
+        'Face colour and top/left bevel colour of the pixel blob (the bottom/right stroke is derived from the face)',
     },
     {
       name: 'className',
@@ -121,15 +121,15 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   return (
-    <div className="relative h-96 w-full overflow-hidden rounded-2xl bg-[#0E0E0E]">
+    <div className="relative h-96 w-full overflow-hidden rounded-none bg-mc-900">
       <MorphingBlob
         width={600}
         height={400}
         cursorFollow
         cursorStrength={0.35}
         cursorSmoothness={0.08}
-        colors={['#7C3AED', '#06B6D4']}
-        className="absolute -top-20 -left-20 opacity-70"
+        colors={['#2e6be5', '#89afff']}
+        className="absolute -top-20 -left-20"
       />
 
       <div className="relative z-10 p-8 text-white">

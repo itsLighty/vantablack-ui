@@ -7,7 +7,7 @@ const component: EasyComponentMeta = {
   "id": "button",
   "name": "Button",
   "tagline": "Multi-variant button system with tactile physics",
-  "description": "A versatile, production-ready button system with 8 visual variants, 4 sizes, loading spinner states, icon slots, and spring tap feedback.",
+  "description": "A versatile, production-ready button system with 8 visual variants, 4 sizes, an Ore pixel-spinner loading state, icon slots, and spring tap feedback.",
   "category": "Buttons",
   "badges": [
     "Multi-variant",
@@ -16,15 +16,15 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/button",
-  "installPromptHash": "4a7def903cd3c9c20f9ee9831e5a7f52268e8d3f88ef6410dae250e855e985e4",
+  "installPromptHash": "a771b55d1c8bcb0b44f8ff3f9dea58cf1814ee95b6d4293c9ff2146159c2e953",
   "features": [
-    "8 visual variants: Primary, Secondary, Outline, Ghost, Destructive, Success, Link, Gradient",
-    "4 size dimensions: Small (sm), Medium (md), Large (lg), and square Icon",
+    "8 visual variants: Primary (the green CTA), Secondary (stone), Outline (dark), Ghost, Destructive, Success (dark face, green label), Link, Gradient",
+    "4 sizes, all at least 44px tall: Small 44px, Medium 52px, Large 64px (104px minimum width), and a 52px square Icon",
     "Spring tap micro-interaction (whileTap 0.97) via Framer Motion",
-    "Accessible loading state with integrated monochrome spinner & aria-busy",
+    "Loading state = Ore 7×7 pixel spinner + label (8px gap) with aria-busy",
     "Left and right icon slots with automatic sizing and gap alignment",
     "Full width layout support (fullWidth)",
-    "Strictly adheres to EasyUI monochrome dark palette and sky focus ring"
+    "Ore UI construction: 1-unit outline, bevel, extrusion that sinks on press, white focus ring"
   ],
   "props": [
     {
@@ -43,13 +43,13 @@ const component: EasyComponentMeta = {
       "name": "isLoading",
       "type": "boolean",
       "default": "false",
-      "description": "Displays an animated spinner and disables user interaction"
+      "description": "Shows the Ore pixel spinner before the label and disables interaction"
     },
     {
       "name": "loadingText",
       "type": "string",
       "default": "undefined",
-      "description": "Optional text displayed alongside the loading spinner"
+      "description": "Optional label shown after the spinner while loading"
     },
     {
       "name": "leftIcon",
@@ -73,20 +73,19 @@ const component: EasyComponentMeta = {
       "name": "disabled",
       "type": "boolean",
       "default": "false",
-      "description": "Prevents interaction and applies 30% disabled opacity"
+      "description": "Prevents interaction and applies the Ore disabled face"
     }
   ],
   "accessibility": [
     "Native <button> semantics with explicit type=\"button\" default",
-    "Standard focus-ring outline with Sky-400 accent on keyboard :focus-visible",
+    "Ore 1-unit white focus ring on keyboard :focus-visible (skipped when disabled)",
     "Proper aria-busy and disabled accessibility states",
     "Respects prefers-reduced-motion media query"
   ],
   "createdAt": "2026-08-19",
   "usageCode": "import { Button } from \"@/components/ui/button\";\nimport { Sparkles, ArrowRight } from \"lucide-react\";\n\nexport function Demo() {\n  return (\n    <div className=\"flex flex-wrap items-center gap-3\">\n      <Button variant=\"primary\" leftIcon={<Sparkles className=\"w-4 h-4\" />}>\n        Get Started\n      </Button>\n      <Button variant=\"secondary\">Secondary</Button>\n      <Button variant=\"outline\">Outline</Button>\n      <Button variant=\"ghost\">Ghost</Button>\n      <Button variant=\"destructive\">Destructive</Button>\n    </div>\n  );\n}",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {
@@ -103,6 +102,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/motion-tokens.ts",
       "type": "registry:lib",
       "target": "lib/motion-tokens.ts"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ],
   "featured": true

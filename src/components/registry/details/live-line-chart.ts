@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/live-line-chart",
-  "installPromptHash": "73a63b172a97fe98b8720577089903c4e28a727cd1302e1806598950afcfc797",
+  "installPromptHash": "a4f23461c8153e4f6c8978ae2f8c3dd37d8b47852b95264549b0e00e2c70a203",
   "features": [
     "Subscribes to any push-based source such as a WebSocket, SSE stream, or interval",
     "Draws directly into the DOM at 60fps without React re-renders on every frame",
@@ -108,7 +108,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion disables the head pulse and easing motion"
   ],
   "createdAt": "2026-10-23",
-  "usageCode": "import { LiveLineChart } from \"@/components/ui/live-line-chart\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-2xl rounded-2xl bg-white p-5 dark:bg-neutral-950\">\n      <LiveLineChart\n        initial={[1240, 1280, 1235, 1310, 1290]}\n        unit=\"req/s\"\n        height={220}\n        source={(push) => {\n          const id = setInterval(() => push(1200 + Math.random() * 300), 1000);\n          return () => clearInterval(id);\n        }}\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { LiveLineChart } from \"@/components/ui/live-line-chart\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-2xl rounded-none bg-white p-5 dark:bg-neutral-950\">\n      <LiveLineChart\n        initial={[1240, 1280, 1235, 1310, 1290]}\n        unit=\"req/s\"\n        height={220}\n        source={(push) => {\n          const id = setInterval(() => push(1200 + Math.random() * 300), 1000);\n          return () => clearInterval(id);\n        }}\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

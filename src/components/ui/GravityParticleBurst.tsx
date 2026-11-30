@@ -21,7 +21,9 @@ interface Particle {
   color: string;
 }
 
-const PARTICLE_PALETTE = ['#FFFFFF', '#F4F4F5', '#E4E4E7', '#FDE047', '#93C5FD'];
+// Ore UI edition: square particles snapped to the 2px Ore grid, shrinking one
+// unit at a time instead of fading. Neutral whites/stone plus Ore green.
+const PARTICLE_PALETTE = ['#ffffff', '#ffffff', '#d0d1d5', '#9ddf77', '#387e24'];
 
 export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
   label = 'Create particle burst',
@@ -63,23 +65,19 @@ export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
       }))
       .filter((particle) => particle.age < particle.life);
 
+    const gp = 2 * (window.devicePixelRatio >= 2 ? 2 : 1); // one GUI pixel in canvas px
     particlesRef.current.forEach((particle) => {
       const progress = particle.age / particle.life;
-      context.globalAlpha = Math.max(1 - progress, 0);
+      // Last quarter of life: flicker like the game's sparkle particles.
+      if (progress > 0.75 && particle.age % 4 < 2) return;
+      // Size steps down in whole GUI pixels (3 → 2 → 1).
+      const cells = Math.max(1, Math.ceil((particle.size / gp) * (1 - progress * 0.7)));
+      const s = cells * gp;
+      const x = Math.round(particle.x / gp) * gp - Math.floor(cells / 2) * gp;
+      const y = Math.round(particle.y / gp) * gp - Math.floor(cells / 2) * gp;
       context.fillStyle = particle.color;
-      context.beginPath();
-      context.ellipse(
-        particle.x,
-        particle.y,
-        particle.size * (1 - progress * 0.3),
-        particle.size * (1 - progress * 0.3),
-        0,
-        0,
-        Math.PI * 2
-      );
-      context.fill();
+      context.fillRect(x, y, s, s);
     });
-    context.globalAlpha = 1;
 
     if (particlesRef.current.length > 0) {
       rafRef.current = requestAnimationFrame(draw);
@@ -92,13 +90,15 @@ export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
     const canvas = canvasRef.current;
     if (!canvas || reducedRef.current) return;
     const rect = canvas.getBoundingClientRect();
-    const scale = window.devicePixelRatio || 1;
-    
-    if (canvas.width !== rect.width * scale || canvas.height !== rect.height * scale) {
-      canvas.width = rect.width * scale;
-      canvas.height = rect.height * scale;
+    const scale = window.devicePixelRatio >= 2 ? 2 : 1;
+    const cw = Math.round(rect.width * scale);
+    const ch = Math.round(rect.height * scale);
+
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
     }
-    
+
     const originX = (clientX - rect.left) * scale;
     const originY = (clientY - rect.top) * scale;
 
@@ -113,7 +113,7 @@ export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
           vy: Math.sin(angle) * force - 1.8 * scale,
           life: 42 + Math.random() * 32,
           age: 0,
-          size: (1.5 + Math.random() * 2.2) * scale,
+          size: (Math.random() < 0.5 ? 4 : 6) * scale,
           color: PARTICLE_PALETTE[Math.floor(Math.random() * PARTICLE_PALETTE.length)],
         };
       })
@@ -128,7 +128,7 @@ export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
 
   return (
     <div
-      className={cn('relative inline-flex rounded-xl', className)}
+      className={cn('relative inline-flex', className)}
       onPointerDown={(event) => burst(event.clientX, event.clientY)}
       {...props}
     >
@@ -139,9 +139,9 @@ export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
       />
       <button
         type="button"
-        className="focus-ring relative inline-flex items-center gap-2 rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] px-5 py-3 text-sm font-medium text-[#FAFAFA] transition duration-150 hover:border-[#4A4A4A] hover:bg-[#141414] active:scale-[0.97] cursor-pointer"
+        className="mc-button mc-button-colored relative inline-flex h-[52px] items-center gap-2 whitespace-nowrap px-5 text-base leading-5"
       >
-        <Sparkles className="h-4 w-4 text-amber-300" />
+        <Sparkles className="size-6 shrink-0" />
         <span className="select-none">{children || label}</span>
       </button>
     </div>

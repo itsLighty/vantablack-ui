@@ -38,13 +38,13 @@ const meta: EasyUIComponentMeta = {
     {
       name: "color1",
       type: "string",
-      default: "'#00e571'",
+      default: "'#9ddf77'",
       description: "Primary chromatic aberration color (alias: greenColor)",
     },
     {
       name: "color2",
       type: "string",
-      default: "'#8b00ff'",
+      default: "'#89afff'",
       description: "Secondary chromatic aberration color (alias: purpleColor)",
     },
     {
@@ -91,8 +91,8 @@ export function Demo() {
         as="h2"
         text="CHROMATIC SPLIT"
         variant="rgb-split"
-        color1="#00f0ff"
-        color2="#ff0055"
+        color1="#89ffe1"
+        color2="#ff8a8a"
         className="text-4xl font-black tracking-tight"
       />
 
@@ -101,8 +101,8 @@ export function Demo() {
         as="h2"
         text="CYBERPUNK SLICE"
         variant="slice"
-        color1="#22c55e"
-        color2="#a855f7"
+        color1="#387e24"
+        color2="#89afff"
         className="text-4xl font-black tracking-tight"
       />
 
@@ -112,7 +112,7 @@ export function Demo() {
         text="SYSTEM BREACH DETECTED"
         variant="scramble"
         trigger="hover"
-        color1="#10b981"
+        color1="#2ccea6"
         className="text-lg font-mono text-emerald-400 cursor-pointer"
       />
     </div>

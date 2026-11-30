@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sheet",
-  "installPromptHash": "7b11545bf88c0d1066c25401b251b335b54999a8086bda924561c14589bceedb",
+  "installPromptHash": "74d98e5586e328561aa595a999c6c02324cc2fadbc51dd7eaafcd3b57c93587c",
   "features": [
     "Four sides: right, left, top, bottom with directional drag-to-dismiss",
     "Touch: swipe left/right sheets anywhere; top/bottom sheets use the grab handle",
@@ -68,10 +68,9 @@ const component: EasyComponentMeta = {
     "Body scroll locks while open with scrollbar-width compensation (no layout shift)"
   ],
   "createdAt": "2026-10-11",
-  "usageCode": "import {\n  Sheet, SheetBody, SheetClose, SheetContent, SheetDescription,\n  SheetFooter, SheetHeader, SheetTitle, SheetTrigger,\n} from \"@/components/ui/sheet\";\n\n<Sheet>\n  <SheetTrigger className=\"h-9 rounded-lg bg-neutral-900 px-4 text-sm text-white dark:bg-white dark:text-neutral-900\">\n    Open\n  </SheetTrigger>\n\n  <SheetContent side=\"right\">\n    <SheetHeader>\n      <SheetTitle>Edit profile</SheetTitle>\n      <SheetDescription>Make changes, then save.</SheetDescription>\n    </SheetHeader>\n    <SheetBody>{/* scrolls on its own */}</SheetBody>\n    <SheetFooter>\n      <SheetClose>Cancel</SheetClose>\n    </SheetFooter>\n  </SheetContent>\n</Sheet>",
+  "usageCode": "import {\n  Sheet, SheetBody, SheetClose, SheetContent, SheetDescription,\n  SheetFooter, SheetHeader, SheetTitle, SheetTrigger,\n} from \"@/components/ui/sheet\";\n\n<Sheet>\n  <SheetTrigger className=\"h-9 rounded-none bg-neutral-900 px-4 text-sm text-white dark:bg-white dark:text-neutral-900\">\n    Open\n  </SheetTrigger>\n\n  <SheetContent side=\"right\">\n    <SheetHeader>\n      <SheetTitle>Edit profile</SheetTitle>\n      <SheetDescription>Make changes, then save.</SheetDescription>\n    </SheetHeader>\n    <SheetBody>{/* scrolls on its own */}</SheetBody>\n    <SheetFooter>\n      <SheetClose>Cancel</SheetClose>\n    </SheetFooter>\n  </SheetContent>\n</Sheet>",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {

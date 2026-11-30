@@ -12,8 +12,8 @@ export const AlertDemo: React.FC = () => {
   const resetAll = () => setAlerts({ success: true, warning: true, danger: true });
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 p-4 w-full max-w-xl">
-      <div className="w-full space-y-3">
+    <div className="flex w-full max-w-xl flex-col items-stretch justify-center gap-5 p-4 text-left">
+      <div className="flex w-full flex-col gap-2">
         {alerts.success && (
           <Alert tone="success" dismissible onDismiss={() => setAlerts((a) => ({ ...a, success: false }))}>
             <AlertTitle>Operation successful</AlertTitle>
@@ -28,7 +28,7 @@ export const AlertDemo: React.FC = () => {
             action={
               <button
                 type="button"
-                className="h-7 rounded-md border border-amber-300 dark:border-amber-600/40 px-2.5 text-xs font-medium text-amber-900 dark:text-amber-200 hover:bg-amber-100/50 dark:hover:bg-amber-500/10 cursor-pointer"
+                className="mc-button h-[44px] whitespace-nowrap px-3 text-base"
               >
                 Review
               </button>
@@ -52,7 +52,7 @@ export const AlertDemo: React.FC = () => {
         <button
           type="button"
           onClick={resetAll}
-          className="h-8 px-4 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium cursor-pointer transition hover:opacity-90"
+          className="mc-button mc-button-general h-[52px] w-[300px] max-w-full self-center whitespace-nowrap px-[10px] text-base"
         >
           Reset dismissed alerts
         </button>

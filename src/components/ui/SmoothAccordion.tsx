@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -39,30 +39,31 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
   };
 
   return (
-    <div className={cn('flex flex-col divide-y divide-[#1F1F1F] rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] overflow-hidden', className)}>
+    // Each header is an Ore button; an open item drops an Ore popup body under it.
+    <div className={cn('flex flex-col gap-2', className)}>
       {items.map((item) => {
         const isOpen = openIds.includes(item.id);
         return (
-          <div key={item.id} className="transition-colors">
+          <div key={item.id}>
             <button
+              type="button"
               onClick={() => toggle(item.id)}
-              className="flex w-full items-center justify-between p-4 text-left font-medium text-[#FAFAFA] hover:bg-[#141414] transition-colors focus-ring cursor-pointer"
+              className={cn(
+                'mc-button flex w-full h-[52px] items-center justify-between gap-2 px-3 text-left text-base leading-5',
+                isOpen && 'mc-button-highlighted'
+              )}
               aria-expanded={isOpen}
             >
-              <div>
-                <div className="text-sm font-medium text-[#FAFAFA]">{item.title}</div>
-                {item.subtitle && (
-                  <div className="text-xs text-[#6B6B6B] mt-0.5">{item.subtitle}</div>
-                )}
-              </div>
-              <motion.div
-                animate={{ rotate: isOpen ? 180 : 0 }}
-                transition={motionTransitions.springSnappy}
-                className="text-[#525252] ml-2 shrink-0"
-              >
-                <ChevronDown className="w-4 h-4" />
-              </motion.div>
+              <span className="min-w-0 truncate whitespace-nowrap">{item.title}</span>
+              {/* pixel art is never rotated: swap the arrow instead */}
+              <span className="size-6 shrink-0 text-mc-50">
+                {isOpen ? <ChevronUp className="size-6" /> : <ChevronDown className="size-6" />}
+              </span>
             </button>
+            {/* Buttons are one line, so the subtitle sits under the button (§7). */}
+            {item.subtitle && (
+              <div className="truncate px-3 pt-2 pb-1 text-base leading-5 text-mc-300">{item.subtitle}</div>
+            )}
 
             <AnimatePresence initial={false}>
               {isOpen && (
@@ -74,7 +75,7 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
                   transition={motionTransitions.springGentle}
                   className="overflow-hidden"
                 >
-                  <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-[#A1A1A1] leading-relaxed">
+                  <div className="border-2 border-t-0 border-[#1e1e1f] bg-[#373a39] px-4 py-4 text-base leading-5 text-mc-50">
                     {item.content}
                   </div>
                 </motion.div>

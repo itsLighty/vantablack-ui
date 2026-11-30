@@ -8,6 +8,7 @@ import React, {
   useMemo,
 } from 'react';
 import { motion, animate, useMotionValue } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
 
@@ -93,6 +94,117 @@ export interface CarSmokePageTransitionProps
   children?: React.ReactNode;
   /** Additional class names */
   className?: string;
+}
+
+/** CSS px per art pixel: the overlay is drawn at GUI-pixel resolution (GUI scale 2). */
+const ART = 2;
+
+/** The car's palette (Minecraft colours only); every rasterised pixel snaps to one of these. */
+const CAR_INKS = ['#1e1e1f', '#1e1e1f', '#373a39', '#58585a', '#b1b2b5', '#e3e3e5', '#ffffff', '#ce2727', '#ff8a8a', '#e1b922', '#ffec72'];
+const CAR_RGB = CAR_INKS.map((c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
+
+const CAR_BODY =
+  'M 20 80 C 16 75, 16 67, 20 60 L 31 51 C 43 48, 60 47, 82 45 C 100 41, 121 29, 145 23 C 166 18, 206 17, 228 23 C 248 28, 264 37, 281 45 L 314 51 C 330 54, 340 62, 338 70 L 330 81 L 298 81 C 294 70, 283 63, 269 63 C 254 63, 241 70, 237 81 L 111 81 C 107 69, 95 63, 81 63 C 66 63, 54 70, 49 81 L 22 81 Z';
+const CAR_LOWER =
+  'M 22 68 C 65 58, 92 57, 125 51 C 163 44, 212 40, 280 48 C 301 51, 319 59, 337 67 L 330 79 L 299 79 C 293 69, 283 64, 269 64 C 253 64, 243 70, 238 80 L 111 80 C 105 69, 95 64, 81 64 C 66 64, 56 70, 50 80 L 22 80 Z';
+const CAR_HIGHLIGHT = 'M 36 50 C 84 46, 118 39, 145 31 C 185 20, 226 25, 256 38 C 278 47, 301 50, 322 56';
+const CAR_ROOF = 'M 91 45 C 108 37, 128 28, 146 24 C 170 19, 205 19, 227 25 C 244 30, 259 38, 271 46 L 253 50 L 105 50 Z';
+const CAR_GLASS_SHINE = 'M 95 45 C 122 35, 142 27, 159 24 L 151 48 Z';
+const CAR_MIRROR = 'M 206 42 C 215 39, 224 40, 230 44 L 224 48 L 208 47 Z';
+const CAR_INTAKE = 'M 130 52 C 117 56, 108 64, 102 75 L 111 75 C 116 65, 124 59, 137 55 Z';
+const CAR_HEADLIGHT = 'M 292 49 C 310 51, 323 56, 329 62 C 323 64, 309 63, 298 59 Z';
+const CAR_DRL = 'M 296 52 C 307 53, 317 56, 324 60';
+const CAR_TAIL = 'M 25 56 C 34 54, 42 57, 47 63';
+const CAR_SPLITTER = 'M 18 81 L 51 81 M 111 81 L 238 81 M 298 81 L 333 81';
+
+const pathCache = new Map<string, Path2D>();
+const P = (d: string) => {
+  let p = pathCache.get(d);
+  if (!p) pathCache.set(d, (p = new Path2D(d)));
+  return p;
+};
+
+/**
+ * Draws the supercar (viewBox 360×120) through matrix `m` (viewBox → art px). Strokes are at
+ * least one art pixel (`minLw`, in viewBox units). Wheels spin by `wheelDeg`; the front wheel
+ * also turns by `steerDeg`.
+ */
+function drawPixelCar(ctx: CanvasRenderingContext2D, m: DOMMatrix, minLw: number, wheelDeg: number, steerDeg: number) {
+  const set = (mm: DOMMatrix) => ctx.setTransform(mm.a, mm.b, mm.c, mm.d, mm.e, mm.f);
+  const fill = (d: string, c: string) => {
+    ctx.fillStyle = c;
+    ctx.fill(P(d));
+  };
+  const stroke = (d: string, c: string, w: number) => {
+    ctx.strokeStyle = c;
+    ctx.lineWidth = Math.max(minLw, w);
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'miter';
+    ctx.stroke(P(d));
+  };
+  const circle = (cx: number, cy: number, r: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  set(m);
+  // body: bright upper paint, dark lower paint, hard black outline
+  fill(CAR_BODY, '#ff8a8a');
+  fill(CAR_LOWER, '#ce2727');
+  stroke(CAR_HIGHLIGHT, '#ffffff', 1);
+  stroke(CAR_BODY, '#1e1e1f', 1.4);
+  // canopy
+  fill(CAR_ROOF, '#1e1e1f');
+  fill(CAR_GLASS_SHINE, '#58585a');
+  stroke(CAR_ROOF, '#1e1e1f', 1);
+  stroke('M 170 23 L 164 49', '#1e1e1f', 2.2);
+  fill(CAR_MIRROR, '#ce2727');
+  stroke(CAR_MIRROR, '#1e1e1f', 0.8);
+  // intake, door cut
+  fill(CAR_INTAKE, '#1e1e1f');
+  stroke('M 167 48 L 160 75', '#1e1e1f', 1);
+  // lights
+  fill(CAR_HEADLIGHT, '#1e1e1f');
+  stroke(CAR_DRL, '#ffffff', 2.3);
+  stroke(CAR_TAIL, '#ff8a8a', 3);
+  circle(31, 60, 2.6, '#ffffff');
+  // splitter / diffuser
+  stroke(CAR_SPLITTER, '#1e1e1f', 5);
+  // exhaust flare
+  circle(16, 79, 2, '#e1b922');
+  circle(13, 79, 1.2, '#ffec72');
+
+  // wheels: tyre, rim, disc, caliper, spokes, hub — the spin happens inside the pixel grid
+  const wheel = (cx: number, steer: number) => {
+    set(m.translate(cx, 82).rotate(steer).rotate(wheelDeg).translate(-cx, -82));
+    circle(cx, 82, 19, '#1e1e1f');
+    circle(cx, 82, 17, '#1e1e1f');
+    circle(cx, 82, 11.3, '#b1b2b5');
+    circle(cx, 82, 8.7, '#373a39');
+    ctx.fillStyle = '#e1b922';
+    ctx.beginPath();
+    ctx.moveTo(cx - 7, 76);
+    ctx.arc(cx, 82, 8, -2.4, -1.65);
+    ctx.lineTo(cx, 78);
+    ctx.arc(cx, 82, 4, -1.65, -2.4, true);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#e3e3e5';
+    ctx.lineWidth = Math.max(minLw, 1.15);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.sin(a) * 9, 82 - Math.cos(a) * 9);
+      ctx.lineTo(cx + Math.sin(a) * 9, 82 + Math.cos(a) * 9);
+      ctx.stroke();
+    }
+    circle(cx, 82, 2.8, '#e1b922');
+  };
+  wheel(81, 0);
+  wheel(269, steerDeg);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
@@ -191,21 +303,37 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
     }
   }, [smokeDensity]);
 
-  // Canvas render loop for physics-based drift smoke, skid marks, and speed lines
+  // Canvas render loop for physics-based drift smoke, skid marks, speed lines and the car itself.
+  // Minecraft rendering: the whole overlay is drawn on a canvas at GUI-pixel resolution (one art
+  // pixel = 2 CSS px) and scaled up with nearest-neighbour. The car is re-rasterised every frame
+  // with its drift/steer/wheel angles applied inside the pixel grid (pixel art is never rotated
+  // as an image), thresholded to hard pixels and snapped to the palette. Smoke is square
+  // particles, like the game's.
+  const carLayerRef = useRef<HTMLCanvasElement | null>(null);
   const renderCanvasFrame = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-    ctx.clearRect(0, 0, width, height);
+    // keep the backing store at GUI-pixel resolution
+    const wantW = Math.ceil(window.innerWidth / ART);
+    const wantH = Math.ceil(window.innerHeight / ART);
+    if (canvas.width !== wantW || canvas.height !== wantH) {
+      canvas.width = wantW;
+      canvas.height = wantH;
+    }
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
 
     const isDark = theme === 'dark';
     const isLtr = direction === 'left-to-right';
     const dirFactor = isLtr ? 1 : -1;
-    const { scale } = getCarDimensions();
+    const { scale, width: cw } = getCarDimensions();
 
     let carY = height / 2;
     if (verticalPosition === 'top') carY = height * 0.3;
@@ -215,23 +343,24 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
     const currentCarX = carX.get();
     const currentYOffset = carYOffset.get();
     const currentCarAngle = carDriftAngle.get();
-
-    // 1. Calculate realistic tire contact positions with ground
-    const rearWheelLocalX = isLtr ? 81 : 279;
-    const rearWheelLocalY = 82;
     const effectiveCarY = carY + currentYOffset;
 
-    // Apply rotation transformation to calculate exact global position of rear drift tire
-    const carCenterX = currentCarX + (180 * scale);
-    const carCenterY = effectiveCarY + (60 * scale);
-    const rad = (currentCarAngle * Math.PI) / 180;
-    const cosAngle = Math.cos(rad);
-    const sinAngle = Math.sin(rad);
+    // Car frame (CSS px): centre of its box, drift rotation, viewBox units (360×120).
+    const u = cw / 360;
+    const carMatrix = new DOMMatrix()
+      .translateSelf(currentCarX + cw / 2, effectiveCarY)
+      .rotateSelf(currentCarAngle)
+      .scaleSelf(u, u)
+      .translateSelf(-180, -60);
+    if (!isLtr) carMatrix.translateSelf(360, 0).scaleSelf(-1, 1);
 
-    const relX = (rearWheelLocalX - 150) * scale;
-    const relY = (rearWheelLocalY - 50) * scale;
-    const rearWheelWorldX = carCenterX + (relX * cosAngle - relY * sinAngle);
-    const rearWheelWorldY = carCenterY + (relX * sinAngle + relY * cosAngle);
+    // 1. Rear tire contact point, in the car's own (rotated) frame
+    const rear = carMatrix.transformPoint(new DOMPoint(81, 82));
+    const rearWheelWorldX = rear.x;
+    const rearWheelWorldY = rear.y;
+
+    const px = (v: number) => Math.round(v / ART); // CSS px → art px
+    const stepAlpha = (a: number) => Math.ceil(Math.max(0, Math.min(1, a)) * 4) / 4; // 4 hard steps
 
     // 2. Asphalt Rubber Skid Marks while drifting (when drift angle is prominent)
     const isDrifting = Math.abs(currentCarAngle) > 1.2;
@@ -251,7 +380,7 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
       lastWheelPosRef.current = null;
     }
 
-    // 3. Draw Rubber Skid Marks
+    // 3. Draw Rubber Skid Marks — runs of square pixels
     for (let i = skidMarksRef.current.length - 1; i >= 0; i--) {
       const s = skidMarksRef.current[i];
       s.opacity -= 0.006;
@@ -259,18 +388,16 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
         skidMarksRef.current.splice(i, 1);
         continue;
       }
-      ctx.save();
-      ctx.beginPath();
-      ctx.strokeStyle = isDark
-        ? `rgba(10, 10, 15, ${s.opacity * 0.9})`
-        : `rgba(20, 20, 25, ${s.opacity * 0.7})`;
-      ctx.lineWidth = s.width;
-      ctx.lineCap = 'round';
-      ctx.moveTo(s.x1, s.y1);
-      ctx.lineTo(s.x2, s.y2);
-      ctx.stroke();
-      ctx.restore();
+      const w = Math.max(2, px(s.width));
+      ctx.fillStyle = '#1e1e1f';
+      ctx.globalAlpha = stepAlpha(s.opacity * (isDark ? 0.9 : 0.7));
+      const steps = Math.max(1, Math.ceil(Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / ART));
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        ctx.fillRect(px(s.x1 + (s.x2 - s.x1) * t) - (w >> 1), px(s.y1 + (s.y2 - s.y1) * t) - (w >> 1), w, w);
+      }
     }
+    ctx.globalAlpha = 1;
 
     // 4. Spawn Heavy Drift Smoke Plumes & Exhaust Sparks
     if (isRunningRef.current && densityMultiplier > 0) {
@@ -319,7 +446,7 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
       }
     }
 
-    // 6. Draw Speed Lines
+    // 6. Draw Speed Lines — flat bars whose tail fades in three hard steps
     for (let i = linesRef.current.length - 1; i >= 0; i--) {
       const l = linesRef.current[i];
       l.x += l.vx;
@@ -330,30 +457,21 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
         continue;
       }
 
-      ctx.save();
-      ctx.beginPath();
-      const strokeGradient = ctx.createLinearGradient(
-        l.x,
-        l.y,
-        l.x + (isLtr ? -l.length : l.length),
-        l.y
-      );
-      const strokeColor = isDark
-        ? `rgba(255, 255, 255, ${l.opacity})`
-        : `rgba(225, 29, 72, ${l.opacity * 0.7})`;
-      strokeGradient.addColorStop(0, strokeColor);
-      strokeGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-      ctx.strokeStyle = strokeGradient;
-      ctx.lineWidth = l.width;
-      ctx.lineCap = 'round';
-      ctx.moveTo(l.x, l.y);
-      ctx.lineTo(l.x + (isLtr ? -l.length : l.length), l.y);
-      ctx.stroke();
-      ctx.restore();
+      ctx.fillStyle = isDark ? '#ffffff' : '#ff8a8a';
+      const h = Math.max(1, px(l.width));
+      const seg = l.length / 3;
+      for (let k = 0; k < 3; k++) {
+        ctx.globalAlpha = stepAlpha(l.opacity * (isDark ? 1 : 0.7) * (1 - k / 3));
+        const a = l.x + (isLtr ? -seg * k : seg * k);
+        const b = a + (isLtr ? -seg : seg);
+        const x0 = px(Math.min(a, b));
+        ctx.fillRect(x0, px(l.y), Math.max(1, px(Math.max(a, b)) - x0), h);
+      }
     }
+    ctx.globalAlpha = 1;
 
-    // 7. Draw Soft Billowing Smoke Plumes
+    // 7. Draw Smoke — square particles that grow and grey out in steps
+    const smokeInks = isDark ? ['#ffffff', '#d0d1d5', '#8c8d90'] : ['#58585a', '#8c8d90', '#b1b2b5'];
     for (let i = smokeRef.current.length - 1; i >= 0; i--) {
       const p = smokeRef.current[i];
       p.x += p.vx;
@@ -370,28 +488,55 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
         continue;
       }
 
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rotation);
+      const side = Math.max(2, Math.round((currentSize * 0.6) / ART / 2) * 2);
+      ctx.fillStyle = smokeInks[progress < 0.3 ? 0 : progress < 0.6 ? 1 : 2];
+      ctx.globalAlpha = stepAlpha(currentOpacity * 0.55);
+      ctx.fillRect(px(p.x) - side / 2, px(p.y) - side / 2, side, side);
+    }
+    ctx.globalAlpha = 1;
 
-      // Multi-layer radial smoke gradient with authentic tire friction texture
-      const grad = ctx.createRadialGradient(0, 0, currentSize * 0.08, 0, 0, currentSize);
-      if (isDark) {
-        grad.addColorStop(0, `rgba(245, 245, 255, ${currentOpacity * 0.85})`);
-        grad.addColorStop(0.35, `rgba(200, 205, 220, ${currentOpacity * 0.5})`);
-        grad.addColorStop(0.7, `rgba(140, 145, 165, ${currentOpacity * 0.2})`);
-        grad.addColorStop(1, 'rgba(100, 105, 125, 0)');
-      } else {
-        grad.addColorStop(0, `rgba(50, 50, 65, ${currentOpacity * 0.75})`);
-        grad.addColorStop(0.4, `rgba(90, 95, 110, ${currentOpacity * 0.4})`);
-        grad.addColorStop(1, 'rgba(160, 165, 180, 0)');
+    // 8. The car, rasterised at GUI-pixel resolution
+    if (carX.get() > -width * 2 && carX.get() < width * 2) {
+      const layer = (carLayerRef.current ??= document.createElement('canvas'));
+      const span = Math.ceil((cw * 1.2) / ART) + 8;
+      if (layer.width !== span || layer.height !== span) {
+        layer.width = span;
+        layer.height = span;
       }
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, currentSize, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      const lctx = layer.getContext('2d', { willReadFrequently: true });
+      if (lctx) {
+        lctx.setTransform(1, 0, 0, 1, 0, 0);
+        lctx.clearRect(0, 0, span, span);
+        const cxA = Math.round((currentCarX + cw / 2) / ART);
+        const cyA = Math.round(effectiveCarY / ART);
+        const local = new DOMMatrix()
+          .translateSelf(span / 2, span / 2)
+          .scaleSelf(1 / ART, 1 / ART)
+          .rotateSelf(currentCarAngle)
+          .scaleSelf(u, u)
+          .translateSelf(-180, -60);
+        if (!isLtr) local.translateSelf(360, 0).scaleSelf(-1, 1);
+        drawPixelCar(lctx, local, Math.max(1, (1.1 * ART) / u), wheelRotation.get(), frontSteerAngle.get());
+        const img = lctx.getImageData(0, 0, span, span);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 128) {
+            d[i + 3] = 0;
+            continue;
+          }
+          d[i + 3] = 255;
+          let best = CAR_RGB[0], bd = Infinity;
+          for (const c of CAR_RGB) {
+            const dd = (d[i] - c[0]) ** 2 + (d[i + 1] - c[1]) ** 2 + (d[i + 2] - c[2]) ** 2;
+            if (dd < bd) (bd = dd), (best = c);
+          }
+          d[i] = best[0];
+          d[i + 1] = best[1];
+          d[i + 2] = best[2];
+        }
+        lctx.putImageData(img, 0, 0);
+        ctx.drawImage(layer, cxA - span / 2, cyA - span / 2);
+      }
     }
   }, [
     theme,
@@ -401,6 +546,8 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
     carX,
     carYOffset,
     carDriftAngle,
+    frontSteerAngle,
+    wheelRotation,
     densityMultiplier,
     smokeLifetime,
     showSpeedLines,
@@ -610,477 +757,13 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
   );
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const handleResize = () => {
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = window.innerWidth * dpr;
-        canvas.height = window.innerHeight * dpr;
-      }
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
     return () => {
       stopAnimationLoop();
       clearAllTimeouts();
     };
   }, [stopAnimationLoop, clearAllTimeouts]);
 
-  const { width: carWidth, height: carHeight } = getCarDimensions();
-
-  const carVerticalStyle = useMemo(() => {
-    if (verticalPosition === 'top') {
-      return { top: '30%', transform: 'translateY(-50%)' };
-    }
-    if (verticalPosition === 'bottom') {
-      return { top: '72%', transform: 'translateY(-50%)' };
-    }
-    if (typeof verticalPosition === 'number') {
-      return { top: `${verticalPosition}%`, transform: 'translateY(-50%)' };
-    }
-    return { top: '50%', transform: 'translateY(-50%)' };
-  }, [verticalPosition]);
-
   const isDark = theme === 'dark';
-  const isLtr = direction === 'left-to-right';
-
-  // --------------------------------------------------------------------------
-  // PREMIUM REALISTIC SUPERCAR VECTOR ASSET
-  // --------------------------------------------------------------------------
-  const carSvg = (
-    <svg
-      viewBox="0 0 360 120"
-      width={carWidth}
-      height={carHeight * 1.12}
-      className={cn('overflow-visible', !isLtr && 'scale-x-[-1]')}
-      style={{
-        filter: isDark
-          ? 'drop-shadow(0 24px 22px rgba(0,0,0,0.68))'
-          : 'drop-shadow(0 18px 20px rgba(0,0,0,0.28))',
-      }}
-    >
-      <defs>
-        {/* Deep multi-stage paint — gives the body more depth than a flat SVG fill. */}
-        <linearGradient id="carPaint" x1="0%" y1="8%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ff4b5f" />
-          <stop offset="16%" stopColor="#ed1c32" />
-          <stop offset="42%" stopColor="#c80f28" />
-          <stop offset="68%" stopColor="#a9071d" />
-          <stop offset="88%" stopColor="#760414" />
-          <stop offset="100%" stopColor="#41020a" />
-        </linearGradient>
-
-        <linearGradient id="carPaintShadow" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.22)" />
-          <stop offset="38%" stopColor="rgba(255,255,255,0.04)" />
-          <stop offset="100%" stopColor="rgba(0,0,0,0.42)" />
-        </linearGradient>
-
-        {/* Thin studio-style reflection. */}
-        <linearGradient id="carReflection" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="rgba(255,255,255,0)" />
-          <stop offset="28%" stopColor="rgba(255,255,255,0.15)" />
-          <stop offset="46%" stopColor="rgba(255,255,255,0.72)" />
-          <stop offset="54%" stopColor="rgba(255,255,255,0.20)" />
-          <stop offset="78%" stopColor="rgba(255,255,255,0.05)" />
-          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-        </linearGradient>
-
-        <linearGradient id="glass" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6f8ea5" />
-          <stop offset="22%" stopColor="#182632" />
-          <stop offset="54%" stopColor="#071018" />
-          <stop offset="100%" stopColor="#020507" />
-        </linearGradient>
-
-        <linearGradient id="glassReflection" x1="0%" y1="0%" x2="1" y2="1">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.48)" />
-          <stop offset="22%" stopColor="rgba(255,255,255,0.10)" />
-          <stop offset="52%" stopColor="rgba(255,255,255,0)" />
-          <stop offset="84%" stopColor="rgba(255,255,255,0.16)" />
-          <stop offset="1" stopColor="rgba(255,255,255,0)" />
-        </linearGradient>
-
-        <linearGradient id="carbon" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#34383d" />
-          <stop offset="45%" stopColor="#14171a" />
-          <stop offset="100%" stopColor="#050607" />
-        </linearGradient>
-
-        <radialGradient id="tire" cx="42%" cy="34%" r="68%">
-          <stop offset="0%" stopColor="#272b30" />
-          <stop offset="62%" stopColor="#090a0c" />
-          <stop offset="100%" stopColor="#020203" />
-        </radialGradient>
-
-        <radialGradient id="rim" cx="36%" cy="30%" r="80%">
-          <stop offset="0%" stopColor="#e9edf0" />
-          <stop offset="38%" stopColor="#9da4aa" />
-          <stop offset="70%" stopColor="#5b6268" />
-          <stop offset="100%" stopColor="#262a2e" />
-        </radialGradient>
-
-        <radialGradient id="hubGlow" cx="45%" cy="42%" r="55%">
-          <stop offset="0%" stopColor="#fff4c4" />
-          <stop offset="18%" stopColor="#ffc82e" />
-          <stop offset="100%" stopColor="#9a3e00" />
-        </radialGradient>
-
-        <linearGradient id="headlight" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
-          <stop offset="35%" stopColor="#dff5ff" stopOpacity="0.9" />
-          <stop offset="78%" stopColor="#7ec8ff" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#7ec8ff" stopOpacity="0" />
-        </linearGradient>
-
-        <radialGradient id="tailLight">
-          <stop offset="0%" stopColor="#fff1f2" />
-          <stop offset="18%" stopColor="#ff425a" />
-          <stop offset="62%" stopColor="#d10c2c" />
-          <stop offset="100%" stopColor="#6a0011" stopOpacity="0" />
-        </radialGradient>
-
-        <linearGradient id="roadReflection" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.16)" />
-          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-        </linearGradient>
-
-        <filter id="softBlur">
-          <feGaussianBlur stdDeviation="3.5" />
-        </filter>
-
-        <filter id="lightGlow">
-          <feGaussianBlur stdDeviation="2.5" />
-        </filter>
-      </defs>
-
-      {/* Grounded shadow + subtle reflected light under the chassis. */}
-      <ellipse
-        cx="180"
-        cy="103"
-        rx="158"
-        ry="9"
-        fill={isDark ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0.30)'}
-        filter="url(#softBlur)"
-      />
-      <ellipse
-        cx="183"
-        cy="96"
-        rx="122"
-        ry="5"
-        fill="url(#roadReflection)"
-        opacity="0.45"
-      />
-
-      {/* Low, wide performance-car silhouette. */}
-      <path
-        d="M 20 80
-           C 16 75, 16 67, 20 60
-           L 31 51
-           C 43 48, 60 47, 82 45
-           C 100 41, 121 29, 145 23
-           C 166 18, 206 17, 228 23
-           C 248 28, 264 37, 281 45
-           L 314 51
-           C 330 54, 340 62, 338 70
-           L 330 81
-           L 298 81
-           C 294 70, 283 63, 269 63
-           C 254 63, 241 70, 237 81
-           L 111 81
-           C 107 69, 95 63, 81 63
-           C 66 63, 54 70, 49 81
-           L 22 81 Z"
-        fill="url(#carPaint)"
-        stroke="#5b0612"
-        strokeWidth="1.4"
-      />
-
-      {/* Secondary paint shading gives the body a sculpted volume. */}
-      <path
-        d="M 22 68
-           C 65 58, 92 57, 125 51
-           C 163 44, 212 40, 280 48
-           C 301 51, 319 59, 337 67
-           L 330 79
-           L 299 79
-           C 293 69, 283 64, 269 64
-           C 253 64, 243 70, 238 80
-           L 111 80
-           C 105 69, 95 64, 81 64
-           C 66 64, 56 70, 50 80
-           L 22 80 Z"
-        fill="url(#carPaintShadow)"
-        opacity="0.78"
-      />
-
-      {/* Long specular highlight across hood + shoulder. */}
-      <path
-        d="M 36 50
-           C 84 46, 118 39, 145 31
-           C 185 20, 226 25, 256 38
-           C 278 47, 301 50, 322 56"
-        fill="none"
-        stroke="url(#carReflection)"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        opacity="0.86"
-      />
-
-      {/* Lower body crease — makes the silhouette read like stamped metal. */}
-      <path
-        d="M 44 66 C 98 60, 142 61, 194 57 C 234 54, 280 56, 316 66"
-        fill="none"
-        stroke="rgba(255,255,255,0.12)"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-
-      {/* Roof / canopy. */}
-      <path
-        d="M 91 45
-           C 108 37, 128 28, 146 24
-           C 170 19, 205 19, 227 25
-           C 244 30, 259 38, 271 46
-           L 253 50
-           L 105 50 Z"
-        fill="url(#glass)"
-        stroke="rgba(255,255,255,0.22)"
-        strokeWidth="1"
-      />
-
-      {/* Windshield division + panoramic glass reflections. */}
-      <path
-        d="M 170 23 L 164 49"
-        stroke="rgba(0,0,0,0.58)"
-        strokeWidth="2.2"
-      />
-      <path
-        d="M 95 45 C 122 35, 142 27, 159 24 L 151 48 Z"
-        fill="url(#glassReflection)"
-        opacity="0.7"
-      />
-      <path
-        d="M 179 24 C 196 23, 219 27, 238 36 L 248 46 L 178 46 Z"
-        fill="rgba(255,255,255,0.05)"
-      />
-
-      {/* Mirror + subtle carbon mirror cap. */}
-      <path
-        d="M 206 42 C 215 39, 224 40, 230 44 L 224 48 L 208 47 Z"
-        fill="url(#carPaint)"
-        stroke="#45030b"
-        strokeWidth="0.8"
-      />
-      <path
-        d="M 211 43 L 222 43.5"
-        stroke="rgba(255,255,255,0.42)"
-        strokeWidth="0.8"
-        strokeLinecap="round"
-      />
-
-      {/* Side intake — deep cavity with inner rim. */}
-      <path
-        d="M 130 52
-           C 117 56, 108 64, 102 75
-           L 111 75
-           C 116 65, 124 59, 137 55 Z"
-        fill="#030405"
-        stroke="#1e2226"
-        strokeWidth="1"
-      />
-      <path
-        d="M 116 63 C 128 58, 139 56, 153 55"
-        fill="none"
-        stroke="#4d0a12"
-        strokeWidth="1.4"
-      />
-
-      {/* Flush door cut + subtle handle. */}
-      <path
-        d="M 167 48 L 160 75"
-        stroke="rgba(0,0,0,0.34)"
-        strokeWidth="1.05"
-      />
-      <path
-        d="M 171 48 C 186 47, 198 47, 208 48"
-        fill="none"
-        stroke="rgba(255,255,255,0.18)"
-        strokeWidth="0.8"
-      />
-
-      {/* Front light cluster + thin DRL signature. */}
-      <path
-        d="M 292 49
-           C 310 51, 323 56, 329 62
-           C 323 64, 309 63, 298 59
-           Z"
-        fill="#11161b"
-        stroke="#2e3941"
-        strokeWidth="0.7"
-      />
-      <path
-        d="M 296 52 C 307 53, 317 56, 324 60"
-        fill="none"
-        stroke="url(#headlight)"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-      <ellipse
-        cx="319"
-        cy="58"
-        rx="16"
-        ry="8"
-        fill="url(#tailLight)"
-        opacity="0.12"
-        filter="url(#lightGlow)"
-      />
-
-      {/* Rear lamp signature. */}
-      <path
-        d="M 25 56 C 34 54, 42 57, 47 63"
-        fill="none"
-        stroke="#ff314d"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <circle cx="31" cy="60" r="7" fill="url(#tailLight)" opacity="0.48" />
-      <circle cx="31" cy="60" r="2.2" fill="#fff2f3" opacity="0.9" />
-
-      {/* Carbon front splitter / diffuser. */}
-      <path
-        d="M 18 81 L 51 81 M 111 81 L 238 81 M 298 81 L 333 81"
-        stroke="url(#carbon)"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 20 84 L 58 84 M 305 84 L 331 84"
-        stroke="#07090b"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-
-      {/* Aero fins under the nose. */}
-      <path
-        d="M 280 78 L 289 84 L 298 78 M 303 79 L 311 84 L 319 79"
-        fill="none"
-        stroke="#25292e"
-        strokeWidth="1.1"
-      />
-
-      {/* High-detail rear wheel assembly. */}
-      <motion.g
-        style={{
-          originX: '81px',
-          originY: '82px',
-          rotate: wheelRotation,
-        }}
-      >
-        <circle cx="81" cy="82" r="19" fill="#020203" opacity="0.55" />
-        <circle cx="81" cy="82" r="17" fill="url(#tire)" />
-        <circle cx="81" cy="82" r="15.7" fill="none" stroke="#353a40" strokeWidth="1" />
-        <circle cx="81" cy="82" r="11.3" fill="url(#rim)" />
-        <circle cx="81" cy="82" r="8.7" fill="#242a2f" />
-        <circle cx="81" cy="82" r="8" fill="none" stroke="#cbd0d5" strokeWidth="0.6" opacity="0.7" />
-
-        {/* Carbon-ceramic disc + performance caliper. */}
-        <circle cx="81" cy="82" r="8.1" fill="none" stroke="#777f86" strokeWidth="1" strokeDasharray="1.8 1.8" />
-        <path
-          d="M 74 76 A 8 8 0 0 1 80 74 L 81 78 A 4 4 0 0 0 77 79 Z"
-          fill="#ffc62c"
-          stroke="#8d4b00"
-          strokeWidth="0.5"
-        />
-
-        {/* Concave 10-spoke wheel. */}
-        <g stroke="#e3e7ea" strokeWidth="1.15" strokeLinecap="round">
-          <path d="M 81 82 L 81 73" />
-          <path d="M 81 82 L 86.5 74.8" />
-          <path d="M 81 82 L 90 78" />
-          <path d="M 81 82 L 90 86" />
-          <path d="M 81 82 L 86.5 89.2" />
-          <path d="M 81 82 L 81 91" />
-          <path d="M 81 82 L 75.5 89.2" />
-          <path d="M 81 82 L 72 86" />
-          <path d="M 81 82 L 72 78" />
-          <path d="M 81 82 L 75.5 74.8" />
-        </g>
-        <circle cx="81" cy="82" r="2.8" fill="url(#hubGlow)" stroke="#5a4a16" strokeWidth="0.6" />
-      </motion.g>
-
-      {/* High-detail front steerable wheel assembly. */}
-      <motion.g
-        style={{
-          originX: '269px',
-          originY: '82px',
-          rotate: frontSteerAngle,
-        }}
-      >
-        <motion.g
-          style={{
-            originX: '269px',
-            originY: '82px',
-            rotate: wheelRotation,
-          }}
-        >
-          <circle cx="269" cy="82" r="19" fill="#020203" opacity="0.55" />
-          <circle cx="269" cy="82" r="17" fill="url(#tire)" />
-          <circle cx="269" cy="82" r="15.7" fill="none" stroke="#353a40" strokeWidth="1" />
-          <circle cx="269" cy="82" r="11.3" fill="url(#rim)" />
-          <circle cx="269" cy="82" r="8.7" fill="#242a2f" />
-          <circle cx="269" cy="82" r="8" fill="none" stroke="#cbd0d5" strokeWidth="0.6" opacity="0.7" />
-          <circle cx="269" cy="82" r="8.1" fill="none" stroke="#777f86" strokeWidth="1" strokeDasharray="1.8 1.8" />
-          <path
-            d="M 262 76 A 8 8 0 0 1 268 74 L 269 78 A 4 4 0 0 0 265 79 Z"
-            fill="#ffc62c"
-            stroke="#8d4b00"
-            strokeWidth="0.5"
-          />
-
-          <g stroke="#e3e7ea" strokeWidth="1.15" strokeLinecap="round">
-            <path d="M 269 82 L 269 73" />
-            <path d="M 269 82 L 274.5 74.8" />
-            <path d="M 269 82 L 278 78" />
-            <path d="M 269 82 L 278 86" />
-            <path d="M 269 82 L 274.5 89.2" />
-            <path d="M 269 82 L 269 91" />
-            <path d="M 269 82 L 263.5 89.2" />
-            <path d="M 269 82 L 260 86" />
-            <path d="M 269 82 L 260 78" />
-            <path d="M 269 82 L 263.5 74.8" />
-          </g>
-          <circle cx="269" cy="82" r="2.8" fill="url(#hubGlow)" stroke="#5a4a16" strokeWidth="0.6" />
-        </motion.g>
-      </motion.g>
-
-      {/* Fine wheel-arch highlights to visually integrate wheels into the body. */}
-      <path
-        d="M 58 77 C 63 65, 71 61, 81 61 C 92 61, 101 66, 106 77"
-        fill="none"
-        stroke="rgba(255,255,255,0.16)"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M 246 77 C 251 65, 259 61, 269 61 C 280 61, 289 66, 294 77"
-        fill="none"
-        stroke="rgba(255,255,255,0.16)"
-        strokeWidth="1.2"
-      />
-
-      {/* Tiny rear exhaust heat flare for launch moments. */}
-      <g opacity="0.82">
-        <ellipse cx="16" cy="79" rx="8" ry="2.8" fill="#ff7a18" opacity="0.25" filter="url(#lightGlow)" />
-        <circle cx="16" cy="79" r="1.6" fill="#ffd166" />
-        <circle cx="13" cy="79" r="0.8" fill="#fff4c4" />
-      </g>
-    </svg>
-  );
 
   return (
     <div className={cn('relative inline-flex', className)} dir="ltr">
@@ -1096,10 +779,11 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
         {children || (
           <button
             type="button"
-            className="px-6 py-3 rounded-xl bg-text-primary text-background font-medium text-xs sm:text-sm tracking-tight hover:opacity-90 active:scale-95 transition-all shadow-md cursor-pointer flex items-center gap-2"
+            tabIndex={-1}
+            className="mc-button mc-button-colored h-[52px] w-[260px] px-[10px] text-base whitespace-nowrap flex items-center justify-center gap-2"
           >
             <span>Launch Transition</span>
-            <span className="font-mono text-xs opacity-60">→</span>
+            <ArrowRight className="size-4 shrink-0" />
           </button>
         )}
       </span>
@@ -1113,28 +797,17 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
           {/* 1. Smoke Plumes, Skid Marks & Speed Lines Canvas */}
           <canvas
             ref={canvasRef}
-            className="absolute inset-0 w-full h-full"
+            className="absolute inset-0 w-full h-full [image-rendering:pixelated]"
             style={{ pointerEvents: 'none' }}
           />
 
-          {/* 2. Drifting Ferrari Rosso Corsa Supercar with Body Pitch & Roll */}
-          <motion.div
-            className="absolute left-0 pointer-events-none"
-            style={{
-              x: carX,
-              y: carYOffset,
-              rotate: carDriftAngle,
-              ...carVerticalStyle,
-            }}
-          >
-            {carSvg}
-          </motion.div>
+          {/* 2. The drifting car is rasterised into the canvas above (pixel grid, never rotated as an image) */}
 
           {/* 3. Smooth Page Transition Screen Wipe / Backdrop Fade */}
           <motion.div
             className="absolute inset-0 pointer-events-none"
             style={{
-              backgroundColor: isDark ? '#050505' : '#FAFAFA',
+              backgroundColor: isDark ? '#1e1e1f' : '#ffffff',
               opacity: transitionOpacity,
             }}
           />

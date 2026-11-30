@@ -61,6 +61,7 @@ Declared props:
 - `open` (boolean); default: undefined — Controlled open state
 - `defaultOpen` (boolean); default: false — Initial open state
 - `onOpenChange` ((open: boolean) => void); default: undefined — Open state change callback
+- `menuTitle` (string); default: placeholder — Title in the menu's Ore header strip
 
 ## Unverified items
 

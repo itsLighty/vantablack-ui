@@ -55,33 +55,34 @@ export function Breadcrumb({
   });
 
   const sep = (
-    <span aria-hidden className="text-neutral-300 dark:text-neutral-700 [&>svg]:size-3.5">
-      {separator === "slash" ? <span className="text-sm">/</span> : <ChevronRight />}
+    <span aria-hidden className="flex w-6 items-center justify-center text-[#8c8d90] [&>svg]:size-4">
+      {separator === "slash" ? <span className="text-base leading-[18px]">/</span> : <ChevronRight />}
     </span>
   );
 
   const linkBase =
-    "relative flex h-7 items-center gap-1.5 rounded-md px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50 dark:focus-visible:ring-neutral-600/60";
+    // Ore row hover face (#424444) glides between crumbs; white = focus only.
+    "relative flex h-11 items-center gap-2 px-3 text-base leading-5 whitespace-nowrap outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff]";
 
   return (
     <nav aria-label="Breadcrumb" className={className} {...props}>
       <ol
         ref={listRef}
         onMouseLeave={() => setHover(null)}
-        className="flex flex-wrap items-center gap-x-0.5 gap-y-1 text-neutral-500 dark:text-neutral-400"
+        className="flex flex-wrap items-center gap-x-0 gap-y-1 text-[#b1b2b5]"
       >
         {entries.map((entry, n) => {
           const first = n === 0;
 
           if (entry === "more") {
             return (
-              <motion.li key="more" layout="position" className="flex items-center gap-0.5">
+              <motion.li key="more" layout="position" className="flex items-center gap-0">
                 {sep}
                 <button
                   type="button"
                   aria-label="Show hidden pages"
                   onClick={() => setExpanded(true)}
-                  className="grid h-7 w-8 place-items-center rounded-md outline-none transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400/50 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:ring-neutral-600/60"
+                  className="mc-button grid size-11 place-items-center"
                 >
                   <Ellipsis className="size-4" />
                 </button>
@@ -93,7 +94,7 @@ export function Breadcrumb({
           const isLast = entry === items.length - 1;
           const revealed = expanded && canCollapse && entry >= hiddenFrom && entry < hiddenTo;
           const body = (
-            <span className="relative flex items-center gap-1.5 [&>svg]:size-4">
+            <span className="relative flex items-center gap-2 [&>svg]:size-4">
               {item.icon}
               <span>{item.label}</span>
             </span>
@@ -106,13 +107,13 @@ export function Breadcrumb({
               initial={revealed ? { opacity: 0, x: -6 } : false}
               animate={{ opacity: 1, x: 0 }}
               transition={spring}
-              className="flex items-center gap-0.5"
+              className="flex items-center gap-0"
             >
               {!first && sep}
               {isLast || !item.href ? (
                 <span
                   aria-current={isLast ? "page" : undefined}
-                  className={cn(linkBase, isLast && "font-medium text-neutral-900 dark:text-neutral-100")}
+                  className={cn(linkBase, isLast && "text-white")}
                 >
                   {body}
                 </span>
@@ -123,13 +124,13 @@ export function Breadcrumb({
                   onMouseEnter={() => setHover(entry)}
                   onFocus={() => setHover(entry)}
                   onBlur={() => setHover(null)}
-                  className={cn(linkBase, "transition-colors hover:text-neutral-900 dark:hover:text-white")}
+                  className={cn(linkBase, "text-[#b1b2b5] hover:text-white focus-visible:text-white")}
                 >
                   {hover === entry && (
                     <motion.span
                       layoutId={`${uid}-hover`}
                       transition={spring}
-                      className="absolute inset-0 rounded-md bg-neutral-100 dark:bg-neutral-800"
+                      className="absolute inset-0 bg-[#424444]"
                     />
                   )}
                   {body}

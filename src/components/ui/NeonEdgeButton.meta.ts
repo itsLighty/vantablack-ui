@@ -2,25 +2,25 @@ import type { EasyUIComponentMeta } from '../../types/component';
 
 const meta: EasyUIComponentMeta = {
   title: 'Neon Edge Button',
-  description: 'A button with a restrained light source travelling around the border while the label remains primary.',
+  description: 'A plain Ore UI button (dark face, 1-unit outline, bevel and extrusion) with a 16px icon slot; the white ring outside the outline is kept for keyboard focus.',
   category: 'Buttons',
   featured: true,
-  tagline: 'Precise travelling edge light button',
-  badges: ['Button', 'CSS Motion', 'Reduced Motion'],
+  tagline: 'Plain Ore construction button',
+  badges: ['Button', 'Ore UI', 'Accessible'],
   createdAt: '2026-08-28',
   features: [
-    'Travelling light follows the button perimeter instead of animating border color',
-    'Neutral glow keeps the effect aligned with EasyUI surfaces',
-    'Still reads as a polished button when motion is disabled',
+    'Ore default button: #1e1e1f outline, light bevel, stroke and 2-unit extrusion',
+    'Face sinks into the extrusion on press; hover darkens the face',
+    'No edge light or glow: the outer white ring only appears for keyboard focus',
   ],
   props: [
     { name: 'children', type: 'ReactNode', default: "'Deploy preview'", description: 'Button content' },
-    { name: 'speed', type: 'number', default: '1', description: 'Multiplier for the edge-light travel speed' },
-    { name: 'glow', type: 'boolean', default: 'true', description: 'Enables the subtle static button glow' },
+    { name: 'speed', type: 'number', default: '1', description: 'Kept for API compatibility (no effect in the Ore edition)' },
+    { name: 'glow', type: 'boolean', default: 'true', description: 'Kept for API compatibility (no effect in the Ore edition)' },
   ],
   accessibility: [
     'Uses a semantic button and focus-visible ring',
-    'Reduced motion stops the travelling light and keeps a static edge highlight',
+    'No continuous motion, so nothing to reduce',
   ],
   usageCode: `import { NeonEdgeButton } from "@/components/ui/neon-edge-button";
 

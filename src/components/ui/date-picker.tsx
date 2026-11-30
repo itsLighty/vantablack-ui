@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Calendar, type CalendarOptions, type DateRange } from "./calendar";
 
@@ -88,9 +88,9 @@ function usePopover({
 
 const popoverMotion = (side: Side, align: "start" | "end" = "start") =>
   ({
-    initial: { opacity: 0, scale: 0.96 },
-    animate: { opacity: 1, scale: 1 },
-    exit: { opacity: 0, scale: 0.97, transition: { duration: 0.1 } },
+    initial: { opacity: 0, y: side === "top" ? 4 : -4 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: side === "top" ? 2 : -2, transition: { duration: 0.1 } },
     transition: { type: "spring", stiffness: 520, damping: 38, mass: 0.7 },
     style: {
       transformOrigin: `${side === "top" ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`,
@@ -104,6 +104,7 @@ const fmt = (d: Date, locale?: string) => new Intl.DateTimeFormat(locale, { date
 function PickerShell({
   text,
   placeholder,
+  title,
   align = "start",
   side: preferredSide = "auto",
   disabled,
@@ -112,6 +113,7 @@ function PickerShell({
 }: {
   text: string | null;
   placeholder: string;
+  title: string;
   align?: "start" | "end";
   side?: Side | "auto";
   disabled?: boolean;
@@ -122,11 +124,12 @@ function PickerShell({
   const rootRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const timer = React.useRef<number | undefined>(undefined);
+  const titleId = React.useId();
 
   const side = usePopover({
     open,
     rootRef,
-    height: 340,
+    height: 380,
     side: preferredSide,
     onClose: (reason) => {
       setOpen(false);
@@ -148,6 +151,7 @@ function PickerShell({
 
   return (
     <div ref={rootRef} className={cn("relative inline-block w-64 max-w-full", className)}>
+      {/* Ore dropdown trigger: General (stone) button, pixel calendar glyph, chevron */}
       <button
         ref={triggerRef}
         type="button"
@@ -156,34 +160,53 @@ function PickerShell({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex h-10 w-full items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none transition-colors hover:border-neutral-300 focus-visible:ring-2 focus-visible:ring-neutral-400/40 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-700 dark:focus-visible:ring-neutral-600/50",
-          open && "border-neutral-400 hover:border-neutral-400 dark:border-neutral-600 dark:hover:border-neutral-600"
+          "mc-button mc-button-general flex h-[52px] w-full items-center gap-2 px-[10px] text-left text-base",
+          open && "mc-button-highlighted"
         )}
       >
-        <CalendarDays className="size-4 shrink-0 text-neutral-400" />
+        <CalendarDays className="size-6 shrink-0" />
         <span
           className={cn(
-            "truncate",
-            text ? "text-neutral-900 dark:text-neutral-100" : "text-neutral-400 dark:text-neutral-500"
+            "min-w-0 flex-1 truncate",
+            !disabled && (text ? "text-[#1e1e20]" : "text-[#48494a]")
           )}
         >
           {text ?? placeholder}
         </span>
+        {/* pixel art is never rotated: swap the glyph instead */}
+        {open ? <ChevronUp className="size-6 shrink-0" /> : <ChevronDown className="size-6 shrink-0" />}
       </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
             role="dialog"
-            aria-label="Choose date"
+            aria-labelledby={titleId}
             {...popoverMotion(side, align)}
             className={cn(
-              "absolute z-50 w-max max-w-[calc(100vw-2rem)] rounded-xl border border-neutral-200 bg-white shadow-lg shadow-neutral-900/5 dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-black/40",
-              side === "top" ? "bottom-full mb-2" : "top-full mt-2",
+              // Ore popup: #373a39 body, 1-unit #1e1e1f outline, docked header strip.
+              "absolute z-50 w-max max-w-[calc(100vw-2rem)] mc-popup-frame",
+              side === "top" ? "bottom-full mb-3" : "top-full mt-3",
               align === "end" ? "right-0" : "left-0"
             )}
           >
-            {children({ close })}
+            <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
+              <span id={titleId} className="min-w-0 flex-auto truncate text-center text-base">
+                {title}
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => {
+                    setOpen(false);
+                    triggerRef.current?.focus();
+                  }}
+                  className="mc-cross-button"
+                />
+              </span>
+            </div>
+            <div className="overflow-x-auto p-[12px]">{children({ close })}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -221,6 +244,7 @@ export function DatePicker({
     <PickerShell
       text={date ? fmt(date, calendar.locale) : null}
       placeholder={placeholder}
+      title="Choose a date"
       align={align}
       side={side}
       disabled={disabled}
@@ -274,10 +298,11 @@ export function DateRangePicker({
     <PickerShell
       text={text}
       placeholder={placeholder}
+      title="Choose a range"
       align={align}
       side={side}
       disabled={disabled}
-      className={cn("w-72", className)}
+      className={cn("w-96", className)}
     >
       {({ close }) => (
         <Calendar

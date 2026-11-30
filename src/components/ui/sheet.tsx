@@ -3,7 +3,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useDragControls, type PanInfo } from "framer-motion";
-import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 function useControllableState<T>(
@@ -37,7 +36,7 @@ export type SheetSide = "right" | "left" | "top" | "bottom";
 
 const SIDES = {
   right: {
-    pos: "inset-y-0 right-0 h-full w-[88vw] max-w-[26rem] border-l",
+    pos: "inset-y-0 right-0 h-full w-[88vw] max-w-[26rem]",
     from: { x: "100%" },
     to: { x: 0 },
     axis: "x",
@@ -45,7 +44,7 @@ const SIDES = {
     dismiss: (i: PanInfo) => i.offset.x > 96 || i.velocity.x > 500,
   },
   left: {
-    pos: "inset-y-0 left-0 h-full w-[88vw] max-w-[26rem] border-r",
+    pos: "inset-y-0 left-0 h-full w-[88vw] max-w-[26rem]",
     from: { x: "-100%" },
     to: { x: 0 },
     axis: "x",
@@ -53,7 +52,7 @@ const SIDES = {
     dismiss: (i: PanInfo) => i.offset.x < -96 || i.velocity.x < -500,
   },
   top: {
-    pos: "inset-x-0 top-0 mx-auto max-h-[85dvh] w-full max-w-lg rounded-b-2xl border-x border-b",
+    pos: "inset-x-0 top-0 mx-auto max-h-[85dvh] w-full max-w-lg",
     from: { y: "-100%" },
     to: { y: 0 },
     axis: "y",
@@ -61,7 +60,7 @@ const SIDES = {
     dismiss: (i: PanInfo) => i.offset.y < -96 || i.velocity.y < -500,
   },
   bottom: {
-    pos: "inset-x-0 bottom-0 mx-auto max-h-[85dvh] w-full max-w-lg rounded-t-2xl border-x border-t",
+    pos: "inset-x-0 bottom-0 mx-auto max-h-[85dvh] w-full max-w-lg",
     from: { y: "100%" },
     to: { y: 0 },
     axis: "y",
@@ -141,6 +140,19 @@ export function SheetClose({ onClick, ...props }: React.ComponentProps<"button">
 
 /* ───────────── content ───────────── */
 
+// SheetContent hands its close button to SheetHeader, which renders it in the
+// header row's trailing slot (Ore popup header: title centred in the space
+// left of the trailing controls). With no SheetHeader, SheetContent falls back
+// to a corner close so the sheet can always be dismissed by pointer.
+interface SheetContentCtx {
+  showClose: boolean;
+  close: () => void;
+  registerHeader: () => () => void;
+}
+const SheetContentContext = React.createContext<SheetContentCtx | null>(null);
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
 export function SheetContent({
   side = "right",
   showClose = true,
@@ -159,10 +171,21 @@ export function SheetContent({
   const returnTo = React.useRef<HTMLElement | null>(null);
   const controls = useDragControls();
   const [mounted, setMounted] = React.useState(false);
+  const [headers, setHeaders] = React.useState(0);
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
+
+  const close = React.useCallback(() => setOpen(false), [setOpen]);
+  const registerHeader = React.useCallback(() => {
+    setHeaders((n) => n + 1);
+    return () => setHeaders((n) => n - 1);
+  }, []);
+  const contentCtx = React.useMemo(
+    () => ({ showClose, close, registerHeader }),
+    [showClose, close, registerHeader]
+  );
 
   // focus in, scroll lock, Esc, focus back out
   React.useEffect(() => {
@@ -213,9 +236,9 @@ export function SheetContent({
   const handle = (
     <div
       onPointerDown={(e) => controls.start(e)}
-      className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+      className="flex h-6 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
     >
-      <span className="h-1 w-9 rounded-full bg-neutral-200 dark:bg-neutral-800" />
+      <span className="h-2 w-16 border-2 border-mc-950 bg-mc-500" />
     </div>
   );
 
@@ -225,7 +248,7 @@ export function SheetContent({
         <div key="sheet" className="fixed inset-0 z-50">
           <motion.div
             aria-hidden
-            className="absolute inset-0 bg-neutral-950/30 backdrop-blur-[2px] dark:bg-black/60"
+            className="absolute inset-0 bg-black/50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -240,7 +263,9 @@ export function SheetContent({
             aria-describedby={hasDesc ? descId : undefined}
             tabIndex={-1}
             className={cn(
-              "absolute flex flex-col overflow-hidden border-neutral-200 bg-white text-neutral-900 shadow-2xl outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100",
+              // Ore popup: #373a39 body in a #1e1e1f outline; SheetHeader is the
+              // header strip and SheetFooter the action strip.
+              "mc-popup-frame absolute flex flex-col overflow-hidden text-mc-50 outline-none",
               cfg.pos,
               className
             )}
@@ -264,18 +289,20 @@ export function SheetContent({
             style={horizontal ? { touchAction: "pan-y" } : undefined}
           >
             {side === "bottom" && handle}
-            {children}
+            <SheetContentContext.Provider value={contentCtx}>{children}</SheetContentContext.Provider>
             {side === "top" && handle}
 
-            {showClose && (
+            {/* fallback only: a SheetHeader renders the close in its trailing slot */}
+            {showClose && headers === 0 && (
               <button
                 type="button"
                 aria-label="Close"
-                onClick={() => setOpen(false)}
-                className="absolute right-3 top-3 grid size-8 place-items-center rounded-lg text-neutral-400 outline-none transition hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400/50 active:scale-95 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:ring-neutral-600/60"
-              >
-                <X className="size-4" />
-              </button>
+                onClick={close}
+                className={cn(
+                  "mc-cross-button !absolute right-[14px] z-10",
+                  side === "bottom" ? "top-[33px]" : "top-[9px]"
+                )}
+              />
             )}
           </motion.div>
         </div>
@@ -287,35 +314,64 @@ export function SheetContent({
 
 /* ───────────── layout parts ───────────── */
 
-export function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-1 px-5 pb-3 pr-14 pt-5", className)} {...props} />;
+// SheetHeader exposes a slot under its strip; SheetDescription portals into it,
+// because OrePopupHeader holds one title line and the description belongs to the
+// body (works with lazy-wrapped parts, unlike child-type checks).
+const SheetHeaderSlotContext = React.createContext<HTMLDivElement | null>(null);
+
+export function SheetHeader({ className, children, ...props }: React.ComponentProps<"div">) {
+  const content = React.useContext(SheetContentContext);
+  const registerHeader = content?.registerHeader;
+  useIsoLayoutEffect(() => registerHeader?.(), [registerHeader]);
+  const [slot, setSlot] = React.useState<HTMLDivElement | null>(null);
+  return (
+    <SheetHeaderSlotContext.Provider value={slot}>
+      <div
+        className={cn(
+          // Ore popup header row: title block takes the remaining width, the
+          // close sits in a non-shrinking trailing group (no spacer, no absolute)
+          "mc-popup-header flex min-h-[47px] shrink-0 items-center gap-[8px] px-[14px] py-[6px]",
+          className
+        )}
+        {...props}
+      >
+        <div className="flex min-w-0 flex-[1_0_0] flex-col items-center break-words text-center">{children}</div>
+        {content?.showClose && (
+          <span className="inline-flex shrink-0 items-center gap-[8px]">
+            <button type="button" aria-label="Close" onClick={content.close} className="mc-cross-button" />
+          </span>
+        )}
+      </div>
+      <div ref={setSlot} className="shrink-0 px-[20px] pt-[20px] empty:hidden" />
+    </SheetHeaderSlotContext.Provider>
+  );
 }
 
 export function SheetTitle({ className, ...props }: React.ComponentProps<"h2">) {
   const { titleId } = useSheet();
-  return <h2 className={cn("text-base font-semibold tracking-tight", className)} {...props} id={titleId} />;
+  return <h2 className={cn("text-base font-normal leading-5 text-mc-50", className)} {...props} id={titleId} />;
 }
 
 export function SheetDescription({ className, ...props }: React.ComponentProps<"p">) {
   const { descId, setHasDesc } = useSheet();
+  const slot = React.useContext(SheetHeaderSlotContext);
   React.useEffect(() => {
     setHasDesc(true);
     return () => setHasDesc(false);
   }, [setHasDesc]);
-  return (
-    <p className={cn("text-sm text-neutral-500 dark:text-neutral-400", className)} {...props} id={descId} />
-  );
+  const node = <p className={cn("mc-popup-secondary text-base leading-5", className)} {...props} id={descId} />;
+  return slot ? createPortal(node, slot) : node;
 }
 
 export function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex-1 overflow-y-auto px-5 py-2", className)} {...props} />;
+  return <div className={cn("mc-popup-body flex-1 overflow-y-auto", className)} {...props} />;
 }
 
 export function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex items-center justify-end gap-2 border-t border-neutral-200 px-5 py-4 dark:border-neutral-800",
+        "mc-popup-actions flex shrink-0 flex-wrap items-center justify-end gap-2 p-2",
         className
       )}
       {...props}

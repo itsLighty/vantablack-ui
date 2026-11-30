@@ -15,9 +15,9 @@ const component: EasyComponentMeta = {
     "Lightweight"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/orbital-loading-ring",
-  "installPromptHash": "21cf834b1229289fb57f0fbc493e47cfbe666395b924c92c423d7fc42304123b",
+  "installPromptHash": "d0752176cfe6bffb387e5980b3d5ec778726c348d17bb5ac14182e410f1af6e1",
   "features": [
-    "Two coordinated orbital rhythms with a subtle center pulse",
+    "Two coordinated orbital rhythms with a subtle center pulse, drawn as Ore spinner arcs stepping cell by cell on the 2px grid",
     "Size, speed, and density variants",
     "No external runtime beyond React"
   ],
@@ -53,7 +53,9 @@ const component: EasyComponentMeta = {
   ],
   "createdAt": "2026-08-28",
   "usageCode": "import { OrbitalLoadingRing } from \"@/components/ui/orbital-loading-ring\";\n\nexport function Demo() {\n  return <OrbitalLoadingRing size={84} variant=\"dense\" label=\"Syncing registry\" />;\n}",
-  "dependencies": [],
+  "dependencies": [
+    "framer-motion"
+  ],
   "files": [
     {
       "path": "src/components/ui/OrbitalLoadingRing.tsx",

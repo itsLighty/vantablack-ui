@@ -10,14 +10,14 @@ const meta: EasyUIComponentMeta = {
   features: [
     'Hardware-accelerated HTML5 Canvas rendering',
     'Zero CPU overhead — renders once and updates only on resize',
-    'Clean linear gradient coloring with custom stops',
+    'Two colours blended with a 4×4 ordered (Bayer) pixel dither, square dots on the 2px grid',
     'Responsive ResizeObserver layout support',
   ],
   props: [
-    { name: 'dotRadius', type: 'number', default: '1.5', description: 'Radius of each individual dot (px)' },
+    { name: 'dotRadius', type: 'number', default: '1.5', description: 'Dot size in px, snapped to the 2px grid (min 2)' },
     { name: 'dotSpacing', type: 'number', default: '14', description: 'Spacing between adjacent dots in the grid (px)' },
-    { name: 'gradientFrom', type: 'string', default: "'rgba(56, 189, 248, 0.35)'", description: 'Start gradient color' },
-    { name: 'gradientTo', type: 'string', default: "'rgba(168, 85, 247, 0.25)'", description: 'End gradient color' },
+    { name: 'gradientFrom', type: 'string', default: "'#58585a'", description: 'Start colour (dithered towards gradientTo)' },
+    { name: 'gradientTo', type: 'string', default: "'#373a39'", description: 'End colour' },
     { name: 'className', type: 'string', default: "''", description: 'Optional container CSS class' },
   ],
   accessibility: [
@@ -28,12 +28,12 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   return (
-    <div className="relative w-full h-[300px] overflow-hidden rounded-xl bg-[#0A0A0A]">
+    <div className="relative w-full h-[300px] overflow-hidden rounded-none bg-mc-900">
       <DotField
         dotRadius={1.5}
         dotSpacing={14}
-        gradientFrom="rgba(56, 189, 248, 0.35)"
-        gradientTo="rgba(168, 85, 247, 0.25)"
+        gradientFrom="rgba(0, 170, 170, 0.35)"
+        gradientTo="rgba(85, 85, 255, 0.25)"
       />
     </div>
   );

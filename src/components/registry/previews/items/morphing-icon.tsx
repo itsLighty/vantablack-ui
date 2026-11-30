@@ -17,21 +17,18 @@ const MorphingIconPreview: React.FC<{ isHovered?: boolean }> = ({ isHovered = fa
           setActive((prev) => !prev);
         }}
         className={cn(
-          "px-4 py-2 rounded-full border transition-all duration-200 cursor-pointer flex items-center gap-2 text-xs font-medium shadow-xs",
-          isEffectiveActive
-            ? "bg-surface-hover border-border text-emerald-400"
-            : "bg-surface-raised border-border text-text-secondary hover:text-text-primary hover:border-border-hover"
+          "mc-button mc-button-colored h-[52px] w-[240px] px-[10px] flex items-center justify-center gap-[8px] text-base leading-[20px] text-mc-50 whitespace-nowrap"
         )}
       >
         <MorphingIcon
           active={isEffectiveActive}
-          from={<Bookmark className="w-4 h-4 text-text-muted" />}
-          to={<BookmarkCheck className="w-4 h-4 text-emerald-400" />}
-          size={16}
+          from={<Bookmark className="size-6" />}
+          to={<BookmarkCheck className="size-6" />}
+          size={24}
         />
         <span>{isEffectiveActive ? "Saved" : "Save"}</span>
       </div>
-      <span className="text-[10px] font-mono text-text-muted">Hover or tap to morph</span>
+      <span className="text-base text-mc-300">Hover or tap to morph</span>
     </div>
   );
 };

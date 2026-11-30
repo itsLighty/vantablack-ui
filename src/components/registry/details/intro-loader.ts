@@ -7,31 +7,31 @@ const component: EasyComponentMeta = {
   "id": "intro-loader",
   "name": "Intro Loader",
   "tagline": "Apple-style multilingual greeting welcome splash",
-  "description": "An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles localized greetings with fluid blur transitions, progress tracking, and accessible skip controls.",
+  "description": "An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles Latin-script greetings (Minecraft fonts) with stepped slide transitions, an Ore loading bar, and accessible skip controls.",
   "category": "Overlays",
   "badges": [
     "Apple Welcome",
     "Multilingual",
     "Splash Screen",
-    "Fluid Blur",
+    "Ore Loading Bar",
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/intro-loader",
-  "installPromptHash": "a329adc1b7bdc25aafe4fb320de1355e6dc7f69af124712b27c4c6938e50b21b",
+  "installPromptHash": "7c5e7f220f5cf6d3986b55da2001dc49af76c9e248c85714b168c2e0c8f82622",
   "features": [
     "Rapid multilingual greeting cycling inspired by Apple OS welcome splash",
-    "Fluid blur, scale, and opacity entry transitions calibrated with cubic-bezier curves",
-    "Apple-style hairline progress indicator tracking sequence completion",
+    "Short slide + fade entry transitions on the inner content; the stage never blanks",
+    "Ore loading bar (2-unit white frame and fill) tracking sequence completion",
     "Keyboard and tactile skip mechanism (ESC key or dedicated discrete button)",
     "Full accessibility support with aria-live announcements and reduced-motion fallbacks",
-    "Supports both full-screen initial overlay and inline documentation preview modes"
+    "Full-screen overlay that leaves when done, or an inline stage that ends on a visible Welcome card with Replay"
   ],
   "props": [
     {
       "name": "greetings",
       "type": "(string | GreetingItem)[]",
       "default": "['Hello', 'Hola', 'Bonjour', ...]",
-      "description": "Array of localized greeting strings or objects with text and lang to cycle through"
+      "description": "Greeting strings or { text, lang } objects to cycle through (Latin script: the Minecraft fonts have no CJK/Devanagari glyphs)"
     },
     {
       "name": "fullScreen",
@@ -49,7 +49,7 @@ const component: EasyComponentMeta = {
       "name": "showProgress",
       "type": "boolean",
       "default": "true",
-      "description": "Whether to display the Apple-style hairline progress bar"
+      "description": "Whether to display the Ore loading bar"
     },
     {
       "name": "showLangBadge",
@@ -83,7 +83,7 @@ const component: EasyComponentMeta = {
     "Dialog role with aria-label=\"Welcome intro screen\" and clean tree unmounting upon finish"
   ],
   "createdAt": "2026-08-28",
-  "usageCode": "import { IntroLoader } from \"@/components/ui/intro-loader\";\nimport { useState } from \"react\";\n\nexport function Demo() {\n  const [loading, setLoading] = useState(true);\n\n  if (loading) {\n    return (\n      <IntroLoader\n        allowSkip={true}\n        showProgress={true}\n        onComplete={() => setLoading(false)}\n      />\n    );\n  }\n\n  return (\n    <main className=\"min-h-screen bg-[#050505] text-[#FAFAFA] p-8\">\n      <h1>Welcome to the Application</h1>\n    </main>\n  );\n}",
+  "usageCode": "import { IntroLoader } from \"@/components/ui/intro-loader\";\nimport { useState } from \"react\";\n\nexport function Demo() {\n  const [loading, setLoading] = useState(true);\n\n  if (loading) {\n    return (\n      <IntroLoader\n        allowSkip={true}\n        showProgress={true}\n        onComplete={() => setLoading(false)}\n      />\n    );\n  }\n\n  return (\n    <main className=\"min-h-screen bg-mc-950 text-mc-50 p-8\">\n      <h1>Welcome to the Application</h1>\n    </main>\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

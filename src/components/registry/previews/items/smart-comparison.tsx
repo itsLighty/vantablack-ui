@@ -5,20 +5,33 @@ import type { ComponentPreviewProps } from '../types';
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <motion.div
-              animate={{ y: hovered ? -2 : 0, borderColor: hovered ? '#4A4A4A' : '#1F1F1F' }}
-              className="w-full max-w-[260px] p-3 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] pointer-events-none scale-100 sm:scale-100 transition-colors shadow-xs"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-semibold text-[#FAFAFA]">Pro Tier</span>
-                <span className={cn('text-[10px] font-mono px-1.5 py-0.5 rounded border transition-colors', hovered ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA]' : 'text-[#FAFAFA] bg-[#141414] border-[#1F1F1F]')}>$29/mo</span>
-              </div>
-              <div className="space-y-1 text-[10px] font-mono text-[#6B6B6B]">
-                <div className="flex justify-between"><span>Multi-Region</span><span className="text-[#FAFAFA]">✓ Included</span></div>
-                <div className="flex justify-between"><span>Concurrency</span><span className="text-[#FAFAFA]">250 nodes</span></div>
-              </div>
-            </motion.div>
+    <div className="h-52 flex items-center justify-center p-3">
+      <motion.div
+        animate={{ y: hovered ? -2 : 0 }}
+        className={cn(
+          'w-full max-w-[280px] bg-[#313233] pointer-events-none',
+          hovered ? 'shadow-[0_0_0_2px_#ffffff]' : 'shadow-[0_0_0_2px_#1e1e1f]'
+        )}
+      >
+        <div className="mc-popup-header flex items-center justify-between gap-2 h-10 min-h-0 px-[14px]">
+          <span className="text-base leading-5 text-mc-50 truncate">Pro Tier</span>
+          <span className="text-base leading-5 text-mc-50 shrink-0">
+            $29<span className="text-mc-300">/mo</span>
+          </span>
+        </div>
+        <div className="text-base leading-5 text-mc-300">
+          <div className="flex items-center justify-between gap-2 h-10 px-3">
+            <span className="truncate">Multi-Region</span>
+            <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" aria-hidden className="shrink-0 text-mc-green">
+              <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
+            </svg>
           </div>
-        );
+          <div className="flex items-center justify-between gap-2 h-10 px-3 border-t-2 border-[#2a2b2c]">
+            <span className="truncate">Nodes</span>
+            <span className="text-mc-50">250</span>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
 }

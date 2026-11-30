@@ -1,16 +1,29 @@
 import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
+const SEARCH_GLYPH = ['.XXXX...', 'X....X..', 'X....X..', 'X....X..', 'X....X..', '.XXXX...', '.....XX.', '......XX'];
+
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-4">
+          <div className="h-52 flex items-center justify-center p-4 pointer-events-none">
             <motion.div
-              animate={{ y: hovered ? -2 : 0, borderColor: hovered ? '#4A4A4A' : '#1F1F1F' }}
-              className="px-3.5 py-2 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F] text-xs font-mono text-[#A1A1A1] flex items-center gap-2 transition-colors shadow-xs"
+              animate={{ y: hovered ? -2 : 0 }}
+              className="mc-field h-[46px] w-[280px] max-w-full px-3 flex items-center gap-3 text-base"
             >
-              <span className="text-white font-semibold bg-[#141414] px-1.5 py-0.5 rounded border border-[#1F1F1F]">⌘K</span>
-              <span>Global Command Palette</span>
+              <svg aria-hidden viewBox="0 0 8 8" width={16} height={16} fill="currentColor" shapeRendering="crispEdges" className="shrink-0 text-[#b1b2b5]">
+                {SEARCH_GLYPH.flatMap((r, y) => Array.from(r).map((c, x) => (c === 'X' ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)))}
+              </svg>
+              {/* hover types a query (white is reserved for keyboard focus) */}
+              {hovered ? (
+                <span className="flex flex-1 items-center truncate text-white">
+                  button
+                  <span aria-hidden className="ml-[2px] inline-block h-4 w-[2px] bg-white" />
+                </span>
+              ) : (
+                <span className="flex-1 truncate text-[#b1b2b5]">Command palette</span>
+              )}
+              <kbd className="mc-tag shrink-0">Ctrl K</kbd>
             </motion.div>
           </div>
         );

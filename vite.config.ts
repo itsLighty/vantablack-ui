@@ -45,6 +45,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // Minecraft port: every lucide icon renders as a pixel-art icon (2px per art pixel).
+      'lucide-react': path.resolve(__dirname, './src/lib/pixel-icons.tsx'),
     },
   },
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],

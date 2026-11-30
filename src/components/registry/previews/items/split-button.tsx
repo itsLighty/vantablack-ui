@@ -17,7 +17,7 @@ const SplitButtonCardPreview: React.FC<{ isHovered?: boolean }> = () => {
           ]}
         />
       </div>
-      <span className="mt-3 text-[10px] font-mono text-text-muted">Split action + menu</span>
+      <span className="mt-4 text-base leading-5 text-mc-300">Split action + menu</span>
     </div>
   );
 };

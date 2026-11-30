@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, CheckCheck, X } from 'lucide-react';
+import { Bell, Check, CheckCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -79,158 +79,166 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
     }
   }, [isPanelOpen, setPanelOpen]);
 
+  const badgeText = unreadCount > 99 ? '99+' : String(unreadCount);
+
   return (
     <div ref={containerRef} className={cn('relative inline-block', className)}>
-      {/* Bell Trigger Button */}
+      {/* Bell trigger: an Ore icon button (52px, 16px pixel glyph) */}
       <motion.button
         type="button"
         onClick={() => setPanelOpen(!isPanelOpen)}
         animate={
           isShaking
             ? {
-                rotate: [0, -12, 10, -8, 6, -2, 0],
+                // Pixel art never rotates: the bell rattles sideways in 2px steps.
+                x: [0, -4, 4, -4, 2, -2, 0],
               }
             : {}
         }
         transition={{ duration: 0.5, ease: 'easeInOut' }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
         aria-expanded={isPanelOpen}
+        aria-haspopup="dialog"
         aria-label={
           unreadCount > 0
             ? `${unreadCount} unread notifications`
             : 'Notifications'
         }
         className={cn(
-          'relative p-2.5 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer',
-          isPanelOpen
-            ? 'bg-[#141414] border-[#4A4A4A] text-[#FAFAFA]'
-            : 'bg-[#0E0E0E] border-[#1F1F1F] text-[#525252] hover:text-[#FAFAFA] hover:border-[#4A4A4A]'
+          'mc-button relative flex size-[52px] items-center justify-center text-mc-50',
+          isPanelOpen && 'mc-button-highlighted'
         )}
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="size-6" />
 
-        {/* Unread Badge / Red Dot */}
+        {/* Unread badge: Ore red tag (pastel #ff8a8a, #1e1e20 ink, 1-unit
+            outline, 30px), hung off the corner so it clears the glyph. Pops
+            in with a 2px hop (no scaling of pixel text). */}
         <AnimatePresence>
           {unreadCount > 0 && (
             <motion.span
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
+              aria-hidden="true"
+              initial={{ y: -4, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -4, opacity: 0 }}
               transition={motionTransitions.springSnappy}
               className={cn(
-                'absolute -top-1 -right-1 flex items-center justify-center rounded-full bg-rose-500 text-white font-mono font-bold border-2 border-[#0E0E0E]',
+                'pointer-events-none absolute',
                 showCount
-                  ? 'min-w-[18px] h-[18px] px-1 text-[9px]'
-                  : 'w-2.5 h-2.5'
+                  ? 'mc-tag mc-tag-red -top-[16px] -right-[14px] min-w-[30px] text-base'
+                  : '-top-[4px] -right-[4px] size-[12px] border-2 border-[#1e1e1f] bg-[#ff8a8a]'
               )}
             >
-              {showCount && (unreadCount > 99 ? '99+' : unreadCount)}
+              {showCount ? badgeText : null}
             </motion.span>
           )}
         </AnimatePresence>
       </motion.button>
 
-      {/* Floating Notification Panel */}
+      {/* Ore popup: #373a39 body, header strip, list, action strip */}
       <AnimatePresence>
         {isPanelOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
+            role="dialog"
+            aria-label="Notifications"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
             transition={motionTransitions.springSnappy}
-            className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 mt-2 w-[calc(100vw-4rem)] max-w-[320px] sm:max-w-none sm:w-96 rounded-2xl bg-[#0E0E0E]/95 backdrop-blur-xl border border-[#1F1F1F] shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 overflow-hidden"
+            className="absolute left-1/2 z-50 mt-[12px] w-[calc(100vw-4rem)] max-w-[340px] -translate-x-1/2 mc-popup-frame overflow-hidden sm:left-auto sm:right-0 sm:w-[420px] sm:max-w-none sm:translate-x-0"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#1F1F1F] bg-[#141414]">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#FAFAFA]">Notifications</span>
+            {/* Header strip */}
+            <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
+              <span className="min-w-0 flex-[1_0_0] truncate text-center text-base leading-[20px]">Notifications</span>
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
                 {unreadCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-mono">
+                  <span className="mc-popup-badge shrink-0 text-base">
                     {unreadCount} new
                   </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1">
-                {unreadCount > 0 && onMarkAllAsRead && (
-                  <button
-                    type="button"
-                    onClick={onMarkAllAsRead}
-                    className="p-1 rounded-lg text-[10px] text-[#525252] hover:text-white hover:bg-[#141414] transition-colors flex items-center gap-1 cursor-pointer"
-                    title="Mark all as read"
-                  >
-                    <CheckCheck className="w-3.5 h-3.5" />
-                    <span>Read all</span>
-                  </button>
                 )}
                 <button
                   type="button"
                   onClick={() => setPanelOpen(false)}
-                  className="p-1 rounded-lg text-[#525252] hover:text-white hover:bg-[#141414] transition-colors cursor-pointer"
+                  className="mc-cross-button"
                   aria-label="Close notifications"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
+                />
+              </span>
             </div>
 
-            {/* List */}
-            <div className="max-h-80 overflow-y-auto divide-y divide-[#1F1F1F]">
+            {/* List: each notification is an Ore toast (mc-toast) laid out
+                as 16px icon slot · message/time · optional action. The
+                message is the toast title (pixel face, mc-toast-title); the
+                time is body copy (Noto Sans 14px, inherited from mc-toast). */}
+            <div className="max-h-80 overflow-y-auto">
               {notifications.length === 0 ? (
-                <div className="py-8 px-4 text-center">
-                  <Bell className="w-6 h-6 text-[#6B6B6B] mx-auto mb-2" />
-                  <p className="text-xs text-[#6B6B6B]">No notifications right now</p>
+                <div className="flex flex-col items-center gap-[8px] px-[20px] py-[32px] text-center">
+                  <Bell className="size-6 text-mc-400" />
+                  <p className="text-base text-mc-300">No notifications right now</p>
                 </div>
               ) : (
-                notifications.map((item) => {
-                  const dateString =
-                    typeof item.timestamp === 'string'
-                      ? item.timestamp
-                      : item.timestamp.toLocaleDateString();
+                <div className="flex flex-col gap-[8px] pt-[10px] pr-[12px] pb-[12px] pl-[10px]">
+                  {notifications.map((item) => {
+                    const dateString =
+                      typeof item.timestamp === 'string'
+                        ? item.timestamp
+                        : item.timestamp.toLocaleDateString();
 
-                  return (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className={cn(
-                        'p-3 flex items-start gap-3 transition-colors hover:bg-white/[0.02]',
-                        !item.read && 'bg-[#141414]'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'w-2 h-2 rounded-full mt-1.5 shrink-0',
-                          item.read ? 'bg-transparent' : 'bg-rose-500 animate-pulse'
+                    return (
+                      <motion.div
+                        key={item.id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="mc-toast flex min-h-[64px] items-center gap-[12px] py-[2px] pl-[2px]"
+                      >
+                        <div className="flex min-w-0 flex-1 items-start gap-[8px]">
+                          {/* Icon slot: white bell = unread, grey check = read */}
+                          <span
+                            aria-hidden="true"
+                            className={cn('flex h-5 w-4 shrink-0 items-center justify-center', item.read ? 'text-mc-400' : 'text-mc-50')}
+                          >
+                            {item.read ? <Check className="size-4" /> : <Bell className="size-4" />}
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <p className="mc-toast-title break-words" style={item.read ? { color: '#b1b2b5' } : undefined}>
+                              {item.message}
+                            </p>
+                            <span className="mt-[4px] block text-[14px] leading-[18px] text-mc-400">
+                              {dateString}
+                            </span>
+                          </div>
+                        </div>
+
+                        {!item.read && (
+                          <button
+                            type="button"
+                            onClick={() => onMarkAsRead(item.id)}
+                            className="mc-button flex size-[44px] shrink-0 items-center justify-center text-mc-50"
+                            title="Mark as read"
+                            aria-label="Mark notification as read"
+                          >
+                            <CheckCheck className="size-4" />
+                          </button>
                         )}
-                      />
-
-                      <div className="flex-1 min-w-0">
-                        <p className={cn('text-xs text-[#A1A1A1] leading-relaxed', !item.read && 'font-medium text-[#FAFAFA]')}>
-                          {item.message}
-                        </p>
-                        <span className="text-[10px] font-mono text-[#6B6B6B] mt-1 block">
-                          {dateString}
-                        </span>
-                      </div>
-
-                      {!item.read && (
-                        <button
-                          type="button"
-                          onClick={() => onMarkAsRead(item.id)}
-                          className="p-1 rounded text-[#525252] hover:text-white hover:bg-[#0E0E0E] transition-colors shrink-0 cursor-pointer"
-                          title="Mark as read"
-                          aria-label="Mark notification as read"
-                        >
-                          <CheckCheck className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </motion.div>
-                  );
-                })
+                      </motion.div>
+                    );
+                  })}
+                </div>
               )}
             </div>
+
+            {/* Action strip */}
+            {unreadCount > 0 && onMarkAllAsRead && (
+              <div className="mc-popup-actions px-[8px] py-[12px]">
+                <button
+                  type="button"
+                  onClick={onMarkAllAsRead}
+                  className="mc-button mc-button-general flex h-[52px] w-full items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] whitespace-nowrap"
+                >
+                  <CheckCheck className="size-6" />
+                  <span>Mark all as read</span>
+                </button>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

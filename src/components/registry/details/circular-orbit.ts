@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Gallery"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/circular-orbit",
-  "installPromptHash": "11a571f0fc1071c72d4acc0086cc8993299d6995a7c6846613040fae9ef90e08",
+  "installPromptHash": "0d0382d950578f0277746145ef583f79831bf1249556d84e17a857b1d540669b",
   "features": [
     "Single shared rotation MotionValue drives every tile — no React state per frame",
     "True circular orbit: x and y use the same radius so tiles trace a perfect circle",
@@ -71,7 +71,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion short-circuits the animation loop — the gallery rests in place"
   ],
   "createdAt": "2026-08-31",
-  "usageCode": "import { CircularOrbit } from \"@/components/ui/circular-orbit\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-3xl mx-auto rounded-2xl border border-[#1F1F1F] overflow-hidden\">\n      <CircularOrbit\n        title=\"Push\"\n        speed={0.00022}\n        radius={240}\n        pauseOnHover\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { CircularOrbit } from \"@/components/ui/circular-orbit\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-3xl mx-auto rounded-none border-2 border-mc-800 overflow-hidden\">\n      <CircularOrbit\n        title=\"Push\"\n        speed={0.00022}\n        radius={240}\n        pauseOnHover\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

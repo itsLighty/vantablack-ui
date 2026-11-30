@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/not-found",
-  "installPromptHash": "c6427dda3b35b3e2c18df4ca2c54c20d27543ee50f3c0085585bc2baf0c87e04",
+  "installPromptHash": "6c1fdf86b6768dea48d532ca8869e94266f68d79b4e22a2d6dfe1652e0dccd29",
   "features": [
     "Pure floating spring-physics entities for each character with custom mass and damping",
     "Continuous pointer proximity repulsion without React state re-renders (zero-jank 60fps)",
@@ -89,7 +89,7 @@ const component: EasyComponentMeta = {
     "Graceful degradation when prefers-reduced-motion is active"
   ],
   "createdAt": "2026-09-23",
-  "usageCode": "import { NotFound } from \"@/components/ui/not-found\";\n\nexport default function NotFoundPage() {\n  return (\n    <div className=\"min-h-screen flex items-center justify-center p-6 bg-[#111113]\">\n      <NotFound\n        title=\"This page took a wrong turn.\"\n        description=\"The requested page doesn't exist or may have moved.\"\n        actionLabel=\"Go back home\"\n        onAction={() => window.location.href = \"/\"}\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { NotFound } from \"@/components/ui/not-found\";\n\nexport default function NotFoundPage() {\n  return (\n    <div className=\"min-h-screen flex items-center justify-center p-6 bg-mc-900\">\n      <NotFound\n        title=\"This page took a wrong turn.\"\n        description=\"The requested page doesn't exist or may have moved.\"\n        actionLabel=\"Go back home\"\n        onAction={() => window.location.href = \"/\"}\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

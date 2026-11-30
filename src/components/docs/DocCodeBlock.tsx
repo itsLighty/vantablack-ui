@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import { copyToClipboard } from '../../lib/utils';
+import { McCode } from './McCode';
+import { cn } from '../../lib/utils';
+import { mcButtonGeneral, mcCodeWell, mcIconButton } from '../layout/mc-chrome';
 
 export interface DocCodeBlockProps {
   code: string;
@@ -10,6 +13,7 @@ export interface DocCodeBlockProps {
   className?: string;
 }
 
+/** Code sample: label + stone copy button over an Ore textbox well. */
 export const DocCodeBlock: React.FC<DocCodeBlockProps> = ({
   code,
   language = 'bash',
@@ -29,31 +33,21 @@ export const DocCodeBlock: React.FC<DocCodeBlockProps> = ({
   const label = title ?? (isTerminal ? 'Terminal' : language);
 
   return (
-    <div
-      className={`rounded-lg border border-[#1F1F1F] bg-[#0B0B0B] dark text-text-primary overflow-hidden my-4 transition-colors ${className}`}
-    >
-      {/* Header bar — quiet, matches DevExperience card style */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-[#1F1F1F]">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6B6B6B]">
-          {label}
-        </span>
+    <div className={`my-5 space-y-3 text-mc-50 ${className}`}>
+      <div className="flex items-center justify-between gap-3 min-w-0">
+        <span className="truncate text-base text-mc-300">{label}</span>
         <button
           onClick={handleCopy}
           aria-label={copied ? 'Code copied' : 'Copy code to clipboard'}
-          className="p-1 rounded text-[#6B6B6B] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
+          className={cn(mcIconButton, mcButtonGeneral)}
           title="Copy"
         >
-          {copied ? (
-            <Check className="w-3.5 h-3.5 text-emerald-400" />
-          ) : (
-            <Copy className="w-3.5 h-3.5" />
-          )}
+          {copied ? <Check className="size-6" /> : <Copy className="size-6" />}
         </button>
       </div>
 
-      {/* Code area */}
-      <pre className="px-4 py-3.5 text-[12.5px] font-mono text-[#A1A1A1] leading-relaxed overflow-x-auto scrollbar-none whitespace-pre">
-        <code>{code.trim()}</code>
+      <pre className={mcCodeWell}>
+        <McCode code={code.trim()} language={isTerminal ? 'bash' : language} />
       </pre>
     </div>
   );

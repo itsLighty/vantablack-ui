@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/bar-chart",
-  "installPromptHash": "5dcc531e9c796e35c711d16bc470a2e737174b92bdc2c477fd89f8328500d846",
+  "installPromptHash": "fb92d0f57d50af1b8e10077e936d4abd0c966be1bd9c5396f85f883e1c13c43c",
   "features": [
     "Grouped and stacked layouts with interruptible, morphing bar transitions",
     "Zero charting library dependencies — every bar is generated with hand-written SVG paths",
@@ -95,7 +95,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion disables entrance, morph, and hover-band transitions"
   ],
   "createdAt": "2026-10-23",
-  "usageCode": "import { BarChart } from \"@/components/ui/bar-chart\";\n\nconst data = [\n  { label: \"Jan\", web: 2400, mobile: 1700 },\n  { label: \"Feb\", web: 2800, mobile: 1950 },\n  { label: \"Mar\", web: 3150, mobile: 2120 },\n];\n\nconst series = [\n  { key: \"web\", label: \"Web\" },\n  { key: \"mobile\", label: \"Mobile\" },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-2xl rounded-2xl bg-white p-5 dark:bg-neutral-950\">\n      <BarChart data={data} series={series} variant=\"grouped\" height={260} />\n    </div>\n  );\n}",
+  "usageCode": "import { BarChart } from \"@/components/ui/bar-chart\";\n\nconst data = [\n  { label: \"Jan\", web: 2400, mobile: 1700 },\n  { label: \"Feb\", web: 2800, mobile: 1950 },\n  { label: \"Mar\", web: 3150, mobile: 2120 },\n];\n\nconst series = [\n  { key: \"web\", label: \"Web\" },\n  { key: \"mobile\", label: \"Mobile\" },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-2xl rounded-none bg-white p-5 dark:bg-neutral-950\">\n      <BarChart data={data} series={series} variant=\"grouped\" height={260} />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

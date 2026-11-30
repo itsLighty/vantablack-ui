@@ -23,6 +23,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'open', type: 'boolean', default: 'undefined', description: 'Controlled open state' },
     { name: 'defaultOpen', type: 'boolean', default: 'false', description: 'Initial open state' },
     { name: 'onOpenChange', type: '(open: boolean) => void', default: 'undefined', description: 'Open state change callback' },
+    { name: 'menuTitle', type: 'string', default: 'placeholder', description: "Title in the menu's Ore header strip" },
   ],
   accessibility: [
     'aria-haspopup / aria-expanded / role="menu" / role="menuitem" wired correctly',

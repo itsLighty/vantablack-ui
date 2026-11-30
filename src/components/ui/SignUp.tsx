@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, Mail, Lock, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
+import { User, Mail, Lock, ArrowRight, Sparkles } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 import { Button } from './Button';
@@ -49,8 +49,8 @@ export const SignUp: React.FC<SignUpProps> = ({
   title = 'Create an account',
   description = 'Join EasyUI to access components and templates',
   logo = (
-    <div className="w-10 h-10 rounded-xl bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-[#FAFAFA] shadow-xs">
-      <Sparkles className="w-5 h-5 text-[#FAFAFA]" />
+    <div className="mc-slot flex size-11 items-center justify-center">
+      <Sparkles className="size-4 text-mc-50" />
     </div>
   ),
   error,
@@ -63,11 +63,11 @@ export const SignUp: React.FC<SignUpProps> = ({
   termsText = (
     <span>
       I agree to the{' '}
-      <a href="#terms" className="text-[#FAFAFA] underline underline-offset-2 hover:text-white">
+      <a href="#terms" className="text-mc-blue underline underline-offset-4">
         Terms of Service
       </a>{' '}
       and{' '}
-      <a href="#privacy" className="text-[#FAFAFA] underline underline-offset-2 hover:text-white">
+      <a href="#privacy" className="text-mc-blue underline underline-offset-4">
         Privacy Policy
       </a>
     </span>
@@ -139,45 +139,58 @@ export const SignUp: React.FC<SignUpProps> = ({
     }
   };
 
+  const strengthFill =
+    strength >= 3 ? 'bg-[#387e24]' : strength === 2 ? 'bg-mc-gold' : 'bg-[#ce2727]';
+  const strengthText =
+    strength >= 3 ? 'text-mc-green' : strength === 2 ? 'text-mc-yellow' : 'text-mc-red';
+
   return (
     <div
       className={cn(
-        'w-full max-w-md mx-auto rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.6)] relative overflow-hidden transition-all duration-300',
+        // Ore popup: header strip (16px title), body, action strip with the
+        // one green CTA.
+        'mc-popup-frame relative mx-auto w-full max-w-[500px] overflow-hidden text-mc-50',
         className
       )}
     >
-      {/* Top subtle atmospheric glow */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-white/5 to-transparent blur-2xl pointer-events-none"
-        aria-hidden="true"
-      />
-
-      {/* Header */}
-      <div className="flex flex-col items-center text-center mb-6 relative z-10">
-        {logo && <div className="mb-3.5">{logo}</div>}
-        <h2 className="text-xl sm:text-2xl font-semibold text-[#FAFAFA] tracking-tight">
-          {title}
-        </h2>
-        {description && (
-          <p className="text-xs sm:text-sm text-[#A1A1A1] mt-1.5 leading-relaxed max-w-xs">
-            {description}
-          </p>
-        )}
+      <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px] text-center">
+        <h2 className="text-base font-normal leading-5 text-mc-50">{title}</h2>
       </div>
 
-      {/* Top Error Alert Banner */}
+      <Form onSubmit={handleSubmit} className="space-y-0">
+      <div className="mc-popup-body space-y-5">
+      {/* Intro: logo + description */}
+      {(logo || description) && (
+        <div className="flex flex-col items-center gap-3 text-center">
+          {logo}
+          {description && <p className="max-w-sm text-base leading-5 text-mc-300">{description}</p>}
+        </div>
+      )}
+
+      {/* Error: Ore danger message strip */}
       <AnimatePresence>
         {error && (
           <motion.div
-            initial={{ opacity: 0, y: -6, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: 'auto' }}
-            exit={{ opacity: 0, y: -6, height: 0 }}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
             transition={motionTransitions.springSnappy}
-            className="mb-5 overflow-hidden"
+            className="overflow-hidden"
           >
-            <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
+            {/* Ore message strip (flat, no outline): red face, white ink
+                from --msg-text, 16px icon slot on the first text line. */}
+            <div
+              role="alert"
+              className="mc-message flex items-start gap-2 text-base leading-5"
+              style={{ '--msg': '#ce2727', '--msg-text': '#ffffff' } as React.CSSProperties}
+            >
+              <span aria-hidden="true" className="flex h-5 w-4 shrink-0 items-center justify-center">
+                {/* 8×8-unit Ore "!" glyph: exactly fills the 16px slot */}
+                <svg viewBox="0 0 8 8" width={16} height={16} fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+                  <path d="M3 0h2v5H3zM3 6h2v2H3z" />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">{error}</span>
             </div>
           </motion.div>
         )}
@@ -185,16 +198,16 @@ export const SignUp: React.FC<SignUpProps> = ({
 
       {/* Social Sign Up Options */}
       {showSocialSignUp && (
-        <div className="space-y-3 mb-5">
-          <div className="grid grid-cols-2 gap-2.5">
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button
               type="button"
               variant="secondary"
               size="sm"
               onClick={() => onSocialSignUp?.('github')}
-              className="w-full text-xs font-normal"
+              className="w-full min-w-0"
               leftIcon={
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <svg className="size-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
                 </svg>
               }
@@ -206,9 +219,9 @@ export const SignUp: React.FC<SignUpProps> = ({
               variant="secondary"
               size="sm"
               onClick={() => onSocialSignUp?.('google')}
-              className="w-full text-xs font-normal"
+              className="w-full min-w-0"
               leftIcon={
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <svg className="size-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12.24 10.285V14.4h6.806c-.275 1.765-2.056 5.174-6.806 5.174-4.095 0-7.439-3.389-7.439-7.574s3.344-7.574 7.439-7.574c2.33 0 3.891.989 4.785 1.849l3.254-3.138C18.189 1.186 15.479 0 12.24 0c-6.635 0-12 5.365-12 12s5.365 12 12 12c6.926 0 11.52-4.869 11.52-11.726 0-.788-.085-1.39-.189-1.989H12.24z" />
                 </svg>
               }
@@ -217,17 +230,15 @@ export const SignUp: React.FC<SignUpProps> = ({
             </Button>
           </div>
 
-          <div className="relative flex items-center justify-center my-4">
-            <div className="border-t border-[#1F1F1F] w-full" />
-            <span className="bg-[#0E0E0E] px-3 text-[10px] uppercase font-mono tracking-widest text-[#6B6B6B] absolute">
-              Or sign up with email
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="mc-separator-top flex-1" />
+            <span className="shrink-0 text-base leading-5 text-mc-300">or sign up with email</span>
+            <div className="mc-separator-top flex-1" />
           </div>
         </div>
       )}
 
       {/* Main Sign-Up Form */}
-      <Form onSubmit={handleSubmit} className="space-y-3.5">
         {/* Full Name */}
         <FormItem>
           <FormLabel required>Full Name</FormLabel>
@@ -243,7 +254,7 @@ export const SignUp: React.FC<SignUpProps> = ({
                   setValidationErrors((prev) => ({ ...prev, name: undefined }));
                 }
               }}
-              leftIcon={<User className="w-3.5 h-3.5" />}
+              leftIcon={<User className="size-4" />}
               error={!!validationErrors.name}
             />
           </FormControl>
@@ -265,7 +276,7 @@ export const SignUp: React.FC<SignUpProps> = ({
                   setValidationErrors((prev) => ({ ...prev, email: undefined }));
                 }
               }}
-              leftIcon={<Mail className="w-3.5 h-3.5" />}
+              leftIcon={<Mail className="size-4" />}
               error={!!validationErrors.email}
             />
           </FormControl>
@@ -288,36 +299,22 @@ export const SignUp: React.FC<SignUpProps> = ({
                   setValidationErrors((prev) => ({ ...prev, password: undefined }));
                 }
               }}
-              leftIcon={<Lock className="w-3.5 h-3.5" />}
+              leftIcon={<Lock className="size-4" />}
               error={!!validationErrors.password}
             />
           </FormControl>
 
-          {/* Password Strength Indicator */}
+          {/* Password Strength Indicator: Ore progress construction, 4 segments */}
           {password.length > 0 && (
-            <div className="pt-1.5 space-y-1">
-              <div className="flex gap-1 h-1">
+            <div className="space-y-2 pt-2">
+              <div className="mc-progress flex gap-[2px]" aria-hidden="true">
                 {[1, 2, 3, 4].map((step) => (
-                  <div
-                    key={step}
-                    className={cn(
-                      'flex-1 rounded-full transition-colors duration-200',
-                      strength >= step
-                        ? step === 1
-                          ? 'bg-[#FF7A7A]'
-                          : step === 2
-                          ? 'bg-[#F59E0B]'
-                          : step === 3
-                          ? 'bg-[#38BDF8]'
-                          : 'bg-[#6EE7B7]'
-                        : 'bg-[#1F1F1F]'
-                    )}
-                  />
+                  <div key={step} className={cn('h-full flex-1', strength >= step && strengthFill)} />
                 ))}
               </div>
-              <div className="flex justify-between items-center text-[10px] font-mono text-[#6B6B6B]">
+              <div className="flex items-center justify-between text-base leading-5 text-mc-300">
                 <span>Strength</span>
-                <span className="text-[#A1A1A1]">{strengthLabels[strength - 1] || 'Weak'}</span>
+                <span className={strengthText}>{strengthLabels[strength - 1] || 'Weak'}</span>
               </div>
             </div>
           )}
@@ -341,7 +338,7 @@ export const SignUp: React.FC<SignUpProps> = ({
                     setValidationErrors((prev) => ({ ...prev, confirmPassword: undefined }));
                   }
                 }}
-                leftIcon={<Lock className="w-3.5 h-3.5" />}
+                leftIcon={<Lock className="size-4" />}
                 error={!!validationErrors.confirmPassword}
               />
             </FormControl>
@@ -364,7 +361,10 @@ export const SignUp: React.FC<SignUpProps> = ({
           <FormMessage error={validationErrors.terms} />
         </div>
 
-        {/* Submit Button */}
+      </div>
+
+      {/* Ore action strip: one green CTA + seamless switch to sign in */}
+      <div className="mc-popup-actions space-y-2 p-2">
         <Button
           type="submit"
           variant="primary"
@@ -372,25 +372,22 @@ export const SignUp: React.FC<SignUpProps> = ({
           fullWidth
           isLoading={isLoading}
           loadingText="Creating account..."
-          rightIcon={!isLoading ? <ArrowRight className="w-4 h-4" /> : undefined}
-          className="mt-3"
+          rightIcon={!isLoading ? <ArrowRight className="size-4" /> : undefined}
+          className="min-w-0"
         >
           Create Account
         </Button>
-      </Form>
-
-      {/* Secondary Action */}
-      {onSignInClick && (
-        <div className="mt-6 text-center pt-4 border-t border-[#1F1F1F]">
+        {onSignInClick && (
           <button
             type="button"
             onClick={onSignInClick}
-            className="text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring rounded cursor-pointer"
+            className="h-11 w-full cursor-pointer px-3 text-base text-mc-50 outline-none hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
           >
             {signInText}
           </button>
-        </div>
-      )}
+        )}
+      </div>
+      </Form>
     </div>
   );
 };

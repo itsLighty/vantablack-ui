@@ -18,9 +18,10 @@ export interface RainbowButtonProps
   color3?: string;
   color4?: string;
   color5?: string;
+  color6?: string;
   /** Animation cycle speed in seconds. Default: 3 */
   speed?: number;
-  /** Whether to show the ambient blurred rainbow glow drop-shadow. Default: true */
+  /** Keep the rainbow strip lit at rest (false = lit on hover / focus only). Default: true */
   glow?: boolean;
 }
 
@@ -51,40 +52,44 @@ export function rainbowButtonVariants({
   size?: RainbowButtonSize;
   className?: string;
 } = {}) {
+  // Ore UI port: a standard Ore button (dark face, or light stone for
+  // "outline") with the rainbow confined to a 1-unit strip inset on the face,
+  // clear of the outline, ledge and focus ring.
   const base = cn(
-    "relative cursor-pointer group transition-all duration-200 select-none",
+    "relative cursor-pointer group select-none isolate",
     "inline-flex items-center justify-center gap-2 shrink-0",
-    "rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50",
-    "text-sm font-semibold whitespace-nowrap",
-    "disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
+    "text-base font-normal leading-5 whitespace-nowrap",
     "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
   );
 
   const variantsMap: Record<RainbowButtonVariant, string> = {
-    default: cn(
-      "border-0 text-white shadow-sm",
-      "bg-[linear-gradient(#0c0d0e,#0c0d0e),linear-gradient(#0c0d0e_50%,rgba(12,13,14,0.6)_80%,rgba(12,13,14,0)),linear-gradient(90deg,var(--color-1),var(--color-5),var(--color-3),var(--color-4),var(--color-2))]",
-      "bg-[length:200%] [background-clip:padding-box,border-box,border-box] [background-origin:border-box]",
-      "[border:calc(0.125rem)_solid_transparent]",
-      "hover:brightness-110",
-      "dark:bg-[linear-gradient(#0c0d0e,#0c0d0e),linear-gradient(#0c0d0e_50%,rgba(12,13,14,0.6)_80%,rgba(12,13,14,0)),linear-gradient(90deg,var(--color-1),var(--color-5),var(--color-3),var(--color-4),var(--color-2))]"
-    ),
-    outline: cn(
-      "border border-input border-b-transparent text-slate-100 shadow-sm",
-      "bg-[linear-gradient(#18191c,#18191c),linear-gradient(#18191c_50%,rgba(24,25,28,0.6)_80%,rgba(24,25,28,0)),linear-gradient(90deg,var(--color-1),var(--color-5),var(--color-3),var(--color-4),var(--color-2))]",
-      "bg-[length:200%] [background-clip:padding-box,border-box,border-box] [background-origin:border-box]",
-      "hover:brightness-110"
-    ),
+    default: "mc-button",
+    // Secondary look: Ore general (light stone) face with dark text.
+    outline: "mc-button mc-button-general",
   };
 
   const sizesMap: Record<RainbowButtonSize, string> = {
-    default: "h-10 px-5 py-2",
-    sm: "h-8 px-3.5 text-xs rounded-lg gap-1.5",
-    lg: "h-12 px-8 text-base rounded-2xl gap-2.5",
-    icon: "h-10 w-10 p-0 rounded-xl justify-center",
+    default: "h-[52px] min-w-[min(240px,100%)] px-3",
+    sm: "h-11 min-w-[min(160px,100%)] px-[10px]",
+    lg: "h-[60px] min-w-[min(320px,100%)] px-4",
+    icon: "h-[52px] w-[52px] p-0 justify-center",
   };
 
   return cn(base, variantsMap[variant], sizesMap[size], className);
+}
+
+// Six 16px bands → a 96px tile; panned in 2px steps.
+const BAND = 16;
+const STRIP_PERIOD = BAND * 6;
+
+/** A crisp SVG tile of hard colour bands (literal colours only). */
+function rainbowStrip(colors: string[]): string {
+  const rects = colors
+    .map((c, i) => `<rect x='${i * BAND}' y='0' width='${BAND}' height='1' fill='${c}'/>`)
+    .join("");
+  return `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${colors.length * BAND}' height='1' shape-rendering='crispEdges'>${rects}</svg>`
+  )}")`;
 }
 
 export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
@@ -94,11 +99,12 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
       variant = "default",
       size = "default",
       asChild = false,
-      color1 = "hsl(0 100% 63%)",
-      color2 = "hsl(270 100% 63%)",
-      color3 = "hsl(210 100% 63%)",
-      color4 = "hsl(195 100% 63%)",
-      color5 = "hsl(90 100% 63%)",
+      color1 = "#ce2727",
+      color2 = "#e1b922",
+      color3 = "#387e24",
+      color4 = "#2ccea6",
+      color5 = "#2e6be5",
+      color6 = "#7345e5",
       speed = 3,
       glow = true,
       style,
@@ -110,11 +116,7 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
     const Comp = asChild ? Slot : "button";
 
     const customCssVars = {
-      "--color-1": color1,
-      "--color-2": color2,
-      "--color-3": color3,
-      "--color-4": color4,
-      "--color-5": color5,
+      "--rainbow-strip": rainbowStrip([color1, color2, color3, color4, color5, color6]),
       "--rainbow-speed": `${speed}s`,
       ...style,
     } as React.CSSProperties;
@@ -122,42 +124,41 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
     return (
       <>
         <style>{`
-          @keyframes easyui-rainbow-pan {
-            0% {
-              background-position: 0% 50%;
-            }
-            100% {
-              background-position: 200% 50%;
-            }
-          }
-          .easyui-rainbow-active {
-            animation: easyui-rainbow-pan var(--rainbow-speed, 3s) linear infinite;
-          }
-          .easyui-rainbow-glow::before {
+          /* Ore rainbow strip: six hard 8-unit (16px) bands of solid Ore
+             colour (an SVG tile of crisp rects, no gradient) on a 1-unit (2px)
+             band inset one unit inside the face's bevel and stroke, so it
+             never touches the outline or the focus ring. It follows the face
+             when the button is pressed (--_p / --_s are the mc-button press
+             offset and ledge height) and marches one unit per step, so every
+             frame stays on the 2px grid. */
+          .easyui-rainbow-active::after {
             content: '';
             position: absolute;
-            bottom: -22%;
-            left: 50%;
-            z-index: -1;
-            height: 30%;
-            width: 75%;
-            transform: translateX(-50%);
-            animation: easyui-rainbow-pan var(--rainbow-speed, 3s) linear infinite;
-            background: linear-gradient(90deg, var(--color-1), var(--color-5), var(--color-3), var(--color-4), var(--color-2));
-            background-size: 200%;
-            filter: blur(12px);
-            opacity: 0.85;
-            transition: opacity 0.3s ease, filter 0.3s ease;
+            left: calc(3 * var(--op, 2px));
+            right: calc(3 * var(--op, 2px));
+            bottom: calc(var(--_s, 4px) + 3 * var(--op, 2px));
+            height: var(--op, 2px);
+            pointer-events: none;
+            background-image: var(--rainbow-strip);
+            background-repeat: repeat-x;
+            background-size: ${STRIP_PERIOD}px 100%;
+            image-rendering: pixelated;
+            opacity: 0;
+            animation: easyui-rainbow-pan var(--rainbow-speed, 3s) steps(${STRIP_PERIOD / 2}) infinite;
           }
-          .easyui-rainbow-glow:hover::before {
-            opacity: 1;
-            filter: blur(16px);
+          /* glow: the strip is always lit; without it the strip lights only on
+             hover / keyboard focus. No blur, no perimeter halo. */
+          .easyui-rainbow-glow::after,
+          .easyui-rainbow-active:hover::after,
+          .easyui-rainbow-active:focus-visible::after { opacity: 1; }
+          @keyframes easyui-rainbow-pan {
+            from { background-position: 0 0; }
+            to { background-position: ${STRIP_PERIOD}px 0; }
           }
+          .easyui-rainbow-active:disabled::after,
+          .easyui-rainbow-active[aria-disabled='true']::after { display: none; }
           @media (prefers-reduced-motion: reduce) {
-            .easyui-rainbow-active,
-            .easyui-rainbow-glow::before {
-              animation: none !important;
-            }
+            .easyui-rainbow-active::after { animation: none !important; }
           }
         `}</style>
 

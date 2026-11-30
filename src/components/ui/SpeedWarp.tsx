@@ -3,6 +3,40 @@
 import React, { useEffect, useRef } from 'react';
 import { cn } from '../../lib/utils';
 
+// Far → near: §8 dark grey … white
+const WARP_GREYS = ['#58585a', '#6d6d6e', '#8c8d90', '#b1b2b5', '#d0d1d5', '#e3e3e5', '#ffffff'];
+
+/** Bresenham line in texel space; `thick` texels square brush. */
+function plotLine(
+  ctx: CanvasRenderingContext2D,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  thick: number
+) {
+  const dx = Math.abs(x1 - x0);
+  const dy = -Math.abs(y1 - y0);
+  const stepX = x0 < x1 ? 1 : -1;
+  const stepY = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  let x = x0;
+  let y = y0;
+  for (let guard = 0; guard < 512; guard++) {
+    ctx.fillRect(x, y, thick, thick);
+    if (x === x1 && y === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) {
+      err += dy;
+      x += stepX;
+    }
+    if (e2 <= dx) {
+      err += dx;
+      y += stepY;
+    }
+  }
+}
+
 interface Star {
   x: number;
   y: number;
@@ -42,16 +76,24 @@ export function SpeedWarp({
     let animationFrameId: number;
     const parent = canvas.parentElement;
 
-    let width = (canvas.width = parent ? parent.clientWidth : window.innerWidth);
-    let height = (canvas.height = parent ? parent.clientHeight : window.innerHeight);
+    // The canvas backing store is one texel per GUI pixel (2 CSS px) and is
+    // scaled up with image-rendering: pixelated, so every streak is a
+    // stepped, hard-edged pixel line.
+    const GP = 2;
+    let width = parent ? parent.clientWidth : window.innerWidth;
+    let height = parent ? parent.clientHeight : window.innerHeight;
+    canvas.width = Math.max(1, Math.ceil(width / GP));
+    canvas.height = Math.max(1, Math.ceil(height / GP));
 
     // Track size of the parent viewport
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width: w, height: h } = entry.contentRect;
         if (w > 0 && h > 0) {
-          width = canvas.width = w;
-          height = canvas.height = h;
+          width = w;
+          height = h;
+          canvas.width = Math.max(1, Math.ceil(w / GP));
+          canvas.height = Math.max(1, Math.ceil(h / GP));
         }
       }
     });
@@ -70,7 +112,7 @@ export function SpeedWarp({
 
     const render = (): void => {
       // Completely wipe the canvas frame to ensure 100% transparent background
-      ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const cx = width / 2;
       const cy = height / 2;
@@ -97,15 +139,19 @@ export function SpeedWarp({
 
         // Render line streak only if inside viewport bounds
         if (sx >= 0 && sx <= width && sy >= 0 && sy <= height) {
-          const depthAlpha = Math.min(1, Math.max(0.1, 1 - star.z / width));
+          const depth = Math.min(1, Math.max(0.1, 1 - star.z / width));
 
-          ctx.beginPath();
-          ctx.moveTo(prevSx, prevSy);
-          ctx.lineTo(sx, sy);
-          ctx.strokeStyle = `rgba(255, 255, 255, ${depthAlpha})`;
-          ctx.lineWidth = (1 - star.z / width) * 2.5 + 0.5;
-          ctx.lineCap = 'round';
-          ctx.stroke();
+          // Depth picks a solid GUI grey instead of a translucent white
+          ctx.fillStyle = WARP_GREYS[Math.min(WARP_GREYS.length - 1, Math.floor(depth * WARP_GREYS.length))];
+          const thick = (1 - star.z / width) * 2.5 + 0.5 > 2 ? 2 : 1;
+          plotLine(
+            ctx,
+            Math.round(prevSx / GP),
+            Math.round(prevSy / GP),
+            Math.round(sx / GP),
+            Math.round(sy / GP),
+            thick
+          );
         }
       }
 

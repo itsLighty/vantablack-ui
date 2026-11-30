@@ -1,5 +1,6 @@
 import type { DemoProps } from '../../demo-types';
 import { DEMO_COMPONENTS } from '../../demo-components';
+import { Sun } from 'lucide-react';
 
 
 const { SpotlightCard } = DEMO_COMPONENTS;
@@ -14,16 +15,20 @@ export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
         <div className="py-8 flex justify-center">
-          <SpotlightCard key={demoKey} className="max-w-md w-full p-6 bg-[#0E0E0E] border border-[#1F1F1F]">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="w-2 h-2 rounded-full bg-white" />
-              <h4 className="text-sm font-semibold text-[#FAFAFA]">Spotlight Shader</h4>
+          <SpotlightCard key={demoKey} className="max-w-md w-full p-2">
+            <div className="flex items-center gap-2 mb-2">
+              <Sun className="size-6 shrink-0 text-mc-50" />
+              <h4 className="text-base leading-5 text-mc-50">Spotlight Shader</h4>
             </div>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed mb-4">
-              Pointer-aware radial illumination calculating Euclidean coordinates in real time.
+            <p className="text-base leading-5 text-mc-300 mb-5">
+              Pointer-aware block light, spreading one level per cell from the cursor.
             </p>
-            <div className="p-3 rounded-lg bg-[#141414] border border-[#1F1F1F] text-xs font-mono text-[#A1A1A1]">
-              Coordinates: Hardware Accelerated
+            <div className="flex items-center justify-between gap-2 mb-2 text-base leading-5">
+              <span className="text-mc-300">Light level</span>
+              <span className="text-mc-50">15</span>
+            </div>
+            <div className="mc-progress" role="progressbar" aria-label="Light level" aria-valuemin={0} aria-valuemax={15} aria-valuenow={15}>
+              <div className="mc-progress-fill w-full" />
             </div>
           </SpotlightCard>
         </div>

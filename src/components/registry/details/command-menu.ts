@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Fuzzy Filtering"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/command-menu",
-  "installPromptHash": "83c58203a98849c14a572808ed513f83d4075a6b50bf766b0d6975d574a16a84",
+  "installPromptHash": "79596a42628584062e34d5eca7333a2bae831d0c8bf71d1abd7b60c7e207d2f9",
   "features": [
     "Global hotkey listener (⌘K / Ctrl+K)",
     "Arrow key navigation with wrapping",

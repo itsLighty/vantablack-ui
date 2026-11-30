@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   void props;
 return (
-        <div className="py-12 flex flex-col items-center justify-center w-full max-w-sm mx-auto">
+        <div className="pt-10 pb-[240px] flex flex-col items-center justify-center w-full max-w-sm mx-auto">
           <SpringSelect
             label="Workspace"
             options={[

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Overlays"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/notification-bell",
-  "installPromptHash": "64ef049681d729837a1f8011eeefb9a7d7f29e75b754db80f4bd4ba6a4c09436",
+  "installPromptHash": "6a924d1aaff80590a1bfdfcbaa58256f29fefb32856c0635f3b8c9c3295f460d",
   "features": [
     "Subtle rotational bell shake when new unread notifications arrive",
     "Spring-animated counter badge with overflow truncation (99+)",

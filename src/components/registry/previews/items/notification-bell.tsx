@@ -7,15 +7,15 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   return (
           <div className="h-52 flex items-center justify-center p-4">
             <motion.div
-              animate={hovered ? { rotate: [0, -14, 12, -8, 6, 0] } : {}}
+              animate={hovered ? { x: [0, -4, 4, -4, 2, 0] } : {}}
               transition={{ duration: 0.5 }}
-              className="relative p-2.5 rounded-full bg-[#141414] border border-[#1F1F1F] text-[#FAFAFA] shadow-md pointer-events-none"
+              className="mc-button relative flex size-[52px] items-center justify-center text-mc-50 pointer-events-none"
             >
-              <Bell className="w-5 h-5 text-[#FAFAFA]" />
+              <Bell className="size-6" />
               <motion.span
-                animate={{ scale: hovered ? [1, 1.2, 1] : 1 }}
+                animate={{ y: hovered ? [0, -2, 0] : 0 }}
                 transition={{ repeat: hovered ? Infinity : 0, duration: 1 }}
-                className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white font-mono text-[9px] font-bold flex items-center justify-center border-2 border-[#0E0E0E]"
+                className="mc-tag mc-tag-red absolute -top-[16px] -right-[14px] min-w-[30px] text-base"
               >
                 2
               </motion.span>

@@ -8,7 +8,7 @@ const meta: EasyUIComponentMeta = {
   badges: ['Stretch Physics', 'Spring Snap', 'Accessible', 'Light & Dark'],
   createdAt: '2026-09-03',
   features: [
-    'Thumb scaleX -> 1.18 / scaleY -> 0.86 while pointer is held for a tactile stretch',
+    'Ore switch (mc-switch): the stone handle grows 2 units wider and 2 units shorter while the pointer is held',
     'Snappy spring (springSnappy) drives the snap to the new x position on release',
     'Press state is captured via pointerdown / pointerup, so it works for keyboard activations too',
     'Controlled / uncontrolled state, with onChange callback',

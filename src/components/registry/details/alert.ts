@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/alert",
-  "installPromptHash": "296968ef4274bf05705461f95631770c4c3d31770d5b78a85d2ac66b7941f9d2",
+  "installPromptHash": "efc786a0f07c74ea399cd886bd3bf6d5df13de5c74b2bdc7ed0a9c899221212a",
   "features": [
     "Dismissing collapses height and fades out smoothly without sudden content jumps",
     "Supports 5 semantic tones: neutral, info, success, warning, and danger",
@@ -70,8 +70,7 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-10-11",
   "usageCode": "import { Alert, AlertTitle, AlertDescription } from \"@/components/ui/alert\";\n\n<Alert tone=\"danger\" dismissible onDismiss={() => handleDismiss()}>\n  <AlertTitle>Payment failed</AlertTitle>\n  <AlertDescription>Your card was declined. Please try another card.</AlertDescription>\n</Alert>\n\n<Alert tone=\"success\">\n  <AlertTitle>Changes saved successfully</AlertTitle>\n</Alert>",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {

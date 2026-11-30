@@ -62,16 +62,13 @@ export const SmallFloatingDock: React.FC<SmallFloatingDockProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hideOnScroll]);
 
-  const sizeClasses = {
-    sm: 'p-1.5 gap-1.5',
-    md: 'p-2 gap-2',
-    lg: 'p-2.5 gap-2.5',
-  };
-
+  // Ore selectable icon tiles (OreSelectableIconButton): 1-unit #1e1e1f frame,
+  // #515453 face with light top/left bevel and #636562 right/bottom stroke over a
+  // 2-unit #59595b ledge. The current tile sinks 2 units into a dark green face.
   const buttonSizeClasses = {
-    sm: 'w-8 h-8 text-xs',
-    md: 'w-10 h-10 text-sm',
-    lg: 'w-12 h-12 text-base',
+    sm: 'min-w-11 h-11',
+    md: 'min-w-[52px] h-[52px]',
+    lg: 'min-w-[60px] h-[60px]',
   };
 
   const positionClasses = {
@@ -86,13 +83,13 @@ export const SmallFloatingDock: React.FC<SmallFloatingDockProps> = ({
         <motion.nav
           role="navigation"
           aria-label="Quick Actions Dock"
-          initial={{ opacity: 0, y: 20, scale: 0.92 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{
             opacity: 1,
-            y: 0,
-            scale: isHovered ? 1 : 0.95,
+            // lift instead of a fractional scale, so the sprite pixels stay whole
+            y: isHovered ? -2 : 0,
           }}
-          exit={{ opacity: 0, y: 20, scale: 0.92 }}
+          exit={{ opacity: 0, y: 20 }}
           transition={motionTransitions.springSmooth}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => {
@@ -100,8 +97,8 @@ export const SmallFloatingDock: React.FC<SmallFloatingDockProps> = ({
             setActiveTooltip(null);
           }}
           className={cn(
-            'fixed z-50 flex items-center rounded-full bg-[#0E0E0E]/90 backdrop-blur-xl border border-[#1F1F1F] shadow-[0_12px_40px_rgba(0,0,0,0.6)]',
-            sizeClasses[size],
+            // Ore popup strip holding the tiles (8px padding, 8px gaps)
+            'fixed z-50 flex items-center gap-2 p-2 bg-[#373a39] shadow-[0_0_0_2px_#1e1e1f,4px_4px_0_2px_rgb(0_0_0/0.5)]',
             positionClasses[position],
             className
           )}
@@ -120,32 +117,46 @@ export const SmallFloatingDock: React.FC<SmallFloatingDockProps> = ({
                   onBlur={() => setActiveTooltip(null)}
                   onMouseEnter={() => setActiveTooltip(item.id)}
                   onMouseLeave={() => setActiveTooltip(null)}
-                  whileHover={{ scale: 1.12, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
+                  // the tile's lift (whole Ore units, no fractional scale)
+                  whileHover={item.disabled || isActive ? undefined : { y: -2 }}
                   transition={motionTransitions.springSnappy}
                   className={cn(
-                    'relative flex items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer',
+                    'group relative flex flex-col items-stretch p-[2px] bg-[#1e1e1f] outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-0 disabled:cursor-not-allowed',
                     buttonSizeClasses[size],
-                    item.disabled && 'opacity-40 cursor-not-allowed',
-                    isActive
-                      ? 'bg-[#FAFAFA] text-[#050505] font-semibold shadow-xs'
-                      : 'bg-[#141414] text-[#A1A1A1] hover:text-[#FAFAFA] hover:bg-[#0E0E0E] border border-[#1F1F1F]'
+                    isActive && 'pt-[6px]'
                   )}
                 >
-                  <span className="w-4 h-4 flex items-center justify-center shrink-0">
-                    {item.icon}
+                  {/* Face */}
+                  <span
+                    className={cn(
+                      'relative flex flex-1 items-center justify-center',
+                      variant === 'icon-label' && 'px-3',
+                      isActive
+                        ? 'bg-[#1c4a12] border-2 border-[#3c8527]'
+                        : 'bg-[#515453] border-r-2 border-b-2 border-[#636562] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]',
+                      !isActive && !item.disabled && 'group-hover:bg-[#585959]',
+                      item.disabled ? 'text-mc-400' : 'text-mc-50'
+                    )}
+                  >
+                    <span className="relative size-6 flex items-center justify-center shrink-0">
+                      {item.icon}
+                    </span>
+
+                    {variant === 'icon-label' && (
+                      <span className="relative ml-2 text-base leading-5 whitespace-nowrap">{item.label}</span>
+                    )}
                   </span>
+                  {/* Ledge */}
+                  {!isActive && <span aria-hidden className="block h-1 shrink-0 bg-[#59595b]" />}
 
-                  {variant === 'icon-label' && (
-                    <span className="ml-2 text-xs font-medium pr-1">{item.label}</span>
-                  )}
-
-                  {/* Notification badge */}
+                  {/* Badge = the item stack count, drawn bottom-right like in the game */}
                   {typeof item.badge === 'number' && item.badge > 0 && (
                     <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white font-mono text-[9px] font-bold flex items-center justify-center border-2 border-[#0E0E0E]"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      // Ore tag (30px, grey #d2d4d6, dark ink) hung off the
+                      // tile's top-right corner so it clears the 24px glyph
+                      className="mc-tag pointer-events-none absolute -top-[16px] -right-[14px] z-20 min-w-[30px] text-base"
                     >
                       {item.badge > 99 ? '99+' : item.badge}
                     </motion.span>
@@ -155,11 +166,11 @@ export const SmallFloatingDock: React.FC<SmallFloatingDockProps> = ({
                 {/* Floating tooltip */}
                 {variant === 'icon-only' && activeTooltip === item.id && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.9 }}
-                    animate={{ opacity: 1, y: -36, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.9 }}
+                    initial={{ opacity: 0, y: -4, x: '-50%' }}
+                    animate={{ opacity: 1, y: -8, x: '-50%' }}
+                    exit={{ opacity: 0, y: -4, x: '-50%' }}
                     transition={{ duration: 0.15 }}
-                    className="absolute left-1/2 -translate-x-1/2 px-2 py-1 rounded-md bg-[#141414] border border-[#1F1F1F] text-[10px] font-medium text-[#FAFAFA] shadow-md pointer-events-none whitespace-nowrap z-20"
+                    className="mc-tooltip !absolute bottom-full left-1/2 text-base text-mc-50 pointer-events-none whitespace-nowrap z-30"
                   >
                     {item.label}
                   </motion.div>

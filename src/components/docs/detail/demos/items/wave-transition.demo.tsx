@@ -10,81 +10,87 @@ export async function preload(): Promise<void> {
   await Promise.all([WaveTransition.preload()]);
 }
 
+function DetailRows({ rows }: { rows: [string, string][] }) {
+  // Detail list in a sunken Ore well, 40px rows split by 1-unit outline lines.
+  return (
+    <div className="mc-slot mt-5 flex w-full flex-col px-3 pt-[4px]">
+      {rows.map(([label, value], index) => (
+        <div
+          key={label}
+          className={`flex h-10 items-center justify-between gap-3 text-base ${
+            index < rows.length - 1 ? 'border-b-2 border-mc-900' : ''
+          }`}
+        >
+          <span className="text-mc-300">{label}</span>
+          <span className="truncate text-mc-50">{value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
   const [paid, setPaid] = React.useState(false);
   const confirmRef = React.useRef<HTMLButtonElement>(null);
 
+  // Recipient avatar: a 44px Ore slot with a letter in it.
   const recipient = (
-    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#202024] text-sm font-semibold text-white shadow-inner dark:bg-white dark:text-[#202024]">
-      E
-    </div>
+    <div className="mc-slot flex h-11 w-11 items-center justify-center pt-[4px] text-base text-mc-50">E</div>
   );
 
   return (
-    <div className="flex w-full justify-center py-5">
-      <WaveTransition
-        key={demoKey}
-        revealed={paid}
-        revealedContent={(
-          <div className="flex min-h-[402px] flex-col items-center rounded-[32px] bg-white p-[18px] text-[#171719] dark:bg-[#202020] dark:text-white">
-            <div className="mt-1">{recipient}</div>
-            <p className="mt-3 text-xs text-black/55 dark:text-white/55">EasyUI sponsorship</p>
-            <span className="mt-1 text-[31px] leading-tight tracking-[-0.045em]">$49.00</span>
-            <div className="mt-5 flex w-full flex-1 flex-col justify-center rounded-[22px] border border-black/[0.08] bg-black/[0.025] px-[14px] dark:border-white/[0.09] dark:bg-white/[0.025]">
-              <div className="flex items-center justify-between border-b border-black/[0.07] py-[11px] text-xs dark:border-white/[0.08]">
-                <span className="text-black/50 dark:text-white/50">Plan</span>
-                <span className="font-medium">EasyUI Sponsor</span>
-              </div>
-              <div className="flex items-center justify-between py-[11px] text-xs">
-                <span className="text-black/50 dark:text-white/50">Duration</span>
-                <span className="font-medium">1 month</span>
-              </div>
+    <div className="flex w-full justify-center px-4 py-5">
+      {/* Ore popup: header strip, body (the wave fills it), action strip. */}
+      <div className="flex w-full max-w-[344px] flex-col bg-mc-750 shadow-[0_0_0_2px_#1e1e1f]">
+        <header className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px] text-base">
+          {paid ? 'Payment Complete' : 'Confirm Purchase'}
+        </header>
+        <WaveTransition
+          key={demoKey}
+          revealed={paid}
+          revealedContent={(
+            <div className="flex min-h-[352px] flex-col items-center bg-mc-750 p-5 text-mc-50">
+              {recipient}
+              <p className="mt-4 text-base text-mc-green">Payment complete</p>
+              <p className="mt-1 text-base text-mc-300">EasyUI sponsorship</p>
+              <span className="mt-2 text-2xl">$49.00</span>
+              <DetailRows rows={[['Plan', 'EasyUI Sponsor'], ['Duration', '1 month']]} />
             </div>
+          )}
+          type="center"
+          palette="green"
+          source={confirmRef}
+          duration={1.5}
+          className="min-h-[352px] w-full bg-mc-750"
+        >
+          <div className="flex min-h-[352px] flex-col items-center bg-mc-750 p-5 text-mc-50">
+            {recipient}
+            <p className="mt-4 text-center text-base text-mc-300">
+              Purchasing <span className="text-mc-50">EasyUI Sponsor</span>
+            </p>
+            <span className="mt-2 text-2xl">$49.00</span>
+            <DetailRows
+              rows={[
+                ['From', 'Everyday ·· 4821'],
+                ['Duration', '1 month'],
+                ['Plan', 'EasyUI Sponsor'],
+                ['Fee', 'Free'],
+              ]}
+            />
           </div>
-        )}
-        type="center"
-        palette="rainbow"
-        source={confirmRef}
-        duration={1.5}
-        overlay={(
-          <div className="flex h-full items-end p-[17px]">
-            <button
-              ref={confirmRef}
-              type="button"
-              onClick={() => setPaid((value) => !value)}
-              className="w-full rounded-full bg-black px-5 py-[13px] text-sm font-medium text-white transition-colors hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6] dark:bg-[#F7F7F8] dark:text-[#111114] dark:hover:bg-white"
-            >
-              {paid ? 'Done' : 'Confirm'}
-            </button>
-          </div>
-        )}
-        className="min-h-[402px] w-full max-w-[344px] rounded-[32px] border border-black/[0.08] bg-white shadow-[0_18px_55px_-34px_rgba(0,0,0,0.3)] dark:border-white/[0.09] dark:bg-[#202020] dark:shadow-[0_18px_55px_-34px_rgba(0,0,0,0.75)]"
-      >
-        <div className="flex min-h-[402px] flex-col items-center rounded-[32px] bg-white p-[18px] text-[#171719] dark:bg-[#202020] dark:text-white">
-          <div className="mt-1">{recipient}</div>
-          <p className="mt-3 text-xs text-black/55 dark:text-white/55">Purchasing <span className="font-medium text-black/90 dark:text-white">EasyUI Sponsor</span></p>
-          <span className="mt-1 text-[31px] leading-tight tracking-[-0.045em]">$49.00</span>
-          <div className="mt-4 flex w-full flex-1 flex-col justify-center rounded-[22px] border border-black/[0.08] bg-black/[0.025] px-[14px] dark:border-white/[0.09] dark:bg-white/[0.025]">
-            <div className="flex items-center justify-between border-b border-black/[0.07] py-[10px] text-xs dark:border-white/[0.08]">
-              <span className="text-black/50 dark:text-white/50">From</span>
-              <span className="font-medium">Everyday ·· 4821</span>
-            </div>
-            <div className="flex items-center justify-between border-b border-black/[0.07] py-[10px] text-xs dark:border-white/[0.08]">
-              <span className="text-black/50 dark:text-white/50">Duration</span>
-              <span className="font-medium">1 month</span>
-            </div>
-            <div className="flex items-center justify-between border-b border-black/[0.07] py-[10px] text-xs dark:border-white/[0.08]">
-              <span className="text-black/50 dark:text-white/50">Plan</span>
-              <span className="font-medium">EasyUI Sponsor</span>
-            </div>
-            <div className="flex items-center justify-between py-[10px] text-xs">
-              <span className="text-black/50 dark:text-white/50">Fee</span>
-              <span className="font-medium">Free</span>
-            </div>
-          </div>
+        </WaveTransition>
+        <div className="mc-popup-actions flex px-2 py-3">
+          <button
+            ref={confirmRef}
+            type="button"
+            onClick={() => setPaid((value) => !value)}
+            className="mc-button mc-button-colored h-[52px] w-full whitespace-nowrap px-[10px] text-base"
+          >
+            {paid ? 'Done' : 'Confirm'}
+          </button>
         </div>
-      </WaveTransition>
+      </div>
     </div>
   );
 }

@@ -26,7 +26,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, label }) =>
       aria-label={accessible}
       title={accessible}
       className={
-        'p-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors focus-ring cursor-pointer ' +
+        'p-1.5 rounded-none text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors focus-ring cursor-pointer ' +
         (className ?? '')
       }
     >

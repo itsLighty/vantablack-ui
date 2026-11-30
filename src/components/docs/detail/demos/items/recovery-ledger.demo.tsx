@@ -13,10 +13,11 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-6 w-full max-w-lg mx-auto">
+        <div className="py-6 w-full max-w-2xl mx-auto">
           <RecoveryLedger
             key={demoKey}
             currentEntryId="v3"
+            onRestore={() => new Promise<void>((resolve) => setTimeout(resolve, 1200))}
             entries={[
               {
                 id: 'v3',

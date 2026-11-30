@@ -1,27 +1,27 @@
 import { motion } from 'framer-motion';
-import { cn } from '../../../../lib/utils';
+import { Check } from 'lucide-react';
+import { OreSpinner } from '../../../../lib/mc';
 import type { ComponentPreviewProps } from '../types';
 
+// Two timeline rows: slot nodes on a 2-GUI-px track, the active row selected.
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
           <div className="h-52 flex items-center justify-center p-3">
-            <div className="w-full max-w-[260px] space-y-2 pointer-events-none scale-100 sm:scale-100">
-              <motion.div
-                animate={{ x: hovered ? 2 : 0 }}
-                className="flex items-center gap-2.5 p-2 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F]"
-              >
-                <span className="w-4 h-4 rounded-full bg-[#FAFAFA] text-[#050505] flex items-center justify-center text-[9px] font-bold">✓</span>
-                <span className="text-[11px] font-medium text-[#FAFAFA]">Edge Build Verified</span>
-                <span className="ml-auto text-[9px] font-mono text-emerald-400">48s</span>
+            <div className="w-full max-w-[280px] space-y-2 pointer-events-none text-base leading-[18px]">
+              <motion.div animate={{ x: hovered ? 2 : 0 }} className="flex items-center gap-2 p-1">
+                <span className="mc-slot flex size-9 shrink-0 items-center justify-center">
+                  <Check className="size-6 text-mc-green" />
+                </span>
+                <span className="truncate text-mc-50">Build verified</span>
+                <span className="ml-auto text-mc-green">48s</span>
               </motion.div>
-              <motion.div
-                animate={{ x: hovered ? 4 : 0, borderColor: hovered ? '#4A4A4A' : '#1F1F1F' }}
-                className="flex items-center gap-2.5 p-2 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F]"
-              >
-                <span className={cn('w-4 h-4 rounded-full border border-white flex items-center justify-center text-[8px] text-white', hovered && 'animate-spin')}>●</span>
-                <span className="text-[11px] font-medium text-[#A1A1A1]">Global Replication</span>
-                <span className="ml-auto text-[9px] font-mono text-emerald-400 font-medium">{hovered ? 'Deployed ✓' : 'Active'}</span>
+              <motion.div animate={{ x: hovered ? 4 : 0 }} className="mc-selected flex items-center gap-2 p-1">
+                <span className="mc-slot flex size-9 shrink-0 items-center justify-center text-mc-yellow">
+                  {hovered ? <Check className="size-6 text-mc-green" /> : <OreSpinner cell={2} />}
+                </span>
+                <span className="truncate text-mc-50">Replication</span>
+                <span className={hovered ? 'ml-auto text-mc-green' : 'ml-auto text-mc-yellow'}>{hovered ? 'Done' : 'Active'}</span>
               </motion.div>
             </div>
           </div>

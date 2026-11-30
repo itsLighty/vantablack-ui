@@ -15,12 +15,14 @@ const AnimatedNumberPreview: React.FC<{ isHovered?: boolean }> = ({ isHovered = 
 
   return (
     <div className="h-52 flex flex-col items-center justify-center p-4">
-      <div className="text-2xl font-bold font-mono tracking-tight text-white mb-1">
-        <AnimatedNumber value={val} prefix="$" useGrouping />
-      </div>
-      <div className="flex items-center gap-2 text-[10px] font-mono text-emerald-400">
-        <span>{isHovered ? '+48.2%' : '+24.5%'}</span>
-        <span className="text-[#666666]">rolling digits</span>
+      <div className="mc-popup px-4 py-3 flex flex-col items-center">
+        <div className="text-2xl font-normal text-mc-50 mb-1">
+          <AnimatedNumber value={val} prefix="$" useGrouping />
+        </div>
+        <div className="flex items-center gap-2 text-base text-mc-green">
+          <span>{isHovered ? '+48.2%' : '+24.5%'}</span>
+          <span className="text-mc-300">rolling digits</span>
+        </div>
       </div>
     </div>
   );

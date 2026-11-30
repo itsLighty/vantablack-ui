@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { Globe } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 /**
@@ -37,103 +38,67 @@ export interface ProfileCardProps extends React.HTMLAttributes<HTMLElement> {
   className?: string;
 }
 
-const RADIUS = 'rounded-[40px]';
-const MOBILE_RADIUS = 'sm:rounded-[30px]';
+// Pixel art helpers: every shape is a whole-texel rect, drawn crisp.
+const px = { shapeRendering: 'crispEdges' as const, 'aria-hidden': true };
 
-/**
- * A blue star burst verification badge (Rule 20: SVG for vector icons).
- */
+/** Verified badge: an aqua stepped seal with a white tick (12×12 texels, 2px each). */
 const VerifiedIcon: React.FC = () => (
-  <svg
-    width="25"
-    height="25"
-    viewBox="0 0 27 27"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M13.5 .8L16.1 2.15L19 1.9L20.7 4.25L23.4 5.15L23.55 8.05L25.25 10.45L23.75 12.95L23.9 15.85L21.35 17.2L20.05 19.85L17.15 19.7L14.7 21.3L12.2 19.8L9.3 19.95L7.95 17.4L5.3 16.1L5.45 13.2L3.9 10.75L5.4 8.3L5.25 5.4L7.9 4.1L9.2 1.45L12.1 1.6L13.5 .8Z"
-      fill="#1597E8"
-    />
-    <path
-      d="M9.3 10.9L12.05 13.6L18 7.8"
-      stroke="white"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+  <svg width="24" height="24" viewBox="0 0 12 12" {...px}>
+    <path d="M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2z" fill="#2ccea6" />
+    <path d="M3 6h1v1h1v1h1V7h1V6h1V5h1V4h1v1H9v1H8v1H7v1H6v1H5V8H4V7H3z" fill="#ffffff" />
   </svg>
 );
 
-/**
- * A simple outbound link glyph.
- */
-const LinkIcon: React.FC = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path d="M10 13.9L14 10.1" stroke="#8799D4" strokeWidth="1.8" strokeLinecap="round" />
-    <path
-      d="M9.2 16.8L7.65 18.35C6.15 19.85 3.7 19.85 2.2 18.35C0.7 16.85 0.7 14.4 2.2 12.9L6.7 8.4C8.2 6.9 10.65 6.9 12.15 8.4"
-      stroke="#8799D4"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-    />
-    <path
-      d="M11.85 15.6C13.35 17.1 15.8 17.1 17.3 15.6L21.8 11.1C23.3 9.6 23.3 7.15 21.8 5.65C20.3 4.15 17.85 4.15 16.35 5.65L14.8 7.2"
-      stroke="#8799D4"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
-/**
- * The official X (formerly Twitter) logo. Source: about.twitter.com
- * brand guidelines. Rendered as a single filled path so the strokes
- * stay crisp at any size.
- */
+/** The X (Twitter) mark redrawn on a 12×12 pixel grid. */
 const XLogo: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden="true"
-    className={className}
-  >
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  <svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor" className={className} {...px}>
+    <path d="M1 1h3v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H8v-1H7V9H6V8H5V7H4V6H3V5H2V4H1z" />
+    <path d="M10 1h1v1h-1v1H9v1H8v1H7V4h1V3h1V2h1zM5 7h1v1H5v1H4v1H3v1H1v-1h1V9h1V8h1V7z" />
   </svg>
 );
 
 /**
- * The cover-art surface. A single absolutely-positioned stack of
- * blue and black radial / linear gradients produces the "blue moon"
- * appearance. The art is purely decorative and is hidden from
- * assistive tech (Rule 32).
+ * Cover art: a monochrome Ore night sky. Flat grey bands (no gradients),
+ * square stars and the game's square moon, over a stepped hill line. 4px texels.
  */
+const STARS: [string, number][] = [
+  ['6%', 24], ['14%', 64], ['22%', 16], ['31%', 92], ['38%', 40], ['47%', 12], ['55%', 72],
+  ['63%', 28], ['71%', 104], ['80%', 52], ['88%', 20], ['94%', 84], ['10%', 128], ['44%', 136],
+];
+const HILLS = [36, 44, 44, 52, 60, 60, 52, 44, 36, 36, 28, 28, 36, 44, 52, 52, 44, 36, 28, 20, 20, 28, 36, 44];
+
 const CoverArtwork: React.FC = () => (
-  <div
-    aria-hidden="true"
-    className="absolute inset-0 overflow-hidden bg-black"
-  >
-    {/* Upper blue glow */}
-    <div className="absolute -left-[170px] -top-[150px] h-[340px] w-[760px] rounded-full bg-[radial-gradient(ellipse_at_55%_60%,#6e87ed_0%,#354e9a_28%,#101a36_57%,#020307_78%)]" />
-    {/* Upper black curve */}
-    <div className="absolute -left-[220px] -top-[155px] h-[300px] w-[880px] rounded-[50%] bg-black [transform:rotate(-16deg)]" />
-    {/* Main blue curve */}
-    <div className="absolute -left-[55px] top-[120px] h-[220px] w-[720px] rounded-[50%] bg-[radial-gradient(ellipse_at_45%_35%,#5b72cf_0%,#273967_34%,#0a1225_62%,#000_82%)]" />
-    {/* Black separator */}
-    <div className="absolute -left-[110px] top-[100px] h-[140px] w-[820px] rounded-[50%] bg-black [transform:rotate(-4deg)]" />
-    {/* Lower blue region */}
-    <div className="absolute -left-[65px] top-[160px] h-[170px] w-[760px] rounded-[50%] bg-[radial-gradient(ellipse_at_48%_0%,#7188e7_0%,#394e92_35%,#101a35_66%,#020307_88%)]" />
-    {/* Lower darkness */}
-    <div className="absolute -right-[180px] -bottom-[90px] h-[240px] w-[520px] rounded-full bg-[radial-gradient(circle,#0d152c_0%,#03050b_55%,#000_78%)] opacity-90" />
+  <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#1e1e1f]">
+    <div className="absolute inset-x-0 top-[96px] h-[48px] bg-[#313233]" />
+    <div className="absolute inset-x-0 top-[144px] bottom-0 bg-[#48494a]" />
+    {STARS.map(([left, top], i) => (
+      <span
+        key={i}
+        className={cn('absolute size-1', i % 3 === 0 ? 'bg-mc-50' : 'bg-[#8c8d90]')}
+        style={{ left, top }}
+      />
+    ))}
+    {/* square moon with craters */}
+    <div className="absolute right-[18%] top-[24px] size-12 bg-mc-100">
+      <span className="absolute left-2 top-2 size-3 bg-mc-200" />
+      <span className="absolute right-2 top-5 size-2 bg-mc-200" />
+      <span className="absolute left-4 bottom-2 size-2 bg-mc-200" />
+    </div>
+    {/* stepped hill silhouette */}
+    <div className="absolute inset-x-0 bottom-0 flex items-end">
+      {HILLS.map((h, i) => (
+        <span key={i} className="flex-1 bg-[#1e1e1f]" style={{ height: h }} />
+      ))}
+    </div>
   </div>
+);
+
+/** The EasyUI mark as an 8×8 pixel logo (light tile, black blocks). */
+const AvatarLogo: React.FC = () => (
+  <svg width="64" height="64" viewBox="0 0 8 8" {...px}>
+    <rect width="8" height="8" fill="#e3e3e5" />
+    <path d="M2 1h2v2H2zM4 1h2v3H5v1H4zM2 3h2v3H3V5H2zM4 4h2v2H4z" fill="#000" />
+  </svg>
 );
 
 export const ProfileCard: React.FC<ProfileCardProps> = ({
@@ -148,15 +113,11 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
   className,
   ...props
 }) => {
-  const reducedMotion = useReducedMotion();
 
   return (
     <article
       className={cn(
-        'relative mx-auto w-full max-w-[586px] overflow-hidden text-white',
-        RADIUS,
-        MOBILE_RADIUS,
-        'bg-black shadow-[0_18px_45px_rgba(0,0,0,0.14)]',
+        'mc-popup relative mx-auto w-full max-w-[586px] overflow-hidden text-white text-base leading-[20px]',
         className
       )}
       {...props}
@@ -175,19 +136,14 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             spring-tap (Rule 11) is owned by the Motion runtime. */}
         <div
           className={cn(
-            'absolute bottom-[20px] right-[24px] flex items-center gap-[10px]',
-            'max-sm:bottom-[14px] max-sm:right-[16px] max-sm:gap-[5px]'
+            'absolute bottom-[12px] right-[12px] flex items-center gap-[8px]',
+            'max-sm:bottom-2 max-sm:right-2'
           )}
         >
           <button
             type="button"
             aria-label="Open X (Twitter) profile in a new tab"
-            className={cn(
-              'flex h-[36px] w-[36px] items-center justify-center text-[#A5ACBD]',
-              'transition-colors duration-150 ease-out hover:text-white',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-black',
-              'max-sm:h-[32px] max-sm:w-[32px]'
-            )}
+            className="mc-button flex size-[52px] items-center justify-center p-0"
           >
             <XLogo />
           </button>
@@ -196,18 +152,8 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             type="button"
             onClick={onAction}
             aria-label={actionLabel}
-            // Rule 11: subtle press response via Motion, not raw CSS.
-            // Rule 34: when reduced-motion is preferred, the press
-            // scales are skipped entirely.
-            whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-            className={cn(
-              'h-[36px] min-w-[112px] rounded-full bg-[#E4E9F9] px-5',
-              'text-[15px] font-semibold tracking-[-0.02em] text-[#141414]',
-              'transition-[transform,filter] duration-150 ease-out',
-              'hover:scale-[1.025] hover:brightness-[1.02]',
-              'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30',
-              'max-sm:h-[32px] max-sm:min-w-[88px] max-sm:px-4 max-sm:text-[13px]'
-            )}
+            // Ore buttons give feedback by face colour + sinking into the ledge (no scale).
+            className="mc-button mc-button-colored h-[52px] w-[120px] px-[10px] text-base leading-[20px] font-normal whitespace-nowrap"
           >
             {actionLabel}
           </motion.button>
@@ -217,8 +163,8 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
       {/* ============== Details ============== */}
       <div
         className={cn(
-          'relative min-h-[280px] bg-[#030303] px-[41px] pb-[28px] pt-[78px]',
-          'max-sm:min-h-[260px] max-sm:px-[27px] max-sm:pb-[24px] max-sm:pt-[64px]'
+          'relative px-[20px] pb-[8px] pt-16',
+          'max-sm:px-3 max-sm:pt-14'
         )}
       >
         {/* Avatar — slightly elevates on hover (Rule 12). Stays
@@ -226,76 +172,41 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             because the surrounding detail panel owns its position. */}
         <div
           className={cn(
-            'absolute left-[38px] top-[-58px] flex h-[110px] w-[110px] items-center justify-center',
-            'overflow-hidden rounded-[28px] border-[5px] border-black bg-[#DCE5FF]',
-            'transition-transform duration-200 ease-out hover:-translate-y-[3px]',
-            'max-sm:left-[25px] max-sm:top-[-46px] max-sm:h-[92px] max-sm:w-[92px] max-sm:rounded-[23px]'
+            'mc-slot absolute left-[20px] top-[-52px] flex size-[104px] items-center justify-center',
+            'max-sm:left-3 max-sm:top-[-44px] max-sm:size-[88px]'
           )}
         >
-          <svg
-            width="60"
-            height="60"
-            viewBox="0 0 82 82"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect width="82" height="82" rx="23" fill="#DCE5FF" />
-            <path d="M29 20H48V38H29V20Z" fill="#000" />
-            <path d="M48 20H67V47L48 58V20Z" fill="#000" />
-            <path d="M29 38H48V67L29 57V38Z" fill="#000" />
-            <path d="M48 48H67V67H48V48Z" fill="#000" />
-          </svg>
+          <AvatarLogo />
         </div>
 
         {/* Name + verified tick — kept inline so the tick never drops
             to a new line regardless of the name's length. */}
-        <div className="flex items-center gap-[9px]">
-          <h2
-            className={cn(
-              'm-0 text-[30px] font-normal leading-none tracking-[-0.045em] text-white',
-              'max-sm:text-[24px]'
-            )}
-          >
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="m-0 truncate text-2xl leading-[36px] font-normal text-mc-50">
             {name}
           </h2>
           <VerifiedIcon />
         </div>
 
         {/* Handle */}
-        <p
-          className={cn(
-            'mt-[7px] text-[16px] leading-none tracking-[-0.02em] text-[#747474]',
-            'max-sm:text-[13px]'
-          )}
-        >
+        <p className="truncate text-[#8c8d90]">
           {username}
         </p>
 
         {/* Bio */}
-        <p
-          className={cn(
-            'mt-[18px] max-w-[500px] text-[15px] leading-[1.25] tracking-[-0.025em] text-[#8B8B8B]',
-            'max-sm:text-[13px]'
-          )}
-        >
+        <p className="mt-[12px] max-w-[500px] text-[#b1b2b5]">
           {description}
         </p>
 
         {/* Follower + post counts */}
-        <div
-          className={cn(
-            'mt-[18px] flex flex-wrap items-center gap-x-[22px] gap-y-2',
-            'text-[15px] leading-none tracking-[-0.025em]',
-            'max-sm:text-[13px]'
-          )}
-        >
+        <div className="mt-[12px] flex flex-wrap items-center gap-x-[24px] gap-y-[4px]">
           <span>
-            <strong className="font-medium text-white">{followers}</strong>{' '}
-            <span className="text-[#6F6F6F]">Followers</span>
+            <strong className="font-normal text-mc-50">{followers}</strong>{' '}
+            <span className="text-[#b1b2b5]">Followers</span>
           </span>
           <span>
-            <strong className="font-medium text-white">{posts}</strong>{' '}
-            <span className="text-[#6F6F6F]">Posts</span>
+            <strong className="font-normal text-mc-50">{posts}</strong>{' '}
+            <span className="text-[#b1b2b5]">Posts</span>
           </span>
         </div>
 
@@ -307,15 +218,9 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
           target="_blank"
           rel="noreferrer noopener"
           aria-label={`Visit ${website} (opens in a new tab)`}
-          className={cn(
-            'mt-[18px] flex w-fit items-center gap-[7px]',
-            'text-[15px] font-medium tracking-[-0.02em] text-[#6285D5]',
-            'transition-opacity duration-150 ease-out hover:opacity-75',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6285D5] focus-visible:ring-offset-2 focus-visible:ring-offset-black',
-            'max-sm:text-[13px]'
-          )}
+          className="group mt-[8px] -ml-[8px] flex min-h-[44px] w-fit items-center gap-[8px] px-[8px] text-mc-aqua outline-none hover:bg-[rgb(255_255_255/0.14)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-mc-50"
         >
-          <LinkIcon />
+          <Globe aria-hidden="true" className="size-6 shrink-0" />
           {website}
         </a>
       </div>

@@ -8,11 +8,11 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
         <Illustration parallax={isHovered} />
       </div>
 
-      <div className="text-center mt-2 space-y-0.5">
-        <p className="text-xs font-semibold text-text-primary tracking-tight">
+      <div className="text-center mt-2 space-y-1">
+        <p className="text-base text-mc-50">
           This page took a wrong turn.
         </p>
-        <p className="text-[11px] text-text-muted">
+        <p className="text-base text-mc-300">
           Error 404 · Page not found
         </p>
       </div>

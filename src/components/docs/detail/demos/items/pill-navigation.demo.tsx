@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-12 flex justify-center">
+        <div className="py-12 flex w-full min-w-0 justify-center">
           <PillNavigation key={demoKey} />
         </div>
       );

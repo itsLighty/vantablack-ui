@@ -27,7 +27,7 @@ Import path and example from component metadata:
 ```tsx
 <button
   onClick={() => setIsBookmarked((prev) => !prev)}
-  className="p-2 rounded-xl bg-surface-raised border border-border hover:bg-surface-hover transition-colors"
+  className="p-2 rounded-none bg-surface-raised border-2 border-border hover:bg-surface-hover transition-colors"
   aria-label={isBookmarked ? "Remove bookmark" : "Save bookmark"}
 >
   <MorphingIcon
@@ -44,7 +44,7 @@ Declared props:
 - `to` (React.ReactNode); default: undefined — Target icon element shown when active
 - `active` (boolean); default: false — Whether the target icon state is currently active
 - `duration` (number); default: 0.3 — Duration of the morph transition in seconds
-- `size` (number); default: 20 — Width and height of the icon container in pixels
+- `size` (number); default: 24 — Width and height of the icon container in pixels
 - `className` (string); default: undefined — Optional CSS class for styling the container
 
 ## Unverified items

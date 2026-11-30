@@ -6,9 +6,9 @@ import { cn } from '../../lib/utils';
 export interface DotShaderProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
   className?: string;
-  /** Base idle color of dots (hex or rgba). Default: "rgba(255, 255, 255, 0.15)" */
+  /** Base idle color of dots (hex or rgba). Default: "#373a39" */
   dotColor?: string;
-  /** Highlight color of dots illuminated by cursor proximity. Default: "#00F0FF" */
+  /** Highlight color of dots illuminated by cursor proximity. Default: "#89ffe1" */
   accentColor?: string;
   /** Base radius of each individual dot in pixels. Default: 1.5 */
   dotSize?: number;
@@ -108,9 +108,13 @@ void main() {
 
     v_proximity = prox;
 
-    // Point size expansion at cursor center
+    // Minecraft GUI: snap every dot to the 2px GUI grid and grow it in whole
+    // GUI pixels, so dots are crisp squares at every size.
     float scale = 1.0 + prox * (u_max_scale - 1.0);
-    gl_PointSize = u_base_dot_size * 2.0 * scale * u_dpr;
+    float sizePx = max(2.0, floor(u_base_dot_size * scale + 0.5) * 2.0);
+    pos = floor(pos / 2.0 + 0.5) * 2.0;
+    if (mod(sizePx, 4.0) > 1.0) pos += 1.0; // odd GUI-px sizes centre on a cell
+    gl_PointSize = sizePx * u_dpr;
 
     // Convert pixels to clip space [-1, 1]
     vec2 zeroToOne = pos / u_resolution;
@@ -120,7 +124,8 @@ void main() {
 }
 `;
 
-// GLSL Fragment Shader: Crisp antialiased circle with smooth color interpolation
+// GLSL Fragment Shader: hard square pixel (no antialiasing); the colour steps
+// from the base to the accent in 4 bands, like a palette ramp.
 const FRAGMENT_SHADER_SRC = `
 precision highp float;
 
@@ -130,18 +135,8 @@ uniform vec4 u_accent_color;
 varying float v_proximity;
 
 void main() {
-    vec2 coord = gl_PointCoord - vec2(0.5);
-    float dist = length(coord);
-    if (dist > 0.5) {
-        discard;
-    }
-
-    // Soft antialiased border
-    float alpha = smoothstep(0.5, 0.38, dist);
-
-    // Color transition from base dot color to illuminated accent
-    vec4 finalColor = mix(u_dot_color, u_accent_color, v_proximity);
-    gl_FragColor = vec4(finalColor.rgb, finalColor.a * alpha);
+    float band = floor(v_proximity * 4.0 + 0.5) / 4.0;
+    gl_FragColor = mix(u_dot_color, u_accent_color, band);
 }
 `;
 
@@ -160,8 +155,8 @@ function createShader(gl: WebGLRenderingContext, type: number, source: string): 
 export const DotShader: React.FC<DotShaderProps> = ({
   children,
   className,
-  dotColor = 'rgba(255, 255, 255, 0.15)',
-  accentColor = '#00F0FF',
+  dotColor = '#373a39',
+  accentColor = '#89ffe1',
   dotSize = 1.5,
   spacing = 22,
   cursorRadius = 180,
@@ -223,7 +218,7 @@ export const DotShader: React.FC<DotShaderProps> = ({
     try {
       gl = canvas.getContext('webgl', {
         alpha: true,
-        antialias: true,
+        antialias: false,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -463,19 +458,19 @@ export const DotShader: React.FC<DotShaderProps> = ({
               }
 
               const scale = 1.0 + prox * (maxScale - 1.0);
-              const radius = safeDotSize * scale;
+              // square pixel dot on the 2px grid
+              const sizePx = Math.max(2, Math.round(safeDotSize * scale) * 2);
+              const sx = Math.round((x - sizePx / 2) / 2) * 2;
+              const sy = Math.round((y - sizePx / 2) / 2) * 2;
 
-              ctx.beginPath();
-              ctx.arc(x, y, radius, 0, Math.PI * 2);
-
-              if (prox > 0.01) {
+              if (prox >= 0.5) {
                 ctx.fillStyle = accentColor;
-                ctx.globalAlpha = baseColorParsed.a + prox * (accentColorParsed.a - baseColorParsed.a);
+                ctx.globalAlpha = accentColorParsed.a;
               } else {
                 ctx.fillStyle = dotColor;
                 ctx.globalAlpha = baseColorParsed.a;
               }
-              ctx.fill();
+              ctx.fillRect(sx, sy, sizePx, sizePx);
             }
           }
           ctx.globalAlpha = 1;
@@ -557,11 +552,11 @@ export const DotShader: React.FC<DotShaderProps> = ({
         className="pointer-events-none absolute inset-0 z-0 block h-full w-full"
       />
 
-      {/* Atmospheric Soft Vignette */}
+      {/* Vignette, Minecraft-style: two hard dark bands at the edge (no gradient) */}
       {overlay && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] select-none bg-radial from-transparent via-transparent to-background/50"
+          className="pointer-events-none absolute inset-0 z-[1] select-none shadow-[inset_0_0_0_8px_rgb(0_0_0/0.35),inset_0_0_0_16px_rgb(0_0_0/0.2)]"
         />
       )}
 

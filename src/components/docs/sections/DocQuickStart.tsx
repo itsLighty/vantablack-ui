@@ -9,16 +9,16 @@ export interface DocQuickStartProps {
 
 export const DocQuickStart: React.FC<DocQuickStartProps> = ({ onNavigateSection }) => {
   return (
-    <article className="space-y-14 animate-fade-in text-text-secondary">
+    <article className="space-y-12 animate-fade-in text-mc-300">
       {/* Header */}
-      <header className="space-y-4 border-b border-border pb-10">
-        <span className="text-[11px] font-mono text-text-muted uppercase tracking-[0.18em]">
+      <header className="space-y-3 pb-8">
+        <span className="text-base text-mc-300">
           Getting Started · 02
         </span>
-        <h1 className="text-3xl sm:text-[40px] font-semibold tracking-[-0.02em] text-text-primary leading-[1.1]">
+        <h1 className="text-2xl font-normal text-mc-50">
           Quick Start
         </h1>
-        <p className="text-[15px] text-text-secondary leading-relaxed max-w-2xl">
+        <p className="text-base text-mc-300 max-w-2xl">
           Get started with EasyUI in under 2 minutes. Install components directly into any React project using the shadcn CLI or copy the raw source code.
         </p>
       </header>
@@ -26,14 +26,14 @@ export const DocQuickStart: React.FC<DocQuickStartProps> = ({ onNavigateSection 
       {/* Step 1: Initialize shadcn */}
       <section className="space-y-4">
         <div className="flex items-baseline gap-3">
-          <span className="font-mono text-[11px] tracking-[0.18em] text-text-muted uppercase">
+          <span className="text-base text-mc-300">
             Step 01
           </span>
         </div>
-        <h2 className="text-[16px] font-semibold text-text-primary tracking-[-0.01em]">
+        <h2 className="text-2xl font-normal text-mc-50">
           Initialize shadcn in your project
         </h2>
-        <p className="text-[14px] text-text-secondary leading-relaxed">
+        <p className="text-base text-mc-300">
           If your project doesn't have shadcn initialized yet, run the setup command in your terminal:
         </p>
         <DocCodeBlock code="npx shadcn@latest init" language="bash" isTerminal={true} />
@@ -41,13 +41,13 @@ export const DocQuickStart: React.FC<DocQuickStartProps> = ({ onNavigateSection 
 
       {/* Step 2: Add Components */}
       <section className="space-y-4">
-        <span className="font-mono text-[11px] tracking-[0.18em] text-text-muted uppercase">
+        <span className="text-base text-mc-300">
           Step 02
         </span>
-        <h2 className="text-[16px] font-semibold text-text-primary tracking-[-0.01em]">
+        <h2 className="text-2xl font-normal text-mc-50">
           Install Components via shadcn CLI
         </h2>
-        <p className="text-[14px] text-text-secondary leading-relaxed">
+        <p className="text-base text-mc-300">
           Reference the repository path and component slug to install any component directly:
         </p>
         <DocCodeBlock
@@ -64,27 +64,27 @@ npx shadcn@latest add Surajmaurya1/easyui/animated-tabs`}
           title="Terminal"
         />
 
-        <div className="p-4 rounded-lg border border-border bg-surface space-y-2.5">
-          <div className="flex items-center gap-2 text-[12px] font-semibold text-text-primary">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+        <div className="mc-popup p-2 space-y-2">
+          <div className="flex items-center gap-2 text-base text-mc-50">
+            <CheckCircle2 className="size-6 shrink-0 text-mc-green" />
             <span>Automatic during CLI installation:</span>
           </div>
-          <ul className="text-[13px] text-text-secondary space-y-1.5 pl-5 list-disc marker:text-text-subtle">
+          <ul className="text-base text-mc-300 space-y-1 pl-6 list-disc marker:text-mc-500">
             <li>
               Component source file is placed in your{' '}
-              <code className="text-text-primary font-mono bg-surface-raised border border-border px-1.5 py-0.5 rounded text-[12px]">
+              <code className="bg-mc-800 px-1 text-mc-50">
                 components/ui/
               </code>{' '}
               folder.
             </li>
             <li>
               Required packages (
-              <code className="text-text-primary font-mono text-[12px]">framer-motion</code>,{' '}
-              <code className="text-text-primary font-mono text-[12px]">lucide-react</code>) are installed.
+              <code className="text-mc-50">framer-motion</code>,{' '}
+              <code className="text-mc-50">lucide-react</code>) are installed.
             </li>
             <li>
               Shared motion tokens and utilities are placed in{' '}
-              <code className="text-text-primary font-mono text-[12px]">lib/</code> automatically if referenced.
+              <code className="text-mc-50">lib/</code> automatically if referenced.
             </li>
           </ul>
         </div>
@@ -92,13 +92,13 @@ npx shadcn@latest add Surajmaurya1/easyui/animated-tabs`}
 
       {/* Step 3: Usage in Code */}
       <section className="space-y-4">
-        <span className="font-mono text-[11px] tracking-[0.18em] text-text-muted uppercase">
+        <span className="text-base text-mc-300">
           Step 03
         </span>
-        <h2 className="text-[16px] font-semibold text-text-primary tracking-[-0.01em]">
+        <h2 className="text-2xl font-normal text-mc-50">
           Import &amp; Use in your Code
         </h2>
-        <p className="text-[14px] text-text-secondary leading-relaxed">
+        <p className="text-base text-mc-300">
           Import the installed component directly into your React pages or components with full TypeScript autocomplete:
         </p>
 
@@ -110,15 +110,15 @@ import { ArrowRight } from 'lucide-react';
 
 export function FeaturePreview() {
   return (
-    <SpotlightCard className="p-6 bg-[#0E0E0E] border border-[#1F1F1F] rounded-2xl max-w-sm">
-      <h3 className="text-sm font-semibold text-white mb-2">Tactile Interface</h3>
-      <p className="text-xs text-neutral-400 mb-6 leading-relaxed">
+    <SpotlightCard className="mc-popup p-6 max-w-sm">
+      <h3 className="text-base text-mc-50 mb-2">Tactile Interface</h3>
+      <p className="text-base text-mc-300 mb-6">
         Pointer-aware micro-animations with continuous 60 FPS physics.
       </p>
 
       <MagneticButton variant="primary" strength={0.35}>
         <span>Explore Components</span>
-        <ArrowRight className="w-4 h-4" />
+        <ArrowRight className="size-6" />
       </MagneticButton>
     </SpotlightCard>
   );
@@ -129,14 +129,14 @@ export function FeaturePreview() {
       </section>
 
       {/* Manual Setup Utilities */}
-      <section className="space-y-4 pt-6 border-t border-border">
-        <div className="space-y-1.5">
-          <h2 className="text-[16px] font-semibold text-text-primary tracking-[-0.01em]">
+      <section className="space-y-4 pt-6">
+        <div className="space-y-2">
+          <h2 className="text-2xl font-normal text-mc-50">
             Manual Setup (Utilities &amp; Tokens)
           </h2>
-          <p className="text-[14px] text-text-secondary leading-relaxed max-w-2xl">
+          <p className="text-base text-mc-300 max-w-2xl">
             If you are copying source code manually without the shadcn CLI, ensure you have standard{' '}
-            <code className="text-text-primary font-mono bg-surface-raised border border-border px-1.5 py-0.5 rounded text-[12px]">
+            <code className="bg-mc-800 px-1 text-mc-50">
               cn
             </code>{' '}
             and motion tokens:

@@ -21,25 +21,25 @@ return (
                 id: '1',
                 title: 'Edge Telemetry Gateway',
                 subtitle: 'Real-time routing engine',
-                content: <div className="text-emerald-400 font-mono text-xs">● 12.4ms avg global latency</div>,
+                content: <div><span className="text-[#9ddf77]">12.4ms</span> avg latency</div>,
               },
               {
                 id: '2',
                 title: 'Serverless Worker Pool',
                 subtitle: 'Autonomous scaling nodes',
-                content: <div className="text-sky-400 font-mono text-xs">● 128 active clusters</div>,
+                content: <div><span className="text-[#9ddf77]">128</span> active clusters</div>,
               },
               {
                 id: '3',
                 title: 'Distributed State Cache',
                 subtitle: 'In-memory key-value mesh',
-                content: <div className="text-amber-400 font-mono text-xs">● 99.98% cache hit ratio</div>,
+                content: <div><span className="text-[#9ddf77]">99.98%</span> cache hit ratio</div>,
               },
               {
                 id: '4',
                 title: 'Cold Storage Archive',
                 subtitle: 'S3-compatible immutable vault',
-                content: <div className="text-zinc-400 font-mono text-xs">● 42.8 TB encrypted data</div>,
+                content: <div><span className="text-[#9ddf77]">42.8 TB</span> encrypted data</div>,
               },
             ]}
           />

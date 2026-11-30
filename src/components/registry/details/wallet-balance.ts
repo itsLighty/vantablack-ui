@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wallet-balance",
-  "installPromptHash": "d1fd5568f110fb939a4a2bee5b251f01b0d9f73b609e35cd8fd496e2983ddc37",
+  "installPromptHash": "79be94433fa81f6e8d82e8d44fda0427ae1c1eebff2489609b4fdffbd56e785f",
   "features": [
     "Interactive eye-toggle button to reveal or mask balances with blur-crossfade and popLayout transitions",
     "Staggered spring animations for fanning out and tucking cards into the pouch",
@@ -84,7 +84,8 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-10-14",
   "usageCode": "import { WalletBalance } from \"@/components/ui/wallet-balance\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full py-12 flex justify-center\">\n      <WalletBalance />\n    </div>\n  );\n}",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { motion, useSpring } from 'framer-motion';
+import { motion, useSpring, useTransform } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -20,7 +20,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   variant = 'primary',
   size = 'md',
   className,
-  glow = true,
+  glow: _glow = true,
   onClick,
   ...props
 }) => {
@@ -30,6 +30,9 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   // Smooth physical spring coordinates
   const springX = useSpring(0, { stiffness: 280, damping: 20 });
   const springY = useSpring(0, { stiffness: 280, damping: 20 });
+  // The pull is applied in whole GUI pixels (2px) so the button sprite stays crisp.
+  const pixelX = useTransform(springX, (v) => Math.round(v / 2) * 2);
+  const pixelY = useTransform(springY, (v) => Math.round(v / 2) * 2);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!ref.current) return;
@@ -52,43 +55,41 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     setIsHovered(true);
   };
 
+  // Ore colour sets: primary = green CTA, secondary = light stone,
+  // outline / ghost = the dark default Ore button.
   const variantStyles = {
-    primary: 'bg-[#FAFAFA] text-[#050505] hover:bg-[#FFFFFF] shadow-xs font-medium cursor-pointer',
-    secondary: 'bg-[#0E0E0E] text-[#FAFAFA] border border-[#1F1F1F] hover:border-[#4A4A4A] hover:bg-[#141414] cursor-pointer',
-    outline: 'bg-transparent text-[#FAFAFA] border border-[#1F1F1F] hover:border-[#4A4A4A] hover:bg-[#0E0E0E] cursor-pointer',
-    ghost: 'bg-transparent text-[#A1A1A1] hover:text-[#FAFAFA] hover:bg-[#0E0E0E] cursor-pointer',
+    primary: 'mc-button mc-button-colored text-mc-50',
+    secondary: 'mc-button mc-button-general',
+    outline: 'mc-button text-mc-50',
+    ghost: 'mc-button text-mc-50',
   };
 
+  // Ore sizes: 44 / 52 / 64px tall, 8px icon gap.
   const sizeStyles = {
-    sm: 'px-3.5 py-1.5 text-xs rounded-md gap-1.5',
-    md: 'px-5 py-2.5 text-sm rounded-[8px] gap-2',
-    lg: 'px-7 py-3.5 text-base rounded-[10px] gap-2.5',
+    sm: 'h-[44px] min-w-[120px] px-[10px] gap-2',
+    md: 'h-[52px] min-w-[160px] px-[10px] gap-2',
+    lg: 'h-16 min-w-[220px] px-4 gap-2',
   };
 
   return (
     <motion.button
       ref={ref}
-      style={{ x: springX, y: springY }}
+      style={{ x: pixelX, y: pixelY }}
+      data-hovered={isHovered || undefined}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
-      whileTap={{ scale: 0.96 }}
       transition={motionTransitions.springSnappy}
       className={cn(
-        'relative inline-flex items-center justify-center transition-colors select-none focus-ring',
+        'relative inline-flex max-w-full items-center justify-center text-base leading-5 font-normal whitespace-nowrap select-none',
         variantStyles[variant],
         sizeStyles[size],
         className
       )}
       {...(props as any)}
     >
-      {glow && isHovered && (
-        <span 
-          className="absolute inset-0 rounded-[inherit] pointer-events-none opacity-40 blur-sm bg-gradient-to-r from-transparent via-white/10 to-transparent"
-        />
-      )}
-      <span className="relative z-10 flex items-center gap-2">
+      <span className="relative z-10 flex min-w-0 items-center gap-2 truncate">
         {children}
       </span>
     </motion.button>

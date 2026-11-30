@@ -2,7 +2,6 @@
 
 import React, { useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -24,9 +23,10 @@ export interface SettleModalProps {
 }
 
 const sizeMap: Record<NonNullable<SettleModalProps['size']>, string> = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-lg',
+  // PopupScreen is 250 GUI px wide by default (md).
+  sm: 'max-w-[440px]',
+  md: 'max-w-[500px]',
+  lg: 'max-w-[640px]',
 };
 
 /**
@@ -75,7 +75,7 @@ export const SettleModal: React.FC<SettleModalProps> = ({
         >
           {/* Backdrop fades in softly */}
           <motion.div
-            className="absolute inset-0 bg-black/50 backdrop-blur-md"
+            className="absolute inset-0 bg-black/50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -97,22 +97,13 @@ export const SettleModal: React.FC<SettleModalProps> = ({
               ease: [0.16, 1, 0.3, 1],
             }}
             className={cn(
-              'relative w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-[var(--shadow-elevated)] p-6 sm:p-8 focus:outline-none',
+              // Ore popup: header strip (centred title + seamless close), body,
+              // and an action strip for the footer buttons.
+              'mc-popup-frame relative w-full overflow-hidden text-mc-50 focus:outline-none',
               sizeMap[size],
               className
             )}
           >
-            {!hideCloseButton && (
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={onClose}
-                className="absolute top-3.5 right-3.5 p-1.5 rounded-md text-[var(--text-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors focus-ring cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-
             {/* Inner content does its own tiny scale/settle — a layer deeper than the panel */}
             <motion.div
               initial={{ opacity: 0, scale: 0.98, y: 4 }}
@@ -124,21 +115,37 @@ export const SettleModal: React.FC<SettleModalProps> = ({
                 delay: 0.05,
               }}
             >
-              {title && (
-                <h2
-                  id={titleId}
-                  className="text-lg sm:text-xl font-semibold tracking-tight text-[var(--text-primary)] pr-8"
+              {(title || !hideCloseButton) && (
+                <div
+                  className={cn(
+                    'mc-popup-header flex min-h-[47px] items-center gap-[8px] py-[6px] pl-[14px] text-center',
+                    'pr-[14px]'
+                  )}
                 >
-                  {title}
-                </h2>
-              )}
-              {description && (
-                <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">{description}</p>
+                  {/* title centred in the space left of the close (OrePopupHeader) */}
+                  {title && (
+                    <h2 id={titleId} className="min-w-0 flex-[1_0_0] break-words py-[6px] text-center text-base font-normal leading-5 text-mc-50">
+                      {title}
+                    </h2>
+                  )}
+                  {!hideCloseButton && (
+                    <span className="ml-auto inline-flex shrink-0 items-center gap-[8px]">
+                      <button type="button" aria-label="Close" onClick={onClose} className="mc-cross-button" />
+                    </span>
+                  )}
+                </div>
               )}
 
-              {children && <div className="mt-5">{children}</div>}
+              {(description || children) && (
+                <div className="mc-popup-body space-y-4">
+                  {description && <p className="text-base leading-5 text-mc-50">{description}</p>}
+                  {children && <div className="text-left">{children}</div>}
+                </div>
+              )}
 
-              {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
+              {footer && (
+                <div className="mc-popup-actions flex flex-wrap justify-center gap-2 p-2">{footer}</div>
+              )}
             </motion.div>
           </motion.div>
         </div>

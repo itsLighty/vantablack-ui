@@ -45,7 +45,7 @@ const meta: EasyUIComponentMeta = {
       name: 'rounded',
       type: 'boolean',
       default: 'true',
-      description: 'Whether pages have rounded top corners (rounded-t-3xl) as they stack over one another',
+      description: 'Whether pages have rounded top corners (rounded-none) as they stack over one another',
     },
     {
       name: 'shadow',

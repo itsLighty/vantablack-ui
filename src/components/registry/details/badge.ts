@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/badge",
-  "installPromptHash": "c816d3ebf9bc5e260fea11d15ca195cd65089dee2604f6f505a0896d20bea154",
+  "installPromptHash": "388509770e8fce0224699a09ef0627432b3adc8f6e29377fb76363a225e8c466",
   "features": [
     "Numbers and text roll up with spring physics when updated",
     "Optional live status dot with pulsing radar ping effect",
@@ -70,8 +70,7 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-10-11",
   "usageCode": "import { Badge } from \"@/components/ui/badge\";\n\n<Badge>Draft</Badge>\n<Badge tone=\"success\" dot pulse>Live</Badge>\n<Badge variant=\"solid\" tone=\"danger\">{unreadCount}</Badge>\n<Badge variant=\"outline\" tone=\"warning\" onRemove={() => removeTag()}>Tag</Badge>",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {

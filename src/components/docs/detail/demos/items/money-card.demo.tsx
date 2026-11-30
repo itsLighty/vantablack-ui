@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="w-full flex items-center justify-center py-6">
+        <div className="w-full flex items-center justify-center px-4 py-6">
           <MoneyCard key={demoKey} className="max-w-[440px]" />
         </div>
       );

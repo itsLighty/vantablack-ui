@@ -9,25 +9,28 @@ describe('PhotoBox Component', () => {
     expect(DEFAULT_PRINTS).toHaveLength(3);
     render(<PhotoBox />);
 
-    expect(screen.getByText('写真箱')).toBeInTheDocument();
+    expect(screen.getByText('Memories')).toBeInTheDocument();
     expect(screen.getByText('Photo Box · 3 prints')).toBeInTheDocument();
-    expect(screen.getByText('朝の海')).toBeInTheDocument();
-    expect(screen.getByText('ねこ')).toBeInTheDocument();
-    expect(screen.getByText('旅')).toBeInTheDocument();
+    expect(screen.getByText('Prints · 3')).toBeInTheDocument();
+    expect(screen.getByText('Sea')).toBeInTheDocument();
+    expect(screen.getByText('Cat')).toBeInTheDocument();
+    expect(screen.getByText('Trip')).toBeInTheDocument();
   });
 
   it('supports custom title and subtitle', () => {
-    render(<PhotoBox title="Memories" subtitle="Tokyo trip 2026" />);
+    render(<PhotoBox title="Holiday" subtitle="Tokyo trip 2026" />);
 
-    expect(screen.getByText('Memories')).toBeInTheDocument();
+    expect(screen.getByText('Holiday')).toBeInTheDocument();
     expect(screen.getByText('Tokyo trip 2026')).toBeInTheDocument();
+    expect(screen.queryByText('Memories')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Holiday, Tokyo trip 2026\. Open the box$/ })).toBeInTheDocument();
   });
 
   it('toggles open state and fires onOpenChange callback', () => {
     const onOpenChange = vi.fn();
     render(<PhotoBox onOpenChange={onOpenChange} />);
 
-    const coverBtn = screen.getByRole('button', { name: /写真箱/i });
+    const coverBtn = screen.getByRole('button', { name: /^Memories, Photo Box · 3 prints\./ });
     expect(coverBtn).toHaveAttribute('aria-expanded', 'false');
 
     // Click to pin open
@@ -44,11 +47,11 @@ describe('PhotoBox Component', () => {
     const onSelect = vi.fn();
     render(<PhotoBox open={true} onSelect={onSelect} />);
 
-    const catPrintBtn = screen.getByRole('button', { name: /Open print: ねこ/i });
+    const catPrintBtn = screen.getByRole('button', { name: 'Open print: Cat. The cat at the window' });
     fireEvent.click(catPrintBtn);
 
     expect(onSelect).toHaveBeenCalledWith('cat');
-    expect(screen.getByRole('dialog', { name: /ねこ\. The cat at the window/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Cat. The cat at the window' })).toBeInTheDocument();
 
     // Click backdrop layer to close
     const dialogLayer = screen.getByRole('dialog');
@@ -80,9 +83,11 @@ describe('PhotoBox Preview and Registry', () => {
 
   it('renders PhotoBoxPreview card preview in both idle and hovered states', () => {
     const { rerender } = render(<PhotoBoxPreview isHovered={false} component={{} as any} />);
-    expect(screen.getByText('写真箱')).toBeInTheDocument();
+    expect(screen.getByText('Memories')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Memories, / })).toHaveAttribute('aria-expanded', 'false');
 
     rerender(<PhotoBoxPreview isHovered={true} component={{} as any} />);
-    expect(screen.getByText('写真箱')).toBeInTheDocument();
+    expect(screen.getByText('Memories')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Memories, / })).toHaveAttribute('aria-expanded', 'true');
   });
 });

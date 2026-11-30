@@ -28,16 +28,16 @@ export const CodePhilosophy: React.FC = () => {
   };
 
   return (
-    <section className="py-20 bg-background border-t border-border">
+    <section className="py-20 bg-background border-t-2 border-border">
       <Container size="xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left: Narrative Philosophy */}
           <div className="lg:col-span-5 space-y-6">
             <div>
-              <span className="text-[11px] font-mono text-text-muted uppercase tracking-widest">
+              <span className="text-[16px] font-mono text-text-muted uppercase tracking-widest">
                 Philosophy
               </span>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-text-primary tracking-tight leading-tight mt-1">
+              <h2 className="text-3xl sm:text-4xl font-normal text-text-primary tracking-tight leading-tight mt-1">
                 Your code.
                 <span className="block text-text-secondary font-normal">
                   Your components.
@@ -55,8 +55,8 @@ export const CodePhilosophy: React.FC = () => {
             </div>
 
             {/* Quick interactive controls panel */}
-            <div className="p-4 rounded-xl border border-border bg-surface space-y-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-text-primary">
+            <div className="p-4 rounded-none border-2 border-border bg-surface space-y-3">
+              <div className="flex items-center gap-2 text-xs font-normal text-text-primary">
                 <Sliders className="w-3.5 h-3.5 text-text-subtle" />
                 <span>Adjust Parameters</span>
               </div>
@@ -74,7 +74,7 @@ export const CodePhilosophy: React.FC = () => {
                   step="0.05"
                   value={strength}
                   onChange={(e) => setStrength(parseFloat(e.target.value))}
-                  className="w-full accent-current bg-surface-hover h-1.5 rounded-lg cursor-pointer"
+                  className="w-full accent-current bg-surface-hover h-1.5 rounded-none cursor-pointer"
                 />
               </div>
 
@@ -85,7 +85,7 @@ export const CodePhilosophy: React.FC = () => {
                   type="text"
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-surface-raised border border-border text-text-primary focus-ring"
+                  className="w-full px-2.5 py-1.5 text-xs rounded-none bg-surface-raised border-2 border-border text-text-primary focus-ring"
                 />
               </div>
 
@@ -95,9 +95,9 @@ export const CodePhilosophy: React.FC = () => {
                   <button
                     key={v}
                     onClick={() => setVariant(v)}
-                    className={`px-2.5 py-1 text-xs rounded-md capitalize transition-colors ${
+                    className={`px-2.5 py-1 text-xs rounded-none capitalize transition-colors ${
                       variant === v
-                        ? 'bg-surface-hover text-text-primary border border-border'
+                        ? 'bg-surface-hover text-text-primary border-2 border-border'
                         : 'text-text-muted hover:text-text-primary'
                     }`}
                   >
@@ -112,8 +112,8 @@ export const CodePhilosophy: React.FC = () => {
               page theme; the live preview and code block read as the product. */}
           <div className="lg:col-span-7 space-y-4">
             {/* Live Rendered Target */}
-            <div className="rounded-xl border border-border bg-surface-raised text-text-primary p-8 flex flex-col items-center justify-center min-h-[200px] relative bg-dot-subtle">
-              <div className="absolute top-3 left-4 text-[10px] font-mono text-text-muted">
+            <div className="rounded-none border-2 border-border bg-surface-raised text-text-primary p-8 flex flex-col items-center justify-center min-h-[200px] relative bg-dot-subtle">
+              <div className="absolute top-3 left-4 text-[16px] font-mono text-text-muted">
                 PREVIEW
               </div>
               <MagneticButton
@@ -125,21 +125,21 @@ export const CodePhilosophy: React.FC = () => {
                 <span>{label || 'Interactive Button'}</span>
                 <Sparkles className="w-4 h-4 text-text-subtle" />
               </MagneticButton>
-              <div className="absolute bottom-3 text-[11px] text-text-muted">
+              <div className="absolute bottom-3 text-[16px] text-text-muted">
                 {strength}x spring dynamics
               </div>
             </div>
 
             {/* Restrained Code Block */}
-            <div className="rounded-xl border border-border bg-surface-raised text-text-primary overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-2 bg-surface-raised border-b border-border text-xs text-text-muted">
+            <div className="rounded-none border-2 border-border bg-surface-raised text-text-primary overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2 bg-surface-raised border-b-2 border-border text-xs text-text-muted">
                 <div className="flex items-center gap-2">
                   <Terminal className="w-3.5 h-3.5 text-text-subtle" />
-                  <span className="font-mono text-[11px] text-text-secondary">App.tsx</span>
+                  <span className="font-mono text-[16px] text-text-secondary">App.tsx</span>
                 </div>
                 <button
                   onClick={handleCopy}
-                  className="flex items-center gap-1 text-[11px] text-text-secondary hover:text-text-primary transition-colors"
+                  className="flex items-center gap-1 text-[16px] text-text-secondary hover:text-text-primary transition-colors"
                 >
                   {copied ? (
                     <>

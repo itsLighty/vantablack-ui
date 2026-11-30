@@ -3,7 +3,6 @@
 import {
   type ReactNode,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -11,7 +10,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 /* -------------------------------------------------------------------------- */
-/*  PhotoBox — frosted cover + paper box with polaroid prints that fan out.    */
+/*  PhotoBox — a cover panel + box with polaroid prints that fan out.          */
 /*  Hover (or tap) opens the box · click a print to view it large · click      */
 /*  anywhere to put it back.                                                   */
 /*                                                                             */
@@ -54,46 +53,54 @@ const W = 490;
 const COVER = { x: 16, y: 150, w: 247, h: 156 };
 const BOX = { left: 97, w: 273, backTop: 157, lipTop: 241, bottom: 301 };
 const SHIFT = 85; // how far the box slides out from under the cover
-const PRINT = { w: 120, h: 150, s: 0.7 };
+// Prints are drawn at their in-box size (scale 1, 2px texels) and enlarge ×3: whole-number
+// scales only, and no rotation, so the pixel art stays on the grid.
+const PRINT = { w: 64, h: 84, s: 1 };
 
 // Print centres relative to the box's left edge, per slot
 const IDLE = [
-  { cx: 118, cy: 226, r: -6 },
-  { cx: 170, cy: 226, r: -1 },
-  { cx: 222, cy: 226, r: 4 },
+  { cx: 118, cy: 226, r: 0 },
+  { cx: 170, cy: 222, r: 0 },
+  { cx: 222, cy: 226, r: 0 },
 ];
+// Open: fanned by offset alone (stepped heights), never rotated.
 const OPEN = [
-  { cx: 97, cy: 184, r: -12 },
-  { cx: 154, cy: 176, r: -2 },
-  { cx: 227, cy: 194, r: 9 },
+  { cx: 98, cy: 186, r: 0 },
+  { cx: 160, cy: 176, r: 0 },
+  { cx: 222, cy: 190, r: 0 },
 ];
 
 const metrics = (compact: boolean) =>
   compact
-    ? { H: 530, oy: 45, sExp: 2.4, cy: 208 } // phones: taller stage, bigger enlarged print
-    : { H: 440, oy: 0, sExp: 2.05, cy: 172 };
+    ? { H: 530, oy: 45, sExp: 3, cy: 208 } // phones: taller stage
+    : { H: 440, oy: 0, sExp: 3, cy: 172 };
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const JP = '"Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",system-ui,sans-serif';
+
+// GUI bevel (light top-left, dark bottom-right), 2px, like the game's panels.
+const bevel = (light: string, dark: string) => `inset 2px 2px 0 ${light}, inset -2px -2px 0 ${dark}`;
 
 /* ---------------------------------- Art ------------------------------------ */
 
+// Pixel-art prints: 26×26 texels, flat palette colours, crisp edges.
+const pixelArt = { viewBox: "0 0 26 26", preserveAspectRatio: "xMidYMid slice", shapeRendering: "crispEdges", className: "h-full w-full" } as const;
+
 function SeaArt() {
-  const id = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 106 104" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f7b76b" />
-          <stop offset="55%" stopColor="#f48a7b" />
-          <stop offset="100%" stopColor="#d9647f" />
-        </linearGradient>
-      </defs>
-      <rect width="106" height="104" fill={`url(#${id})`} />
-      <circle cx="64" cy="54" r="15" fill="#ffd9a3" opacity=".92" />
-      <rect y="55" width="106" height="49" fill="#27335e" />
-      <g stroke="#f3a27a" strokeOpacity=".6" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M18 63h32M60 69h36M28 78h42M10 90h28M62 92h32" />
+    <svg {...pixelArt} aria-hidden>
+      {/* sunset in flat bands */}
+      <rect width="26" height="5" fill="#e1b922" />
+      <rect y="5" width="26" height="4" fill="#ff8a8a" />
+      <rect y="9" width="26" height="5" fill="#ce2727" />
+      {/* stepped sun on the horizon */}
+      <path d="M14 8h4v1h1v1h1v4h-8v-4h1V9h1z" fill="#ffec72" />
+      <rect y="14" width="26" height="12" fill="#2e6be5" />
+      <g fill="#e1b922">
+        <rect x="3" y="16" width="6" height="1" />
+        <rect x="14" y="17" width="8" height="1" />
+        <rect x="6" y="20" width="9" height="1" />
+        <rect x="1" y="23" width="5" height="1" />
+        <rect x="16" y="23" width="7" height="1" />
       </g>
     </svg>
   );
@@ -101,64 +108,56 @@ function SeaArt() {
 
 function CatArt() {
   return (
-    <svg viewBox="0 0 106 104" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden>
-      <rect width="106" height="104" fill="#bfe0d1" />
-      <rect x="66" y="8" width="30" height="34" rx="4" fill="#d9f0e5" stroke="#a7cbb9" strokeWidth="2" />
-      <path d="M81 8v34M66 25h30" stroke="#a7cbb9" strokeWidth="2" />
-      <path d="M22 104V70c0-10 4-16 8-20l-2-20 14 12c6-2 16-2 22 0l14-12-2 20c4 4 8 10 8 20v34Z" fill="#45414f" />
-      <g fill="#f2c230">
-        <circle cx="40" cy="62" r="6.2" />
-        <circle cx="66" cy="62" r="6.2" />
-      </g>
-      <g fill="#1c1a22">
-        <ellipse cx="40" cy="62" rx="1.6" ry="4.2" />
-        <ellipse cx="66" cy="62" rx="1.6" ry="4.2" />
-      </g>
-      <path d="M50 73l3 3.2 3-3.2Z" fill="#f19aa8" />
-      <g stroke="#fff" strokeOpacity=".65" strokeWidth=".9" strokeLinecap="round">
-        <path d="M31 75 14 72M31 79 14 81M75 75l17-3M75 79l17 2" />
-      </g>
+    <svg {...pixelArt} aria-hidden>
+      <rect width="26" height="26" fill="#e3e3e5" />
+      {/* window */}
+      <path d="M16 2h8v9h-8z" fill="#89ffe1" />
+      <path d="M16 2h8v1h-8zM16 10h8v1h-8zM16 3h1v7h-1zM23 3h1v7h-1zM19 3h2v7h-2zM17 6h6v1h-6z" fill="#d0d1d5" />
+      {/* cat */}
+      <path d="M6 9h2v1h1v1h6v-1h1V9h2v7h1v10H5V16h1z" fill="#6d6d6e" />
+      <path d="M8 13h3v2H8zM14 13h3v2h-3z" fill="#e1b922" />
+      <path d="M9 13h1v2H9zM15 13h1v2h-1z" fill="#000" />
+      <rect x="12" y="16" width="1" height="1" fill="#ff8a8a" />
+      <path d="M3 16h4v1H3zM18 16h4v1h-4zM3 18h4v1H3zM18 18h4v1h-4z" fill="#fff" />
     </svg>
   );
 }
 
 function ToriiArt() {
   return (
-    <svg viewBox="0 0 106 104" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden>
-      <rect width="106" height="104" fill="#8fbfee" />
-      <ellipse cx="26" cy="22" rx="14" ry="6" fill="#fff" />
-      <ellipse cx="84" cy="14" rx="10" ry="4.5" fill="#fff" />
-      <path d="M0 84C20 66 46 62 70 66c16 2 28 8 36 14v24H0Z" fill="#3f7d46" />
-      <g fill="#d4382b">
-        <rect x="34" y="44" width="7" height="46" />
-        <rect x="65" y="44" width="7" height="46" />
-        <rect x="28" y="54" width="50" height="6" />
-        <rect x="24" y="40" width="58" height="6" rx="1" />
+    <svg {...pixelArt} aria-hidden>
+      <rect width="26" height="26" fill="#89ffe1" />
+      <path d="M3 4h7v1h1v1H2V5h1zM19 3h4v1h1v1h-6V4h1z" fill="#fff" />
+      <path d="M0 20h4v-1h6v-1h8v1h5v1h3v6H0z" fill="#387e24" />
+      <path d="M0 23h26v3H0z" fill="#9ddf77" />
+      <g fill="#ff8a8a">
+        <rect x="8" y="10" width="2" height="12" />
+        <rect x="16" y="10" width="2" height="12" />
+        <rect x="6" y="12" width="14" height="1" />
+        <rect x="5" y="9" width="16" height="2" />
       </g>
-      <path d="M19 34q34 5 68 0l1 4q-35 5-70 0Z" fill="#25201f" />
-      <path d="M0 94c30-12 70-12 106-2v12H0Z" fill="#33693b" />
+      <path d="M4 8h18v1H4z" fill="#373a39" />
     </svg>
   );
 }
 
 export const DEFAULT_PRINTS: PhotoPrint[] = [
-  { id: "sea", title: "朝の海", caption: "The sea at first light", art: <SeaArt /> },
-  { id: "cat", title: "ねこ", caption: "The cat at the window", art: <CatArt /> },
-  { id: "torii", title: "旅", caption: "A torii on the way", art: <ToriiArt /> },
+  // English titles: the Minecraft font has no CJK glyphs, and fallbacks wouldn't be pixel type.
+  { id: "sea", title: "Sea", caption: "The sea at first light", art: <SeaArt /> },
+  { id: "cat", title: "Cat", caption: "The cat at the window", art: <CatArt /> },
+  { id: "torii", title: "Trip", caption: "A torii on the way", art: <ToriiArt /> },
 ];
 
 /* --------------------------------- Pieces ---------------------------------- */
 
 function Polaroid({ print }: { print: PhotoPrint }) {
+  // A white print: flat paper, 2px bevel; the picture sits in a dark inset.
   return (
     <span
-      className="relative block h-[150px] w-[120px] rounded-[4px] p-[7px]"
-      style={{
-        background: "linear-gradient(180deg,#fbf9f5 0%,#f3efe8 100%)",
-        boxShadow: "0 1px 2px rgba(60,40,20,0.28), 0 8px 16px -6px rgba(60,40,20,0.3)",
-      }}
+      className="mc-no-shadow relative block h-[84px] w-[64px] bg-mc-50 p-[6px]"
+      style={{ boxShadow: `${bevel("#ffffff", "#d0d1d5")}, 0 0 0 2px #1e1e1f` }}
     >
-      <span className="relative block h-[104px] w-full overflow-hidden rounded-[2px] bg-neutral-200 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+      <span className="relative block h-[52px] w-full overflow-hidden bg-mc-200 shadow-[inset_0_0_0_2px_#1e1e1f]">
         {print.src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={print.src} alt={print.alt ?? ""} draggable={false} className="h-full w-full object-cover" />
@@ -166,12 +165,7 @@ function Polaroid({ print }: { print: PhotoPrint }) {
           print.art
         )}
       </span>
-      <span
-        className="mt-[11px] block text-center text-[15px] font-medium leading-none text-neutral-600"
-        style={{ fontFamily: JP }}
-      >
-        {print.title}
-      </span>
+      <span className="mt-[2px] block truncate text-center text-base leading-[18px] text-mc-panel-text">{print.title}</span>
     </span>
   );
 }
@@ -193,7 +187,7 @@ function useMedia(query: string) {
 
 export function PhotoBox({
   prints = DEFAULT_PRINTS,
-  title = "写真箱",
+  title = "Memories",
   subtitle,
   className = "",
   open: controlledOpen,
@@ -288,9 +282,8 @@ export function PhotoBox({
   const boxAnim = {
     x: open ? SHIFT : 0,
     opacity: away ? 0.14 : 1,
-    filter: away && !reduce ? "blur(2px)" : "blur(0px)",
   };
-  const boxTransition = { x: spring(0, 0.12), opacity: fade, filter: fade };
+  const boxTransition = { x: spring(0, 0.12), opacity: fade };
 
   const printAnim = (i: number, id: string) => {
     const idle = IDLE[i];
@@ -302,7 +295,6 @@ export function PhotoBox({
         rotate: 0,
         scale: sExp,
         opacity: 1,
-        filter: "blur(0px)",
       };
     }
     if (open) {
@@ -312,25 +304,22 @@ export function PhotoBox({
         rotate: o.r,
         scale: PRINT.s,
         opacity: away ? 0.14 : 1,
-        filter: away && !reduce ? "blur(2px)" : "blur(0px)",
       };
     }
-    return { x: 0, y: 0, rotate: idle.r, scale: PRINT.s, opacity: 1, filter: "blur(0px)" };
+    return { x: 0, y: 0, rotate: idle.r, scale: PRINT.s, opacity: 1 };
   };
 
   const printTransition = (i: number, id: string) =>
     id === selected
-      ? { ...spring(0, 0.1), opacity: fade, filter: fade }
-      : { ...spring(open ? i * 0.04 : (list.length - 1 - i) * 0.03, 0.24), opacity: fade, filter: fade };
-
-  const hairline = "block h-px bg-white/30";
+      ? { ...spring(0, 0.1), opacity: fade }
+      : { ...spring(open ? i * 0.04 : (list.length - 1 - i) * 0.03, 0.24), opacity: fade };
   const captionTop = (expCy + (PRINT.h * sExp) / 2 + 16) * scale;
   const hint = coarse ? "Tap anywhere to put it back" : "Click anywhere to put it back";
 
   return (
     <div
       ref={wrapRef}
-      className={`relative mx-auto w-full max-w-[640px] select-none ${className}`}
+      className={`relative mx-auto w-full max-w-[490px] select-none ${className}`}
       style={{ aspectRatio: `${W} / ${H}`, opacity: width ? 1 : 0, touchAction: "manipulation" }}
       onPointerMove={onPointerMove}
       onPointerDownCapture={(e) => (lastPointer.current = e.pointerType)}
@@ -358,15 +347,16 @@ export function PhotoBox({
         {/* Box: back panel */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute rounded-t-[10px]"
+          className="pointer-events-none absolute"
           style={{
             left: BOX.left,
             top: BOX.backTop + oy,
             width: BOX.w,
             height: BOX.bottom - BOX.backTop,
             zIndex: 2,
-            background: "linear-gradient(180deg,#bba67c 0%,#ad9669 100%)",
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25)",
+            // Ore sunken well: #313233 with the 2-unit #242425 top shadow, 1-unit outline
+            background: "#313233",
+            boxShadow: "inset 0 4px 0 #242425, 0 0 0 2px #1e1e1f",
           }}
           initial={false}
           animate={boxAnim}
@@ -394,7 +384,7 @@ export function PhotoBox({
               onAnimationComplete={() => {
                 if (!selected && lifted === p.id) setLifted(null);
               }}
-              className="absolute rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-[#e8742f] focus-visible:ring-offset-2"
+              className="absolute outline-none focus-visible:outline-2 focus-visible:outline-mc-50"
               style={{
                 left: BOX.left + idle.cx - PRINT.w / 2,
                 top: idle.cy + oy - PRINT.h / 2,
@@ -418,47 +408,29 @@ export function PhotoBox({
         {/* Box: front lip + latch */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute rounded-b-[10px] rounded-t-[3px]"
+          className="pointer-events-none absolute"
           style={{
             left: BOX.left,
             top: BOX.lipTop + oy,
             width: BOX.w,
             height: BOX.bottom - BOX.lipTop,
             zIndex: 6,
-            background: "linear-gradient(180deg,#ecdcb9 0%,#e3d1a9 100%)",
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.55), 0 10px 16px -8px rgba(90,60,20,0.35)",
+            // Ore stone (general) face: light top edge, #59595b 2-unit ledge, outline
+            background: "#d0d1d5",
+            boxShadow: "inset 0 2px 0 rgb(255 255 255 / 0.4), inset -2px 0 0 #e3e3e5, inset 0 -4px 0 #59595b, 0 0 0 2px #1e1e1f",
           }}
           initial={false}
           animate={boxAnim}
           transition={boxTransition}
         >
           <span
-            className="absolute left-1/2 top-[-3px] h-[30px] w-[30px] -translate-x-1/2 rounded-full"
-            style={{ background: "#cdb584", boxShadow: "inset 0 2px 3px rgba(90,60,20,0.25)" }}
+            className="absolute left-1/2 top-[-4px] h-[28px] w-[28px] -translate-x-1/2"
+            style={{ background: "#8c8d90", boxShadow: "inset 0 -4px 0 #59595b, 0 0 0 2px #1e1e1f" }}
           />
-          <span
-            className="absolute inset-x-0 bottom-[13px] text-center text-[9px] font-medium uppercase tracking-[0.24em]"
-            style={{ color: "rgba(110,90,55,0.6)" }}
-          >
+          <span className="mc-no-shadow absolute inset-x-0 bottom-[12px] text-center text-base leading-[18px] text-[#1e1e20]">
             Prints · {list.length}
           </span>
         </motion.div>
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute rounded-l-[2px] rounded-r-[7px]"
-          style={{
-            left: BOX.left + BOX.w - 4,
-            top: 207 + oy,
-            width: 18,
-            height: 38,
-            zIndex: 6,
-            background: "linear-gradient(180deg,#d1522a 0%,#bd4320 100%)",
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 8px -3px rgba(120,40,10,0.4)",
-          }}
-          initial={false}
-          animate={boxAnim}
-          transition={boxTransition}
-        />
 
         {/* Frosted cover */}
         <motion.button
@@ -466,7 +438,7 @@ export function PhotoBox({
           onClick={onTap}
           aria-expanded={open}
           aria-label={`${title}, ${sub}. ${pinned ? "Close" : "Open"} the box`}
-          className="absolute rounded-[14px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[#e8742f] focus-visible:ring-offset-2"
+          className="absolute text-left outline-none focus-visible:outline-2 focus-visible:outline-mc-50"
           style={{
             left: COVER.x,
             top: COVER.y + oy,
@@ -474,49 +446,25 @@ export function PhotoBox({
             height: COVER.h,
             zIndex: 20,
             WebkitTapHighlightColor: "transparent",
-            boxShadow: "0 22px 30px -14px rgba(160,70,10,0.5), 0 4px 8px rgba(160,70,10,0.18)",
           }}
           initial={false}
           animate={away ? "away" : "idle"}
         >
-          {/* glass body */}
+          {/* cover body: the game's dark popup panel (opaque, no glass) */}
           <motion.span
             aria-hidden
-            className="absolute inset-0 rounded-[14px]"
+            className="mc-popup absolute inset-0"
             variants={{ idle: { opacity: 1 }, away: { opacity: 0.14 } }}
             transition={fade}
-            style={{
-              background: "linear-gradient(135deg,rgba(242,142,84,0.94) 0%,rgba(232,116,47,0.92) 55%,rgba(226,106,36,0.92) 100%)",
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.4)",
-            }}
-          />
-          {/* frosted strip where prints pass behind the cover */}
-          <motion.span
-            aria-hidden
-            className="absolute inset-y-0 right-0 w-[36%] rounded-r-[14px]"
-            variants={{ idle: { opacity: 1 }, away: { opacity: 0.14 } }}
-            transition={fade}
-            style={{
-              background: "linear-gradient(90deg,rgba(255,236,220,0) 0%,rgba(255,236,220,0.3) 100%)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              maskImage: "linear-gradient(90deg,transparent 0%,#000 75%)",
-              WebkitMaskImage: "linear-gradient(90deg,transparent 0%,#000 75%)",
-            }}
           />
           <motion.span
-            className="absolute inset-x-[18px] bottom-[16px] block"
+            className="absolute inset-x-[18px] bottom-[18px] block"
             variants={{ idle: { opacity: 1 }, away: { opacity: 0.14 } }}
             transition={fade}
           >
-            <span className="block text-[23px] font-medium leading-none tracking-[0.02em] text-white" style={{ fontFamily: JP }}>
-              {title}
-            </span>
-            <span className="mt-[7px] block text-[13px] leading-none text-white/75">{sub}</span>
-            <span className={`${hairline} mt-[9px]`} />
-            <span className={`${hairline} mt-[5px]`} />
+            <span className="block truncate text-2xl leading-[36px] font-normal text-mc-50">{title}</span>
+            <span className="block truncate text-base leading-[20px] text-[#b1b2b5]">{sub}</span>
+            <span className="mc-separator-bottom mt-[10px] block" />
           </motion.span>
         </motion.button>
       </div>
@@ -551,11 +499,9 @@ export function PhotoBox({
               initial={{ opacity: 0, y: reduce ? 0 : 8 }}
               animate={{ opacity: 1, y: 0, transition: { delay: reduce ? 0 : 0.2, duration: reduce ? 0 : 0.3, ease: EASE_OUT } }}
             >
-              <p className="text-[17px] font-medium leading-tight text-neutral-800" style={{ fontFamily: JP }}>
-                {selectedPrint.title}
-              </p>
-              <p className="mt-1 text-[14px] leading-snug text-neutral-500">{selectedPrint.caption}</p>
-              <p className="mt-2 text-[12px] text-neutral-400">{hint}</p>
+              <p className="text-base leading-[20px] text-mc-50">{selectedPrint.title}</p>
+              <p className="text-base leading-[20px] text-[#b1b2b5]">{selectedPrint.caption}</p>
+              <p className="mt-[8px] text-base leading-[20px] text-[#8c8d90]">{hint}</p>
             </motion.div>
           </motion.div>
         )}
@@ -568,7 +514,7 @@ export function PhotoBox({
 
 export function PhotoBoxDemo() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-b from-[#f1f1f1] via-[#ececec] to-[#d9d9d9] p-4 sm:p-8">
+    <div className="flex min-h-dvh items-center justify-center bg-mc-900 p-4 sm:p-8">
       <PhotoBox />
     </div>
   );

@@ -18,7 +18,7 @@ Compare the project with requirements declared by the component. The available m
 
 npx shadcn@latest add Surajmaurya1/easyui/sheet
 
-Dependencies (install only those missing): framer-motion, lucide-react.
+Dependencies (install only those missing): framer-motion.
 
 ## Usage
 
@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/sheet";
 
 <Sheet>
-  <SheetTrigger className="h-9 rounded-lg bg-neutral-900 px-4 text-sm text-white dark:bg-white dark:text-neutral-900">
+  <SheetTrigger className="h-9 rounded-none bg-neutral-900 px-4 text-sm text-white dark:bg-white dark:text-neutral-900">
     Open
   </SheetTrigger>
 

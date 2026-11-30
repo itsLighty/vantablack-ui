@@ -11,9 +11,10 @@ import type { ComponentPreviewProps } from '../types';
 const RANGE = TRAFFIC_RANGES[0];
 const POINTS = RANGE.points;
 const W = 264;
-const H = 72;
+const H = 48;
 const PAD_TOP = 4;
 const GAP = 2;
+const px2 = (v: number) => Math.round(v / 2) * 2;
 
 const valueOf = (index: number, channel: string) => POINTS[index].values[channel] ?? 0;
 const totals = POINTS.map((_, i) =>
@@ -23,16 +24,16 @@ const total = totals.reduce((sum, value) => sum + value, 0);
 const maxTotal = Math.max(1, ...totals);
 const scale = (H - PAD_TOP - GAP * (TRAFFIC_CHANNELS.length - 1)) / maxTotal;
 const step = W / POINTS.length;
-const barW = Math.min(10, step * 0.5);
+const barW = Math.max(4, Math.min(10, px2(step * 0.5)));
 
 const columns = POINTS.map((_, i) => {
   let cursor = H;
   return {
-    x: step * i + step / 2 - barW / 2,
+    x: px2(step * i + step / 2 - barW / 2),
     segments: TRAFFIC_CHANNELS.flatMap((channel, ci) => {
       const value = valueOf(i, channel.id);
       if (value <= 0) return [];
-      const h = Math.max(1.5, value * scale);
+      const h = Math.max(2, px2(value * scale));
       const rect = {
         y: cursor - h,
         h,
@@ -48,29 +49,22 @@ export default function TrafficCardPreview({ isHovered = false }: ComponentPrevi
   return (
     <div className="flex h-52 w-full items-center justify-center overflow-hidden p-3 pointer-events-none select-none">
       <motion.div
-        animate={{ y: isHovered ? -2 : 0, scale: isHovered ? 1.01 : 1 }}
+        animate={{ y: isHovered ? -2 : 0 }}
         transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-        className="w-full max-w-[300px] rounded-[20px] bg-white p-3.5 text-neutral-700 ring-1 ring-black/[0.07] dark:bg-[#0b0b0c] dark:text-neutral-300 dark:ring-white/[0.07]"
-        style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.04), 0 20px 40px -28px rgba(0,0,0,0.28)' }}
+        className="mc-popup w-full max-w-[300px] p-1 text-mc-300"
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-[11.5px] font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
-              Traffic
-            </p>
-            <p className="mt-0.5 truncate text-[9.5px] text-neutral-500">{RANGE.caption}</p>
+            <p className="truncate text-base text-mc-50">Traffic</p>
+            <p className="truncate text-base text-mc-300">{RANGE.caption}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-black/[0.045] p-[2px] dark:bg-white/[0.07]">
-            {['Day', 'Week'].map((label) => {
+          <div className="flex shrink-0 items-center">
+            {['Day', 'Week'].map((label, index) => {
               const on = label === 'Day';
               return (
                 <span
                   key={label}
-                  className={
-                    on
-                      ? 'rounded-full bg-white px-2 py-0.5 text-[8px] font-medium text-neutral-900 shadow-sm dark:bg-white/[0.14] dark:text-neutral-50 dark:shadow-none'
-                      : 'px-2 py-0.5 text-[8px] font-medium text-neutral-500'
-                  }
+                  className={`mc-button mc-selectable flex items-center px-[10px] text-base whitespace-nowrap ${index > 0 ? '-ml-[2px]' : ''} ${on ? 'mc-button-current z-[1]' : 'mc-button-general'}`}
                 >
                   {label}
                 </span>
@@ -79,14 +73,14 @@ export default function TrafficCardPreview({ isHovered = false }: ComponentPrevi
           </div>
         </div>
 
-        <p className="mt-2 flex items-baseline gap-1.5">
-          <span className="text-[26px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-neutral-900 dark:text-neutral-50">
+        <p className="mt-1 flex items-baseline gap-2">
+          <span className="text-2xl text-mc-50">
             {fullFmt.format(total)}
           </span>
-          <span className="text-[9.5px] text-neutral-500">visits</span>
+          <span className="text-base text-mc-300">visits</span>
         </p>
 
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" aria-hidden>
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} shapeRendering="crispEdges" className="mt-1 max-w-full" aria-hidden>
           {columns.map((column, i) => (
             <g key={i}>
               {column.segments.map((segment, si) => (
@@ -96,7 +90,6 @@ export default function TrafficCardPreview({ isHovered = false }: ComponentPrevi
                   y={segment.y}
                   width={barW}
                   height={segment.h}
-                  rx={Math.min(barW / 2, segment.h / 2)}
                   fill={segment.color}
                 />
               ))}
@@ -104,7 +97,7 @@ export default function TrafficCardPreview({ isHovered = false }: ComponentPrevi
           ))}
         </svg>
 
-        <div className="mt-1.5 flex items-center justify-between gap-3 text-[9px] tabular-nums text-neutral-500">
+        <div className="mt-1 flex items-center justify-between gap-2 text-base text-mc-300">
           <span>{POINTS[0].label}</span>
           <span>{POINTS[POINTS.length - 1].label}</span>
         </div>

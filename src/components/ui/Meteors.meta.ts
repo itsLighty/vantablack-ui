@@ -26,13 +26,13 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'color',
       type: 'string',
-      default: "'#94A3B8'",
+      default: "'#b1b2b5'",
       description: 'Luminous head color and halo glow tint',
     },
     {
       name: 'trailColor',
       type: 'string',
-      default: "'#64748B'",
+      default: "'#8c8d90'",
       description: 'Base color of the gradient fading tail',
     },
     {
@@ -90,8 +90,8 @@ const meta: EasyUIComponentMeta = {
 
 export function MeteorCardDemo() {
   return (
-    <div className="relative w-full max-w-sm rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 p-8 shadow-2xl">
-      <Meteors number={25} color="#38BDF8" trailColor="#0284C7" />
+    <div className="relative w-full max-w-sm rounded-none overflow-hidden bg-slate-900 border-2 border-slate-800 p-8 shadow-2xl">
+      <Meteors number={25} color="#2ccea6" trailColor="#2ccea6" />
       <div className="relative z-10">
         <span className="text-xs font-mono uppercase text-sky-400">Card Meteors</span>
         <h3 className="text-xl font-bold text-white mt-2">Space Exploration</h3>

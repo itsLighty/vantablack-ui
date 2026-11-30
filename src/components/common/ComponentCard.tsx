@@ -6,6 +6,7 @@ import { isComponentNew } from '../../lib/components';
 import { copyToClipboard, cn } from '../../lib/utils';
 import { trackTracwellEvent } from '../../lib/tracwell-client';
 import { ComponentPreviewRenderer } from './ComponentPreviewRenderer';
+import { mcButtonGeneral, mcIconButton, mcRail, mcStage } from '../layout/mc-chrome';
 
 export interface ComponentCardProps {
   component: ComponentCatalogIndex;
@@ -59,25 +60,28 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({
       onFocus={() => setIsHovered(true)}
       onBlur={() => setIsHovered(false)}
       className={cn(
-        'group relative block rounded-[26px] bg-[#F1F1F2] dark:bg-[#18181B] p-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200 cursor-pointer',
+        // Ore card: #313233 rail around a calm #262627 stage, a 44px title row
+        // under it; hover lifts the rail face, focus draws the white ring.
+        'group flex flex-col p-2 cursor-pointer hover:bg-mc-700 focus-visible:outline-2 focus-visible:outline-mc-50 focus-visible:outline-offset-0',
+        mcRail,
         className
       )}
     >
       {/* Inset Live Preview Box — backdrop follows the global theme. */}
-      <div className="relative rounded-[22px] bg-[#F1F1F2] dark:bg-[#18181B] overflow-hidden min-h-[260px] sm:min-h-[300px] flex flex-col justify-center">
+      <div className={cn(mcStage, 'overflow-hidden min-h-[260px] sm:min-h-[300px] flex flex-col justify-center')}>
         {/* Subtle Copy CLI Button (Reveals on card hover) — minimal, ghost-like */}
-        <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150">
+        <div className="absolute top-2 right-2 z-10 flex items-center gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
           <button
             type="button"
             onClick={handleCopyCLI}
-            className="p-1.5 rounded-md bg-surface/80 backdrop-blur border border-border text-text-muted hover:text-text-primary hover:border-border-hover dark:bg-black/60 dark:border-white/10 dark:text-[#525252] dark:hover:text-white dark:hover:border-white/30 transition-colors focus-ring cursor-pointer"
+            className={cn(mcIconButton, mcButtonGeneral)}
             title="Copy CLI command"
             aria-label={`Copy CLI command for ${component.name}`}
           >
             {copied ? (
-              <Check className="w-3 h-3 text-text-primary dark:text-white" />
+              <Check className="size-6" />
             ) : (
-              <Copy className="w-3 h-3" />
+              <Copy className="size-6" />
             )}
           </button>
         </div>
@@ -86,16 +90,16 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({
         <ComponentPreviewRenderer component={component} isHovered={isHovered} />
       </div>
 
-      {/* Component Footer — large title, prominent persistent arrow */}
-      <div className="pt-5 pb-2 px-2 flex items-center justify-between gap-3 opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0 motion-reduce:transition-none">
+      {/* Title row: name + NEW tag, arrow brightens on hover */}
+      <div className="flex min-h-11 items-center justify-between gap-3 px-2 pt-2">
         <div className="flex items-center gap-2 min-w-0">
-          <h3 className="text-base sm:text-lg font-semibold text-text-primary transition-colors truncate">
+          <h3 className="text-base font-normal text-mc-50 truncate">
             {component.name}
           </h3>
           {showNew && <NewBadge size="xs" />}
         </div>
         <ArrowUpRight
-          className="w-5 h-5 text-text-muted group-hover:text-text-primary group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all duration-200 shrink-0"
+          className="size-6 text-mc-400 shrink-0 group-hover:text-mc-50 group-focus-visible:text-mc-50"
           strokeWidth={2}
         />
       </div>

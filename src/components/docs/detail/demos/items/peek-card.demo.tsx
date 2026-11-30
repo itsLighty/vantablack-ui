@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-12 w-full flex flex-col items-center justify-center gap-4">
+        <div className="pt-80 pb-8 w-full flex flex-col items-center justify-center gap-4">
           <PeekCard
             key={demoKey}
             data={{
@@ -33,11 +33,11 @@ return (
               ],
             }}
           >
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-mono text-[#FAFAFA] cursor-pointer transition-colors">
+            <span className="mc-button inline-flex h-[52px] items-center px-[10px] text-base leading-[20px]">
               Hover over: Payment #3948
             </span>
           </PeekCard>
-          <p className="text-xs text-[#6B6B6B]">Contextual preview card emerging smoothly from trigger element</p>
+          <p className="text-base leading-[20px] text-[#b1b2b5] text-center px-2">Contextual preview card emerging smoothly from trigger element</p>
         </div>
       );
 }

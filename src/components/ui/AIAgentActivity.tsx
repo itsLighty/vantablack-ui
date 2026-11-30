@@ -4,12 +4,14 @@ import React, { useState, createContext, useContext } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Check,
-  RotateCw,
+  Timer,
   AlertCircle,
   Pause,
   ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { OreSpinner } from '../../lib/mc';
 
 // =============================================================================
 // DESIGN SYSTEM CONSTANTS & SPRING TOKENS
@@ -84,20 +86,21 @@ export function useAgentActivity() {
 
 export function getActivityIcon(_type: ActivityType, status: ActivityStatus): React.ReactNode {
   if (status === 'running') {
-    return <RotateCw className="w-3 h-3 animate-spin text-foreground stroke-[2]" />;
+    // A still timer icon; the Ore spinner runs inline by the title.
+    return <Timer className="size-6 text-mc-yellow" />;
   }
   if (status === 'error') {
-    return <AlertCircle className="w-3.5 h-3.5 text-rose-500 stroke-[2]" />;
+    return <AlertCircle className="size-6 text-mc-red" />;
   }
   if (status === 'cancelled') {
-    return <Pause className="w-3 h-3 text-muted-foreground stroke-[2]" />;
+    return <Pause className="size-6 text-mc-500" />;
   }
   if (status === 'success') {
-    return <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400 stroke-[2.5]" />;
+    return <Check className="size-6 text-mc-green" />;
   }
 
-  // Pending / default: clean minimal point
-  return <div className="w-1.5 h-1.5 rounded-full bg-border" />;
+  // Pending / default: one grey pixel block
+  return <div className="size-2 bg-mc-600" />;
 }
 
 // =============================================================================
@@ -123,28 +126,30 @@ export const AgentActivityHeader: React.FC<AgentActivityHeaderProps> = ({
   return (
     <div
       className={cn(
-        'px-4 py-3.5 sm:px-8 sm:py-5 border-b border-border/60 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4 select-none',
+        // Ore popup header strip docked to the top of the card
+        'mc-popup-header min-h-[47px] px-[14px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4 select-none',
         className
       )}
     >
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-wrap sm:flex-nowrap">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <h3 className="text-sm font-medium text-foreground tracking-tight truncate">
+      {/* min-h-11: a wrapped text row matches the 44px control row */}
+      <div className="flex min-h-11 items-center gap-2 sm:gap-3 min-w-0 flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <h3 className="text-base font-normal text-mc-50 truncate">
             {title}
           </h3>
           {agentName && (
-            <span className="text-xs text-muted-foreground font-normal truncate">
-              — {agentName}
+            <span className="text-base text-mc-200 truncate">
+              - {agentName}
             </span>
           )}
         </div>
 
-        <span className="w-1 h-1 rounded-full bg-border shrink-0 hidden sm:inline-block" />
+        <span className="text-base text-mc-400 shrink-0 hidden sm:inline">|</span>
 
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-normal">
+        <div className="flex items-center gap-2 text-base text-mc-200">
           {isRunning ? (
-            <span className="flex items-center gap-1.5 text-foreground">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="flex items-center gap-2 text-mc-green">
+              <span className="size-2 bg-mc-green animate-pulse" />
               Running
             </span>
           ) : (
@@ -156,19 +161,18 @@ export const AgentActivityHeader: React.FC<AgentActivityHeaderProps> = ({
       </div>
 
       {showControls && (
-        <div className="flex items-center gap-2.5 sm:gap-3 text-xs text-muted-foreground font-normal shrink-0 ml-auto sm:ml-0">
+        <div className="flex items-center gap-2 text-base shrink-0 ml-auto sm:ml-0">
           <button
             type="button"
             onClick={expandAll}
-            className="hover:text-foreground transition-colors cursor-pointer py-1"
+            className="mc-button h-[44px] px-3 text-base whitespace-nowrap"
           >
             Expand all
           </button>
-          <span className="text-border/80">/</span>
           <button
             type="button"
             onClick={collapseAll}
-            className="hover:text-foreground transition-colors cursor-pointer py-1"
+            className="mc-button h-[44px] px-3 text-base whitespace-nowrap"
           >
             Collapse all
           </button>
@@ -195,71 +199,72 @@ export const AgentActivityItem: React.FC<AgentActivityItemProps> = ({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className={cn('relative flex items-start gap-3 sm:gap-4 group', className)}>
-      {/* Subtle timeline connector line */}
+    <div className={cn('relative flex items-start gap-3 group', className)}>
+      {/* Timeline connector: a 2-unit grey bar under the status slot */}
       {!isLast && (
-        <div className="absolute left-[9px] sm:left-[11px] top-6 bottom-[-20px] w-px bg-border/50 group-last:hidden" />
+        <div className="absolute left-[18px] top-11 bottom-[-12px] w-1 bg-mc-600 group-last:hidden" />
       )}
 
-      {/* Minimal state indicator */}
-      <div className="relative z-10 w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center shrink-0 mt-0.5">
-        <div
-          className={cn(
-            'w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full flex items-center justify-center transition-all',
-            activity.status === 'running'
-              ? 'bg-surface border border-border ring-2 ring-emerald-500/20'
-              : activity.status === 'success'
-              ? 'bg-emerald-500/10 dark:bg-emerald-500/15'
-              : activity.status === 'error'
-              ? 'bg-rose-500/10 dark:bg-rose-500/20'
-              : 'bg-surface border border-border/80'
-          )}
-        >
+      {/* State indicator: Ore sunken slot */}
+      <div className="relative z-10 size-10 flex items-center justify-center shrink-0">
+        <div className="mc-slot size-10 flex items-center justify-center">
           {getActivityIcon(activity.type, activity.status)}
         </div>
       </div>
 
       {/* Item Body */}
-      <div className="flex-1 min-w-0 pb-4 sm:pb-5">
+      <div className="flex-1 min-w-0 pb-3">
         <div
           onClick={() => hasDetails && toggleExpand(activity.id)}
+          role={hasDetails ? 'button' : undefined}
+          tabIndex={hasDetails ? 0 : undefined}
+          aria-expanded={hasDetails ? isExpanded : undefined}
+          onKeyDown={(e) => {
+            if (!hasDetails || e.target !== e.currentTarget) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleExpand(activity.id);
+            }
+          }}
           className={cn(
-            'select-none transition-colors',
-            hasDetails && 'cursor-pointer group/row'
+            'select-none px-3 py-[10px] outline-none',
+            hasDetails && 'cursor-pointer group/row',
+            // expanded = Ore navbar selected (mc-selected); white ring = keyboard focus only
+            hasDetails && !isExpanded && 'hover:bg-white/5 focus-visible:shadow-[inset_0_0_0_2px_#ffffff]',
+            hasDetails && isExpanded && 'mc-selected'
           )}
         >
           {/* Title and metadata row */}
-          <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span
                 className={cn(
-                  'text-xs sm:text-sm tracking-tight transition-colors truncate',
+                  'text-base font-normal truncate',
                   activity.status === 'running'
-                    ? 'font-medium text-foreground'
-                    : 'font-normal text-foreground/90 group-hover/row:text-foreground'
+                    ? 'text-mc-yellow'
+                    : activity.status === 'error'
+                    ? 'text-mc-red'
+                    : 'text-mc-50'
                 )}
               >
                 {activity.title}
               </span>
+              {activity.status === 'running' && <OreSpinner cell={2} className="text-mc-300" />}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0 text-xs text-muted-foreground tabular-nums">
+            <div className="flex items-center gap-2 shrink-0 text-base text-mc-300 tabular-nums">
               {activity.duration && <span>{activity.duration}</span>}
               {hasDetails && (
-                <motion.div
-                  animate={{ rotate: isExpanded ? 180 : 0 }}
-                  transition={shouldReduceMotion ? { duration: 0 } : SPRING_PHYSICS}
-                  className="text-muted-foreground/60 group-hover/row:text-foreground transition-colors"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </motion.div>
+                <span className="size-6 flex items-center justify-center text-mc-300 group-hover/row:text-mc-50">
+                  {isExpanded ? <ChevronUp className="size-6" /> : <ChevronDown className="size-6" />}
+                </span>
               )}
             </div>
           </div>
 
           {/* Optional concise description */}
           {activity.description && (
-            <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+            <p className="mt-1 text-base text-mc-200">
               {activity.description}
             </p>
           )}
@@ -273,15 +278,15 @@ export const AgentActivityItem: React.FC<AgentActivityItemProps> = ({
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={shouldReduceMotion ? { duration: 0 } : SPRING_PHYSICS}
-              className="overflow-hidden mt-3 pt-3 pl-3 sm:pl-3.5 border-l border-border/60 space-y-3 font-sans text-xs"
+              className="overflow-hidden mt-3 ml-1 pl-3 border-l-4 border-mc-600 space-y-3 text-base"
             >
               {/* Input parameters */}
               {activity.details?.input && (
-                <div className="space-y-1">
-                  <div className="text-[11px] font-medium text-muted-foreground">
+                <div className="space-y-2">
+                  <div className="text-base text-mc-300">
                     Parameters
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-lg bg-surface-raised/50 dark:bg-surface-raised/20 border border-border/40 text-foreground text-xs leading-relaxed overflow-x-auto select-text">
+                  <div className="mc-field flex items-center px-3 py-2 text-mc-50 text-base overflow-x-auto select-text">
                     {typeof activity.details.input === 'string'
                       ? activity.details.input
                       : JSON.stringify(activity.details.input, null, 2)}
@@ -291,11 +296,11 @@ export const AgentActivityItem: React.FC<AgentActivityItemProps> = ({
 
               {/* Code snippet */}
               {activity.details?.codeSnippet && (
-                <div className="space-y-1">
-                  <div className="text-[11px] font-medium text-muted-foreground">
+                <div className="space-y-2">
+                  <div className="text-base text-mc-300">
                     {activity.details.language || 'Code'}
                   </div>
-                  <pre className="p-2.5 sm:p-3 rounded-lg bg-surface-raised/50 dark:bg-surface-raised/20 border border-border/40 text-foreground text-xs leading-relaxed overflow-x-auto select-text font-sans">
+                  <pre className="mc-field px-3 py-3 text-mc-50 text-base leading-5 overflow-x-auto select-text font-mono">
                     <code>{activity.details.codeSnippet}</code>
                   </pre>
                 </div>
@@ -303,11 +308,11 @@ export const AgentActivityItem: React.FC<AgentActivityItemProps> = ({
 
               {/* Output Result */}
               {activity.details?.output && (
-                <div className="space-y-1">
-                  <div className="text-[11px] font-medium text-muted-foreground">
+                <div className="space-y-2">
+                  <div className="text-base text-mc-300">
                     Output Result
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-lg bg-surface-raised/50 dark:bg-surface-raised/20 border border-border/40 text-muted-foreground text-xs leading-relaxed overflow-x-auto select-text">
+                  <div className="mc-field flex items-center px-3 py-2 text-mc-green text-base overflow-x-auto select-text">
                     {typeof activity.details.output === 'string'
                       ? activity.details.output
                       : JSON.stringify(activity.details.output, null, 2)}
@@ -317,14 +322,15 @@ export const AgentActivityItem: React.FC<AgentActivityItemProps> = ({
 
               {/* Metadata */}
               {activity.metadata && Object.keys(activity.metadata).length > 0 && (
-                <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-1 text-xs text-muted-foreground">
+                <div className="flex flex-wrap gap-2 text-base text-mc-300">
                   {Object.entries(activity.metadata).map(([key, val]) => (
                     <span
                       key={key}
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-surface-raised/50 border border-border/40 text-[11px]"
+                      // Ore tag (dark)
+                      className="mc-tag mc-tag-dark gap-2 text-base"
                     >
-                      <span className="text-muted-foreground">{key}:</span>
-                      <span className="text-foreground font-medium">{String(val)}</span>
+                      <span className="text-mc-200">{key}:</span>
+                      <span className="text-mc-50">{String(val)}</span>
                     </span>
                   ))}
                 </div>
@@ -346,14 +352,14 @@ export const AgentActivityTimeline: React.FC<AgentActivityTimelineProps> = ({ cl
 
   if (activities.length === 0) {
     return (
-      <div className="py-12 text-center text-xs text-muted-foreground font-normal">
+      <div className="py-12 text-center text-base text-mc-300">
         No activity recorded
       </div>
     );
   }
 
   return (
-    <div className={cn('px-4 sm:px-8 py-4 sm:py-7 space-y-2', className)}>
+    <div className={cn('px-4 py-5 sm:px-5 space-y-1', className)}>
       {activities.map((activity, index) => (
         <AgentActivityItem
           key={activity.id}
@@ -427,7 +433,8 @@ export const AIAgentActivity: React.FC<AIAgentActivityProps> = ({
           ...(accentColor ? ({ '--accent-custom': accentColor } as React.CSSProperties) : {}),
         }}
         className={cn(
-          'w-full font-sans rounded-2xl border border-border/70 bg-surface/50 dark:bg-surface/25 text-foreground overflow-hidden transition-colors',
+          'mc-popup-frame w-full text-mc-50 overflow-hidden',
+
           className
         )}
       >

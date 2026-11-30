@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="w-full">
+        <div className="w-full px-4 sm:px-0">
           <InteractiveTimeline
             key={demoKey}
             items={[

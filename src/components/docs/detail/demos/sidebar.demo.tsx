@@ -8,27 +8,27 @@ export const SidebarDemo: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex h-[340px] w-full max-w-xl mx-auto overflow-hidden rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#0E0E10]">
+    <div className="flex h-[424px] w-full max-w-2xl mx-auto overflow-hidden border-2 border-mc-900 bg-mc-750">
       <Sidebar
         sections={SIDEBAR_DEMO_SECTIONS}
         activeId={active}
         onActiveChange={setActive}
         header={
-          <div className="flex items-center gap-2.5">
-            <div className="grid size-6 shrink-0 place-items-center rounded-md bg-neutral-900 text-xs font-semibold text-white dark:bg-white dark:text-neutral-900">
+          <div className="flex items-center gap-2">
+            <div className="grid size-7 shrink-0 place-items-center border-2 border-mc-900 bg-[#387e24] text-base leading-none text-mc-50">
               e
             </div>
-            <span className="text-sm font-medium">easyui</span>
+            <span className="text-base text-mc-50">easyui</span>
           </div>
         }
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
       />
-      <main className="flex flex-1 flex-col items-start gap-3 p-4">
+      <main className="flex flex-1 flex-col items-start gap-3 p-5">
         <SidebarTrigger onClick={() => setMobileOpen(true)} />
-        <p className="text-xs text-text-muted">
-          Press <kbd className="rounded border border-black/10 dark:border-white/15 px-1 text-[10px]">⌘B</kbd> to
-          collapse — or shrink the window for the mobile drawer.
+        <p className="text-base leading-5 text-mc-300">
+          Press <kbd className="font-[inherit] text-mc-50">Ctrl+B</kbd> to collapse — or shrink the window for the
+          mobile drawer.
         </p>
       </main>
     </div>

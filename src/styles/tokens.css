@@ -1,121 +1,96 @@
 /* -----------------------------------------------------------------------------
-   EasyUI design tokens.
+   EasyUI design tokens — Minecraft (Java Edition GUI) edition.
 
-   `:root` is the LIGHT palette (the default page theme).
-   `.dark`  is the DARK palette (the legacy / default for component previews).
-   Component previews that need to stay dark in a light page wrap themselves in
-   a `dark` div, which activates the `.dark` token values inside that subtree.
+   Values come from the game's own GUI sprites and text colours. The page is
+   always dark, so `:root` and `.dark` carry the same values (the `.dark` block
+   stays so `dark:` variants and preview wrappers keep working).
+
+   Grey ramp + formatting colours: minecraft-palette.css (generated).
+   Sprite primitives (mc-button, mc-field, mc-popup …): minecraft.css.
    --------------------------------------------------------------------------- */
 
-:root {
-  /* Surfaces & Background (light) */
-  --bg: #FAFAFA;
-  --surface: #FFFFFF;
-  --surface-hover: #F4F4F5;
-  --surface-raised: #F1F1F2;
-
-  /* Borders (light) */
-  --border: #E4E4E7;
-  --border-hover: #D4D4D8;
-  --border-subtle: #EDEDEF;
-
-  /* Typography Tokens (theme-agnostic) */
-  --font-sans: 'Geist', 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Geist', 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body: 'Geist', 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-
-  --tracking-tighter: -0.04em;
-  --tracking-tight-heading: -0.035em;
-  --tracking-snug: -0.02em;
-  --tracking-body: -0.011em;
-
-  /* Text (light) */
-  --text-primary: #0A0A0A;
-  --text-secondary: #52525B;
-  --text-muted: #71717A;
-  --text-subtle: #A1A1AA;
-
-  /* Accent (light) */
-  --accent: #0A0A0A;
-  --accent-subtle: rgba(10, 10, 10, 0.05);
-  --accent-glow: rgba(10, 10, 10, 0.06);
-  --accent-ring: rgba(10, 10, 10, 0.15);
-  --indicator-active: #3B82F6;
-
-  /* Navbar pill tokens (light) — read live by Framer Motion in Navbar */
-  --pill-bg-scrolled: rgba(255, 255, 255, 0.85);
-  --pill-bg-idle: rgba(255, 255, 255, 0);
-  --pill-border-scrolled: rgba(228, 228, 231, 1);
-  --pill-border-idle: rgba(228, 228, 231, 0);
-  --pill-shadow-scrolled: 0 12px 28px -8px rgba(15, 15, 20, 0.18), 0 0 0 1px rgba(15, 15, 20, 0.04);
-  --pill-shadow-idle: 0 0 0 0 rgba(0, 0, 0, 0);
-
-  /* Radius Tokens (theme-agnostic) */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  --radius-full: 9999px;
-
-  /* Shadows (light) */
-  --shadow-subtle: 0 1px 2px 0 rgba(15, 15, 20, 0.06), 0 0 0 1px rgba(15, 15, 20, 0.04);
-  --shadow-elevated: 0 10px 25px -8px rgba(15, 15, 20, 0.12), 0 0 0 1px rgba(15, 15, 20, 0.05);
-  --shadow-glow: 0 0 15px -3px rgba(15, 15, 20, 0.08);
-}
-
-/* Dark palette — applied when an ancestor (typically <html> or a preview
-   wrapper) has the `.dark` class. */
+:root,
 .dark {
-  --bg: #111113;
-  --surface: #1C1C1F;
-  --surface-hover: #202023;
-  --surface-raised: #18181A;
+  /* One GUI pixel. GUI scale 2 → 2px. Every border, sprite and glyph pixel
+     is a whole multiple of this. */
+  --op: 2px; /* one Ore UI unit */
+  --gp: var(--op);
+  --mc-px: var(--op);
 
-  --border: #29292C;
-  --border-hover: #343438;
-  --border-subtle: #18181A;
+  /* Surfaces */
+  --bg: #262627;
+  --surface: #373a39; /* Ore popup body */
+  --surface-hover: #48494a;
+  --surface-raised: #48494a;
 
-  --text-primary: #F2F2F3;
-  --text-secondary: #A1A1A6;
-  --text-muted: #6F6F75;
-  --text-subtle: #4D4D52;
+  /* Borders: the GUI outlines in black, frames in #555 (§8) */
+  --border: #1e1e1f; /* Ore outline */
+  --border-hover: #ffffff; /* focus ring */
+  --border-subtle: #313233;
 
-  --accent: #F2F2F3;
-  --accent-subtle: rgba(242, 242, 243, 0.06);
-  --accent-glow: rgba(242, 242, 243, 0.08);
-  --accent-ring: rgba(242, 242, 243, 0.20);
-  --indicator-active: #3B82F6;
+  /* Typography */
+  --font-pixel: 'Minecraft', ui-monospace, monospace;
+  --font-sans: var(--font-pixel);
+  --font-heading: var(--font-pixel);
+  --font-body: var(--font-pixel);
+  --font-mono: var(--font-pixel);
+  --tracking-tighter: 0em;
+  --tracking-tight-heading: 0em;
+  --tracking-snug: 0em;
+  --tracking-body: 0em;
 
-  --pill-bg-scrolled: rgba(17, 17, 19, 0.85);
-  --pill-bg-idle: rgba(17, 17, 19, 0);
-  --pill-border-scrolled: rgba(41, 41, 44, 1);
-  --pill-border-idle: rgba(41, 41, 44, 0);
-  --pill-shadow-scrolled: 0 12px 28px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 242, 243, 0.04);
+  /* Text: §f white, §7 gray, disabled #A0A0A0, §8 dark gray */
+  --text-primary: #ffffff;
+  --text-secondary: #bfbfbf; /* Ore secondary (75% white) */
+  --text-muted: #b1b2b5;
+  --text-subtle: #8c8d90; /* Ore tertiary */
+
+  /* Accent: white highlight, §e yellow for emphasis */
+  --accent: #ffffff;
+  --accent-subtle: rgba(255, 255, 255, 0.08);
+  --accent-glow: rgba(255, 255, 255, 0.12);
+  --accent-ring: #ffffff;
+  --indicator-active: #387e24;
+
+  /* Ore UI colours (semantic use). Vibrant = fills, pastel = text on dark. */
+  --mc-black: #1e1e1f;
+  --mc-dark-blue: #2e6be5;
+  --mc-dark-green: #387e24;
+  --mc-dark-aqua: #2ccea6;
+  --mc-dark-red: #ce2727;
+  --mc-dark-purple: #7345e5;
+  --mc-gold: #e1b922;
+  --mc-gray: #b1b2b5;
+  --mc-dark-gray: #6d6d6e;
+  --mc-blue: #89afff;
+  --mc-green: #9ddf77;
+  --mc-aqua: #89ffe1;
+  --mc-red: #ff8a8a;
+  --mc-light-purple: #ad99e7;
+  --mc-yellow: #ffec72;
+  --mc-white: #ffffff;
+
+  /* Navbar pill (read live by Framer Motion in Navbar) */
+  --pill-bg-scrolled: rgba(0, 0, 0, 0.75);
+  --pill-bg-idle: rgba(0, 0, 0, 0);
+  --pill-border-scrolled: rgba(85, 85, 85, 1);
+  --pill-border-idle: rgba(85, 85, 85, 0);
+  --pill-shadow-scrolled: 0 2px 0 0 rgba(0, 0, 0, 1);
   --pill-shadow-idle: 0 0 0 0 rgba(0, 0, 0, 0);
 
-  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(242, 242, 243, 0.02);
-  --shadow-elevated: 0 10px 25px -8px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(242, 242, 243, 0.04);
-  --shadow-glow: 0 0 15px -3px rgba(242, 242, 243, 0.08);
-}
+  /* Radius: none, anywhere */
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-full: 0px;
 
-/* -----------------------------------------------------------------------------
-   Custom Scrollbar
-   --------------------------------------------------------------------------- */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--border-hover);
+  /* Elevation: none. Java's GUI never shadows widgets; depth is sprite-only. */
+  --shadow-subtle: 0 0 #0000;
+  --shadow-elevated: 0 0 #0000;
+  --shadow-glow: 0 0 #0000;
+  --shadow-card: 0 0 #0000;
+  --mc-bevel: inset 2px 2px 0 0 rgba(255, 255, 255, 0.25), inset -2px -2px 0 0 rgba(0, 0, 0, 0.4);
+  --mc-drop: 0 0 #0000;
 }

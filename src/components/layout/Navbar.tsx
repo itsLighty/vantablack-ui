@@ -3,9 +3,11 @@ import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-
 import { Search, Menu, X, Sun, Moon } from 'lucide-react';
 import { GithubIcon } from '../icons/GithubIcon';
 import { GITHUB_URL } from '../../lib/constants';
-import { ThemeToggle } from './ThemeToggle';
 import { useTheme } from '../../lib/theme/useTheme';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { cn } from '../../lib/utils';
+import { EasyUISnail } from './EasyUISnail';
+import { mcCanvas, mcIconButton, mcRow, mcRowSelected } from './mc-chrome';
 
 export interface NavbarProps {
   onOpenSearch: () => void;
@@ -16,6 +18,14 @@ export interface NavbarProps {
   activeView?: 'showcase' | 'components' | 'docs' | 'component-detail' | 'sponsors' | 'sponsor-success' | 'skill';
 }
 
+/**
+ * Site header in the Ore UI docs style: logo left, an Ore horizontal navbar
+ * in the middle (dark 54px tabs joined at one unit; the current page sinks
+ * into the #373a39 face with the white line, white text throughout), an Ore
+ * textbox search and square Ore icon button on the right. On phones the
+ * quick actions (search, theme, menu) dock inside the header itself, so
+ * nothing floats over the page content.
+ */
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
   onNavigateComponents,
@@ -45,16 +55,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const pillMotion = {
+  // The bar tightens by 8px once the page scrolls; the 54px tabs stay on the
+  // separator (60px leaves the 4px separator + the full tab).
+  const barMotion = {
     initial: false,
-    animate: {
-      y: isScrolled ? 14 : 0,
-      height: isScrolled ? 44 : 56,
-      borderRadius: 9999,
-      backgroundColor: isScrolled ? 'var(--pill-bg-scrolled)' : 'var(--pill-bg-idle)',
-      borderColor: isScrolled ? 'var(--pill-border-scrolled)' : 'var(--pill-border-idle)',
-      boxShadow: isScrolled ? 'var(--pill-shadow-scrolled)' : 'var(--pill-shadow-idle)',
-    },
+    animate: { height: isScrolled ? 60 : 68 },
     transition: {
       type: 'spring' as const,
       stiffness: 220,
@@ -62,200 +67,106 @@ export const Navbar: React.FC<NavbarProps> = ({
       mass: 0.8,
     },
   };
-  return (
-    <header className="sticky top-0 z-40 w-full pointer-events-none">
-      {/* Top dock — three independent pills, side by side, evenly distributed */}
-      <div className="w-full flex items-center justify-between gap-2 px-3 sm:px-5 pt-3 sm:pt-4 pointer-events-none">
-        {/* Pill 1 — Logo (left) */}
-        <motion.div
-          {...pillMotion}
-          className="flex items-center gap-2 border backdrop-blur-xl px-3 sm:px-3.5 pointer-events-auto"
-        >
-          <a
-            href="/"
-            onClick={(e) => handleLinkClick(e, onNavigateHome || onNavigateComponents)}
-            className="flex items-center gap-2 group cursor-pointer focus-ring rounded-md py-1"
-            aria-label="EasyUI Home"
-          >
-            <img
-              src="/logo.png"
-              alt="EasyUI Logo"
-              width="22"
-              height="22"
-              className="w-[22px] h-[22px] object-contain group-hover:scale-105 transition-transform duration-200 invert dark:invert-0"
-            />
-            <span
-              style={activeView === 'sponsors' || activeView === 'sponsor-success' ? { fontFamily: 'var(--font-body)' } : undefined}
-              className="hidden sm:inline text-sm font-medium text-text-primary font-mono group-hover:text-accent transition-colors"
-            >
-              easyui
-            </span>
-          </a>
-        </motion.div>
 
-        {/* Pill 2 — Center navigation (Home, Components, Sponsors) */}
-        <motion.nav
-          {...pillMotion}
+  const isHome = activeView === 'showcase';
+  const isComponents = activeView === 'components' || activeView === 'component-detail';
+  const isSponsors = activeView === 'sponsors';
+
+  const tabClass = (active: boolean, first = false) =>
+    cn(
+      'mc-tab relative flex h-[54px] w-36 lg:w-40 items-center justify-center text-base text-mc-50 cursor-pointer select-none focus-visible:z-10',
+      !first && '-ml-[2px]',
+      active && 'mc-tab-selected z-[1]'
+    );
+
+  const mobileLinks: { href: string; label: string; active: boolean; action?: () => void; external?: boolean }[] = [
+    { href: '/', label: 'Home', active: isHome, action: onNavigateHome || onNavigateComponents },
+    { href: '/components', label: 'Components', active: isComponents, action: onNavigateComponents },
+    { href: '/docs/introduction', label: 'Docs', active: activeView === 'docs', action: onNavigateDocs },
+    { href: '/sponsors', label: 'Sponsors', active: isSponsors, action: onNavigateSponsors },
+    { href: GITHUB_URL, label: 'GitHub', active: false, external: true },
+  ];
+
+  return (
+    <motion.header {...barMotion} className={cn('sticky top-0 z-40 w-full', mcCanvas)}>
+      <div className="relative z-40 mx-auto flex h-full w-full max-w-[1440px] items-end justify-between px-4 sm:px-6 lg:px-8">
+        {/* Logo */}
+        <a
+          href="/"
+          onClick={(e) => handleLinkClick(e, onNavigateHome || onNavigateComponents)}
+          className="group flex items-center gap-2 self-center py-1 cursor-pointer focus-visible:outline-none"
+          aria-label="EasyUI Home"
+        >
+          <EasyUISnail size={40} className="text-mc-50" />
+          <span className="text-base text-mc-50 group-hover:underline group-focus-visible:underline">easyui</span>
+        </a>
+
+        {/* Tabs: Home / Components / Sponsors */}
+        <nav
           aria-label="Main Navigation"
-          className="hidden md:flex items-center border backdrop-blur-xl px-1.5 py-1 pointer-events-auto"
+          className="absolute bottom-1 left-1/2 hidden -translate-x-1/2 items-end md:flex"
         >
           <a
             href="/"
             onClick={(e) => handleLinkClick(e, onNavigateHome || onNavigateComponents)}
-            className={`px-3 py-1.5 text-[13px] font-medium rounded-full transition-colors cursor-pointer ${
-              activeView === 'showcase'
-                ? 'bg-surface-hover text-text-primary'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
+            aria-current={isHome ? 'page' : undefined}
+            className={tabClass(isHome, true)}
           >
             Home
           </a>
           <a
             href="/components"
             onClick={(e) => handleLinkClick(e, onNavigateComponents)}
-            className={`px-3 py-1.5 text-[13px] font-medium rounded-full transition-colors cursor-pointer ${
-              activeView === 'components' || activeView === 'component-detail'
-                ? 'bg-surface-hover text-text-primary'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
+            aria-current={isComponents ? 'page' : undefined}
+            className={tabClass(isComponents)}
           >
             Components
           </a>
           <a
             href="/sponsors"
             onClick={(e) => handleLinkClick(e, onNavigateSponsors)}
-            className={`px-3 py-1.5 text-[13px] font-medium rounded-full transition-colors cursor-pointer ${
-              activeView === 'sponsors'
-                ? 'bg-surface-hover text-text-primary'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
+            aria-current={isSponsors ? 'page' : undefined}
+            className={tabClass(isSponsors)}
           >
             Sponsors
           </a>
-        </motion.nav>
+        </nav>
 
-        {/* Pill 3 — Search + GitHub + Theme toggle on desktop, Menu trigger on mobile */}
-        <motion.div
-          {...pillMotion}
-          className="hidden md:flex items-center gap-0.5 border backdrop-blur-xl px-1.5 py-1 pointer-events-auto"
-        >
-          {/* Desktop: search + GitHub + theme toggle icons */}
+        {/* Search field + GitHub */}
+        <div className="hidden items-center gap-2 self-center md:flex">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="p-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors focus-ring cursor-pointer"
+            className="mc-field hidden h-11 w-56 items-center gap-2 px-3 text-left text-base text-mc-300 cursor-text xl:flex"
             aria-label="Search components (Cmd+K)"
           >
-            <Search className="w-3.5 h-3.5" />
+            <Search className="size-6 shrink-0" />
+            <span className="flex-1 truncate">Search...</span>
+            <span className="text-mc-400" aria-hidden="true">Ctrl K</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className={cn(mcIconButton, 'xl:hidden')}
+            aria-label="Search components (Cmd+K)"
+            title="Search"
+          >
+            <Search className="size-6" />
           </button>
           <a
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors focus-ring"
+            className={mcIconButton}
             aria-label="GitHub"
+            title="GitHub"
           >
-            <GithubIcon className="w-3.5 h-3.5" />
+            <GithubIcon className="size-6" />
           </a>
-          <ThemeToggle />
-        </motion.div>
+        </div>
 
-      </div>
-
-      {/* Mobile Backdrop to close menu when tapping outside */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            onClick={() => setMobileOpen(false)}
-            className="md:hidden fixed inset-0 bg-background/50 backdrop-blur-xs z-30"
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Mobile Bottom Dock & Popup Menu that opens on top */}
-      <div className="md:hidden fixed bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center pointer-events-auto">
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              id="mobile-nav"
-              role="dialog"
-              aria-label="Mobile Navigation Menu"
-              initial={{ opacity: 0, y: 12, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.95 }}
-              transition={motionTransitions.springSmooth}
-              className="w-[calc(100vw-32px)] max-w-[280px] mb-2.5 rounded-2xl border border-border bg-surface/95 backdrop-blur-2xl shadow-elevated overflow-hidden p-1.5"
-            >
-              <nav className="space-y-0.5" aria-label="Mobile Navigation">
-                <a
-                  href="/"
-                  onClick={(e) => handleLinkClick(e, onNavigateHome || onNavigateComponents)}
-                  className={`block w-full text-left px-3.5 py-2.5 text-xs rounded-xl transition-colors cursor-pointer ${
-                    activeView === 'showcase'
-                      ? 'bg-surface-hover text-text-primary font-medium'
-                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover/70'
-                  }`}
-                >
-                  Home
-                </a>
-                <a
-                  href="/components"
-                  onClick={(e) => handleLinkClick(e, onNavigateComponents)}
-                  className={`block w-full text-left px-3.5 py-2.5 text-xs rounded-xl transition-colors cursor-pointer ${
-                    activeView === 'components' || activeView === 'component-detail'
-                      ? 'bg-surface-hover text-text-primary font-medium'
-                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover/70'
-                  }`}
-                >
-                  Components
-                </a>
-                <a
-                  href="/docs/introduction"
-                  onClick={(e) => handleLinkClick(e, onNavigateDocs)}
-                  className={`block w-full text-left px-3.5 py-2.5 text-xs rounded-xl transition-colors cursor-pointer ${
-                    activeView === 'docs'
-                      ? 'bg-surface-hover text-text-primary font-medium'
-                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover/70'
-                  }`}
-                >
-                  Docs
-                </a>
-                <a
-                  href="/sponsors"
-                  onClick={(e) => handleLinkClick(e, onNavigateSponsors)}
-                  className={`block w-full text-left px-3.5 py-2.5 text-xs rounded-xl transition-colors cursor-pointer ${
-                    activeView === 'sponsors'
-                      ? 'bg-surface-hover text-text-primary font-medium'
-                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover/70'
-                  }`}
-                >
-                  Sponsors
-                </a>
-                <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full text-left px-3.5 py-2.5 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-hover/70 rounded-xl transition-colors"
-                >
-                  GitHub
-                </a>
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Mobile Bottom Dock Pill: Search -> Theme -> Menu */}
-        <motion.aside
-          aria-label="Mobile quick actions dock"
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={motionTransitions.springSmooth}
-          className="flex items-center gap-1.5 p-1 rounded-full border border-border bg-surface/90 backdrop-blur-xl shadow-elevated"
-        >
+        {/* Mobile quick actions, docked in the header: Search -> Theme -> Menu */}
+        <div aria-label="Quick actions" role="group" className="flex items-center gap-2 self-center md:hidden">
           <button
             type="button"
             onClick={() => {
@@ -264,21 +175,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             aria-label="Search components (Cmd+K)"
             title="Search components"
-            className="flex items-center justify-center w-10 h-10 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-hover active:scale-95 transition-all focus-ring cursor-pointer"
+            className={mcIconButton}
           >
-            <Search className="w-4 h-4" />
+            <Search className="size-6" />
           </button>
-          <span className="w-[1px] h-4 bg-border-subtle" />
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="flex items-center justify-center w-10 h-10 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-hover active:scale-95 transition-all focus-ring cursor-pointer"
+            className={mcIconButton}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {theme === 'dark' ? <Sun className="size-6" /> : <Moon className="size-6" />}
           </button>
-          <span className="w-[1px] h-4 bg-border-subtle" />
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -286,23 +195,74 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             title={mobileOpen ? 'Close menu' : 'Open menu'}
-            className={`flex items-center justify-center w-10 h-10 rounded-full transition-all focus-ring cursor-pointer active:scale-95 ${
-              mobileOpen
-                ? 'bg-surface-hover text-text-primary'
-                : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-            }`}
+            className={mcIconButton}
           >
-            <motion.div
-              initial={false}
-              animate={{ rotate: mobileOpen ? 90 : 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </motion.div>
+            {mobileOpen ? <X className="size-6" /> : <Menu className="size-6" />}
           </button>
-        </motion.aside>
+        </div>
       </div>
-    </header>
+
+      {/* Header separator under the tab row */}
+      <div className="mc-separator-top absolute inset-x-0 bottom-0" aria-hidden="true" />
+
+      {/* Mobile: dim the page behind the menu (no blur in Minecraft) */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            onClick={() => setMobileOpen(false)}
+            className="md:hidden fixed inset-0 bg-mc-950/50 z-30"
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Mobile menu: an Ore popup that drops from the header, right-aligned
+          under the menu button. */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-nav"
+            role="dialog"
+            aria-label="Mobile Navigation Menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={motionTransitions.springSmooth}
+            className="mc-popup md:hidden absolute right-4 top-full z-40 mt-2 w-[calc(100vw-32px)] max-w-[280px] p-0"
+          >
+            <nav className="flex flex-col" aria-label="Mobile Navigation">
+              {mobileLinks.map((link) =>
+                link.external ? (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={mcRow}
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    onClick={(e) => handleLinkClick(e, link.action)}
+                    aria-current={link.active ? 'page' : undefined}
+                    className={cn(mcRow, link.active && mcRowSelected)}
+                  >
+                    {link.label}
+                  </a>
+                )
+              )}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
   );
 };
 

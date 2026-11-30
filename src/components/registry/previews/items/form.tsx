@@ -1,23 +1,22 @@
-import { motion } from 'framer-motion';
-import { cn } from '../../../../lib/utils';
 import type { ComponentPreviewProps } from '../types';
 
+// Label + Ore textbox: the white focus ring appears when "focused" (hover).
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
           <div className="h-52 flex items-center justify-center p-3">
-            <div className="w-full max-w-[240px] space-y-1.5 pointer-events-none scale-100 sm:scale-100">
-              <div className="flex justify-between text-[10px]">
-                <span className="text-[#A1A1A1] font-medium">Workspace Email</span>
-                <span className="text-[#FF7A7A]">*</span>
+            <div className="w-full max-w-[260px] space-y-2 pointer-events-none text-base leading-5">
+              <div className="flex justify-between">
+                <span className="text-mc-50">Workspace Email</span>
+                <span className="text-mc-red">*</span>
               </div>
-              <motion.div
-                animate={{ borderColor: hovered ? '#4A4A4A' : '#1F1F1F' }}
-                className="h-8 px-2.5 rounded-lg bg-[#0E0E0E] border border-[#1F1F1F] text-[11px] text-[#FAFAFA] flex items-center justify-between transition-colors shadow-xs"
+              <div
+                className="mc-field h-[52px] px-[12px] flex items-center justify-between text-[#ffffff]"
+                style={hovered ? { outline: '2px solid #ffffff', outlineOffset: 0 } : undefined}
               >
-                <span>alex@easyui.dev</span>
-                <span className={cn('w-2 h-2 rounded-full', hovered ? 'bg-emerald-400 animate-pulse' : 'bg-emerald-400')} />
-              </motion.div>
+                <span className="truncate">alex@easyui.dev</span>
+                {hovered && <span className="text-mc-50">_</span>}
+              </div>
             </div>
           </div>
         );

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/hamburger-menu",
-  "installPromptHash": "c5f2ac0d385cae89ffa8376d129f2d17b56cdc63e791d4869110becb1144f567",
+  "installPromptHash": "a677d5d6308ee6d2475c0fab6a555272fb0e5432615a29b240320c76403a9b9f",
   "features": [
     "Symmetric line rotation and middle line dissolution with zero layout shift",
     "Customizable size, stroke thickness, and color tokens",

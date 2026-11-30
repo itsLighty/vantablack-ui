@@ -14,48 +14,52 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
   const profileOptions = ['Profile', 'Settings', 'Privacy and Security', 'Notifications', 'Log out'];
-  const optionClassName = (option: string) => option === 'Log out' ? 'text-red-400 hover:text-red-300' : undefined;
+  // Destructive entry in the Ore red pastel.
+  const optionClassName = (option: string) => (option === 'Log out' ? '!text-mc-red' : undefined);
 
   return (
-    <div className="flex flex-wrap items-start justify-center gap-x-12 gap-y-8 px-6 py-10">
-      <section className="w-[306px]" data-testid="gooey-menu-default-demo">
+    <div className="flex flex-wrap items-start justify-center gap-x-6 gap-y-8 px-2 py-10">
+      <section className="w-[300px] max-w-full" data-testid="gooey-menu-default-demo">
         <GooeyMenu key={`default-${demoKey}`} />
       </section>
 
-      <section className="w-[232px]" data-testid="gooey-menu-profile-demo">
-        <div className="min-h-[320px]">
+      <section className="w-[280px]" data-testid="gooey-menu-profile-demo">
+        <div className="min-h-[380px]">
           <GooeyMenu
             key={`profile-${demoKey}`}
-            width={232}
+            width={280}
             options={profileOptions}
             optionClassName={optionClassName}
             triggerLabel="Open profile menu"
-            triggerClassName="justify-center text-white"
-            triggerStyle={{ width: 44, height: 44, padding: 0, borderRadius: '50%' }}
+            menuTitle="Profile"
+            triggerClassName="mc-button justify-center"
+            triggerStyle={{ width: 52, height: 52, padding: 0 }}
             trigger={
-              <span aria-hidden="true" className="flex h-full w-full items-center justify-center rounded-full bg-black dark:bg-[#0E0E0E]">
-                <UserRound size={24} />
+              <span aria-hidden="true" className="flex size-4 items-center justify-center">
+                <UserRound className="size-4" />
               </span>
             }
           />
         </div>
       </section>
 
-      <section className="w-[232px]" data-testid="gooey-menu-compact-demo">
-        <div className="flex min-h-[320px] justify-end">
+      <section className="w-[280px]" data-testid="gooey-menu-compact-demo">
+        <div className="flex min-h-[380px] justify-end">
           <GooeyMenu
             key={`compact-${demoKey}`}
-            width={232}
+            width={280}
             align="end"
             options={profileOptions}
             optionClassName={optionClassName}
             triggerLabel="Open account menu"
-            triggerStyle={{ width: 156, height: 44, borderRadius: 12, padding: '0 12px' }}
+            menuTitle="My account"
+            triggerClassName="mc-button mc-button-general"
+            triggerStyle={{ width: 200, height: 52, padding: '0 12px' }}
             trigger={
-              <span className="flex w-full items-center justify-between gap-2 text-sm text-white">
-                <UserRound size={18} aria-hidden="true" />
+              <span className="flex w-full items-center justify-between gap-2 whitespace-nowrap text-base leading-5">
+                <UserRound className="size-4" aria-hidden="true" />
                 My account
-                <ChevronDown size={16} aria-hidden="true" />
+                <ChevronDown className="size-4" aria-hidden="true" />
               </span>
             }
           />

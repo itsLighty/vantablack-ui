@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dynamic-island",
-  "installPromptHash": "9f8655fc1ce14886378d295f1e6fabfc95357637208d560bd71f7347846ccda8",
+  "installPromptHash": "bda3b79f1906bf2df6c1c266dccb3d35319c60cd50d901b681bbc6ac05f03fdd",
   "features": [
     "Continuous physical morphing between collapsed, expanded, profile, and share states",
     "Spring-based layout-aware geometry and radius interpolation with no abrupt snapping",

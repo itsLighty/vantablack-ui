@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useId, useMemo, useState, type PointerEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
 import { motionTransitions } from '../../lib/motion-tokens';
 
 export type AirportMatrixCountry =
@@ -93,17 +94,28 @@ const GLYPHS: Readonly<Record<string, readonly string[]>> = {
   '/': ['00001', '00010', '00010', '00100', '01000', '01000', '10000'], ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
 };
 
-const DOTS = Array.from({ length: 35 }, (_, index) => ({ x: index % 5, y: Math.floor(index / 5) }));
-const DOT_RADIUS = 0.34;
 
-function createDotPath(char: string | null) {
-  return DOTS.filter(({ x, y }) => char === null || GLYPHS[char][y][x] === '1')
-    .map(({ x, y }) => `M${x - DOT_RADIUS},${y}a${DOT_RADIUS},${DOT_RADIUS} 0 1,0 ${DOT_RADIUS * 2},0a${DOT_RADIUS},${DOT_RADIUS} 0 1,0 ${-DOT_RADIUS * 2},0`)
-    .join('');
+// Solid stepped glyph: every lit cell is a whole square, merged into
+// horizontal runs, so digits read as clean block type (no LED dot screen).
+function createSolidPath(char: string, cell: number, ox = 0, oy = 0) {
+  const rows = GLYPHS[char];
+  let d = '';
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] !== '1') continue;
+      let run = 1;
+      while (row[x + run] === '1') run++;
+      d += `M${ox + x * cell},${oy + y * cell}h${run * cell}v${cell}h${-run * cell}z`;
+      x += run - 1;
+    }
+  });
+  return d;
 }
 
-const INACTIVE_DOT_PATH = createDotPath(null);
-const GLYPH_PATHS = Object.fromEntries(Object.keys(GLYPHS).map((char) => [char, createDotPath(char)])) as Record<string, string>;
+// phone: 5x7 glyph at one unit (2px) per cell
+const SOLID_PATHS = Object.fromEntries(Object.keys(GLYPHS).map((char) => [char, createSolidPath(char, 1)])) as Record<string, string>;
+// desktop flip tile (units): 12x16 tile, 5x7 glyph at 2 units (4px) per cell, inset 1 unit
+const TILE_PATHS = Object.fromEntries(Object.keys(GLYPHS).map((char) => [char, createSolidPath(char, 2, 1, 1)])) as Record<string, string>;
 
 function resolveCities(requested?: AirportMatrixCityId[]) {
   const candidates = requested?.length ? requested : DEFAULT_CITIES;
@@ -140,17 +152,27 @@ function formatCityTime(date: Date, timeZone: string, format: '12h' | '24h', sho
 
 const MatrixGlyph = memo(function MatrixGlyph({ char }: { char: string }) {
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="-0.5 -0.5 5 7" className="block h-auto w-[clamp(10px,3.4vw,20px)] overflow-visible">
-      <path d={INACTIVE_DOT_PATH} fill="currentColor" opacity="0.12" />
-      <path d={GLYPH_PATHS[char] ?? GLYPH_PATHS[' ']} fill="currentColor" />
-    </svg>
+    <>
+      {/* phone: 10×14px solid pixel glyph */}
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 5 7" width={10} height={14} shapeRendering="crispEdges" className="block sm:hidden">
+        <path d={SOLID_PATHS[char] ?? SOLID_PATHS[' ']} fill="currentColor" />
+      </svg>
+      {/* desktop: 24×32px split-flap tile (2px units): #313233 face, 1-unit
+          light top edge, 1-unit #1e1e1f flap seam behind a solid 4px-cell glyph */}
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 12 16" width={24} height={32} shapeRendering="crispEdges" className="hidden sm:block">
+        <rect x={0} y={0} width={12} height={16} fill="#313233" />
+        <rect x={0} y={0} width={12} height={1} fill="#48494a" />
+        <rect x={0} y={8} width={12} height={1} fill="#1e1e1f" />
+        <path d={TILE_PATHS[char] ?? ''} fill="currentColor" />
+      </svg>
+    </>
   );
 });
 
 const MatrixCharacter = memo(function MatrixCharacter({ char, index, reduceMotion, rebuildId }: { char: string; index: number; reduceMotion: boolean; rebuildId: number }) {
   const shouldAnimate = rebuildId > 0 && !reduceMotion;
   return (
-    <span className="relative inline-flex w-[clamp(10px,3.4vw,20px)] shrink-0 items-center justify-center overflow-hidden align-middle" aria-hidden="true">
+    <span className="relative inline-flex w-[10px] sm:w-[24px] shrink-0 items-center justify-center overflow-hidden align-middle" aria-hidden="true">
       <AnimatePresence initial={false} mode="sync">
         <motion.span
           key={rebuildId}
@@ -172,7 +194,7 @@ const MatrixText = memo(function MatrixText({ text, reduceMotion, rebuildId, lab
   return (
     <span
       aria-label={label}
-      className={`inline-flex min-w-0 items-center gap-[clamp(0.5px,0.2vw,2px)] text-current ${className}`}
+      className={`inline-flex min-w-0 items-center gap-[2px] text-current ${className}`}
     >
       <span aria-hidden="true" className="sr-only">{label}</span>
       {Array.from(text.toUpperCase()).map((char, index) => (
@@ -186,7 +208,7 @@ const CountryLabel = memo(function CountryLabel({ country, rebuildId, reduceMoti
   return (
     <span
       aria-label={country}
-      className="mt-1 block break-words font-mono text-[8px] tracking-[0.12em] text-text-muted dark:text-[#8A8A8A]"
+      className="mt-1 block break-words font-mono text-base text-mc-300"
     >
       {Array.from(country.toUpperCase()).map((char, index) => (
         char === ' '
@@ -232,12 +254,12 @@ const AirportMatrixClockRow = memo(function AirportMatrixClockRow({
   return (
     <li
       onPointerEnter={handlePointerEnter}
-      className={`grid items-center gap-2 px-3 py-2 sm:px-5 sm:py-2.5 ${showControls ? 'grid-cols-[minmax(66px,0.72fr)_minmax(0,1.28fr)_22px] sm:grid-cols-[minmax(112px,0.72fr)_minmax(0,1.28fr)_24px]' : 'grid-cols-[minmax(84px,0.8fr)_minmax(0,1.2fr)] sm:grid-cols-[minmax(140px,0.8fr)_minmax(0,1.2fr)]'} ${rowIndex < rowCount - 1 ? 'border-b border-border/50 dark:border-[#363636]/70' : ''}`}
+      className={`grid items-center gap-2 px-2 py-2 sm:px-4 sm:py-3 ${showControls ? 'grid-cols-[auto_minmax(0,1fr)_40px] sm:gap-4' : 'grid-cols-[auto_minmax(0,1fr)] sm:gap-4'} ${rowIndex < rowCount - 1 ? 'border-b-2 border-mc-800' : ''}`}
     >
-      <div className="min-w-0 text-text-primary dark:text-[#F5F5F5]">
+      <div className="min-w-0 overflow-hidden text-mc-gold">
         <MatrixText text={row.time.matrix} label={`${row.time.accessible}, ${row.name}`} reduceMotion={reduceMotion} rebuildId={rebuildId} />
       </div>
-      <div className="min-w-0 text-text-primary dark:text-[#F5F5F5]">
+      <div className="min-w-0 overflow-hidden text-mc-gold">
         <MatrixText text={row.name} label={row.name} reduceMotion={reduceMotion} rebuildId={rebuildId} />
         {showCountry && <CountryLabel country={row.country} rebuildId={rebuildId} reduceMotion={reduceMotion} />}
       </div>
@@ -247,10 +269,11 @@ const AirportMatrixClockRow = memo(function AirportMatrixClockRow({
           onClick={() => onRemove(row.id)}
           disabled={rowCount <= 1}
           aria-label={`Remove ${row.name}`}
-          className="flex h-6 w-6 items-center justify-center rounded text-sm leading-none text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-30 dark:text-[#8A8A8A] dark:hover:bg-white/10 dark:hover:text-white"
-        >
-          ×
-        </button>
+          // Ore seamless close (mc-cross-button: 7×7-unit pixel ✕, light
+          // hover face, white focus ring) on a 44px hit area that runs 4px
+          // into the row padding, so the 40px column keeps the city room
+          className="mc-cross-button disabled:invisible"
+        />
       )}
     </li>
   );
@@ -321,57 +344,65 @@ export function AirportMatrixClock({
   return (
     <section
       aria-label={`World times: ${rows.map((row) => `${row.time.accessible} ${row.name}`).join(', ')}`}
-      className={`relative w-full max-w-3xl overflow-hidden rounded-xl border border-border bg-[#F5F5F5] text-text-primary shadow-sm [--amc-grid:rgba(0,0,0,0.008)] dark:border-[#363636] dark:bg-[#202020] dark:text-[#F5F5F5] dark:[--amc-grid:rgba(255,255,255,0.01)] ${className}`}
-      style={{ backgroundImage: 'linear-gradient(var(--amc-grid) 1px, transparent 1px), linear-gradient(90deg, var(--amc-grid) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
+      className={`mc-popup-frame relative w-full max-w-3xl overflow-hidden text-mc-50 ${className}`}
     >
       <div>
-        <header className="flex items-center justify-between border-b border-border/70 px-4 py-3 sm:px-6 dark:border-[#363636]">
-          <p className="font-mono text-[10px] tracking-[0.18em] text-text-muted dark:text-[#8A8A8A]">WORLD CLOCK</p>
+        {/* Ore popup header strip, centred title */}
+        <header className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px]">
+          <p className="text-base text-mc-50">World Clock</p>
         </header>
-        <ul className="m-0 list-none p-0">
+        <div className="px-5 pt-5 pb-5">
+        {/* LED board in an Ore sunken well */}
+        <ul className="mc-slot m-0 list-none p-0" style={{ background: '#1e1e1f' }}>
           {rows.map((row, rowIndex) => (
             <AirportMatrixClockRow key={row.id} row={row} rowIndex={rowIndex} rowCount={rows.length} showCountry={showCountry} showControls={controlsVisible} reduceMotion={reduceMotion} onRemove={handleRemoveCity} />
           ))}
         </ul>
         {controlsVisible && (
-          <div className="border-t border-border/70 px-3 py-3 dark:border-[#363636] sm:px-5">
-            <div className="mb-2 flex items-center justify-between font-mono text-[9px] tracking-[0.12em] text-text-muted dark:text-[#8A8A8A]">
-              <span>ADD A CITY</span><span>{selectedCities.length} / 5 CITIES</span>
+          <div className="pt-5">
+            <div className="mb-2 flex items-center justify-between gap-2 text-base text-mc-300">
+              <span>Add a city</span><span>{selectedCities.length}/5 cities</span>
             </div>
-            <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)_auto] gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)_auto]">
               <label className="sr-only" htmlFor={countrySelectId}>Country</label>
-              <select
-                id={countrySelectId}
-                aria-label="Country"
-                value={selectedCountry}
-                onChange={(event) => {
-                  const country = event.target.value as AirportMatrixCountry;
-                  setSelectedCountry(country);
-                  const firstAvailable = (Object.keys(AIRPORT_MATRIX_CITIES) as AirportMatrixCityId[]).find(
-                    (id) => AIRPORT_MATRIX_CITIES[id].country === country && !selectedCities.includes(id),
-                  );
-                  const firstInCountry = (Object.keys(AIRPORT_MATRIX_CITIES) as AirportMatrixCityId[]).find((id) => AIRPORT_MATRIX_CITIES[id].country === country) ?? 'new-york';
-                  setSelectedCity(firstAvailable ?? firstInCountry);
-                }}
-                className="min-w-0 rounded-md border border-border bg-white px-2 py-2 font-sans text-[10px] text-text-primary outline-none transition-colors focus-visible:border-accent-blue dark:border-[#363636] dark:bg-[#242424] dark:text-[#F5F5F5]"
-              >
-                {SUPPORTED_COUNTRIES.map((country) => <option key={country} value={country}>{country}</option>)}
-              </select>
+              <div className="mc-button mc-button-general relative h-[52px] min-w-0 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-solid has-[select:focus-visible]:outline-mc-50">
+                <select
+                  id={countrySelectId}
+                  aria-label="Country"
+                  value={selectedCountry}
+                  onChange={(event) => {
+                    const country = event.target.value as AirportMatrixCountry;
+                    setSelectedCountry(country);
+                    const firstAvailable = (Object.keys(AIRPORT_MATRIX_CITIES) as AirportMatrixCityId[]).find(
+                      (id) => AIRPORT_MATRIX_CITIES[id].country === country && !selectedCities.includes(id),
+                    );
+                    const firstInCountry = (Object.keys(AIRPORT_MATRIX_CITIES) as AirportMatrixCityId[]).find((id) => AIRPORT_MATRIX_CITIES[id].country === country) ?? 'new-york';
+                    setSelectedCity(firstAvailable ?? firstInCountry);
+                  }}
+                  className="h-full w-full min-w-0 appearance-none truncate bg-transparent pl-3 pr-9 text-base text-[#1e1e20] outline-none cursor-pointer"
+                >
+                  {SUPPORTED_COUNTRIES.map((country) => <option key={country} value={country} className="bg-mc-950 text-mc-50">{country}</option>)}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 top-[calc(50%-1px)] size-6 -translate-y-1/2 text-[#1e1e20]" />
+              </div>
               <label className="sr-only" htmlFor={citySelectId}>City</label>
-              <select
-                id={citySelectId}
-                aria-label="City"
-                value={selectedCity}
-                onChange={(event) => setSelectedCity(event.target.value as AirportMatrixCityId)}
-                className="min-w-0 rounded-md border border-border bg-white px-2 py-2 font-sans text-[10px] text-text-primary outline-none transition-colors focus-visible:border-accent-blue dark:border-[#363636] dark:bg-[#242424] dark:text-[#F5F5F5]"
-              >
-                {countryCityIds.map((id) => <option key={id} value={id}>{AIRPORT_MATRIX_CITIES[id].name}</option>)}
-              </select>
+              <div className="mc-button mc-button-general relative h-[52px] min-w-0 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-solid has-[select:focus-visible]:outline-mc-50">
+                <select
+                  id={citySelectId}
+                  aria-label="City"
+                  value={selectedCity}
+                  onChange={(event) => setSelectedCity(event.target.value as AirportMatrixCityId)}
+                  className="h-full w-full min-w-0 appearance-none truncate bg-transparent pl-3 pr-9 text-base text-[#1e1e20] outline-none cursor-pointer"
+                >
+                  {countryCityIds.map((id) => <option key={id} value={id} className="bg-mc-950 text-mc-50">{AIRPORT_MATRIX_CITIES[id].name}</option>)}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 top-[calc(50%-1px)] size-6 -translate-y-1/2 text-[#1e1e20]" />
+              </div>
               <button
                 type="button"
                 onClick={handleAddCity}
                 disabled={selectedCities.length >= 5 || selectedCities.includes(selectedCity)}
-                className="rounded-md bg-[#242424] px-3 py-2 font-sans text-[10px] font-medium text-white transition-colors hover:bg-[#363636] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F5F5F5] dark:text-[#151515] dark:hover:bg-white"
+                className="mc-button mc-button-colored col-span-2 h-[52px] whitespace-nowrap px-4 text-base sm:col-span-1"
               >
                 Add
               </button>
@@ -379,10 +410,11 @@ export function AirportMatrixClock({
           </div>
         )}
         {!controlsVisible && (
-          <footer className="border-t border-[#363636] px-3 py-2 font-mono text-[9px] tracking-[0.12em] text-[#8A8A8A] sm:px-5">
-            {rows.length} CITIES <span className="px-1.5 opacity-50">/</span> IANA TIME ZONES
+          <footer className="pt-3 text-base text-mc-300">
+            {rows.length} cities <span className="px-1 text-mc-500">/</span> IANA time zones
           </footer>
         )}
+        </div>
       </div>
     </section>
   );

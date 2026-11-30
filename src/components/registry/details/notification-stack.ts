@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/notification-stack",
-  "installPromptHash": "e9b89810f78c02025080b0e8debc1bce7c96e287aa7794847bbb1f7b505f1323",
+  "installPromptHash": "b48ffe464126f292f7f8d67d31def845f0b5e2f8a43bc590d499c7658d2c1d97",
   "features": [
     "Interactive drag-to-dismiss with spring rebound",
     "Dynamic stacking elevation offset and scale",

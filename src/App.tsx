@@ -7,12 +7,13 @@ import type { ComponentCatalogIndex } from './types/component';
 import { useAnalyticsTracker } from './lib/analytics';
 import { useSEO } from './lib/seo';
 import { scrollToTop } from './lib/utils';
-import { AlertCircle, ArrowLeft, ArrowRight, Grid, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Grid } from 'lucide-react';
 import { lazyWithPreload } from './lib/lazy-preload';
 
 import { HeroSection as HeroSectionComponent } from './components/sections/HeroSection';
 import { SponsoredBy } from './components/sponsors/SponsoredBy';
 import { trackSponsorCta } from './lib/sponsor-tracking';
+import { mcCanvas, mcCrossButton } from './components/layout/mc-chrome';
 
 export const ComponentDetailPage = lazyWithPreload(() => import('./components/docs/ComponentDetailPage'));
 export const DocsPage = lazyWithPreload(() => import('./components/docs/DocsPage'));
@@ -374,14 +375,11 @@ export function App({ initialPath }: AppProps = {}) {
 
   return (
     <div
-      className="min-h-screen bg-background text-text-primary font-sans selection:bg-accent/25 selection:text-text-primary"
+      className={`min-h-screen ${mcCanvas} text-mc-50 font-sans`}
       style={activeView === 'sponsors' || activeView === 'sponsor-success' ? { fontFamily: 'var(--font-body)' } : undefined}
     >
       {activeView === 'showcase' && isLaunchOfferVisible && (
-        <div
-          style={{ fontFamily: 'var(--font-body)' }}
-          className="relative flex min-h-9 items-center justify-center bg-[#050505] px-12 text-center text-[11px] font-medium text-white sm:text-[12px]"
-        >
+        <div className="relative flex min-h-11 items-center justify-center border-b-2 border-mc-900 bg-mc-800 px-12 py-2 text-center text-base text-mc-yellow">
           <a
             href="/sponsors"
             aria-label="Launch offer: Sponsor EasyUI for $49 per month"
@@ -391,20 +389,18 @@ export function App({ initialPath }: AppProps = {}) {
               event.preventDefault();
               handleNavigateSponsors();
             }}
-            className="flex items-center justify-center gap-2 transition-colors hover:text-white/75 focus-ring"
+            className="flex items-center justify-center gap-2 hover:underline focus-visible:underline focus-visible:outline-none"
           >
             <span>Launch offer: Sponsor EasyUI for $49 / month</span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
           </a>
           <button
             type="button"
             aria-label="Hide launch offer"
             title="Hide launch offer"
             onClick={() => setIsLaunchOfferVisible(false)}
-            className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-ring"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+            className={`absolute right-2 top-1/2 -translate-y-1/2 ${mcCrossButton}`}
+          />
         </div>
       )}
 
@@ -446,35 +442,35 @@ export function App({ initialPath }: AppProps = {}) {
             />
           ) : activeView === 'component-not-found' ? (
             <main className="min-h-[70vh] flex items-center justify-center p-6 text-center">
-              <div className="max-w-md w-full p-8 rounded-2xl bg-surface border border-border space-y-5">
-                <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 flex items-center justify-center mx-auto">
-                  <AlertCircle className="w-6 h-6" />
+              <div className="mc-popup max-w-md w-full p-2 space-y-5">
+                <div className="mc-slot size-12 text-mc-red flex items-center justify-center mx-auto mt-2">
+                  <AlertCircle className="size-6" />
                 </div>
                 <div className="space-y-2">
-                  <h1 className="text-xl font-bold text-text-primary tracking-tight">Component Not Found</h1>
-                  <p className="text-xs text-text-secondary leading-relaxed">
+                  <h1 className="text-2xl font-normal text-mc-50">Component Not Found</h1>
+                  <p className="text-base text-mc-300">
                     No component exists matching{' '}
-                    <code className="px-1.5 py-0.5 rounded bg-surface-hover text-rose-500 font-mono">
+                    <code className="bg-mc-800 px-1 text-mc-red break-all">
                       /components/{invalidComponentSlug || 'unknown'}
                     </code>
                     . It may have been moved or renamed.
                   </p>
                 </div>
-                <div className="flex items-center justify-center gap-3 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                   <button
                     type="button"
                     onClick={handleNavigateComponents}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-background text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                    className="mc-button mc-button-colored flex h-[52px] items-center justify-center gap-2 px-[10px] text-base text-mc-50"
                   >
-                    <Grid className="w-3.5 h-3.5" />
+                    <Grid className="size-6" />
                     <span>Browse Components</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleNavigateHome}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-hover hover:bg-surface-raised border border-border text-xs text-text-primary transition-colors cursor-pointer"
+                    className="mc-button mc-button-general flex h-[52px] items-center justify-center gap-2 px-[10px] text-base"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <ArrowLeft className="size-6" />
                     <span>Go Home</span>
                   </button>
                 </div>
@@ -482,27 +478,27 @@ export function App({ initialPath }: AppProps = {}) {
             </main>
           ) : activeView === 'route-not-found' ? (
             <main className="min-h-[70vh] flex items-center justify-center p-6 text-center">
-              <div className="max-w-md w-full p-8 rounded-2xl bg-surface border border-border space-y-5">
-                <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 flex items-center justify-center mx-auto">
-                  <AlertCircle className="w-6 h-6" />
+              <div className="mc-popup max-w-md w-full p-2 space-y-5">
+                <div className="mc-slot size-12 text-mc-red flex items-center justify-center mx-auto mt-2">
+                  <AlertCircle className="size-6" />
                 </div>
                 <div className="space-y-2">
-                  <h1 className="text-xl font-bold text-text-primary tracking-tight">Page Not Found</h1>
-                  <p className="text-xs text-text-secondary leading-relaxed">
+                  <h1 className="text-2xl font-normal text-mc-50">Page Not Found</h1>
+                  <p className="text-base text-mc-300">
                     No EasyUI page exists at{' '}
-                    <code className="px-1.5 py-0.5 rounded bg-surface-hover text-rose-500 font-mono">
+                    <code className="bg-mc-800 px-1 text-mc-red break-all">
                       {invalidRoutePath || 'this URL'}
                     </code>
                     .
                   </p>
                 </div>
-                <div className="flex items-center justify-center gap-3 pt-2">
-                  <button type="button" onClick={handleNavigateComponents} className="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-background text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer">
-                    <Grid className="w-3.5 h-3.5" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                  <button type="button" onClick={handleNavigateComponents} className="mc-button mc-button-colored flex h-[52px] items-center justify-center gap-2 px-[10px] text-base text-mc-50">
+                    <Grid className="size-6" />
                     <span>Browse Components</span>
                   </button>
-                  <button type="button" onClick={handleNavigateHome} className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-hover hover:bg-surface-raised border border-border text-xs text-text-primary transition-colors cursor-pointer">
-                    <ArrowLeft className="w-3.5 h-3.5" />
+                  <button type="button" onClick={handleNavigateHome} className="mc-button mc-button-general flex h-[52px] items-center justify-center gap-2 px-[10px] text-base">
+                    <ArrowLeft className="size-6" />
                     <span>Go Home</span>
                   </button>
                 </div>

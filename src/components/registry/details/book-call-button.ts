@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Responsive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/book-call-button",
-  "installPromptHash": "8cabce1778752704caa3eb53c3b5d49be06701d18df35f75499d63b0754282e4",
+  "installPromptHash": "ff587d604537603d23e66a1a590d841a513f1307089a30ad29869f0f653cba9b",
   "features": [
     "Three independently-timed motion layers: expanding capsule, label/arrow, and phone icon",
     "Capsule grows from \"left center\" so the expansion feels directional, not scale-from-middle",
@@ -56,7 +56,7 @@ const component: EasyComponentMeta = {
     "Semantic <button> by default; <a> when href is provided — no <div onClick>",
     "aria-label is set from the visible children so screen readers announce the action",
     "Decorative SVGs (dotted arrow, phone) are aria-hidden",
-    "Visible focus-visible ring tied to the accent (#82ff22) for keyboard navigation",
+    "Visible focus-visible ring tied to the accent (#9ddf77) for keyboard navigation",
     "prefers-reduced-motion fallback: all three motion layers resolve instantly to the final state",
     "pointer-events-none on the phone overlay ensures clicks always reach the underlying interactive element"
   ],

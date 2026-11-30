@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Upload,
   File as FileIcon,
-  Check,
   AlertCircle,
   X,
   RotateCcw,
@@ -18,6 +17,10 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { OreSpinner } from '../../lib/mc';
+
+// Ore textbox focus ring (drag-over looks focused).
+const FIELD_HIGHLIGHTED: import('react').CSSProperties = { outline: '2px solid #ffffff', outlineOffset: 0 };
 
 export type FileUploadStatus = 'queued' | 'uploading' | 'processing' | 'complete' | 'error';
 
@@ -319,7 +322,7 @@ export const AnimatedFileUpload: React.FC<AnimatedFileUploadProps> = ({
   const isCompact = variant === 'compact';
 
   return (
-    <div className={cn('w-full select-none font-sans', className)}>
+    <div className={cn('w-full select-none', className)}>
       <input
         ref={inputRef}
         type="file"
@@ -331,7 +334,7 @@ export const AnimatedFileUpload: React.FC<AnimatedFileUploadProps> = ({
         aria-label="Upload files"
       />
 
-      {/* Drop Zone Box */}
+      {/* Drop Zone: a text-field well that turns white-framed on hover, focus or drag-over */}
       <motion.div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -346,36 +349,30 @@ export const AnimatedFileUpload: React.FC<AnimatedFileUploadProps> = ({
         tabIndex={disabled ? -1 : 0}
         role="button"
         aria-disabled={disabled}
-        whileHover={disabled ? undefined : { borderColor: '#4A4A4A' }}
-        animate={{
-          scale: isDragOver ? 1.01 : 1,
-          borderColor: isDragOver ? '#4A4A4A' : '#1F1F1F',
-          backgroundColor: isDragOver ? '#141414' : '#0E0E0E',
-        }}
-        transition={motionTransitions.springSnappy}
+        style={isDragOver ? FIELD_HIGHLIGHTED : undefined}
         className={cn(
-          'relative flex flex-col items-center justify-center text-center cursor-pointer border border-dashed rounded-xl transition-colors focus-ring',
-          isCompact ? 'p-5 sm:p-6 min-h-[120px]' : 'p-8 sm:p-10 min-h-[180px]',
-          disabled && 'opacity-40 cursor-not-allowed border-solid'
+          'mc-field relative flex flex-col items-center justify-center text-center',
+          isCompact ? 'px-5 py-5 min-h-[128px]' : 'px-6 py-8 min-h-[184px]',
+          disabled
+            ? 'cursor-default'
+            : 'cursor-pointer hover:mc-field-highlighted'
         )}
       >
         <motion.div
-          animate={{
-            y: isDragOver ? -3 : 0,
-            scale: isDragOver ? 1.08 : 1,
-          }}
+          animate={{ y: isDragOver ? -4 : 0 }}
           transition={motionTransitions.springSnappy}
-          className="w-10 h-10 rounded-lg bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-[#A1A1A1] mb-3 group-hover:text-white"
+          // raised Ore tile on the sunken drop well; lit while a file hovers
+          className={cn('mc-button pointer-events-none size-[52px] flex items-center justify-center mb-3', isDragOver && 'mc-button-highlighted')}
         >
-          <Upload className={cn('w-5 h-5 transition-colors', isDragOver ? 'text-white' : 'text-[#525252]')} />
+          <Upload className="size-6" />
         </motion.div>
 
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-[#FAFAFA]">{dropTitle}</p>
-          <p className="text-xs text-[#A1A1A1]">
+        <div>
+          <p className={cn('text-base', disabled ? 'text-mc-disabled' : 'text-mc-50')}>{dropTitle}</p>
+          <p className={cn('text-base', disabled ? 'text-mc-uneditable' : 'text-mc-300')}>
             {dropSubtitle}{' '}
             {maxSize && (
-              <span className="text-[#6B6B6B]">
+              <span className="text-mc-400 whitespace-nowrap">
                 (up to {formatFileSize(maxSize)})
               </span>
             )}
@@ -391,22 +388,23 @@ export const AnimatedFileUpload: React.FC<AnimatedFileUploadProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={motionTransitions.springGentle}
-            className="mt-4 space-y-2"
+            className="mt-4"
           >
-            <div className="flex items-center justify-between px-1 text-[11px] font-mono text-[#6B6B6B] uppercase tracking-wider">
+            <div className="flex min-h-11 items-center justify-between gap-2 pb-1 text-base text-mc-300">
               <span>Files ({files.length})</span>
               {files.some((f) => f.status === 'complete') && (
                 <button
                   type="button"
                   onClick={() => setFiles((prev) => prev.filter((f) => f.status !== 'complete'))}
-                  className="hover:text-[#A1A1A1] transition-colors focus-ring rounded cursor-pointer"
+                  className="h-11 px-2 text-mc-50 hover:bg-white/10 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
                 >
-                  Clear Completed
+                  Clear completed
                 </button>
               )}
             </div>
 
-            <div className="space-y-2">
+            <div className="mc-separator-top" aria-hidden="true" />
+            <div className="mc-list p-2 space-y-1">
               {files.map((file) => {
                 const IconComponent = getFileIcon(file.name, file.type);
                 const isComplete = file.status === 'complete';
@@ -418,66 +416,45 @@ export const AnimatedFileUpload: React.FC<AnimatedFileUploadProps> = ({
                   <motion.div
                     key={file.id}
                     layout
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     transition={motionTransitions.springGentle}
-                    className={cn(
-                      'relative overflow-hidden rounded-xl border p-3 sm:p-3.5 bg-[#0E0E0E] transition-colors',
-                      isError
-                        ? 'border-rose-500/30 bg-rose-500/5'
-                        : isComplete
-                        ? 'border-emerald-500/30 bg-emerald-500/5'
-                        : 'border-[#1F1F1F]'
-                    )}
+                    className="relative px-2 py-2"
                   >
-                    <div className="flex items-center gap-3 relative z-10">
-                      {/* File Type Icon */}
-                      <div
-                        className={cn(
-                          'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border',
-                          isError
-                            ? 'bg-rose-500/10 border-rose-500/30 text-rose-400'
-                            : isComplete
-                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                            : 'bg-[#141414] border-[#1F1F1F] text-[#A1A1A1]'
-                        )}
-                      >
-                        <IconComponent className="w-4 h-4" />
+                    <div className="flex items-center gap-3">
+                      {/* File type icon in an Ore sunken slot */}
+                      <div className="mc-slot size-10 flex items-center justify-center shrink-0">
+                        <IconComponent
+                          className={cn('size-6', isError ? 'text-mc-red' : isComplete ? 'text-mc-green' : 'text-mc-50')}
+                        />
                       </div>
 
                       {/* File Metadata */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-medium text-[#FAFAFA] truncate">
-                            {file.name}
-                          </p>
-                          <span className="text-[10px] font-mono text-[#6B6B6B] shrink-0">
+                          <p className="text-base text-mc-50 truncate">{file.name}</p>
+                          <span className="text-base text-mc-300 shrink-0 tabular-nums">
                             {formatFileSize(file.size)}
                           </span>
                         </div>
 
                         {/* Status line */}
-                        <div className="flex items-center justify-between text-[11px] mt-1">
+                        <div className="flex items-center justify-between text-base">
                           {isError ? (
-                            <span className="text-rose-400 flex items-center gap-1">
-                              <AlertCircle className="w-3 h-3 shrink-0" />
+                            <span className="text-mc-red flex items-center gap-1 min-w-0">
+                              <AlertCircle className="size-6 shrink-0 -my-1" />
                               <span className="truncate">{file.errorMessage || 'Upload failed'}</span>
                             </span>
                           ) : isComplete ? (
-                            <span className="text-emerald-400 flex items-center gap-1">
-                              <Check className="w-3 h-3 shrink-0" />
-                              <span>Ready</span>
-                            </span>
+                            <span className="text-mc-green">Ready</span>
                           ) : isProcessing ? (
-                            <span className="text-[#A1A1A1] flex items-center gap-1.5 font-mono text-[10px]">
-                              <span className="w-1.5 h-1.5 rounded-full bg-white/70 animate-pulse" />
-                              Processing...
+                            <span className="text-mc-300 inline-flex items-center gap-[8px]">
+                              <OreSpinner cell={2} />
+                              Processing
                             </span>
                           ) : (
-                            <span className="text-[#6B6B6B] font-mono text-[10px]">
-                              Uploading {file.progress}%
-                            </span>
+                            <span className="text-mc-300 tabular-nums">Uploading {file.progress}%</span>
                           )}
                         </div>
                       </div>
@@ -488,30 +465,31 @@ export const AnimatedFileUpload: React.FC<AnimatedFileUploadProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRetryFile(file)}
-                            className="p-1 rounded-md text-[#525252] hover:text-white hover:bg-[#141414] transition-colors focus-ring cursor-pointer"
+                            className="mc-button size-11 inline-flex items-center justify-center"
                             title="Retry upload"
                             aria-label={`Retry uploading ${file.name}`}
                           >
-                            <RotateCcw className="w-3.5 h-3.5" />
+                            <RotateCcw className="size-6" />
                           </button>
                         )}
                         <button
                           type="button"
                           onClick={() => handleRemoveFile(file.id)}
-                          className="p-1 rounded-md text-[#525252] hover:text-[#FAFAFA] hover:bg-[#141414] transition-colors focus-ring cursor-pointer"
+                          // Ore seamless close button
+                          className="size-10 inline-flex items-center justify-center text-mc-50 cursor-pointer hover:bg-white/10 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
                           title="Remove file"
                           aria-label={`Remove ${file.name}`}
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="size-6" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Progress Bar (at the bottom) */}
+                    {/* Ore progress bar: #48494a track, #6d6d6e frame, green fill */}
                     {(isUploading || isProcessing) && (
-                      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#141414]">
+                      <div className="mc-progress mt-2" aria-hidden="true">
                         <motion.div
-                          className="h-full bg-[#FAFAFA]"
+                          className="mc-progress-fill"
                           initial={{ width: '0%' }}
                           animate={{ width: `${file.progress}%` }}
                           transition={{ duration: 0.15, ease: 'easeOut' }}

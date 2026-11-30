@@ -29,10 +29,10 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
-            <span className="text-[11px] font-mono text-text-muted uppercase tracking-widest">
+            <span className="text-[16px] font-mono text-text-muted uppercase tracking-widest">
               Showroom
             </span>
-            <h2 className="text-3xl sm:text-4xl font-semibold text-text-primary tracking-tight mt-1">
+            <h2 className="text-3xl sm:text-4xl font-normal text-text-primary tracking-tight mt-1">
               Start with something beautiful.
             </h2>
             <p className="text-sm text-text-secondary mt-1.5 max-w-lg">
@@ -41,7 +41,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
           </div>
           <button
             onClick={onNavigateAllComponents || (() => onSelectComponent('spotlight-card'))}
-            className="text-xs font-mono text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1.5 self-start md:self-auto py-1 cursor-pointer focus-ring rounded"
+            className="text-xs font-mono text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1.5 self-start md:self-auto py-1 cursor-pointer focus-ring rounded-none"
           >
             <span>All {CATALOG_INDEX.length} components</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -53,46 +53,46 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
           {/* Item 1: Large Featured Spotlight Card (8 cols) */}
           <div className="md:col-span-8">
-            <SpotlightCard className="h-full flex flex-col justify-between rounded-[26px] p-7 bg-[#19191b] border-white/[0.08]">
+            <SpotlightCard className="h-full flex flex-col justify-between rounded-none p-7 bg-mc-800 border-white/[0.08]">
               <div>
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                    <span className="text-xs font-mono uppercase tracking-wider text-[#A1A1A1]">
+                    <span className="w-1.5 h-1.5 rounded-none bg-white" />
+                    <span className="text-xs font-mono uppercase tracking-wider text-mc-300">
                       Spotlight Card
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono text-[#6B6B6B] px-2 py-0.5 rounded bg-[#141414] border border-[#1F1F1F]">
+                  <span className="text-[16px] font-mono text-mc-500 px-2 py-0.5 rounded-none bg-mc-900 border-2 border-mc-800">
                     Pointer Physics
                   </span>
                 </div>
 
-                <h3 className="text-xl sm:text-2xl font-semibold text-[#FAFAFA] tracking-tight mb-2">
+                <h3 className="text-xl sm:text-2xl font-normal text-mc-50 tracking-tight mb-2">
                   Fluid illumination that tracks your cursor.
                 </h3>
-                <p className="text-xs sm:text-sm text-[#A1A1A1] max-w-xl leading-relaxed mb-6">
+                <p className="text-xs sm:text-sm text-mc-300 max-w-xl leading-relaxed mb-6">
                   Dynamic micro-radial masks calculate Euclidean distance in real-time, subtly illuminating layered borders without gradient clutter.
                 </p>
 
                 {/* Interactive Inner Surface */}
-                <div className="p-4 rounded-xl bg-[#141414] border border-[#1F1F1F] grid grid-cols-3 gap-3">
+                <div className="p-4 rounded-none bg-mc-900 border-2 border-mc-800 grid grid-cols-3 gap-3">
                   <div>
-                    <span className="text-[10px] text-[#6B6B6B] uppercase font-mono">Frame Rate</span>
-                    <p className="text-sm font-semibold font-mono text-[#FAFAFA] mt-0.5">120 FPS</p>
+                    <span className="text-[16px] text-mc-500 uppercase font-mono">Frame Rate</span>
+                    <p className="text-sm font-normal font-mono text-mc-50 mt-0.5">120 FPS</p>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#6B6B6B] uppercase font-mono">Mask Radius</span>
-                    <p className="text-sm font-semibold font-mono text-white mt-0.5">350px</p>
+                    <span className="text-[16px] text-mc-500 uppercase font-mono">Mask Radius</span>
+                    <p className="text-sm font-normal font-mono text-white mt-0.5">350px</p>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#6B6B6B] uppercase font-mono">Surface Alpha</span>
-                    <p className="text-sm font-semibold font-mono text-[#FAFAFA] mt-0.5">0.08</p>
+                    <span className="text-[16px] text-mc-500 uppercase font-mono">Surface Alpha</span>
+                    <p className="text-sm font-normal font-mono text-mc-50 mt-0.5">0.08</p>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#1F1F1F] flex items-center justify-between">
-                <span className="text-xs text-[#6B6B6B]">Hover anywhere across the card</span>
+              <div className="mt-6 pt-4 border-t-2 border-mc-800 flex items-center justify-between">
+                <span className="text-xs text-mc-500">Hover anywhere across the card</span>
                 <MagneticButton
                   size="sm"
                   variant="outline"
@@ -105,18 +105,18 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
           </div>
 
           {/* Item 2: Magnetic Button Showcase (4 cols) */}
-          <div className="md:col-span-4 flex flex-col justify-between p-6 rounded-[26px] border border-white/[0.08] bg-[#19191b] hover:border-white/[0.14] transition-colors">
+          <div className="md:col-span-4 flex flex-col justify-between p-6 rounded-none border-2 border-white/[0.08] bg-mc-800 hover:border-white/[0.14] transition-colors">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-mono uppercase tracking-wider text-[#A1A1A1]">
+                <span className="text-xs font-mono uppercase tracking-wider text-mc-300">
                   Magnetic Button
                 </span>
-                <span className="text-[10px] font-mono text-[#6B6B6B]">0.35x Pull</span>
+                <span className="text-[16px] font-mono text-mc-500">0.35x Pull</span>
               </div>
-              <h4 className="text-sm font-semibold text-[#FAFAFA] mb-1">
+              <h4 className="text-sm font-normal text-mc-50 mb-1">
                 Physical Attraction
               </h4>
-              <p className="text-xs text-[#A1A1A1] leading-relaxed mb-6">
+              <p className="text-xs text-mc-300 leading-relaxed mb-6">
                 Applies spring displacement relative to cursor proximity.
               </p>
 
@@ -143,11 +143,11 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#1F1F1F] flex items-center justify-between text-xs">
-              <span className="text-[#6B6B6B]">Framer Spring</span>
+            <div className="mt-6 pt-4 border-t-2 border-mc-800 flex items-center justify-between text-xs">
+              <span className="text-mc-500">Framer Spring</span>
               <button
                 onClick={() => onSelectComponent('magnetic-button')}
-                className="text-[#A1A1A1] hover:text-white transition-colors text-xs"
+                className="text-mc-300 hover:text-white transition-colors text-xs"
               >
                 Docs →
               </button>
@@ -155,20 +155,20 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
           </div>
 
           {/* Item 3: Morphing Dialog (4 cols) */}
-          <div className="md:col-span-4 p-6 rounded-[26px] border border-white/[0.08] bg-[#19191b] hover:border-white/[0.14] transition-colors flex flex-col justify-between">
+          <div className="md:col-span-4 p-6 rounded-none border-2 border-white/[0.08] bg-mc-800 hover:border-white/[0.14] transition-colors flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-mono uppercase tracking-wider text-[#A1A1A1]">
+                <span className="text-xs font-mono uppercase tracking-wider text-mc-300">
                   Morphing Dialog
                 </span>
-                <span className="text-[10px] font-mono text-[#A1A1A1] bg-[#141414] border border-[#1F1F1F] px-1.5 py-0.5 rounded">
+                <span className="mc-tag mc-tag-dark">
                   layoutId
                 </span>
               </div>
-              <h4 className="text-sm font-semibold text-[#FAFAFA] mb-1">
+              <h4 className="text-sm font-normal text-mc-50 mb-1">
                 Shared Surface Expansion
               </h4>
-              <p className="text-xs text-[#A1A1A1] leading-relaxed mb-6">
+              <p className="text-xs text-mc-300 leading-relaxed mb-6">
                 Smooth continuous expansion from any trigger element into full modal view.
               </p>
 
@@ -179,26 +179,26 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
                 trigger={(open) => (
                   <button
                     onClick={open}
-                    className="w-full py-2.5 px-3.5 rounded-lg bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#FAFAFA] flex items-center justify-between transition-colors group"
+                    className="w-full py-2.5 px-3.5 rounded-none bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-normal text-mc-50 flex items-center justify-between transition-colors group"
                   >
                     <span className="flex items-center gap-2">
-                      <Shield className="w-3.5 h-3.5 text-[#525252]" />
+                      <Shield className="w-3.5 h-3.5 text-mc-600" />
                       <span>Open Security Dialog</span>
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#6B6B6B] group-hover:text-[#FAFAFA]" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-mc-500 group-hover:text-mc-50" />
                   </button>
                 )}
               >
-                <div className="space-y-3 text-xs text-[#A1A1A1]">
-                  <div className="p-3 rounded-lg bg-[#141414] border border-[#1F1F1F]">
-                    <span className="text-[#FAFAFA] font-semibold block mb-0.5">Mutual TLS 1.3 Active</span>
-                    <span className="text-[#6B6B6B]">All external requests pass through automated rate limiting clusters.</span>
+                <div className="space-y-3 text-xs text-mc-300">
+                  <div className="p-3 rounded-none bg-mc-900 border-2 border-mc-800">
+                    <span className="text-mc-50 font-normal block mb-0.5">Mutual TLS 1.3 Active</span>
+                    <span className="text-mc-500">All external requests pass through automated rate limiting clusters.</span>
                   </div>
                   <div className="flex justify-end gap-2 pt-1">
-                    <button className="px-3 py-1.5 rounded-md bg-[#141414] text-[#A1A1A1] text-xs hover:text-white">
+                    <button className="px-3 py-1.5 rounded-none bg-mc-900 text-mc-300 text-xs hover:text-white">
                       Cancel
                     </button>
-                    <button className="px-3 py-1.5 rounded-md bg-white text-black font-medium text-xs hover:bg-[#EAEAEA]">
+                    <button className="px-3 py-1.5 rounded-none bg-white text-black font-normal text-xs hover:bg-mc-100">
                       Save Policies
                     </button>
                   </div>
@@ -206,11 +206,11 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
               </MorphingDialog>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#1F1F1F] flex items-center justify-between text-xs">
-              <span className="text-[#6B6B6B]">Zero layout shift</span>
+            <div className="mt-6 pt-4 border-t-2 border-mc-800 flex items-center justify-between text-xs">
+              <span className="text-mc-500">Zero layout shift</span>
               <button
                 onClick={() => onSelectComponent('morphing-dialog')}
-                className="text-[#A1A1A1] hover:text-white transition-colors"
+                className="text-mc-300 hover:text-white transition-colors"
               >
                 Docs →
               </button>
@@ -218,30 +218,30 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
           </div>
 
           {/* Item 4: Floating Action Dock (8 cols) */}
-          <div className="md:col-span-8 p-6 rounded-[26px] border border-white/[0.08] bg-[#19191b] hover:border-white/[0.14] transition-colors flex flex-col justify-between">
+          <div className="md:col-span-8 p-6 rounded-none border-2 border-white/[0.08] bg-mc-800 hover:border-white/[0.14] transition-colors flex flex-col justify-between">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
-                <span className="text-xs font-mono uppercase tracking-wider text-[#A1A1A1]">
+                <span className="text-xs font-mono uppercase tracking-wider text-mc-300">
                   Floating Action Dock
                 </span>
-                <h4 className="text-sm font-semibold text-[#FAFAFA] mt-1">
+                <h4 className="text-sm font-normal text-mc-50 mt-1">
                   Magnification Curve Physics
                 </h4>
               </div>
-              <span className="text-[10px] font-mono text-[#6B6B6B] px-2 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] self-start">
+              <span className="text-[16px] font-mono text-mc-500 px-2 py-0.5 rounded-none bg-mc-900 border-2 border-mc-800 self-start">
                 macOS Inspired
               </span>
             </div>
 
-            <div className="py-6 flex items-center justify-center bg-[#050505] rounded-xl border border-[#1F1F1F] bg-dot-subtle">
+            <div className="py-6 flex items-center justify-center bg-mc-950 rounded-none border-2 border-mc-800 bg-dot-subtle">
               <FloatingActionDock items={dockDemoItems} activeId="code" />
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#1F1F1F] flex items-center justify-between text-xs">
-              <span className="text-[#6B6B6B]">Interactive hover magnification</span>
+            <div className="mt-6 pt-4 border-t-2 border-mc-800 flex items-center justify-between text-xs">
+              <span className="text-mc-500">Interactive hover magnification</span>
               <button
                 onClick={() => onSelectComponent('floating-action-dock')}
-                className="text-[#A1A1A1] hover:text-white transition-colors"
+                className="text-mc-300 hover:text-white transition-colors"
               >
                 Inspect Dock →
               </button>

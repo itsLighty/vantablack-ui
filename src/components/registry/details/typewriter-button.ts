@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/typewriter-button",
-  "installPromptHash": "8bdfd2b9eec9ed3c2607c8f5c60c19cda327100285af2d91d1cf92a3704e2c4a",
+  "installPromptHash": "d0fda0bad768dd466539dada1360f7b660682a40912115258df49f588eb2ba8b",
   "features": [
     "Progressive character-by-character typewriter reveal with blinking cursor",
     "Synthesized mechanical click sound generated dynamically via Web Audio API (zero audio file assets)",
@@ -86,11 +86,6 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
-    },
-    {
-      "path": "src/lib/motion-tokens.ts",
-      "type": "registry:lib",
-      "target": "lib/motion-tokens.ts"
     }
   ]
 };

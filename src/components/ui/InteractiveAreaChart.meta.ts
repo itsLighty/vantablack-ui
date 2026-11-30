@@ -33,7 +33,7 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   return (
-    <div className="w-full max-w-2xl p-6 bg-white dark:bg-neutral-950 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+    <div className="w-full max-w-2xl p-6 bg-white dark:bg-neutral-950 rounded-none border-2 border-neutral-200 dark:border-neutral-800">
       <InteractiveAreaChart title="Monthly Recurring Revenue" />
     </div>
   );

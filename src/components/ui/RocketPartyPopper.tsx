@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Rocket, Sparkles, RotateCcw } from 'lucide-react';
+import { Sparkles, RotateCcw } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -34,17 +34,48 @@ interface ConfettiParticle {
   shape: 'rect' | 'circle' | 'strip';
 }
 
+// Firework-star colours, from Minecraft's formatting palette.
 const CONFETTI_COLORS = [
-  '#FAFAFA', // Pure White / Platinum
-  '#38BDF8', // Sky Blue
-  '#34D399', // Emerald Mint
-  '#FBBF24', // Warm Gold
-  '#F472B6', // Rose Pink
-  '#A78BFA', // Soft Violet
-  '#E4E4E7', // Zinc Light
+  '#ffffff', // white
+  '#89ffe1', // aqua
+  '#9ddf77', // green
+  '#e1b922', // gold
+  '#ff8a8a', // red
+  '#89afff', // blue
+  '#ffec72', // yellow
+  '#ad99e7', // light purple
 ];
 
+// A vertical firework rocket, hand-drawn on a 16x16 item grid.
+// [x, y, w, h, colour] in art pixels.
+const ROCKET_PIXELS: Array<[number, number, number, number, string]> = [
+  [7, 0, 2, 1, '#e3e3e5'],
+  [6, 1, 4, 1, '#b1b2b5'],
+  [5, 2, 6, 1, '#8c8d90'],
+  [5, 3, 6, 7, '#ff8a8a'],
+  [9, 3, 2, 7, '#ce2727'],
+  [5, 3, 1, 7, '#ffffff'],
+  [5, 5, 6, 1, '#ffffff'],
+  [9, 5, 2, 1, '#d0d1d5'],
+  [5, 8, 6, 1, '#ffffff'],
+  [9, 8, 2, 1, '#d0d1d5'],
+  [5, 10, 6, 1, '#58585a'],
+  [7, 11, 2, 4, '#e1b922'],
+  [8, 11, 1, 4, '#b87919'],
+];
+
+const PixelRocket: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 16 16" className={className} shapeRendering="crispEdges" aria-hidden="true">
+    {ROCKET_PIXELS.map(([x, y, w, h, c], i) => (
+      <rect key={i} x={x} y={y} width={w} height={h} fill={c} />
+    ))}
+  </svg>
+);
+
 export const RocketPartyPopper: React.FC<RocketPartyPopperProps> = ({
+  title = 'Launch complete',
+  description,
+  metric,
   triggerLabel = 'Launch celebration',
   confettiCount = 50,
   defaultLaunched = false,
@@ -83,27 +114,31 @@ export const RocketPartyPopper: React.FC<RocketPartyPopperProps> = ({
       }))
       .filter((p) => p.age < p.life && p.y < canvas.height + 40);
 
+    // Firework sparks: square GUI pixels snapped to the 2px grid, no
+    // rotation or soft fade; they twinkle (on/off) as they burn out.
+    const scale = window.devicePixelRatio || 1;
+    const gp = 2 * scale;
+    const snap = (v: number) => Math.round(v / gp) * gp;
     particlesRef.current.forEach((p) => {
       const progress = p.age / p.life;
-      const alpha = progress > 0.75 ? 1 - (progress - 0.75) / 0.25 : 1;
+      if (progress > 0.6 && Math.sin(p.wobble * 6) < 0) return; // twinkle
 
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.translate(p.x, p.y);
-      ctx.rotate((p.rotation * Math.PI) / 180);
       ctx.fillStyle = p.color;
-
-      const wobbleScale = Math.sin(p.wobble);
+      const x = snap(p.x);
+      const y = snap(p.y);
 
       if (p.shape === 'circle') {
-        ctx.beginPath();
-        ctx.arc(0, 0, p.width / 2, 0, Math.PI * 2);
-        ctx.fill();
+        // Plus-shaped star spark (3x3 GUI px cross).
+        ctx.fillRect(x - gp, y, gp * 3, gp);
+        ctx.fillRect(x, y - gp, gp, gp * 3);
+      } else if (p.shape === 'strip') {
+        // Tumbling 1x3 strip: flips between upright and flat.
+        if (Math.sin(p.wobble) > 0) ctx.fillRect(x, y - gp, gp, gp * 3);
+        else ctx.fillRect(x - gp, y, gp * 3, gp);
       } else {
-        ctx.fillRect(-p.width / 2, (-p.height * wobbleScale) / 2, p.width, p.height * wobbleScale);
+        const size = p.width > 6 * scale ? gp * 2 : gp;
+        ctx.fillRect(x, y, size, size);
       }
-
-      ctx.restore();
     });
 
     if (particlesRef.current.length > 0) {
@@ -218,47 +253,56 @@ export const RocketPartyPopper: React.FC<RocketPartyPopperProps> = ({
             className="flex flex-col items-center justify-center p-4 sm:p-6 text-center"
           >
             {/* Rocket Flight Track Container */}
-            <div className="relative h-24 w-20 flex items-end justify-center mb-4">
-              {/* Launchpad Ground Ring */}
-              <div className="absolute bottom-0 w-14 h-1.5 rounded-full bg-[#050505] border border-[#1F1F1F]" />
+            <div className="relative h-32 w-20 flex items-end justify-center mb-4">
+              {/* Launchpad: a stone slab */}
+              <div className="absolute bottom-0 w-20 h-2 bg-mc-700 border-t-2 border-mc-500" />
 
-              {/* The Matte Black Rocket */}
+              {/* The firework rocket, in a 2x inventory slot */}
               <motion.div
                 animate={
                   status === 'launching'
                     ? {
                         y: [-2, -170],
-                        scale: [1, 1.1],
                         opacity: [1, 1, 0.8, 0],
                         transition: { duration: 0.58, ease: [0.4, 0, 0.2, 1] },
                       }
                     : {
-                        y: [0, -2.5, 0],
+                        y: [0, -2, 0],
                         transition: { repeat: Infinity, duration: 2.2, ease: 'easeInOut' },
                       }
                 }
-                className="relative z-10 flex flex-col items-center cursor-pointer"
+                className="relative z-10 mb-2 flex flex-col items-center cursor-pointer"
                 onClick={handleLaunch}
               >
-                {/* Sleek Dark Rocket Body */}
-                <div className="relative flex items-center justify-center w-12 h-12 rounded-xl bg-[#050505] border border-[#1F1F1F] hover:border-[#4A4A4A] transition-colors shadow-inner">
-                  <Rocket className="w-6 h-6 text-[#FAFAFA] stroke-[1.75] -rotate-45" />
+                <div
+                  className="mc-slot mc-slot-hover relative flex items-center justify-center size-[72px]"
+                  style={{ '--gp': '4px' } as React.CSSProperties}
+                >
+                  <PixelRocket className="relative size-16" />
                 </div>
 
-                {/* Thruster Flame during Idle / Launch */}
+                {/* Thruster flame: stepped pixel blocks, flickers (never scales) */}
                 {status === 'launching' ? (
                   <motion.div
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: [1, 1.3, 1.1], opacity: [0.9, 1, 0] }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: [0.9, 1, 0] }}
                     transition={{ duration: 0.5 }}
-                    className="w-3.5 h-8 -mt-1 rounded-full bg-gradient-to-b from-amber-300 via-orange-500 to-transparent blur-[0.5px]"
-                  />
+                    className="flex flex-col items-center"
+                  >
+                    <span className="block w-4 h-2 bg-mc-yellow" />
+                    <span className="block w-4 h-2 bg-mc-gold" />
+                    <span className="block w-2 h-2 bg-mc-gold" />
+                    <span className="block w-2 h-2 bg-mc-red" />
+                  </motion.div>
                 ) : (
                   <motion.div
-                    animate={{ scaleY: [0.8, 1.2, 0.8], opacity: [0.4, 0.7, 0.4] }}
-                    transition={{ repeat: Infinity, duration: 1.2, ease: 'easeInOut' }}
-                    className="w-2 h-3 -mt-0.5 rounded-full bg-gradient-to-b from-amber-400/70 to-transparent blur-[0.5px]"
-                  />
+                    animate={{ opacity: [0.4, 0.8, 0.4] }}
+                    transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}
+                    className="flex flex-col items-center"
+                  >
+                    <span className="block w-2 h-2 bg-mc-yellow" />
+                    <span className="block w-2 h-2 bg-mc-gold" />
+                  </motion.div>
                 )}
               </motion.div>
             </div>
@@ -269,9 +313,9 @@ export const RocketPartyPopper: React.FC<RocketPartyPopperProps> = ({
                 type="button"
                 onClick={handleLaunch}
                 disabled={status === 'launching'}
-                className="focus-ring inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FAFAFA] text-[#050505] text-xs font-semibold hover:bg-white transition-all active:scale-[0.97] cursor-pointer shadow-sm disabled:opacity-50"
+                className="mc-button mc-button-colored inline-flex h-[52px] items-center gap-2 whitespace-nowrap px-3 text-base"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#050505]" />
+                <Sparkles className="size-4 shrink-0" aria-hidden="true" />
                 <span>{status === 'launching' ? 'Launching...' : triggerLabel}</span>
               </button>
             </div>
@@ -286,17 +330,33 @@ export const RocketPartyPopper: React.FC<RocketPartyPopperProps> = ({
             animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
             transition={motionTransitions.springGentle}
-            className="flex items-center justify-center py-4"
+            className="flex items-center justify-center py-2"
           >
-            <button
-              type="button"
-              onClick={handleReset}
-              className="focus-ring inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0E0E0E] hover:bg-[#262626] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#FAFAFA] hover:text-white transition-all active:scale-[0.97] cursor-pointer shadow-sm"
-              aria-label="Launch again"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-white" />
-              <span>Launch again</span>
-            </button>
+            {/* Ore popup: header strip title, body, action strip */}
+            <div role="status" className="mc-popup-frame w-full max-w-sm overflow-hidden">
+              <div className="mc-popup-header flex min-h-[47px] items-center justify-center gap-2 px-[14px] py-[6px] text-center">
+                <PixelRocket className="size-4 shrink-0" />
+                <span className="text-base leading-5 text-mc-50">{title}</span>
+              </div>
+              {(description || metric) && (
+                <div className="flex flex-col items-center gap-3 px-5 py-4 text-center">
+                  {description && <p className="text-base leading-5 text-mc-300">{description}</p>}
+                  {metric && (
+                    <span className="mc-tag mc-tag-green text-base">{metric}</span>
+                  )}
+                </div>
+              )}
+              <div className="mc-popup-actions p-2">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="mc-button mc-button-general inline-flex h-[52px] w-full items-center justify-center gap-2 whitespace-nowrap px-3 text-base"
+                >
+                  <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
+                  <span>Launch again</span>
+                </button>
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

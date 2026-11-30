@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Responsive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/profile-card",
-  "installPromptHash": "403567f3af486f4d6912f5b0057e8741478592de46484f00ac6072defb87c7e3",
+  "installPromptHash": "9a43439b6ae51c9b0f47f36e4f2e22577b662d1b14b6475601d71a08571829c9",
   "features": [
     "Painted blue cover-art surface built from layered radial / linear gradients — no image assets required",
     "Spring-tap response on the primary action button (0.97 scale) via framer-motion",
@@ -93,7 +93,8 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-08-31",
   "usageCode": "import { ProfileCard } from \"@/components/ui/profile-card\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-md mx-auto\">\n      <ProfileCard\n        name=\"Suraj\"\n        username=\"@surajmaurya_m\"\n        description=\"Building EasyUI. Engineer.\"\n        followers=\"200K\"\n        posts=\"72\"\n        website=\"easyui.site\"\n        onAction={() => console.log('Follow clicked')}\n      />\n    </div>\n  );\n}",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {

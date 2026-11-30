@@ -29,12 +29,12 @@ import { DotField } from "@/components/ui/dot-field";
 
 export function Demo() {
   return (
-    <div className="relative w-full h-[300px] overflow-hidden rounded-xl bg-[#0A0A0A]">
+    <div className="relative w-full h-[300px] overflow-hidden rounded-none bg-mc-900">
       <DotField
         dotRadius={1.5}
         dotSpacing={14}
-        gradientFrom="rgba(56, 189, 248, 0.35)"
-        gradientTo="rgba(168, 85, 247, 0.25)"
+        gradientFrom="rgba(0, 170, 170, 0.35)"
+        gradientTo="rgba(85, 85, 255, 0.25)"
       />
     </div>
   );
@@ -42,10 +42,10 @@ export function Demo() {
 ```
 
 Declared props:
-- `dotRadius` (number); default: 1.5 — Radius of each individual dot (px)
+- `dotRadius` (number); default: 1.5 — Dot size in px, snapped to the 2px grid (min 2)
 - `dotSpacing` (number); default: 14 — Spacing between adjacent dots in the grid (px)
-- `gradientFrom` (string); default: 'rgba(56, 189, 248, 0.35)' — Start gradient color
-- `gradientTo` (string); default: 'rgba(168, 85, 247, 0.25)' — End gradient color
+- `gradientFrom` (string); default: '#58585a' — Start colour (dithered towards gradientTo)
+- `gradientTo` (string); default: '#373a39' — End colour
 - `className` (string); default: '' — Optional container CSS class
 
 ## Unverified items

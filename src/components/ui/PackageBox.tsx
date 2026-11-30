@@ -25,7 +25,7 @@ import {
 /*                                                                             */
 /*  One file · pure CSS 3D + framer-motion · no images · no other deps.        */
 /*  <PackageBox />                                                             */
-/*  <PackageBox colors={{ box: "#a9825a" }} slip={{ title: "Hi, Sam." }} />    */
+/*  <PackageBox colors={{ box: "#d0d1d5" }} slip={{ title: "Hi, Sam." }} />    */
 /*  <PackageBox>{/* anything you want printed on the paper *\/}</PackageBox>     */
 /* -------------------------------------------------------------------------- */
 
@@ -132,19 +132,33 @@ function paperPose(r: number, s: number) {
 
 /* --------------------------------- Surfaces -------------------------------- */
 
-const GRAIN =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .17 0 0 0 0 .06 0 0 0 .5 -.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+// A 16×16 block texture, Minecraft style: each face is one flat colour with a
+// few lighter/darker texels and a darker 1-texel rim, like a crate or barrel.
+// Drawn with crisp rects so it stays pixelated at any scale.
+const TEXELS: [number, number, number][] = [
+  // x, y, tone (+ light / - dark)
+  [3, 2, -1], [9, 3, 1], [12, 5, -1], [5, 6, 1], [2, 9, -1], [8, 8, -1], [13, 10, 1],
+  [6, 12, -1], [10, 12, 1], [3, 13, 1], [11, 2, -1], [7, 4, -1], [4, 10, 1], [12, 13, -1],
+];
+const texture = () => {
+  const px = TEXELS.map(
+    ([x, y, t]) => `<rect x='${x}' y='${y}' width='1' height='1' fill='${t > 0 ? "white" : "black"}' fill-opacity='${t > 0 ? 0.12 : 0.14}'/>`,
+  ).join("");
+  const rim = "<path d='M0 0h16v1H0zM0 15h16v1H0zM0 1h1v14H0zM15 1h1v14h-1z' fill='black' fill-opacity='0.22'/>";
+  return `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' preserveAspectRatio='none' shape-rendering='crispEdges'>${px}${rim}</svg>") 0 0 / 100% 100% no-repeat`;
+};
 
 const mix = (a: string, b: string, pct: number) => `color-mix(in srgb, ${a}, ${b} ${pct}%)`;
 const BOX = "var(--box)";
 
+// Minecraft block shading: top 100%, the two visible sides 80% / 60%.
 const FACE = {
-  left: `${GRAIN}, linear-gradient(165deg, ${mix(BOX, "white", 6)}, ${mix(BOX, "black", 7)})`,
-  right: `${GRAIN}, linear-gradient(165deg, ${mix(BOX, "black", 26)}, ${mix(BOX, "black", 36)})`,
-  top: `${GRAIN}, linear-gradient(135deg, ${mix(BOX, "white", 14)}, ${mix(BOX, "white", 3)})`,
-  inside: `linear-gradient(180deg, ${mix(BOX, "black", 42)} 0%, ${mix(BOX, "black", 72)} 100%)`,
-  underside: `linear-gradient(180deg, ${mix(BOX, "black", 36)}, ${mix(BOX, "black", 50)})`,
-  floor: mix(BOX, "black", 80),
+  left: `${texture()}, ${mix(BOX, "black", 20)}`,
+  right: `${texture()}, ${mix(BOX, "black", 40)}`,
+  top: `${texture()}, ${BOX}`,
+  inside: mix(BOX, "black", 60),
+  underside: mix(BOX, "black", 50),
+  floor: mix(BOX, "black", 75),
 };
 
 const fill: CSSProperties = {
@@ -158,49 +172,44 @@ const fill: CSSProperties = {
 /* ----------------------------- Default artwork ----------------------------- */
 
 function Sticker() {
+  // Shipping label: white sheet, barcode, text lines. Flat palette colours, square.
   return (
-    <div
-      className="h-full w-full rounded-[2px] bg-[#f6f4ef] p-[5%]"
-      style={{ boxShadow: "0 1px 2px rgba(40,20,5,0.35)" }}
-      aria-hidden
-    >
-      <div className="h-[8%] w-[70%] rounded-[1px] bg-neutral-700/80" />
+    <div className="h-full w-full bg-mc-50 p-[6%]" aria-hidden>
+      <div className="h-[8%] w-[70%] bg-mc-700" />
       <div className="mt-[7%] flex h-[52%] gap-[8%]">
         <div
           className="w-[46%]"
           style={{
             background:
-              "repeating-linear-gradient(90deg,#26231f 0 1px,transparent 1px 2px,#26231f 2px 4px,transparent 4px 5px)",
+              "repeating-linear-gradient(90deg,#373a39 0 2px,transparent 2px 4px,#373a39 4px 8px,transparent 8px 10px)",
           }}
         />
         <div className="flex flex-1 flex-col justify-between py-[3%]">
-          <span className="block h-[10%] w-full rounded-[1px] bg-neutral-400/80" />
-          <span className="block h-[10%] w-[80%] rounded-[1px] bg-neutral-400/80" />
-          <span className="block h-[10%] w-full rounded-[1px] bg-neutral-400/80" />
-          <span className="block h-[10%] w-[60%] rounded-[1px] bg-neutral-400/80" />
+          <span className="block h-[10%] w-full bg-mc-300" />
+          <span className="block h-[10%] w-[80%] bg-mc-300" />
+          <span className="block h-[10%] w-full bg-mc-300" />
+          <span className="block h-[10%] w-[60%] bg-mc-300" />
         </div>
       </div>
-      <div className="mt-[6%] h-[14%] w-full rounded-[1px] bg-neutral-300/90" />
+      <div className="mt-[6%] h-[14%] w-full bg-mc-200" />
     </div>
   );
 }
 
 function Symbols() {
-  const ink = mix(BOX, "#24130a", 72);
+  const ink = mix(BOX, "black", 55);
+  // Handling marks drawn on a pixel grid (1 unit = 1 texel).
   return (
-    <svg viewBox="0 0 100 64" className="h-full w-full" aria-hidden style={{ color: ink, opacity: 0.85 }}>
-      {/* fragile glass */}
-      <path d="M8 6h38c0 15-8 23-19 23S8 21 8 6Z" fill="currentColor" />
-      <path d="M17 6l5 8-6 5 6 6" fill="none" stroke={mix(BOX, "black", 26)} strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M27 29v22M15 53h24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-      {/* this side up */}
+    <svg viewBox="0 0 32 20" className="h-full w-full" aria-hidden shapeRendering="crispEdges" style={{ color: ink }}>
       <g fill="currentColor">
-        <rect x="66" y="22" width="5" height="28" rx="1" />
-        <path d="M68.5 8l8 15h-16Z" />
-        <rect x="84" y="22" width="5" height="28" rx="1" />
-        <path d="M86.5 8l8 15h-16Z" />
+        {/* fragile glass */}
+        <path d="M2 1h12v1h-1v3h-1v1h-1v1H5V6H4V5H3V2H2z" />
+        <path d="M7 7h2v8H7zM4 15h8v2H4z" />
+        {/* this side up */}
+        <path d="M20 1h1v1h1v1h1v1h1v1h-2v10h-2V5h-2V4h1V3h1V2h1z" />
+        <path d="M26 1h1v1h1v1h1v1h1v1h-2v10h-2V5h-2V4h1V3h1V2h1z" />
+        <path d="M17 17h14v2H17z" />
       </g>
-      <path d="M62 56h36" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -223,39 +232,44 @@ const DEFAULT_SLIP: Required<PackageSlip> = {
 };
 
 function Slip({ data }: { data: Required<PackageSlip> }) {
-  const soft: CSSProperties = { color: "color-mix(in srgb, var(--ink) 52%, transparent)" };
-  const rule = <div className="my-3 border-t" style={{ borderColor: "color-mix(in srgb, var(--ink) 14%, transparent)" }} />;
+  const soft: CSSProperties = { color: "color-mix(in srgb, var(--ink) 60%, var(--paper))" };
+  const line = "color-mix(in srgb, var(--ink) 25%, var(--paper))";
+  const rule = <div className="my-[6px] h-[2px]" style={{ background: line }} />;
   return (
-    <div className="flex h-full flex-col px-6 pb-5 pt-6">
-      <div className="flex items-center justify-between text-[8.5px] font-medium uppercase tracking-[0.18em]" style={soft}>
-        <span>{data.eyebrow}</span>
-        <span className="font-mono tracking-normal">{data.reference}</span>
+    <div className="mc-no-shadow flex h-full flex-col px-[12px] pb-[12px] pt-[12px] text-base leading-[18px] [&>*]:shrink-0">
+      <div className="flex items-center justify-between gap-2" style={soft}>
+        <span className="truncate">{data.eyebrow}</span>
+        <span className="shrink-0">{data.reference}</span>
       </div>
 
-      <h3 className="mt-4 font-serif text-[22px] leading-[1.08] tracking-[-0.02em]">{data.title}</h3>
-      <p className="mt-1.5 text-[10.5px] leading-snug" style={soft}>
+      <h3 className="mt-2 truncate font-normal" style={{ color: "var(--ink)" }}>
+        {data.title}
+      </h3>
+      <p className="mt-0.5" style={soft}>
         {data.subtitle}
       </p>
 
       {rule}
 
-      <div className="grid grid-cols-[1fr_auto] gap-x-4 text-[10px] leading-snug">
-        <div>
+      <div className="grid grid-cols-[1fr_auto] gap-x-2">
+        <div className="min-w-0">
           <p style={soft}>Ship to</p>
-          <p className="mt-0.5 font-medium">{data.recipient}</p>
-          <p style={soft}>{data.address}</p>
+          <p className="truncate">{data.recipient}</p>
         </div>
         <div className="text-right">
           <p style={soft}>Date</p>
-          <p className="mt-0.5 font-medium tabular-nums">{data.date}</p>
+          <p className="whitespace-nowrap tabular-nums">{data.date}</p>
         </div>
+        <p className="col-span-2 truncate" style={soft}>
+          {data.address}
+        </p>
       </div>
 
       {rule}
 
-      <ul className="space-y-1.5 text-[10.5px]">
+      <ul className="space-y-0.5">
         {data.items.map((it, i) => (
-          <li key={i} className="flex items-baseline justify-between gap-3">
+          <li key={i} className="flex items-baseline justify-between gap-2">
             <span className="min-w-0 truncate">
               {it.qty && it.qty > 1 ? `${it.qty}× ` : ""}
               {it.name}
@@ -265,21 +279,20 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
         ))}
       </ul>
 
-      <div className="mt-3 flex items-baseline justify-between border-t pt-2.5" style={{ borderColor: "color-mix(in srgb, var(--ink) 14%, transparent)" }}>
-        <span className="text-[8.5px] font-medium uppercase tracking-[0.18em]" style={soft}>
-          Total
-        </span>
-        <span className="font-serif text-[18px] leading-none tracking-[-0.02em] tabular-nums">{data.total}</span>
+      <div className="mt-[4px] flex items-baseline justify-between pt-[4px]" style={{ borderTop: `2px solid ${line}` }}>
+        <span style={soft}>Total</span>
+        <span className="tabular-nums">{data.total}</span>
       </div>
 
       <div className="mt-auto flex items-end justify-between">
-        <svg viewBox="0 0 70 26" className="h-6 w-[68px]" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ opacity: 0.7 }}>
-          <path d="M2 20c7-14 12-17 14-8s-5 13 0 11 9-17 14-13-3 11 2 9 9-9 14-7 6 6 11 2" />
+        {/* signature: a stepped pixel scribble */}
+        <svg viewBox="0 0 34 10" className="h-5 w-[68px]" fill="currentColor" shapeRendering="crispEdges" aria-hidden style={{ opacity: 0.75 }}>
+          <path d="M1 7h2V5h1V3h1V1h2v2H6v2H5v2h3V5h2v2h3V4h2v3h3V5h2v2h3V6h3v1h4V6h2v2H3v1H1z" />
         </svg>
         {data.stamp && (
           <span
-            className="grid h-[46px] w-[46px] -rotate-[10deg] place-items-center rounded-full border-[1.5px] text-[7.5px] font-semibold uppercase tracking-[0.16em]"
-            style={{ color: "var(--accent)", borderColor: "var(--accent)", opacity: 0.85, mixBlendMode: "multiply" }}
+            className="grid min-h-[32px] min-w-[32px] place-items-center px-[6px] uppercase"
+            style={{ color: "var(--accent)", border: "2px solid var(--accent)" }}
           >
             {data.stamp}
           </span>
@@ -310,8 +323,8 @@ function Wall({
 }) {
   return (
     <div style={{ position: "absolute", inset: 0, transform, ...preserve }}>
-      <div style={{ ...fill, background: outer, borderRadius: 5, ...outerStyle }}>{children}</div>
-      <div style={{ ...fill, background: inner, borderRadius: 5, transform: "rotateY(180deg)" }} />
+      <div style={{ ...fill, background: outer, ...outerStyle }}>{children}</div>
+      <div style={{ ...fill, background: inner, transform: "rotateY(180deg)" }} />
       {flap}
     </div>
   );
@@ -340,9 +353,9 @@ function Flap({
       }}
     >
       {/* underside — what you see once it's folded back */}
-      <div style={{ ...fill, background: FACE.underside, borderRadius: "0 0 4px 4px" }} />
+      <div style={{ ...fill, background: FACE.underside }} />
       {/* top surface — what you see while it's closed */}
-      <div style={{ ...fill, background: FACE.top, borderRadius: "0 0 4px 4px", transform: "rotateY(180deg)", boxShadow: "inset 0 -1px 0 rgba(60,30,5,0.28)" }}>
+      <div style={{ ...fill, background: FACE.top, transform: "rotateY(180deg)" }}>
         {tapeHalf}
       </div>
     </motion.div>
@@ -447,16 +460,18 @@ export function PackageBox({
 
   /* ---------------------------------- Theme --------------------------------- */
   const theme = {
-    "--box": colors?.box ?? "#b07b4a",
-    "--tape": colors?.tape ?? "#d3c3aa",
-    "--paper": colors?.paper ?? "#fbfaf6",
-    "--ink": colors?.ink ?? "#1c1a17",
-    "--accent": colors?.accent ?? "#c2552b",
+    "--box": colors?.box ?? "#b87919",
+    "--tape": colors?.tape ?? "#d0d1d5",
+    "--paper": colors?.paper ?? "#ffffff",
+    "--ink": colors?.ink ?? "#1e1e20",
+    "--accent": colors?.accent ?? "#ce2727",
   } as CSSProperties;
 
+  // Flat tape strip with a darker 2px edge on each side.
   const tapeStyle: CSSProperties = {
-    background: "linear-gradient(180deg, color-mix(in srgb, var(--tape), white 18%), var(--tape) 55%, color-mix(in srgb, var(--tape), black 8%))",
-    boxShadow: "0 0 0 0.5px rgba(80,50,20,0.18)",
+    background: "var(--tape)",
+    boxShadow:
+      "inset 2px 0 0 color-mix(in srgb, var(--tape), black 22%), inset -2px 0 0 color-mix(in srgb, var(--tape), black 22%)",
   };
 
   const slipData = { ...DEFAULT_SLIP, ...slip };
@@ -482,7 +497,6 @@ export function PackageBox({
               style={{ pointerEvents: "none" }}
               animate={{ y: hovered && !isOpen && !reduce ? -4 : 0 }}
               transition={{ type: "spring", duration: 0.35, bounce: 0.2 }}
-              whileTap={reduce ? undefined : { scale: 0.99 }}
               onHoverStart={() => setHovered(true)}
               onHoverEnd={() => setHovered(false)}
               onClick={toggle}
@@ -502,17 +516,17 @@ export function PackageBox({
                     ...preserve,
                   }}
                 >
-                  {/* soft ground shadow */}
+                  {/* flat ground shadow, square like the block */}
                   <div
                     aria-hidden
                     style={{
                       position: "absolute",
-                      left: -70,
-                      top: -70,
-                      width: S + 140,
-                      height: S + 140,
-                      transform: `rotateX(90deg) translateZ(${-H2 - 3}px)`,
-                      background: "radial-gradient(closest-side, rgba(45,28,10,0.34), rgba(45,28,10,0.14) 58%, transparent 100%)",
+                      left: -12,
+                      top: -12,
+                      width: S + 24,
+                      height: S + 24,
+                      transform: `rotateX(90deg) translateZ(${-H2 - 2}px)`,
+                      background: "rgba(0, 0, 0, 0.4)",
                     }}
                   />
 
@@ -539,7 +553,6 @@ export function PackageBox({
                     <Wall
                       transform={`translateZ(${H2}px)`}
                       outer={FACE.left}
-                      outerStyle={{ boxShadow: "inset -12px 0 20px -12px rgba(60,30,5,0.3), inset 0 10px 14px -10px rgba(255,255,255,0.2)" }}
                       flap={<Flap angle={majorF} tapeHalf={tape ? <motion.div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: tapeH, ...tapeStyle }} /> : undefined} />}
                     >
                       {label !== false && (
@@ -551,7 +564,6 @@ export function PackageBox({
                     <Wall
                       transform={`rotateY(90deg) translateZ(${H2}px)`}
                       outer={FACE.right}
-                      outerStyle={{ boxShadow: "inset 12px 0 20px -12px rgba(30,15,0,0.35), inset 0 10px 14px -10px rgba(255,255,255,0.1)" }}
                       flap={<Flap angle={minorR} minor />}
                     >
                       {tape && <TapeTail cut={cut} style={tapeStyle} />}
@@ -571,7 +583,7 @@ export function PackageBox({
                     aria-hidden={!isOpen}
                     inert={!isOpen}
                     onClick={(e) => e.stopPropagation()}
-                    className={`overflow-hidden rounded-[3px] font-sans antialiased ${paperClassName}`}
+                    className={`mc-no-shadow overflow-hidden font-sans ${paperClassName}`}
                     style={{
                       position: "absolute",
                       left: H2 - PAPER_W / 2,
@@ -584,9 +596,9 @@ export function PackageBox({
                       color: "var(--ink)",
                       cursor: "default",
                       pointerEvents: isOpen ? "auto" : "none",
-                      background:
-                        "linear-gradient(180deg, transparent 33%, rgba(0,0,0,0.035) 33.3%, transparent 34%, transparent 66.3%, rgba(0,0,0,0.035) 66.6%, transparent 67.3%), radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,0.7), transparent 60%), var(--paper)",
-                      boxShadow: "0 1px 0 rgba(0,0,0,0.05), 0 14px 28px -10px rgba(40,25,10,0.35), 0 2px 6px rgba(40,25,10,0.12)",
+                      // Flat sheet with the GUI's light bevel (no drop shadow).
+                      background: "var(--paper)",
+                      boxShadow: "inset 2px 2px 0 rgba(255,255,255,0.5), inset -2px -2px 0 rgba(0,0,0,0.18)",
                     }}
                   >
                     {children ?? <Slip data={slipData} />}
@@ -599,7 +611,7 @@ export function PackageBox({
       </div>
 
       {/* Accessible, keyboard-friendly control (also the visible hint) */}
-      <div className="mt-1 flex justify-center">
+      <div className="mt-[16px] flex justify-center">
         <button
           type="button"
           onClick={toggle}
@@ -607,7 +619,7 @@ export function PackageBox({
           aria-controls={paperId}
           className={
             hint
-              ? "inline-flex h-9 items-center rounded-full px-4 text-[12.5px] font-medium text-neutral-500 outline-none transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-neutral-400 [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-black/[0.04] [@media(hover:hover)]:hover:text-neutral-800"
+              ? `mc-button ${isOpen ? "" : "mc-button-colored"} inline-flex h-[52px] w-[200px] max-w-full items-center justify-center px-[10px] text-base leading-[20px] [-webkit-tap-highlight-color:transparent]`
               : "sr-only"
           }
         >
@@ -628,12 +640,11 @@ function TapeTail({ cut, style }: { cut: ReturnType<typeof useMotionValue<number
         top: 0,
         width: TAPE_W,
         height: S * 0.3,
-        borderRadius: "0 0 2px 2px",
         ...style,
       }}
     >
       <motion.span
-        style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 1, background: "rgba(70,40,15,0.5)", opacity: cut }}
+        style={{ position: "absolute", left: "calc(50% - 1px)", top: 0, bottom: 0, width: 2, background: "rgba(0, 0, 0, 0.45)", opacity: cut }}
       />
     </div>
   );
@@ -645,7 +656,7 @@ export default PackageBox;
 
 export function PackageBoxDemo() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[#f4f3f0] p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-mc-900 p-4">
       <PackageBox />
     </div>
   );

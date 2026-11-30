@@ -22,9 +22,12 @@ import {
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const; // strong ease-out
 const GAP = 12; // space between nav and panel
-const ARROW = 12; // arrow square size
+const ARROW = 18; // arrow width: 9 Ore units (1 unit = 2px)
+const FRAME = 24; // popup sprite frame, 6 GUI px on each side
 const CLOSE_DELAY = 120;
-const HOVER = "[@media(hover:hover)]:hover:bg-neutral-100 dark:[@media(hover:hover)]:hover:bg-neutral-900";
+// Ore list rows: #424444 hover face; white 1-unit ring for keyboard focus only.
+const HOVER =
+  "group hover:bg-[#424444] focus-visible:shadow-[inset_0_0_0_2px_#ffffff]";
 
 export type MegaMenuItem = {
   id: string;
@@ -44,16 +47,14 @@ const clamp = (v: number, min: number, max: number) =>
 
 /* ------------------------------- Demo content ------------------------------ */
 
+// Pixel-art icons on a 24-unit grid, 2 units per art pixel (pixelarticons, MIT).
 function Icon({ d }: { d: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      className="size-6"
+      fill="currentColor"
+      shapeRendering="crispEdges"
       aria-hidden
     >
       <path d={d} />
@@ -62,16 +63,16 @@ function Icon({ d }: { d: string }) {
 }
 
 const ICONS = {
-  card: "M3 7h18v10H3z M3 11h18",
-  zap: "M13 3L5 13h6l-1 8 8-10h-6z",
-  globe: "M12 3a9 9 0 100 18 9 9 0 000-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",
-  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
-  code: "M8 8l-4 4 4 4 M16 8l4 4-4 4",
-  terminal: "M4 6l6 6-6 6 M12 18h8",
-  book: "M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4z M20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z",
-  users: "M9 11a3 3 0 100-6 3 3 0 000 6z M3 20c0-3 3-5 6-5s6 2 6 5 M17 11a3 3 0 000-6 M21 20c0-2-1.5-4-4-4.5",
-  briefcase: "M3 8h18v11H3z M9 8V5h6v3",
-  chart: "M4 20V10 M10 20V4 M16 20v-7 M22 20H2",
+  card: "M4 4h16v2H4zm0 14h16v2H4zM2 6h2v12H2zm18 0h2v12h-2zM4 8h16v4H4zm2 6h6v2H6z",
+  zap: "M4 13h8v6h2v2h-2v2h-2v-8H2v-4h2v2Zm12 6h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2v-2h2v2Zm-6-6h8v4h-2v-2h-8V5h-2V3h2V1h2v8Zm-8 2H4V9h2v2Zm2-2H6V7h2v2Zm2-2H8V5h2v2Z",
+  globe: "M6 2h12v2H6zm0 18h12v2H6zM4 4h2v2H4zm5 0h2v2H9zm0 14h2v2H9zm4 0h2v2h-2zM7 6h2v12H7zm8 0h2v12h-2zm-2-2h2v2h-2zm7 0h-2v2h2zM2 6h2v12H2zm20 0h-2v12h2zM4 18h2v2H4zm16 0h-2v2h2z M3 11h18v2H3z",
+  shield: "M4 2h16v2H4zM2 4h2v10H2zm18 0h2v10h-2zM4 14h2v2H4zm2 2h2v2H6zm4 4h4v2h-4zm10-6h-2v2h2zm-2 2h-2v2h2zm-2 2h-2v2h2zm-6 0H8v2h2z",
+  code: "M11 18H9v-4h2v4Zm-4-1H5v-2h2v2Zm12-2v2h-2v-2h2ZM5 15H3v-2h2v2Zm16 0h-2v-2h2v2Zm-8-1h-2v-4h2v4ZM3 13H1v-2h2v2Zm20 0h-2v-2h2v2ZM5 11H3V9h2v2Zm16 0h-2V9h2v2Zm-6-1h-2V6h2v4ZM7 9H5V7h2v2Zm12 0h-2V7h2v2Z",
+  terminal: "M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM6 16h2v2H6zm2-2h2v2H8zm-2-2h2v2H6z",
+  book: "M2 3h9v2H2zM0 19h11v2H0zM13 3h9v2h-9zm0 16h11v2H13zM11 5h2v18h-2zM0 5h2v14H0zm22 0h2v14h-2zm-7 2h5v2h-5zm0 4h5v2h-5zm0 4h2v2h-2z",
+  users: "M5 2h6v2H5zm10 0h4v2h-4zM5 10h6v2H5zm10 0h4v2h-4zm4-6h2v6h-2zm-8 0h2v6h-2zM3 4h2v6H3zM0 18h2v4H0zm14 0h2v4h-2zm8 0h2v4h-2zM4 14h8v2H4zm12 0h4v2h-4zM2 16h2v2H2zm10 0h2v2h-2zm8 0h2v2h-2z",
+  briefcase: "M3 13h2v8H3zm2 8h14v2H5zm14-8h2v8h-2zm-9-2h4v2h-4zm4-2h4v2h-4zm4 2h4v2h-4zM6 9h4v2H6zm-4 2h4v2H2zM0 7h2v4H0zm2-2h2v2H2zm18 0h2v2h-2zm2 2h2v4h-2zM4 3h16v2H4zm6 12h4v2h-4zm-2 2h2v4H8zm6 0h2v4h-2z",
+  chart: "M4 18H2v-2h2v2Zm2-2H4v-2h2v2Zm8 0h-2v-2h2v2Zm-6-2H6v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2Zm6-8v8h-2v-4h-2V8h-4V6h8Zm-12 6H8v-2h2v2Zm8 0h-2v-2h2v2Z",
 };
 
 export function MenuLink({
@@ -88,16 +89,16 @@ export function MenuLink({
   return (
     <a
       href={href}
-      className={`flex gap-2.5 sm:gap-3 rounded-xl p-2 sm:p-3 outline-none transition-colors duration-150 focus-visible:bg-neutral-100 dark:focus-visible:bg-neutral-900 ${HOVER}`}
+      className={`flex min-h-[56px] items-center gap-[12px] px-[8px] py-[8px] outline-none ${HOVER}`}
     >
-      <span className="mt-0.5 flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 dark:border-neutral-800 dark:text-neutral-300">
+      <span className="mc-slot flex size-10 shrink-0 items-center justify-center text-mc-50">
         <Icon d={ICONS[icon]} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">
+        <span className="block text-base leading-[20px] text-mc-50 truncate">
           {title}
         </span>
-        <span className="block text-[12px] sm:text-[13px] leading-snug text-neutral-500 line-clamp-2">
+        <span className="mt-[2px] block text-base leading-[20px] text-mc-300 line-clamp-2">
           {desc}
         </span>
       </span>
@@ -110,7 +111,7 @@ export const DEFAULT_MEGA_MENU_ITEMS: MegaMenuItem[] = [
     id: "products",
     label: "Products",
     content: (
-      <div className="grid w-[260px] sm:w-[540px] grid-cols-1 sm:grid-cols-2 gap-1 p-1.5 sm:p-2">
+      <div className="grid w-[288px] sm:w-[640px] grid-cols-1 sm:grid-cols-2 gap-1 p-1">
         <MenuLink icon="card" title="Payments" desc="Accept cards and wallets worldwide" />
         <MenuLink icon="chart" title="Analytics" desc="Revenue insights in real time" />
         <MenuLink icon="shield" title="Fraud" desc="Block bad actors automatically" />
@@ -124,17 +125,17 @@ export const DEFAULT_MEGA_MENU_ITEMS: MegaMenuItem[] = [
     id: "developers",
     label: "Developers",
     content: (
-      <div className="flex flex-col sm:flex-row w-[260px] sm:w-[580px]">
-        <div className="flex-1 p-1.5 sm:p-2">
+      <div className="flex flex-col sm:flex-row w-[288px] sm:w-[620px]">
+        <div className="min-w-0 flex-1 p-1">
           <MenuLink icon="book" title="Documentation" desc="Guides and API reference" />
           <MenuLink icon="code" title="SDKs" desc="Libraries for every stack" />
           <MenuLink icon="terminal" title="CLI" desc="Ship from your terminal" />
         </div>
-        <div className="m-1.5 sm:m-2 sm:ml-0 flex w-auto sm:w-[200px] flex-col justify-end rounded-xl bg-neutral-100 p-2.5 sm:p-4 dark:bg-neutral-900">
-          <span className="text-xs sm:text-sm font-medium text-neutral-900 dark:text-neutral-100">
+        <div className="m-[6px] sm:ml-0 flex w-auto sm:w-[240px] flex-col justify-end bg-[#313233] p-[12px] shadow-[inset_0_4px_0_#242425,0_0_0_2px_#1e1e1f]">
+          <span className="text-base leading-[20px] text-mc-50">
             Changelog
           </span>
-          <span className="mt-0.5 sm:mt-1 text-[12px] sm:text-[13px] leading-snug text-neutral-500">
+          <span className="mt-[4px] text-base leading-[20px] text-mc-300">
             Everything we shipped this month, in one place.
           </span>
         </div>
@@ -145,7 +146,7 @@ export const DEFAULT_MEGA_MENU_ITEMS: MegaMenuItem[] = [
     id: "company",
     label: "Company",
     content: (
-      <div className="w-[260px] sm:w-[300px] p-1.5 sm:p-2">
+      <div className="w-[288px] sm:w-[320px] p-1">
         <MenuLink icon="users" title="About" desc="Our story and values" />
         <MenuLink icon="briefcase" title="Careers" desc="We're hiring" />
       </div>
@@ -178,7 +179,7 @@ export function MorphingMegaMenu({
   // Arrow: raw target (cursor x) -> spring
   const arrowRaw = useMotionValue(0);
   const arrowSpring = useSpring(arrowRaw, { stiffness: 600, damping: 45, mass: 0.6 });
-  const arrowX = useTransform(arrowSpring, (v) => v - ARROW / 2);
+  const arrowX = useTransform(arrowSpring, (v) => Math.round((v - ARROW / 2) / 2) * 2);
 
   // Measure every panel's natural size
   useEffect(() => {
@@ -227,13 +228,14 @@ export function MorphingMegaMenu({
     const rootW = rootRect.width || root.offsetWidth;
     const center = elRect.left - rootRect.left + elRect.width / 2;
     const pSize = getPanelSize(i);
-    const w = Math.min(pSize.w, rootW);
-    const x = clamp(center - w / 2, 0, Math.max(0, rootW - w));
+    // pSize is the content box; the popup frame adds FRAME around it.
+    const w = Math.min(pSize.w, Math.max(0, rootW - FRAME));
+    const x = clamp(center - (w + FRAME) / 2, 0, Math.max(0, rootW - w - FRAME));
     return { rootW, center, w, x };
   };
 
   const clampArrow = (v: number, g: { x: number; w: number }) =>
-    g.w > 44 ? clamp(v, g.x + 20, g.x + g.w - 20) : v;
+    g.w > 44 ? clamp(v, g.x + 24, g.x + g.w + FRAME - 24) : v;
 
   const show = (i: number) => {
     if (justDismissed.current) {
@@ -276,8 +278,16 @@ export function MorphingMegaMenu({
   // Derived panel geometry
   const rawSize = getPanelSize(index);
   const currentRootW = rootRef.current?.offsetWidth || anchor.rootW || rawSize.w;
-  const panelW = Math.min(rawSize.w, currentRootW);
-  const x = clamp(anchor.center - panelW / 2, 0, Math.max(0, currentRootW - panelW));
+  const panelW = Math.min(rawSize.w, Math.max(0, currentRootW - FRAME));
+  // Rest on the 2px grid so the popup's outline never lands between pixels.
+  const x =
+    Math.round(
+      clamp(
+        anchor.center - (panelW + FRAME) / 2,
+        0,
+        Math.max(0, currentRootW - panelW - FRAME),
+      ) / 2,
+    ) * 2;
 
   const morphT = reduce || !morph
     ? { duration: 0 }
@@ -301,14 +311,15 @@ export function MorphingMegaMenu({
         }
       }}
     >
-      <nav aria-label="Main" className="w-full overflow-x-auto no-scrollbar">
-        <ul className="flex items-center justify-center gap-1 py-2 min-w-max mx-auto px-1">
+      <nav aria-label="Main" className="flex w-full overflow-x-auto no-scrollbar p-[2px]">
+        {/* Ore navbar: #313233 rail in a 1-unit outline; items take the Ore
+            nav hover (white 6%), the open trigger is the selected item
+            (#48494a, #2b2c2c top / #5a5b5c bottom rule). White = focus only. */}
+        <ul className="mx-auto flex min-w-max items-stretch bg-[#313233] p-[2px] shadow-[0_0_0_2px_#1e1e1f]">
           {items.map((item, i) => {
             const active = open && index === i;
-            const cls = `rounded-full px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-xs sm:text-sm font-medium outline-none transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-neutral-400 whitespace-nowrap ${
-              active
-                ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50"
-                : `text-neutral-600 dark:text-neutral-400 ${HOVER}`
+            const cls = `flex h-[48px] items-center px-[10px] sm:px-[16px] text-base leading-[20px] text-mc-50 whitespace-nowrap cursor-pointer outline-none focus-visible:shadow-[inset_0_0_0_2px_#ffffff] ${
+              active ? "mc-selected" : "hover:bg-white/[0.06]"
             }`;
 
             return (
@@ -393,7 +404,7 @@ export function MorphingMegaMenu({
         }}
       >
         <motion.div
-          className="relative box-content overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl shadow-black/5 dark:border-neutral-800 dark:bg-neutral-950"
+          className="mc-popup relative box-content overflow-hidden"
           initial={false}
           animate={{ width: panelW, height: rawSize.h }}
           transition={{ width: morphT, height: morphT }}
@@ -419,7 +430,6 @@ export function MorphingMegaMenu({
                 animate={{
                   opacity: active ? 1 : 0,
                   x: active || reduce ? 0 : dir,
-                  filter: active || reduce ? "blur(0px)" : "blur(2px)", // masks the crossfade
                 }}
                 transition={fadeT}
               >
@@ -430,21 +440,27 @@ export function MorphingMegaMenu({
         </motion.div>
       </motion.div>
 
-      {/* Arrow follows the cursor along the trigger bar */}
-      <motion.span
+      {/* Arrow follows the cursor along the trigger bar: a stepped pixel
+          notch in the popup's colours; its last row replaces the popup's
+          outline so the notch and the body read as one surface. */}
+      <motion.svg
         aria-hidden
-        className="pointer-events-none absolute left-0 z-20 block rounded-tl-[3px] border-l border-t border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
+        viewBox="0 0 9 4"
+        shapeRendering="crispEdges"
+        className="pointer-events-none absolute left-0 z-[60] block"
         style={{
           width: ARROW,
-          height: ARROW,
+          height: 8,
           x: arrowX,
-          rotate: 45,
-          top: `calc(100% + ${GAP - ARROW / 2}px)`,
+          top: `calc(100% + ${GAP - 8}px)`,
         }}
         initial={false}
         animate={{ opacity: open ? 1 : 0 }}
         transition={{ duration: open ? 0.18 : 0.12, ease: EASE_OUT }}
-      />
+      >
+        <path fill="#1e1e1f" d="M4 0h1v1H4zM3 1h1v1H3zm2 0h1v1H5zM2 2h1v1H2zm4 0h1v1H6zM0 3h2v1H0zm7 0h2v1H7z" />
+        <path fill="#373a39" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2z" />
+      </motion.svg>
     </div>
   );
 }

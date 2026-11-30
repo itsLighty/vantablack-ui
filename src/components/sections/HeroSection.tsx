@@ -1,6 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { Container } from '../layout/Container';
+import { mcButton, mcButtonCta } from '../layout/mc-chrome';
+import { cn } from '../../lib/utils';
 
 export interface HeroSectionProps {
   onExplore: () => void;
@@ -8,12 +11,34 @@ export interface HeroSectionProps {
   onSelectComponent?: (id: string) => void;
 }
 
+/**
+ * Home hero, laid out like Minecraft's title screen: a big title, the yellow
+ * splash line as a flat Ore gold tag under it, and one wide green Ore CTA.
+ */
 export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onNavigateSkill }) => {
   return (
-    <section className="relative pt-14 sm:pt-16 lg:pt-20 pb-6 sm:pb-8 lg:pb-10 overflow-hidden">
+    <section className="relative pt-14 sm:pt-16 lg:pt-20 pb-8 sm:pb-10">
       <Container size="lg">
         <div className="relative flex flex-col items-center text-center max-w-3xl lg:max-w-5xl mx-auto">
-          <motion.a
+          {/* Primary product description */}
+          <motion.h1
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+            className="text-2xl sm:text-5xl lg:text-6xl font-normal text-mc-50"
+          >
+            <span className="block lg:whitespace-nowrap">
+              <span className="block lg:inline">Open-Source</span>{' '}
+              <span className="block lg:inline">React UI Library</span>
+            </span>
+            <span className="block lg:whitespace-nowrap">with Animated Components</span>
+          </motion.h1>
+
+          {/* The title screen's yellow splash line as an Ore yellow tag
+              (OreTag: #ffec72, #1e1e20 text, 32px, 6×9px padding), centred by
+              flex under the headline. The link itself is the 44px hit area;
+              the 1-unit white focus ring goes on the tag. */}
+          <a
             href="/skill"
             onClick={(event) => {
               if (
@@ -26,50 +51,36 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onNavigateS
                 onNavigateSkill();
               }
             }}
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-4 inline-flex items-center rounded-full border border-border-subtle bg-surface px-3.5 py-1.5 text-[12px] font-medium text-text-secondary transition-colors hover:text-text-primary focus-ring"
+            className="group mt-6 inline-flex min-h-[44px] items-center focus-visible:outline-none"
           >
-            Try the Anti-Slop UI skill
-          </motion.a>
-
-          {/* Primary product description */}
-          <motion.h1
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 sm:mt-3 text-[36px] sm:text-[56px] lg:text-[72px] font-medium tracking-[-0.035em] text-text-primary leading-[1.02]"
-          >
-            <span className="block lg:whitespace-nowrap">
-              <span className="block lg:inline">Open-Source</span>{" "}
-              <span className="block lg:inline">React UI Library</span>
+            <span className="mc-tag mc-tag-yellow whitespace-nowrap group-focus-visible:outline-2 group-focus-visible:outline-solid group-focus-visible:outline-offset-0 group-focus-visible:outline-white">
+              <span>Try the Anti-Slop UI skill</span>
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </span>
-            <span className="block lg:whitespace-nowrap">with Animated Components</span>
-          </motion.h1>
+          </a>
 
           {/* Short product summary */}
           <motion.p
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-3 sm:mt-4 text-[14px] sm:text-[15px] text-text-secondary max-w-md leading-relaxed"
+            className="mt-4 text-base text-mc-300 max-w-md"
           >
             Copy and paste React components for Tailwind, with live previews, TypeScript source, and Framer Motion interactions.
           </motion.p>
 
-          {/* Browse components CTA */}
+          {/* Browse components CTA: a full-width (200 GUI px) menu button */}
           <motion.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 sm:mt-6"
+            className="mt-6 w-full max-w-[400px]"
           >
             <button
               type="button"
               onClick={onExplore}
               aria-label="Browse components"
-              className="inline-flex items-center px-6 py-2.5 rounded-full bg-text-primary text-background text-[14px] font-medium hover:opacity-90 active:scale-[0.97] transition-all duration-150 cursor-pointer"
+              className={cn(mcButton, mcButtonCta, 'w-full')}
             >
               Browse components
             </button>

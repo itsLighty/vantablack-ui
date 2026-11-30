@@ -1,24 +1,24 @@
 import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
+// Mini Ore navbar: popup bar, slot logo, an Ore horizontal-navbar tab pair
+// (joined at one unit, the current tab sunk into #373a39 with the white
+// line), one green CTA.
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3">
-            <motion.div
-              animate={{ y: hovered ? -2 : 0, borderColor: hovered ? '#4A4A4A' : '#1F1F1F' }}
-              className="w-full max-w-[260px] p-2 rounded-xl bg-[#0E0E0E]/90 border border-[#1F1F1F] shadow-md flex items-center justify-between pointer-events-none scale-100 sm:scale-100"
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded bg-white/10 flex items-center justify-center text-[8px] font-bold text-white">E</span>
-                <span className="text-[11px] font-semibold text-white">EasyUI</span>
-              </div>
-              <div className="flex items-center gap-1 text-[10px] text-[#6B6B6B]">
-                <span className="text-white font-medium bg-[#141414] px-1.5 py-0.5 rounded border border-[#1F1F1F]">Docs</span>
-                <span>Blog</span>
-              </div>
-              <span className="text-[9px] font-medium bg-[#FAFAFA] text-[#050505] px-2 py-0.5 rounded shadow">Launch</span>
-            </motion.div>
-          </div>
-        );
+    <div className="h-52 flex items-center justify-center p-3">
+      <motion.div
+        animate={{ y: hovered ? -2 : 0 }}
+        className="mc-popup !border-[8px] w-full max-w-[320px] px-1 flex items-center justify-between gap-2 pointer-events-none text-base leading-5"
+      >
+        <span className="mc-slot flex size-11 shrink-0 items-center justify-center text-mc-50">E</span>
+        <div className="flex items-end pl-[2px]">
+          <span className={`mc-tab -ml-[2px] flex h-[54px] items-center px-3 text-mc-50${hovered ? '' : ' mc-tab-selected z-[1]'}`}>Docs</span>
+          <span className={`mc-tab -ml-[2px] flex h-[54px] items-center px-3 text-mc-50${hovered ? ' mc-tab-selected z-[1]' : ''}`}>Blog</span>
+        </div>
+        <span className="mc-button mc-button-colored flex h-[44px] items-center px-3 whitespace-nowrap">Launch</span>
+      </motion.div>
+    </div>
+  );
 }

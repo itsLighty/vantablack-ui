@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/airport-matrix-clock",
-  "installPromptHash": "3359299f767dff76f154a8aa7fe801ce68c77193fd4350e475e86326df0951ba",
+  "installPromptHash": "e45010e403a5693e3b2b4f1cb02ea36a17b424392acc3a59de77f434dc8e74b3",
   "features": [
     "IANA timezone formatting handles local time and daylight-saving changes without a time service",
     "Three-city default with a five-city maximum, duplicate removal, and safe fallback for invalid input",
@@ -84,7 +84,8 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-10-05",
   "usageCode": "import { AirportMatrixClock } from \"@/components/ui/airport-matrix-clock\";\n\nexport function WorldClocks() {\n  return (\n    <AirportMatrixClock\n      cities={[\"los-angeles\", \"london\", \"tokyo\"]}\n      format=\"24h\"\n    />\n  );\n}\n\n// India: new-delhi, mumbai, bengaluru, hyderabad, chennai, kolkata, lucknow,\n// ahmedabad, pune, jaipur, varanasi. United States: new-york, los-angeles,\n// san-francisco, chicago, houston, miami, seattle, boston. United Kingdom:\n// london, manchester, birmingham, edinburgh, glasgow. UAE: dubai, abu-dhabi,\n// sharjah. Japan: tokyo, osaka, kyoto, nagoya, yokohama.\n<AirportMatrixClock cities={[\"new-delhi\", \"mumbai\", \"tokyo\"]} format=\"12h\" showSeconds showCountry showControls />",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {

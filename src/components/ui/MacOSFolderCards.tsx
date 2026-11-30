@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Layers, Terminal, Sparkles, Cpu, X } from 'lucide-react';
+import { Layers, Terminal, Sparkles, Cpu } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -28,30 +28,35 @@ const defaultItems: MacOSFolderCardItem[] = [
     title: 'Registry Sync',
     description: 'Catalog files react to component source changes.',
     meta: '01',
-    icon: <Layers className="h-4 w-4 text-white" />,
+    icon: <Layers className="size-4 text-white" />,
   },
   {
     id: 'audit',
     title: 'SEO Audit',
     description: 'Generated metadata is verified before release.',
     meta: '02',
-    icon: <Sparkles className="h-4 w-4 text-white" />,
+    icon: <Sparkles className="size-4 text-white" />,
   },
   {
     id: 'ship',
     title: 'Component Ship',
     description: 'Consumers install source-owned UI through shadcn.',
     meta: '03',
-    icon: <Terminal className="h-4 w-4 text-white" />,
+    icon: <Terminal className="size-4 text-white" />,
   },
   {
     id: 'engine',
     title: 'Motion Engine',
     description: 'Physics-calibrated spring tokens with zero jitter.',
     meta: '04',
-    icon: <Cpu className="h-4 w-4 text-white" />,
+    icon: <Cpu className="size-4 text-white" />,
   },
 ];
+
+/** Round Framer's translate to the 2px Ore grid so pixel edges never blur. */
+const snapPx = (v: unknown) => Math.round(parseFloat(String(v ?? 0)) / 2) * 2 || 0;
+const snapTransform = ({ x, y }: { x?: unknown; y?: unknown }) =>
+  `translate(${snapPx(x)}px, ${snapPx(y)}px)`;
 
 export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
   folderTitle = 'Components',
@@ -66,6 +71,7 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
   const reducedMotion = useReducedMotion();
 
   const isHovered = isPeeked !== undefined ? isPeeked : internalHover;
+  const peek = isHovered && !reducedMotion;
 
   const toggleFolder = () => setIsOpen((prev) => !prev);
 
@@ -78,6 +84,16 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
     }
   };
 
+  // Up to three cards peek out of the pocket, front card first.
+  const peekCards = items.slice(0, 3);
+  const peekOffsets = [
+    // Resting slivers stay below the label line; peeking cards clear a full
+    // 28px header strip so every label is readable.
+    { rest: 0, y: -10, x: 0, inset: 0 },
+    { rest: -4, y: -40, x: -6, inset: 6 },
+    { rest: -8, y: -70, x: 8, inset: 12 },
+  ];
+
   return (
     <div
       className={cn(
@@ -89,13 +105,13 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
       <AnimatePresence mode="wait">
         {!isOpen ? (
           /* ========================================================== */
-          /* 1. LARGE MINIMAL WHITE macOS FOLDER ICON WITH CARD PEEKS   */
+          /* 1. ORE FOLDER: stacked popups peeking out of a dark pocket */
           /* ========================================================== */
           <motion.div
             key="white-folder-icon"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={motionTransitions.springGentle}
             onMouseEnter={() => setInternalHover(true)}
             onMouseLeave={() => setInternalHover(false)}
@@ -105,127 +121,97 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
             role="button"
             aria-expanded={false}
             aria-label={`${folderTitle} folder. Click to reveal cards.`}
-            className="group flex flex-col items-center gap-3.5 cursor-pointer focus-ring rounded-3xl p-2"
+            className="group flex flex-col items-center gap-4 cursor-pointer outline-none p-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
           >
-            {/* macOS 3D Folder Body (Enlarged) */}
             <motion.div
-              animate={
-                isHovered && !reducedMotion
-                  ? { scale: 1.06, y: -5 }
-                  : { scale: 1, y: 0 }
-              }
-              whileTap={reducedMotion ? undefined : { scale: 0.96 }}
+              animate={peek ? { y: -6 } : { y: 0 }}
+              transformTemplate={snapTransform}
               transition={motionTransitions.springSnappy}
-              style={{ perspective: 700 }}
-              className="relative h-32 w-44 sm:h-36 sm:w-48 select-none"
+              className="relative h-40 w-56 select-none"
             >
-              {/* Back Folder Body (Clean Porcelain White) */}
-              <div className="absolute inset-0 rounded-[22px] border border-[#E0E0E0] bg-[#FFFFFF] shadow-[0_12px_32px_rgba(0,0,0,0.4)] overflow-hidden">
-                {/* macOS Tab Notch */}
-                <div className="absolute left-0 top-0 h-7 w-20 rounded-tl-[20px] rounded-tr-xl bg-[#F0F0F0] border-r border-b border-[#E0E0E0]" />
+              {/* Back of the folder = one Ore popup: #373a39 body in a 1-unit
+                  frame, a #585959 header strip across its top, and the tab is
+                  that strip continuing up (no outline between tab and body). */}
+              <div className="mc-popup-frame absolute inset-x-0 bottom-0 top-[24px]" />
+              <div className="mc-popup-header absolute left-[2px] right-[2px] top-[26px] h-[22px] min-h-0" />
+              <div className="absolute left-0 top-0 h-[26px] w-24 border-2 border-b-0 border-[#1e1e1f] bg-[#585959] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]" />
+              {/* bridge: the tab face runs over the body's top edge into the strip */}
+              <div className="absolute left-[2px] top-[24px] h-[4px] w-[92px] bg-[#585959] shadow-[inset_2px_0_0_rgb(255_255_255/0.2)]" />
+
+              {/* Peek cards: mini Ore popups (header strip on #373a39 body) */}
+              <div className="absolute inset-x-3 bottom-3 top-12 pointer-events-none">
+                {peekCards
+                  .map((item, i) => ({ item, i }))
+                  .reverse()
+                  .map(({ item, i }) => {
+                    const o = peekOffsets[i];
+                    return (
+                      <motion.div
+                        key={item.id}
+                        animate={peek ? { y: o.y, x: o.x } : { y: o.rest, x: 0 }}
+                        transformTemplate={snapTransform}
+                        transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                        className="mc-popup-frame absolute top-0 h-20 flex flex-col"
+                        style={{ left: o.inset, right: o.inset }}
+                      >
+                        <div className="mc-popup-header flex h-[28px] min-h-0 shrink-0 items-center justify-center px-[6px] text-base leading-5">
+                          <span className="min-w-0 truncate text-center text-mc-50">{item.title}</span>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
               </div>
 
-              {/* Emerging Peek Cards (Inside Folder Pocket) */}
-              <div className="absolute inset-x-4 bottom-3 h-20 pointer-events-none">
-                {/* Card Layer 3 (Deepest) */}
-                <motion.div
-                  animate={
-                    isHovered && !reducedMotion
-                      ? { y: -24, rotate: 6, scale: 0.94 }
-                      : { y: 0, rotate: 2, scale: 0.92 }
-                  }
-                  transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                  className="absolute inset-x-2 top-0 h-18 rounded-xl border border-[#3A3A3A] bg-[#141414] opacity-70 shadow-sm"
-                />
-
-                {/* Card Layer 2 (Middle) */}
-                <motion.div
-                  animate={
-                    isHovered && !reducedMotion
-                      ? { y: -18, rotate: -4, scale: 0.97 }
-                      : { y: 0, rotate: -1.5, scale: 0.96 }
-                  }
-                  transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                  className="absolute inset-x-1 top-0 h-18 rounded-xl border border-[#444444] bg-[#0B0B0B] opacity-90 shadow-sm flex items-center justify-between px-3"
-                >
-                  <span className="font-mono text-[10px] text-[#525252]">02</span>
-                  <Sparkles className="h-3.5 w-3.5 text-white" />
-                </motion.div>
-
-                {/* Card Layer 1 (Front Peek) */}
-                <motion.div
-                  animate={
-                    isHovered && !reducedMotion
-                      ? { y: -10, rotate: 0, scale: 1 }
-                      : { y: 0, rotate: 0, scale: 1 }
-                  }
-                  transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                  className="absolute inset-x-0 top-0 h-18 rounded-xl border border-[#4A4A4A] bg-[#222222] shadow-md flex items-center justify-between px-3.5"
-                >
-                  <span className="font-mono text-[10px] font-semibold text-[#A1A1A1]">01</span>
-                  <span className="text-xs font-semibold text-white truncate max-w-[85px]">
-                    {items[0]?.title}
-                  </span>
-                  <Layers className="h-4 w-4 text-white" />
-                </motion.div>
-              </div>
-
-              {/* Front Folder Flap (3D Tilt Hinge) */}
+              {/* Front flap: Ore popup body with a light top bevel */}
               <motion.div
-                animate={
-                  isHovered && !reducedMotion
-                    ? { rotateX: -16, y: 2 }
-                    : { rotateX: 0, y: 0 }
-                }
+                animate={peek ? { y: 4 } : { y: 0 }}
+                transformTemplate={snapTransform}
                 transition={{ type: 'spring', stiffness: 350, damping: 24 }}
-                style={{ transformOrigin: 'bottom center', transformStyle: 'preserve-3d' }}
-                className="absolute inset-x-0 bottom-0 h-24 rounded-b-[22px] rounded-t-xs border-t border-x border-[#E5E5E5] bg-gradient-to-b from-[#FFFFFF] to-[#F2F2F2] shadow-xs"
+                className="mc-popup-frame absolute inset-x-0 bottom-0 h-16 shadow-[inset_0_2px_0_rgb(255_255_255/0.2)]"
               />
             </motion.div>
 
-            {/* Folder Label */}
-            <div className="flex items-center gap-1.5 text-sm font-medium text-[#FAFAFA] group-hover:text-white transition-colors">
+            {/* Folder label (Ore: no underlines; the white focus ring marks focus) */}
+            <div className="flex items-center gap-2 text-base text-mc-50">
               <span>{folderTitle}</span>
-              <span className="text-xs text-[#6B6B6B] font-mono">({items.length})</span>
+              <span className="mc-tag">{items.length}</span>
             </div>
           </motion.div>
         ) : (
           /* ========================================================== */
-          /* 2. MINIMAL OPENED VIEW (SEAMLESS CARD GRID)                */
+          /* 2. OPENED VIEW: grid of Ore popup cards                    */
           /* ========================================================== */
           <motion.div
             key="minimal-cards-expanded"
-            initial={{ opacity: 0, y: 10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transformTemplate={snapTransform}
             transition={motionTransitions.springGentle}
-            className="w-full space-y-4"
+            // One Ore popup: centred title strip (count badge + seamless close)
+            // over a #373a39 body holding the card popups.
+            className="mc-popup-frame w-full"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setIsOpen(false);
+            }}
           >
-            {/* Minimal Header Bar */}
-            <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-2.5">
-                <span className="text-sm font-semibold text-[#FAFAFA]">{folderTitle}</span>
-                <span className="text-xs text-[#6B6B6B] font-mono">• {items.length} items</span>
-              </div>
-
-              <button
-                type="button"
-                onClick={toggleFolder}
-                className="focus-ring inline-flex items-center gap-1 text-xs font-mono text-[#525252] hover:text-[#FAFAFA] transition-colors cursor-pointer px-2.5 py-1 rounded-lg hover:bg-[#0E0E0E] border border-transparent hover:border-[#1F1F1F]"
-                aria-label="Close folder"
-              >
-                <X className="h-3.5 w-3.5 text-white" />
-                <span>Close</span>
-              </button>
+            {/* OrePopupHeader: title centred in the space left of the trailing group */}
+            <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px] text-base leading-5">
+              <h3 className="min-w-0 flex-[1_0_0] truncate text-center text-base font-normal text-mc-50">{folderTitle}</h3>
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
+                <span className="mc-popup-badge" aria-label={`${items.length} items`}>{items.length}</span>
+                <button type="button" onClick={toggleFolder} className="mc-cross-button" aria-label="Close folder" />
+              </span>
             </div>
 
-            {/* Clean Minimalist Cards Grid */}
-            <div className="grid w-full gap-3.5 sm:grid-cols-2">
+            {/* Cards grid: each card is an Ore popup (#585959 strip on a #373a39 body) */}
+            <div className="grid w-full gap-[16px] p-[10px] sm:grid-cols-2 sm:p-[20px]">
               {items.map((item, index) => (
                 <motion.article
                   key={item.id}
                   initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                   animate={reducedMotion ? false : { opacity: 1, y: 0 }}
+                  transformTemplate={snapTransform}
                   transition={{
                     type: 'spring',
                     stiffness: 350,
@@ -233,23 +219,22 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
                     delay: index * 0.03,
                   }}
                   whileHover={reducedMotion ? undefined : { y: -2 }}
-                  className="group rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] p-5 transition-colors hover:border-[#4A4A4A] hover:bg-[#141414] cursor-pointer"
+                  className="mc-popup-frame flex cursor-pointer flex-col shadow-[4px_4px_0_0_rgb(0_0_0/0.35)]"
                 >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#161616] border border-[#1F1F1F] text-white">
-                      {item.icon || <Layers className="h-4 w-4 text-white" />}
-                    </div>
-                    <span className="font-mono text-[10px] text-[#6B6B6B] group-hover:text-[#A1A1A1] transition-colors">
-                      {item.meta || `0${index + 1}`}
+                  {/* OrePopupHeader: title centred in the space left of the badge */}
+                  <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
+                    <h4 className="min-w-0 flex-[1_0_0] truncate text-center text-base font-normal text-mc-50">{item.title}</h4>
+                    <span className="inline-flex shrink-0 items-center gap-[8px]">
+                      <span className="mc-popup-badge">{item.meta || `0${index + 1}`}</span>
                     </span>
                   </div>
-
-                  <h4 className="text-sm font-semibold text-[#FAFAFA] group-hover:text-white transition-colors">
-                    {item.title}
-                  </h4>
-                  <p className="mt-1 text-xs leading-relaxed text-[#A1A1A1] group-hover:text-zinc-300 transition-colors">
-                    {item.description}
-                  </p>
+                  {/* body: 16px icon slot, 12px gap, then the text */}
+                  <div className="flex items-start gap-[12px] p-[20px] max-sm:p-[16px]">
+                    <span className="mt-[2px] flex size-4 shrink-0 items-center justify-center text-white [&>svg]:size-4">
+                      {item.icon || <Layers className="size-4 text-white" />}
+                    </span>
+                    <p className="min-w-0 text-base text-mc-50">{item.description}</p>
+                  </div>
                 </motion.article>
               ))}
             </div>

@@ -79,17 +79,17 @@ export function Demo() {
   >("working");
 
   return (
-    <div className="flex flex-col items-center gap-6 p-8 rounded-2xl bg-[#09090b] border border-[#27272a]">
+    <div className="flex flex-col items-center gap-6 p-8 rounded-none bg-mc-950 border-2 border-mc-750">
       <ThinkingOrb state={state} size={72} speed={1} dark={true} />
       <div className="flex flex-wrap justify-center gap-1.5">
         {(["working", "searching", "solving", "listening", "connecting", "weaving", "composing", "breathing", "shaping"] as const).map((s) => (
           <button
             key={s}
             onClick={() => setState(s)}
-            className={\`px-3 py-1 text-xs rounded-lg transition-colors \${
+            className={\`px-3 py-1 text-xs rounded-none transition-colors \${
               state === s
                 ? "bg-white text-black font-semibold"
-                : "bg-[#18181b] text-neutral-400 hover:text-white"
+                : "bg-mc-900 text-neutral-400 hover:text-white"
             }\`}
           >
             {s}

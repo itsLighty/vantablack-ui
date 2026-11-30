@@ -2,24 +2,24 @@ import type { EasyUIComponentMeta } from '../../types/component';
 
 const meta: EasyUIComponentMeta = {
   title: 'Intro Loader',
-  description: 'An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles localized greetings with fluid blur transitions, progress tracking, and accessible skip controls.',
+  description: 'An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles Latin-script greetings (Minecraft fonts) with stepped slide transitions, an Ore loading bar, and accessible skip controls.',
   category: 'Overlays',
   tagline: 'Apple-style multilingual greeting welcome splash',
-  badges: ['Apple Welcome', 'Multilingual', 'Splash Screen', 'Fluid Blur', 'Accessible'],
+  badges: ['Apple Welcome', 'Multilingual', 'Splash Screen', 'Ore Loading Bar', 'Accessible'],
   createdAt: '2026-08-28',
   features: [
     'Rapid multilingual greeting cycling inspired by Apple OS welcome splash',
-    'Fluid blur, scale, and opacity entry transitions calibrated with cubic-bezier curves',
-    'Apple-style hairline progress indicator tracking sequence completion',
+    'Short slide + fade entry transitions on the inner content; the stage never blanks',
+    'Ore loading bar (2-unit white frame and fill) tracking sequence completion',
     'Keyboard and tactile skip mechanism (ESC key or dedicated discrete button)',
     'Full accessibility support with aria-live announcements and reduced-motion fallbacks',
-    'Supports both full-screen initial overlay and inline documentation preview modes',
+    'Full-screen overlay that leaves when done, or an inline stage that ends on a visible Welcome card with Replay',
   ],
   props: [
-    { name: 'greetings', type: '(string | GreetingItem)[]', default: "['Hello', 'Hola', 'Bonjour', ...]", description: 'Array of localized greeting strings or objects with text and lang to cycle through' },
+    { name: 'greetings', type: '(string | GreetingItem)[]', default: "['Hello', 'Hola', 'Bonjour', ...]", description: 'Greeting strings or { text, lang } objects to cycle through (Latin script: the Minecraft fonts have no CJK/Devanagari glyphs)' },
     { name: 'fullScreen', type: 'boolean', default: 'true', description: 'Whether to render as a fixed full-screen overlay or inline container' },
     { name: 'intervalMs', type: 'number', default: '240', description: 'Milliseconds per greeting cycle' },
-    { name: 'showProgress', type: 'boolean', default: 'true', description: 'Whether to display the Apple-style hairline progress bar' },
+    { name: 'showProgress', type: 'boolean', default: 'true', description: 'Whether to display the Ore loading bar' },
     { name: 'showLangBadge', type: 'boolean', default: 'true', description: 'Whether to display country language badges' },
     { name: 'allowSkip', type: 'boolean', default: 'true', description: 'Whether to enable ESC key and Skip button dismissals' },
     { name: 'speedMultiplier', type: 'number', default: '1', description: 'Speed multiplier for the animation sequence' },
@@ -48,7 +48,7 @@ export function Demo() {
   }
 
   return (
-    <main className="min-h-screen bg-[#050505] text-[#FAFAFA] p-8">
+    <main className="min-h-screen bg-mc-950 text-mc-50 p-8">
       <h1>Welcome to the Application</h1>
     </main>
   );

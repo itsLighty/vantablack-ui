@@ -64,7 +64,7 @@ Declared props:
 - `pageHeight` (string); default: '100vh' — CSS height of each sticky page (e.g. 100vh, 85vh, 600px)
 - `topOffset` (number); default: 0 — Distance from top of viewport in pixels when a page locks into sticky position
 - `stackOffset` (number); default: 0 — Progressive pixel offset between stacked cards (0 for clean cover, 24 for visible deck header tabs)
-- `rounded` (boolean); default: true — Whether pages have rounded top corners (rounded-t-3xl) as they stack over one another
+- `rounded` (boolean); default: true — Whether pages have rounded top corners (rounded-none) as they stack over one another
 - `shadow` (boolean); default: true — Whether pages cast an elevated top drop shadow over the preceding page
 - `border` (boolean); default: true — Whether pages have a subtle top highlight border
 - `className` (string) — Additional CSS classes for outer container

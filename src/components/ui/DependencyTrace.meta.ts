@@ -18,7 +18,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'connections', type: 'TraceConnection[]', description: 'Array of directional or undirected link connections (from, to, label)' },
     { name: 'onNodeSelect', type: '(id: string) => void', default: 'undefined', description: 'Node click event callback' },
     { name: 'onNodeHover', type: '(id: string | null) => void', default: 'undefined', description: 'Hover event callback' },
-    { name: 'nodeSize', type: 'number', default: '36', description: 'Node diameter in pixels' },
+    { name: 'nodeSize', type: 'number', default: '54', description: 'Node tile size in pixels (Ore selectable minimum 54)' },
   ],
   accessibility: [
     'Semantic role="region" and descriptive aria-label',

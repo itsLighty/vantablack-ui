@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Compact"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/expandable-search",
-  "installPromptHash": "23f6bf95180308d81d92ea95dc6cf1190aba2597e39cb22621f1f42224ab7737",
+  "installPromptHash": "5e0a97de2920aad52d0162901851d6c7736d0f4c325ba51d4a12fea2f8714487",
   "features": [
     "Spring physics width expansion",
     "Shortcut badge hint",

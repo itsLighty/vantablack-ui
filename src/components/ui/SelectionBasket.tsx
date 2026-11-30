@@ -7,7 +7,6 @@ import {
   Share2,
   Download,
   FolderInput,
-  X
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
@@ -38,10 +37,10 @@ export interface SelectionBasketProps {
 }
 
 const defaultActions: SelectionActionItem[] = [
-  { id: 'export', label: 'Export', icon: <Download className="w-3.5 h-3.5" /> },
-  { id: 'move', label: 'Move to Folder', icon: <FolderInput className="w-3.5 h-3.5" /> },
-  { id: 'share', label: 'Share', icon: <Share2 className="w-3.5 h-3.5" /> },
-  { id: 'delete', label: 'Delete', icon: <Trash2 className="w-3.5 h-3.5" />, variant: 'danger' },
+  { id: 'export', label: 'Export', icon: <Download className="size-4" /> },
+  { id: 'move', label: 'Move to Folder', icon: <FolderInput className="size-4" /> },
+  { id: 'share', label: 'Share', icon: <Share2 className="size-4" /> },
+  { id: 'delete', label: 'Delete', icon: <Trash2 className="size-4" />, variant: 'danger' },
 ];
 
 export const SelectionBasket: React.FC<SelectionBasketProps> = ({
@@ -58,87 +57,104 @@ export const SelectionBasket: React.FC<SelectionBasketProps> = ({
 
   const wrapperClass =
     mode === 'fixed'
-      ? 'fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[95vw]'
+      ? 'fixed bottom-6 inset-x-0 mx-auto w-fit z-40 max-w-[95vw]'
       : mode === 'contained'
-      ? 'absolute bottom-3 left-1/2 -translate-x-1/2 z-30 max-w-[95%]'
+      ? 'absolute bottom-3 inset-x-0 mx-auto w-fit z-30 max-w-[95%]'
       : 'relative mt-4 mx-auto w-fit z-20';
 
   return (
     <AnimatePresence>
       {isVisible && (
-        <div className={cn('pointer-events-none font-sans select-none', wrapperClass)}>
+        <div className={cn('pointer-events-none select-none', wrapperClass)}>
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.95, transition: { duration: 0.15 } }}
             transition={motionTransitions.springResponsive}
             className={cn(
-              'pointer-events-auto flex items-center gap-2 sm:gap-3 p-1.5 sm:p-2 rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E]/95 backdrop-blur-md shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-x-auto max-w-full',
+              // Ore UI: popup with a header strip (count badge, select-all, seamless
+              // close) over an action strip of Ore buttons.
+              'mc-popup-frame pointer-events-auto flex max-w-full flex-col overflow-hidden',
               className
             )}
             role="toolbar"
             aria-label="Bulk actions toolbar"
           >
-            {/* Selected Count Indicator */}
-            <div className="flex items-center gap-2 pl-3 pr-2 py-1 border-r border-[#1F1F1F] shrink-0">
-              <span className="w-5 h-5 rounded-full bg-[#FAFAFA] text-[#050505] text-[11px] font-bold font-mono flex items-center justify-center">
+            {/* Header strip: selected count + select-all + close */}
+            <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] py-0 pl-[14px] pr-[14px]">
+              {/* full count text for assistive tech; the visible badge + label are compact */}
+              <span className="sr-only">
+                {selectedCount} {selectedCount === 1 ? 'item selected' : 'items selected'}
+              </span>
+              <span className="mc-popup-badge shrink-0 text-base" aria-hidden="true">
                 {selectedCount}
               </span>
-              <span className="text-xs font-medium text-[#FAFAFA] whitespace-nowrap">
-                {selectedCount === 1 ? 'item selected' : 'items selected'}
+              {/* OrePopupHeader: label centred between the badge and the trailing group */}
+              <span
+                aria-hidden="true"
+                className="min-w-0 flex-auto truncate whitespace-nowrap text-center text-base leading-5 text-mc-50"
+              >
+                <span className="hidden sm:inline">{selectedCount === 1 ? 'item selected' : 'items selected'}</span>
+                <span className="sm:hidden">selected</span>
               </span>
 
-              {/* Select all toggle */}
-              {onSelectAll && totalCount && (
-                <button
-                  type="button"
-                  onClick={onSelectAll}
-                  className="text-[11px] font-mono text-[#6B6B6B] hover:text-white transition-colors ml-1 underline underline-offset-2 cursor-pointer"
-                >
-                  {isAllSelected ? 'Select none' : `All (${totalCount})`}
-                </button>
-              )}
-            </div>
-
-            {/* Action Buttons (Horizontally scrollable on narrow screens) */}
-            <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto py-0.5">
-              {actions.map((action) => {
-                const isDanger = action.variant === 'danger';
-                const isPrimary = action.variant === 'primary';
-
-                return (
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
+                {/* Select all toggle (Ore seamless button); compact "All" / "None"
+                    below sm (4px side padding, 44px tall hit area) */}
+                {onSelectAll && totalCount ? (
                   <button
-                    key={action.id}
                     type="button"
-                    onClick={action.onClick}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors focus-ring whitespace-nowrap cursor-pointer',
-                      isDanger
-                        ? 'bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/30 text-rose-400'
-                        : isPrimary
-                        ? 'bg-[#FAFAFA] hover:bg-white text-[#050505]'
-                        : 'bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] text-[#A1A1A1] hover:text-[#FAFAFA]'
-                    )}
+                    onClick={onSelectAll}
+                    aria-label={isAllSelected ? 'Select none' : `Select all ${totalCount} items`}
+                    className="h-11 min-w-11 cursor-pointer whitespace-nowrap px-[4px] text-base text-mc-300 outline-none hover:bg-white/15 hover:text-mc-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white sm:px-3"
                   >
-                    {action.icon}
-                    <span>{action.label}</span>
+                    {isAllSelected ? (
+                      <>
+                        <span className="sm:hidden">None</span>
+                        <span className="hidden sm:inline">Select none</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="sm:hidden">All</span>
+                        <span className="hidden sm:inline">Select all ({totalCount})</span>
+                      </>
+                    )}
                   </button>
-                );
-              })}
+                ) : null}
+
+                {/* Clear selection: seamless Ore close */}
+                {onClearSelection && (
+                  <button
+                    type="button"
+                    onClick={onClearSelection}
+                    className="mc-cross-button"
+                    title="Clear selection"
+                    aria-label="Clear selection"
+                  />
+                )}
+              </span>
             </div>
 
-            {/* Clear selection close button */}
-            {onClearSelection && (
-              <button
-                type="button"
-                onClick={onClearSelection}
-                className="w-7 h-7 rounded-lg bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] flex items-center justify-center text-[#525252] hover:text-[#FAFAFA] transition-colors focus-ring shrink-0 ml-1 cursor-pointer"
-                title="Clear selection"
-                aria-label="Clear selection"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+            {/* Action strip (wraps; icon-only on phones) */}
+            <div className="mc-popup-actions flex flex-wrap items-center justify-center gap-2 p-2">
+              {actions.map((action) => (
+                <button
+                  key={action.id}
+                  type="button"
+                  onClick={action.onClick}
+                  aria-label={action.label}
+                  title={action.label}
+                  className={cn(
+                    'mc-button inline-flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap px-3 text-base [&_svg]:size-4',
+                    action.variant === 'danger' && 'mc-button-destructive',
+                    action.variant === 'primary' && 'mc-button-colored'
+                  )}
+                >
+                  {action.icon}
+                  <span className="hidden sm:inline">{action.label}</span>
+                </button>
+              ))}
+            </div>
           </motion.div>
         </div>
       )}

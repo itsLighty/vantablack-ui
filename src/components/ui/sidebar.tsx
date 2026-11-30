@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { ChevronRight, PanelLeft } from "lucide-react";
+import { ChevronDown, ChevronRight, PanelLeft } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 function useControllableState<T>(
@@ -107,7 +107,10 @@ export function Sidebar({
         animate={{ width: collapsed ? COLLAPSED : EXPANDED }}
         transition={spring}
         className={cn(
-          "hidden h-full shrink-0 overflow-hidden border-r border-neutral-200 bg-white md:block dark:border-neutral-800 dark:bg-neutral-950",
+          // Ore navbar rail: #313233 with a #1e1e1f edge; the current row is
+          // the Ore navbar selection (#48494a face, #2b2c2c top / #5a5b5c
+          // bottom rule), counts are Ore navbar badges. White = focus only.
+          "hidden h-full shrink-0 overflow-hidden border-r-2 border-mc-900 bg-mc-800 text-mc-50 md:block",
           className
         )}
       >
@@ -119,7 +122,7 @@ export function Sidebar({
           <div key="drawer" className="fixed inset-0 z-50 md:hidden">
             <motion.div
               aria-hidden
-              className="absolute inset-0 bg-neutral-950/40 backdrop-blur-[2px]"
+              className="absolute inset-0 bg-black/50"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -129,7 +132,7 @@ export function Sidebar({
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              className="absolute inset-y-0 left-0 w-[17rem] max-w-[85vw] overflow-hidden border-r border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-950"
+              className="absolute inset-y-0 left-0 w-[17rem] max-w-[85vw] overflow-hidden border-r-2 border-mc-900 bg-mc-800 text-mc-50"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -158,12 +161,12 @@ export function SidebarTrigger({ className, ...props }: React.ComponentProps<"bu
       type="button"
       aria-label="Open navigation"
       className={cn(
-        "grid size-9 place-items-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 md:hidden dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white",
+        "mc-button grid size-11 place-items-center md:hidden",
         className
       )}
       {...props}
     >
-      <PanelLeft className="size-[18px]" />
+      <PanelLeft className="size-4" />
     </button>
   );
 }
@@ -187,8 +190,8 @@ function Panel({
   onNavigate,
 }: PanelProps) {
   const uid = React.useId();
-  const [hoverBox, setHoverBox] = React.useState<{ y: number; h: number } | null>(null);
-  const [hovering, setHovering] = React.useState(false);
+  // Lists in the game have no hover background, so hover only drives the
+  // collapsed-state tooltip.
   const [tip, setTip] = React.useState<{ label: string; x: number; y: number } | null>(null);
   const [open, setOpen] = React.useState<Set<string>>(
     () =>
@@ -202,8 +205,6 @@ function Panel({
 
   const enter = (e: React.MouseEvent<HTMLElement> | React.FocusEvent<HTMLElement>, label: string) => {
     const el = e.currentTarget;
-    setHoverBox({ y: el.offsetTop, h: el.offsetHeight });
-    setHovering(true);
     if (collapsed) {
       const r = el.getBoundingClientRect();
       setTip({ label, x: r.right + 10, y: r.top + r.height / 2 });
@@ -213,7 +214,6 @@ function Panel({
   const renderItem = (item: SidebarItem) => {
     const hasChildren = !!item.children?.length;
     const isOpen = hasChildren && open.has(item.id) && !collapsed;
-    const childActive = !!item.children?.some((c) => c.id === activeId);
     const isActive = !hasChildren && activeId === item.id;
 
     const onClick = () => {
@@ -244,20 +244,18 @@ function Panel({
           aria-expanded={hasChildren ? isOpen : undefined}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "relative flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-neutral-400/50 dark:focus-visible:ring-neutral-600/60",
-            isActive || childActive
-              ? "text-neutral-900 dark:text-white"
-              : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+            "relative flex h-11 w-full items-center gap-2 px-2 text-base text-mc-50 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff]",
+            !isActive && "hover:bg-white/[0.06]"
           )}
         >
           {isActive && (
             <motion.span
               layoutId={`${uid}-active`}
               transition={spring}
-              className="absolute inset-0 rounded-lg bg-neutral-200/70 dark:bg-neutral-800"
+              className="mc-selected absolute inset-0"
             />
           )}
-          <span className="relative grid size-5 shrink-0 place-items-center [&>svg]:size-[18px]">{item.icon}</span>
+          <span className="relative grid size-6 shrink-0 place-items-center [&>svg]:size-4">{item.icon}</span>
           <motion.span
             initial={false}
             animate={{ opacity: collapsed ? 0 : 1 }}
@@ -270,19 +268,17 @@ function Panel({
             <motion.span
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="relative rounded-md bg-neutral-200/70 px-1.5 text-[11px] tabular-nums text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+              className="relative shrink-0 mc-popup-badge text-base"
             >
               {item.badge}
             </motion.span>
           )}
-          {!collapsed && hasChildren && (
-            <ChevronRight
-              className={cn(
-                "relative size-3.5 shrink-0 text-neutral-400 transition-transform duration-200",
-                isOpen && "rotate-90"
-              )}
-            />
-          )}
+          {!collapsed && hasChildren &&
+            (isOpen ? (
+              <ChevronDown className="relative size-4 shrink-0 text-mc-300" />
+            ) : (
+              <ChevronRight className="relative size-4 shrink-0 text-mc-300" />
+            ))}
         </button>
 
         <AnimatePresence initial={false}>
@@ -294,7 +290,7 @@ function Panel({
               transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
               className="overflow-hidden"
             >
-              <div className="ml-[19px] mt-0.5 space-y-0.5 border-l border-neutral-200 py-0.5 pl-3 dark:border-neutral-800">
+              <div className="ml-[18px] mt-1 space-y-[2px] border-l-2 border-mc-600 py-1 pl-3">
                 {item.children!.map((c) => {
                   const active = c.id === activeId;
                   return (
@@ -306,27 +302,24 @@ function Panel({
                         onNavigate?.();
                       }}
                       onMouseEnter={() => {
-                        setHovering(false);
                         setTip(null);
                       }}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex h-8 w-full items-center gap-2 rounded-md px-2 text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-neutral-400/50 dark:focus-visible:ring-neutral-600/60",
-                        active
-                          ? "text-neutral-900 dark:text-white"
-                          : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                        "relative flex h-10 w-full items-center gap-2 px-2 text-base outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff]",
+                        active ? "mc-selected-unfocused text-mc-50" : "text-mc-200 hover:bg-white/[0.06] hover:text-mc-50"
                       )}
                     >
                       {active && (
                         <motion.span
                           layoutId={`${uid}-dot`}
                           transition={spring}
-                          className="absolute -left-[15.5px] top-[13px] size-1.5 rounded-full bg-neutral-900 dark:bg-white"
+                          className="absolute -left-[16px] top-[16px] size-2 bg-mc-300"
                         />
                       )}
                       <span className="flex-1 truncate text-left">{c.label}</span>
                       {c.badge !== undefined && (
-                        <span className="text-[11px] tabular-nums text-neutral-400">{c.badge}</span>
+                        <span className="shrink-0 mc-popup-badge text-base">{c.badge}</span>
                       )}
                     </button>
                   );
@@ -345,7 +338,7 @@ function Panel({
         {header && (
           <div
             className={cn(
-              "flex h-14 shrink-0 items-center overflow-hidden px-4 transition-all",
+              "flex h-14 shrink-0 items-center overflow-hidden px-4",
               collapsed && "w-14 justify-center px-0 [&>div>*:not(:first-child)]:hidden [&>div]:gap-0 [&>*:not(:first-child)]:hidden"
             )}
           >
@@ -356,28 +349,17 @@ function Panel({
         <nav
           aria-label="Main"
           onMouseLeave={() => {
-            setHovering(false);
             setTip(null);
           }}
           className="relative flex-1 space-y-1 overflow-y-auto overflow-x-hidden p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {hoverBox && (
-            <motion.span
-              aria-hidden
-              initial={false}
-              animate={{ y: hoverBox.y, height: hoverBox.h, opacity: hovering ? 1 : 0 }}
-              transition={{ y: spring, height: spring, opacity: { duration: 0.15 } }}
-              className="pointer-events-none absolute inset-x-2 top-0 rounded-lg bg-neutral-100 dark:bg-neutral-900"
-            />
-          )}
-
           {sections.map((section, i) => (
-            <div key={i} className="space-y-0.5">
+            <div key={i} className="space-y-[2px]">
               {section.title &&
                 (collapsed ? (
-                  <div className="mx-2.5 my-2 h-px bg-neutral-200 dark:bg-neutral-800" />
+                  <div className="mx-2 my-3 h-[2px] bg-mc-600" />
                 ) : (
-                  <p className="truncate px-2.5 pb-1 pt-4 text-xs text-neutral-400 dark:text-neutral-500">
+                  <p className="truncate px-2 pb-2 pt-4 text-base leading-5 text-mc-400">
                     {section.title}
                   </p>
                 ))}
@@ -387,7 +369,8 @@ function Panel({
         </nav>
 
         {(footer || onToggle) && (
-          <div className="shrink-0 space-y-1 border-t border-neutral-200 p-2 dark:border-neutral-800">
+          <div className="shrink-0 space-y-1 p-2 pt-0">
+            <div className="mc-separator-top -mx-2 mb-2" aria-hidden="true" />
             {footer}
             {onToggle && (
               <button
@@ -400,10 +383,10 @@ function Panel({
                 }}
                 onMouseLeave={() => setTip(null)}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-sm text-neutral-500 outline-none transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400/50 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white dark:focus-visible:ring-neutral-600/60"
+                className="relative flex h-11 w-full items-center gap-2 px-2 text-base text-mc-300 hover:bg-white/[0.06] hover:text-mc-50 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff]"
               >
-                <span className="grid size-5 shrink-0 place-items-center">
-                  <PanelLeft className="size-[18px]" />
+                <span className="grid size-6 shrink-0 place-items-center">
+                  <PanelLeft className="size-4" />
                 </span>
                 <motion.span
                   initial={false}
@@ -414,9 +397,7 @@ function Panel({
                   Collapse
                 </motion.span>
                 {!collapsed && (
-                  <kbd className="rounded border border-neutral-200 px-1 font-sans text-[10px] text-neutral-400 dark:border-neutral-800">
-                    ⌘B
-                  </kbd>
+                  <kbd className="font-[inherit] text-base text-mc-400">Ctrl+B</kbd>
                 )}
               </button>
             )}
@@ -436,7 +417,7 @@ function Panel({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.12 }}
-              className="whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-xs font-medium text-white shadow-lg dark:bg-white dark:text-neutral-900"
+              className="mc-tooltip whitespace-nowrap text-base text-mc-50"
             >
               {tip.label}
             </motion.div>

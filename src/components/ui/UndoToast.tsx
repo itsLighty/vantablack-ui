@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Check,
-  X,
   AlertTriangle,
   AlertCircle,
   Info,
@@ -149,27 +148,27 @@ export const UndoToast: React.FC<UndoToastProps> = ({
   }, [isVisible, isPaused, isRestored, duration, handleDismiss]);
 
   const positionClasses: Record<UndoToastPosition, string> = {
-    'top-left': 'top-5 left-5 items-start',
-    'top-center': 'top-5 left-1/2 -translate-x-1/2 items-center',
-    'top-right': 'top-5 right-5 items-end',
-    'bottom-left': 'bottom-5 left-5 items-start',
-    'bottom-center': 'bottom-5 left-1/2 -translate-x-1/2 items-center',
-    'bottom-right': 'bottom-5 right-5 items-end',
+    'top-left': 'top-4 left-4 items-start',
+    'top-center': 'top-4 inset-x-4 items-center',
+    'top-right': 'top-4 right-4 items-end',
+    'bottom-left': 'bottom-4 left-4 items-start',
+    'bottom-center': 'bottom-4 inset-x-4 items-center',
+    'bottom-right': 'bottom-4 right-4 items-end',
   };
 
   const getVariantIcon = () => {
     if (icon) return icon;
     switch (variant) {
       case 'success':
-        return <Check className="w-4 h-4 text-emerald-400" />;
+        return <Check className="size-4 text-mc-green" />;
       case 'warning':
-        return <AlertTriangle className="w-4 h-4 text-amber-400" />;
+        return <AlertTriangle className="size-4 text-mc-yellow" />;
       case 'error':
-        return <AlertCircle className="w-4 h-4 text-rose-400" />;
+        return <AlertCircle className="size-4 text-mc-red" />;
       case 'info':
-        return <Info className="w-4 h-4 text-sky-400" />;
+        return <Info className="size-4 text-mc-blue" />;
       default:
-        return <Trash2 className="w-4 h-4 text-[#A1A1A1]" />;
+        return <Trash2 className="size-4 text-mc-50" />;
     }
   };
 
@@ -184,9 +183,9 @@ export const UndoToast: React.FC<UndoToastProps> = ({
         {isVisible && (
           <motion.div
             layout
-            initial={{ opacity: 0, y: position.startsWith('top') ? -16 : 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.94, y: position.startsWith('top') ? -10 : 10 }}
+            initial={{ opacity: 0, y: position.startsWith('top') ? -16 : 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: position.startsWith('top') ? -10 : 10 }}
             transition={motionTransitions.springSnappy}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => {
@@ -194,70 +193,78 @@ export const UndoToast: React.FC<UndoToastProps> = ({
               startTimeRef.current = Date.now();
               remainingTimeRef.current = (progress / 100) * duration;
             }}
+            // Ore toast: #1e1e1f surface, 2u/4u padding, hard 2-unit shadow,
+            // 16px leading icon, white title, secondary description.
             className={cn(
-              'pointer-events-auto relative overflow-hidden rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] text-[#FAFAFA] shadow-[0_12px_32px_rgba(0,0,0,0.6)] p-3.5 sm:p-4 min-w-[280px] sm:min-w-[340px] max-w-md font-sans select-none',
+              'mc-toast pointer-events-auto relative w-[440px] max-w-[calc(100vw-32px)] select-none',
               className
             )}
             role="status"
             aria-live="polite"
           >
-            <div className="flex items-center justify-between gap-3 relative z-10">
-              {/* Icon / Status indicator */}
-              <div className="w-8 h-8 rounded-lg bg-[#141414] border border-[#1F1F1F] flex items-center justify-center shrink-0">
-                {isRestored ? (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={motionTransitions.springSnappy}
-                  >
-                    <Check className="w-4 h-4 text-emerald-400" />
-                  </motion.div>
-                ) : (
-                  getVariantIcon()
-                )}
-              </div>
+            {/* Ore toast layout: [16px icon slot · title/body] · actions.
+                Icon-to-text gap 4u (8px), leading group to actions 6u (12px). */}
+            <div className="relative z-10 flex min-h-[52px] items-center gap-[12px] py-[6px] pl-[2px]">
+              {/* icon slot sits on the title line (20px), not the block centre */}
+              <div className="flex min-w-0 flex-1 items-start gap-[8px]">
+                <span className="flex h-5 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+                  {isRestored ? (
+                    <motion.span
+                      className="flex"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={motionTransitions.springSnappy}
+                    >
+                      <Check className="size-4 text-mc-green" />
+                    </motion.span>
+                  ) : (
+                    getVariantIcon()
+                  )}
+                </span>
 
-              {/* Text copy */}
-              <div className="flex-1 min-w-0 pr-1">
-                <p className="text-xs font-semibold text-[#FAFAFA] truncate">
-                  {isRestored ? restoredMessage : title}
-                </p>
-                {description && !isRestored && (
-                  <p className="text-[11px] text-[#A1A1A1] truncate mt-0.5">
-                    {description}
+                <div className="min-w-0 flex-1">
+                  {/* OreToast type: pixel title (mc-toast-title), Noto Sans
+                      14px body copy on an 18px line */}
+                  <p className="mc-toast-title line-clamp-2 break-words" style={isRestored ? { color: '#9ddf77' } : undefined}>
+                    {isRestored ? restoredMessage : title}
                   </p>
-                )}
+                  {description && !isRestored && (
+                    <p className="mt-[4px] line-clamp-2 [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">
+                      {description}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              {/* Actions */}
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex shrink-0 items-center gap-[4px]">
                 {!isRestored && (
                   <button
                     type="button"
                     onClick={handleUndoClick}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
+                    className="mc-button inline-flex h-11 items-center gap-[8px] whitespace-nowrap px-[10px] font-sans text-base text-mc-50"
                   >
-                    <Undo2 className="w-3 h-3 text-[#A1A1A1]" />
+                    {/* glyph dropped on phones to leave the text room */}
+                    <Undo2 className="hidden size-4 sm:block" />
                     <span>{undoLabel}</span>
                   </button>
                 )}
 
+                {/* Ore seamless close */}
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="p-1 rounded-md text-[#525252] hover:text-[#FAFAFA] hover:bg-[#141414] transition-colors focus-ring cursor-pointer"
+                  className="mc-cross-button"
                   aria-label="Close notification"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                />
               </div>
             </div>
 
-            {/* Live Progress Bar countdown indicator */}
+            {/* Countdown: 2-unit Ore loading strip flush along the bottom edge
+                (#48494a track, green fill). */}
             {showProgress && !isRestored && (
-              <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#050505]">
+              <div className="absolute -bottom-[4px] -left-[8px] -right-[8px] h-[4px] bg-mc-700">
                 <motion.div
-                  className="h-full bg-[#FAFAFA] origin-left"
+                  className="h-full origin-left bg-mc-dark-green"
                   style={{ scaleX: progress / 100 }}
                 />
               </div>

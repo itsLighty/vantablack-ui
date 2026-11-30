@@ -18,6 +18,7 @@ import {
   useDragControls,
   useReducedMotion,
 } from "framer-motion";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
 /*  ModelPicker — choose an AI model.                                          */
@@ -84,47 +85,29 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
-const MARKS = ["#6d7cff", "#34d1bf", "#ffb44c", "#ff6b8b", "#a78bfa", "#5ac8fa"];
+// neutral Ore greys: one accent per view, so provider marks stay monochrome
+const MARKS = ["#48494a", "#58585a", "#6d6d6e"];
 const markColor = (s: string) => {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return MARKS[h % MARKS.length];
 };
 
-const focusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-white/40";
 
 type ModelBrand = "claude" | "gemini" | "openai";
 
-/*
- * Monochrome brand marks from Lobe Icons: https://github.com/lobehub/lobe-icons
- * Copyright (c) 2023 LobeHub — MIT License.
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
-const MODEL_BRAND_PATHS: Record<ModelBrand, string> = {
-  claude: "M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z",
-  gemini: "M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z",
-  openai: "M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z",
+/** Hand-drawn 7x7 brand marks for the 16px Ore icon slot (2px per art pixel). */
+const MODEL_BRAND_BITMAPS: Record<ModelBrand, string[]> = {
+  claude: ["X..X..X", ".X.X.X.", "..XXX..", "XXXXXXX", "..XXX..", ".X.X.X.", "X..X..X"],
+  gemini: ["...X...", "...X...", "..XXX..", "XXXXXXX", "..XXX..", "...X...", "...X..."],
+  openai: [".XXXXX.", "X..X..X", "X.XXX.X", "XXX.XXX", "X.XXX.X", "X..X..X", ".XXXXX."],
 };
 
 function ModelBrandGlyph({ brand }: { brand: ModelBrand }) {
+  const rows = MODEL_BRAND_BITMAPS[brand];
   return (
-    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
-      <path d={MODEL_BRAND_PATHS[brand]} />
+    <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+      {rows.flatMap((r, y) => Array.from(r).map((c, x) => (c === "X" ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)))}
     </svg>
   );
 }
@@ -141,34 +124,38 @@ function useMedia(query: string) {
   return match;
 }
 
-function Ico({ d, className = "h-4 w-4", sw = 1.8 }: { d: string; className?: string; sw?: number }) {
+// Pixel icons (pixelarticons, MIT): filled 24-unit art, 2px per art pixel.
+function Ico({ d, className = "size-6", sw = 0 }: { d: string; className?: string; sw?: number }) {
+  void sw;
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" shapeRendering="crispEdges" aria-hidden>
       <path d={d} />
     </svg>
   );
 }
 const P = {
-  chevron: "m6 9 6 6 6-6",
-  check: "M5 12.5l4.5 4.5L19 7.5",
-  search: "M16 16l4 4M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13Z",
-  x: "M6 6l12 12M18 6 6 18",
-  lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6Z",
+  chevron: "M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z",
+  chevronUp: "M13 8h-2v2h2V8Zm-2 2H9v2h2v-2Zm4 0h-2v2h2v-2Zm-6 2H7v2h2v-2Zm8 0h-2v2h2v-2ZM7 14H5v2h2v-2Zm12 0h-2v2h2v-2Z",
+  check: "M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z",
+  search: "M22 22h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-6-2H6v-2h8v2Zm4 0h-2v-2h2v2ZM6 16H4v-2h2v2Zm10 0h-2v-2h2v2ZM4 14H2V6h2v8Zm14 0h-2V6h2v8ZM6 6H4V4h2v2Zm10 0h-2V4h2v2Zm-2-2H6V2h8v2Z",
+  x: "M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z",
+  lock: "M5 8h14v2H5zm0 12h14v2H5zM3 10h2v10H3zm16 0h2v10h-2zM7 4h2v4H7zm2-2h6v2H9zm6 2h2v4h-2z",
 };
+// 16px Ore icon-slot glyphs on an 8x8 / 7x7 art grid (2px per art pixel)
+const LOCK8 = "M2 0h4v1H2zM1 1h1v2H1zM6 1h1v2H6zM0 3h8v1H0zM0 4h1v3H0zM7 4h1v3H7zM3 5h2v1H3zM0 7h8v1H0z";
+const CHECK7 = "M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z";
 
-function Mark({ model, size = 32 }: { model: AIModel; size?: number }) {
+function Mark({ model, size = 16 }: { model: AIModel; size?: number }) {
   const c = markColor(model.provider ?? model.name);
   return (
     <span
       aria-hidden
-      className="grid shrink-0 place-items-center overflow-hidden font-semibold text-neutral-900 dark:text-neutral-100"
+      className="grid shrink-0 place-items-center overflow-hidden text-base font-normal text-current"
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.32,
-        fontSize: size * 0.42,
-        background: model.icon ? "transparent" : `linear-gradient(145deg, color-mix(in oklch, ${c}, white 18%), ${c})`,
-        boxShadow: model.icon ? undefined : "inset 0 1px 0 rgba(255,255,255,0.3)",
+        // flat provider colour (no gradient / sheen)
+        background: model.icon ? "transparent" : c,
       }}
     >
       {model.icon ?? <span className="text-white">{(model.provider ?? model.name).slice(0, 1).toUpperCase()}</span>}
@@ -178,9 +165,9 @@ function Mark({ model, size = 32 }: { model: AIModel; size?: number }) {
 
 function RatingBlocks({ value, label }: { value: number; label: string }) {
   return (
-    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${label} ${value} of 5`}>
+    <span className="inline-flex items-center gap-[2px]" role="img" aria-label={`${label} ${value} of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={cx("h-1.5 w-1 rounded-[1px]", i <= value ? "bg-neutral-700 dark:bg-neutral-200" : "bg-black/[0.12] dark:bg-white/[0.16]")} />
+        <span key={i} className={cx("h-2 w-1", i <= value ? "bg-mc-50" : "bg-mc-800")} />
       ))}
     </span>
   );
@@ -215,9 +202,9 @@ function Panel(p: PanelProps) {
   return (
     <div onKeyDown={p.onKeyDown} className="flex min-h-0 flex-1 flex-col">
       {p.searchable && (
-        <div className="px-3 pb-2 pt-1 sm:pt-3">
-          <label className="relative flex items-center">
-            <Ico d={P.search} className="pointer-events-none absolute left-3 h-4 w-4 text-neutral-400" />
+        <div className="p-[10px]">
+          <label className="mc-field relative flex h-[46px] items-center pt-[4px]">
+            <Ico d={P.search} className="pointer-events-none absolute left-3 size-6 text-mc-300" />
             <input
               ref={p.searchRef}
               role="combobox"
@@ -232,7 +219,7 @@ function Panel(p: PanelProps) {
               enterKeyHint="go"
               autoComplete="off"
               spellCheck={false}
-              className="h-11 w-full rounded-xl bg-black/[0.04] pl-9 pr-9 text-[16px] text-neutral-900 outline-none transition-shadow placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-400/50 dark:bg-white/[0.06] dark:text-neutral-100 dark:focus:ring-white/25 sm:h-10 sm:text-[14px]"
+              className="h-full w-full bg-transparent pl-12 pr-12 text-base leading-5 text-mc-50 outline-none placeholder:text-mc-300"
             />
             {p.query && (
               <button
@@ -242,9 +229,8 @@ function Panel(p: PanelProps) {
                   p.setQuery("");
                   p.searchRef.current?.focus();
                 }}
-                className={`absolute right-1.5 grid h-8 w-8 place-items-center rounded-lg text-neutral-400 [@media(hover:hover)]:hover:text-neutral-700 dark:[@media(hover:hover)]:hover:text-neutral-200 ${focusRing}`}
+                className="mc-cross-button absolute right-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
               >
-                <Ico d={P.x} className="h-3.5 w-3.5" sw={2} />
               </button>
             )}
           </label>
@@ -260,16 +246,16 @@ function Panel(p: PanelProps) {
           aria-label={p.title}
           tabIndex={p.searchable ? -1 : 0}
           aria-activedescendant={!p.searchable && p.activeId ? `${p.uid}-opt-${p.activeId}` : undefined}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-1.5 outline-none"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
         >
           {p.total === 0 ? (
-            <p className="px-4 py-10 text-center text-[13.5px] text-neutral-500">
+            <p className="px-4 py-10 text-center text-base text-mc-300">
               No models match “{p.query}”.
             </p>
           ) : (
             p.groups.map((g, gi) => (
-              <div key={g.name ?? gi} role="group" aria-label={g.name ?? undefined}>
-                {g.name && <p className="px-3 pb-1 pt-3 text-[11.5px] font-medium tracking-[0.01em] text-neutral-500">{g.name}</p>}
+              <div key={g.name ?? gi} role="group" aria-label={g.name ?? undefined} className="flex flex-col">
+                {g.name && <p className="px-[14px] pb-2 pt-3 text-base font-normal text-mc-300">{g.name}</p>}
                 {g.items.map((m) => {
                   const selected = m.id === p.selectedId;
                   const active = m.id === p.activeId && !m.disabled;
@@ -284,33 +270,36 @@ function Panel(p: PanelProps) {
                       onPointerEnter={(e) => e.pointerType === "mouse" && !m.disabled && p.setActive(m.id)}
                       onClick={() => p.onPick(m)}
                       className={cx(
-                        "relative flex min-h-[52px] items-start gap-2.5 rounded-lg px-2.5 py-2 [-webkit-tap-highlight-color:transparent]",
-                        m.disabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
+                        // OreMenuButton rows, joined by the automatic 1-unit overlap;
+                        // content: 16px icon slot, 12px gap, 8px/10px inside the frame.
+                        "mc-menu-row relative flex min-h-[52px] items-center gap-[12px] px-[14px] py-[12px] [-webkit-tap-highlight-color:transparent]",
+                        m.disabled ? "cursor-not-allowed" : "cursor-pointer",
                       )}
                     >
                       {active && (
                         <motion.span
                           layoutId="mp-highlight"
                           aria-hidden
-                          className="absolute inset-0 rounded-lg bg-black/[0.05] dark:bg-white/[0.07]"
+                          className="absolute inset-0 bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]"
                           transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.3, bounce: 0.08 }}
                         />
                       )}
-                      <span className="relative mt-0.5">
-                        <Mark model={m} size={24} />
+                      {/* icon centred on the first line (30px when it holds Ore tags) */}
+                      <span className={cx("relative grid size-4 shrink-0 place-items-center self-start text-mc-50", tags.length ? "mt-[7px]" : "mt-[2px]")}>
+                        <Mark model={m} size={16} />
                       </span>
 
                       <span className="relative min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="text-[14px] font-medium leading-tight tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">{m.name}</span>
+                        <span className={cx("flex flex-wrap items-center gap-x-2 gap-y-1", tags.length > 0 && "min-h-[30px]")}>
+                          <span className="text-base font-normal text-mc-50">{m.name}</span>
                           {tags.map((t) => (
-                            <span key={t} className="rounded-full bg-black/[0.06] px-1.5 py-px text-[10.5px] font-medium leading-4 text-neutral-600 dark:bg-white/[0.09] dark:text-neutral-300">
+                            <span key={t} className="mc-tag text-base">
                               {t}
                             </span>
                           ))}
                         </span>
                         {(m.context || m.speed || m.intelligence) && (
-                          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] leading-tight text-neutral-500">
+                          <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-mc-300">
                             {m.description && <span>{m.description}</span>}
                             {m.context && <span>{m.context}</span>}
                             {m.speed && (
@@ -326,22 +315,24 @@ function Panel(p: PanelProps) {
                           </span>
                         )}
                         {m.description && !m.context && !m.speed && !m.intelligence && (
-                          <span className="mt-1 block text-[10.5px] leading-tight text-neutral-500">{m.description}</span>
+                          <span className="mt-1 block text-base text-mc-300">{m.description}</span>
                         )}
                       </span>
 
-                      <span className="relative mt-0.5 flex h-5 shrink-0 items-center">
+                      <span className={cx("relative flex shrink-0 items-center", !m.disabled && "h-5")}>
                         {m.disabled ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] font-medium text-neutral-600 dark:bg-white/[0.09] dark:text-neutral-300">
-                            <Ico d={P.lock} className="h-3 w-3" sw={2} />
+                          <span className="mc-tag mc-tag-dark text-base">
+                            <svg viewBox="0 0 8 8" className="size-4" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
+                              <path d={LOCK8} />
+                            </svg>
                             {m.disabledReason ?? "Locked"}
                           </span>
                         ) : (
-                          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-neutral-900 dark:text-neutral-100" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <svg viewBox="0 0 7 7" width={14} height={14} className="text-mc-green" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
                             <motion.path
-                              d={P.check}
+                              d={CHECK7}
                               initial={false}
-                              animate={{ pathLength: selected ? 1 : 0, opacity: selected ? 1 : 0 }}
+                              animate={{ opacity: selected ? 1 : 0 }}
                               transition={{ duration: reduce ? 0 : 0.25, ease: EASE_OUT }}
                             />
                           </svg>
@@ -356,7 +347,7 @@ function Panel(p: PanelProps) {
         </motion.div>
       </LayoutGroup>
 
-      {p.footer && <div className="border-t border-black/[0.06] px-3 py-2.5 text-[12.5px] text-neutral-500 dark:border-white/[0.08]">{p.footer}</div>}
+      {p.footer && <div className="mc-popup-actions px-[12px] py-[12px] text-base text-mc-50">{p.footer}</div>}
     </div>
   );
 }
@@ -472,7 +463,7 @@ export function ModelPicker({
       const t = triggerRef.current?.getBoundingClientRect();
       if (!t) return;
       const vw = window.innerWidth, vh = window.innerHeight;
-      const width = Math.min(380, vw - 16);
+      const width = Math.min(440, vw - 16);
       const left = Math.max(8, Math.min(t.left, vw - 8 - width));
       const below = vh - t.bottom - 16;
       const above = t.top - 16;
@@ -603,30 +594,29 @@ export function ModelPicker({
       onClick={() => (open ? close(false) : openPicker())}
       onKeyDown={onTriggerKey}
       className={cx(
-        "group relative inline-flex items-center text-neutral-900 transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 dark:text-neutral-100 [-webkit-tap-highlight-color:transparent]",
-        variant === "pill"
-          ? "h-11 gap-2 rounded-full bg-black/[0.04] pl-2 pr-3.5 text-[13.5px] font-medium [@media(hover:hover)]:hover:bg-black/[0.07] dark:bg-white/[0.06] dark:[@media(hover:hover)]:hover:bg-white/[0.1] sm:h-10"
-          : "h-14 w-full gap-3 rounded-2xl bg-white pl-3 pr-3.5 text-left text-[14.5px] font-medium ring-1 ring-black/[0.08] [@media(hover:hover)]:hover:ring-black/20 dark:bg-[#0f0f10] dark:ring-white/[0.1] dark:[@media(hover:hover)]:hover:ring-white/25",
-        open && (variant === "pill" ? "bg-black/[0.08] dark:bg-white/[0.12]" : "ring-black/25 dark:ring-white/30"),
-        focusRing,
+        // Ore dropdown trigger: General (light stone) button + chevron.
+        "mc-button mc-button-general group relative inline-flex h-[52px] items-center gap-2 text-base leading-5 font-normal whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
+        variant === "pill" ? "px-[16px]" : "w-full px-[16px] text-left",
+        open && "mc-button-highlighted",
       )}
     >
-      {selected ? <Mark model={selected} size={variant === "pill" ? 28 : 34} /> : <span className="h-7 w-7 rounded-lg bg-black/[0.06] dark:bg-white/[0.08]" aria-hidden />}
+      {selected ? <Mark model={selected} size={16} /> : <span className="size-4 bg-mc-400" aria-hidden />}
       <span className={cx("relative min-w-0 overflow-hidden", variant === "field" && "flex-1")}>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={selected?.id ?? "none"}
-            className={cx("block truncate", !selected && "text-neutral-500")}
-            initial={{ opacity: 0, y: reduce ? 0 : 8, filter: reduce ? "blur(0px)" : "blur(4px)" }}
+            className={cx("block truncate", !selected && "text-mc-600")}
+            initial={{ opacity: 0, y: reduce ? 0 : 8, filter: reduce ? "blur(0px)" : "blur(0px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: reduce ? 0 : -8, filter: reduce ? "blur(0px)" : "blur(4px)" }}
+            exit={{ opacity: 0, y: reduce ? 0 : -8, filter: reduce ? "blur(0px)" : "blur(0px)" }}
             transition={{ duration: 0.22, ease: EASE_OUT }}
           >
             {selected?.name ?? placeholder}
           </motion.span>
         </AnimatePresence>
       </span>
-      <Ico d={P.chevron} className={cx("h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200", open && "rotate-180")} sw={2} />
+      {/* No rotation on pixel art: swap to the up-chevron instead */}
+      {open ? <ChevronUp className="size-4 shrink-0" aria-hidden /> : <ChevronDown className="size-4 shrink-0" aria-hidden />}
     </button>
   );
 
@@ -650,7 +640,7 @@ export function ModelPicker({
 
   return (
     <div className={cx(variant === "field" ? "w-full" : "inline-block", className)}>
-      {variant === "field" && <p className="mb-1.5 px-1 text-[12.5px] font-medium text-neutral-500">{label}</p>}
+      {variant === "field" && <p className="mb-2 text-base font-normal text-mc-50">{label}</p>}
       {trigger}
 
       <p className="sr-only" role="status" aria-live="polite">
@@ -667,7 +657,7 @@ export function ModelPicker({
                 id={`${uid}-pop`}
                 role="dialog"
                 aria-label={`Choose ${label.toLowerCase()}`}
-                className="fixed z-[100] flex flex-col overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-black/[0.08] dark:bg-[#121213] dark:ring-white/[0.1]"
+                className="mc-popup-frame fixed z-[100] flex flex-col overflow-hidden"
                 style={{
                   left: pos.left,
                   width: pos.width,
@@ -675,14 +665,27 @@ export function ModelPicker({
                   top: pos.top,
                   bottom: pos.bottom,
                   transformOrigin: `${pos.ox}px ${pos.up ? "100%" : "0%"}`,
-                  boxShadow: "0 16px 40px -18px rgba(0,0,0,0.32), 0 2px 8px rgba(0,0,0,0.07)",
                 }}
-                initial={{ opacity: 0, scale: reduce ? 1 : 0.97, y: reduce ? 0 : pos.up ? 6 : -6 }}
+                // whole-pixel slide + fade; no fractional scale on the sprite
+                initial={{ opacity: 0, scale: 1, y: reduce ? 0 : pos.up ? 6 : -6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: reduce ? 1 : 0.98, transition: { duration: 0.12 } }}
+                exit={{ opacity: 0, scale: 1, transition: { duration: 0.12 } }}
                 transition={{ duration: 0.18, ease: EASE_OUT }}
               >
-                <Panel {...panelProps} />
+                <div className="mc-popup-header flex min-h-[47px] shrink-0 items-center gap-[8px] px-[14px] py-[6px]">
+                  <p className="min-w-0 flex-[1_0_0] break-words text-center text-base font-normal text-mc-50">{label}</p>
+                  <span className="inline-flex shrink-0 items-center gap-[8px]">
+                    <button
+                      type="button"
+                      aria-label="Close"
+                      onClick={() => close()}
+                      className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+                    />
+                  </span>
+                </div>
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <Panel {...panelProps} />
+                </div>
               </motion.div>
             )}
 
@@ -695,7 +698,7 @@ export function ModelPicker({
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
               >
-                <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => close()} aria-hidden />
+                <div className="absolute inset-0 bg-black/50" onClick={() => close()} aria-hidden />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
                   <motion.div
                     ref={popRef}
@@ -703,7 +706,7 @@ export function ModelPicker({
                     role="dialog"
                     aria-modal="true"
                     aria-label={`Choose ${label.toLowerCase()}`}
-                    className="pointer-events-auto flex max-h-[84dvh] w-full flex-col overflow-hidden rounded-t-[26px] bg-white shadow-2xl dark:bg-[#121213]"
+                    className="mc-popup-frame pointer-events-auto flex max-h-[84dvh] w-full flex-col overflow-hidden"
                     style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}
                     initial={{ y: "100%" }}
                     animate={{ y: 0 }}
@@ -718,22 +721,24 @@ export function ModelPicker({
                       if (info.offset.y > 110 || info.velocity.y > 600) close();
                     }}
                   >
-                    <div className="touch-none px-4 pb-1 pt-2.5" onPointerDown={(e) => drag.start(e)}>
-                      <span className="mx-auto mb-2 block h-1 w-9 rounded-full bg-black/15 dark:bg-white/20" aria-hidden />
-                      <div className="flex h-10 items-center justify-between">
-                        <p className="text-[16px] font-semibold tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">{label}</p>
-                        <button
-                          type="button"
-                          aria-label="Close"
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={() => close()}
-                          className={`-mr-2 grid h-11 w-11 place-items-center rounded-full text-neutral-500 active:bg-black/[0.05] dark:active:bg-white/[0.08] ${focusRing}`}
-                        >
-                          <Ico d={P.x} className="h-[18px] w-[18px]" />
-                        </button>
+                    <div className="mc-popup-header touch-none px-[14px] pb-[6px] pt-2" onPointerDown={(e) => drag.start(e)}>
+                      <span className="mx-auto mb-2 block h-1 w-10 bg-mc-300" aria-hidden />
+                      <div className="flex min-h-9 items-center gap-[8px]">
+                        <p className="min-w-0 flex-[1_0_0] break-words text-center text-base font-normal text-mc-50">{label}</p>
+                        <span className="inline-flex shrink-0 items-center gap-[8px]">
+                          <button
+                            type="button"
+                            aria-label="Close"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => close()}
+                            className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+                          />
+                        </span>
                       </div>
                     </div>
-                    <Panel {...panelProps} />
+                    <div className="flex min-h-0 flex-1 flex-col">
+                      <Panel {...panelProps} />
+                    </div>
                   </motion.div>
                 </div>
               </motion.div>
@@ -763,7 +768,7 @@ export const DEMO_MODELS: AIModel[] = [
 export function ModelPickerDemo() {
   const [id, setId] = useState("claude");
   return (
-    <div className="flex justify-center px-5 py-8 antialiased">
+    <div className="flex justify-center px-4 py-8">
       <ModelPicker models={DEMO_MODELS} value={id} onChange={setId} />
     </div>
   );

@@ -83,7 +83,7 @@ const meta: EasyUIComponentMeta = {
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-[#111113]">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-mc-900">
       <NotFound
         title="This page took a wrong turn."
         description="The requested page doesn't exist or may have moved."

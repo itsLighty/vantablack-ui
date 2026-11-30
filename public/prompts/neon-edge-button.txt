@@ -2,7 +2,7 @@
 
 Install and integrate the EasyUI Neon Edge Button component into my project.
 
-A button with a restrained light source travelling around the border while the label remains primary.
+A plain Ore UI button (dark face, 1-unit outline, bevel and extrusion) with a 16px icon slot; the white ring outside the outline is kept for keyboard focus.
 
 Category: Buttons.
 
@@ -34,8 +34,8 @@ export function Demo() {
 
 Declared props:
 - `children` (ReactNode); default: 'Deploy preview' — Button content
-- `speed` (number); default: 1 — Multiplier for the edge-light travel speed
-- `glow` (boolean); default: true — Enables the subtle static button glow
+- `speed` (number); default: 1 — Kept for API compatibility (no effect in the Ore edition)
+- `glow` (boolean); default: true — Kept for API compatibility (no effect in the Ore edition)
 
 ## Unverified items
 

@@ -15,18 +15,20 @@ export interface StretchSwitchProps {
   className?: string;
 }
 
-const TRACK_WIDTH = 36; // px (w-9)
-const THUMB_SIZE = 14; // px (h-3.5 w-3.5)
-const TRACK_PADDING = 2; // px-0.5
-const TRAVEL = TRACK_WIDTH - THUMB_SIZE - TRACK_PADDING * 2;
+// Ore switch (mc-switch): 25 × 14-unit track, 14 × 14-unit stone handle.
+// One Ore unit = 2px.
+const HANDLE = 28; // px (14 units)
+const TRAVEL = 22; // px (11 units) — handle travel from "O" to "I"
+const STRETCH = 4; // px (2 units) the handle grows while pressed
 
 /**
  * StretchSwitch — Thumb stretches slightly while dragging/pressing,
  * then snaps naturally to its destination.
  *
- * Implementation: while pressing, the thumb is allowed to grow horizontally
- * (scaleX > 1) and slightly vertically (scaleY < 1) so it looks "stretched".
- * On release, the spring (springSnappy) handles the snap to the new x.
+ * Implementation: while pressing, the Ore handle grows 2 units wider and 2
+ * units shorter (whole units, never a fractional scale of the pixel art) so it
+ * looks "stretched". On release, the spring (springSnappy) handles the snap to
+ * the new x, stepped to the 2px Ore grid.
  */
 export const StretchSwitch: React.FC<StretchSwitchProps> = ({
   checked,
@@ -49,9 +51,12 @@ export const StretchSwitch: React.FC<StretchSwitchProps> = ({
     animate(x, current ? TRAVEL : 0, motionTransitions.springSnappy);
   }, [current, x]);
 
-  // Stretch the thumb: while pressed, scaleX -> 1.18, scaleY -> 0.86 — looks stretched.
-  const scaleX = useTransform(x, () => (isPressed ? 1.18 : 1));
-  const scaleY = useTransform(x, () => (isPressed ? 0.86 : 1));
+  // Stretch in whole Ore units, growing toward the inside of the track so the
+  // handle never leaves the switch.
+  const stretchW = isPressed ? STRETCH : 0;
+  const stretchH = isPressed ? STRETCH : 0;
+  // Snap the travelling handle to the 2px Ore grid.
+  const thumbX = useTransform(x, (v) => Math.round(v / 2) * 2);
 
   const handleToggle = () => {
     if (disabled) return;
@@ -63,27 +68,30 @@ export const StretchSwitch: React.FC<StretchSwitchProps> = ({
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-4 select-none',
-        disabled && 'opacity-30 cursor-not-allowed',
+        'flex min-h-10 items-center justify-between gap-4 select-none',
+        disabled && 'cursor-not-allowed',
         className
       )}
     >
       {(label || description) && (
         <div
-          className={cn('text-left cursor-pointer', disabled && 'cursor-not-allowed')}
+          className={cn('min-w-0 text-left cursor-pointer', disabled && 'cursor-not-allowed')}
           onClick={handleToggle}
         >
           {label && (
-            <div className="text-xs font-medium text-[var(--text-primary)] leading-tight">{label}</div>
+            <div className={cn('text-base', disabled ? 'text-mc-400' : 'text-mc-50')}>{label}</div>
           )}
           {description && (
-            <div className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+            <div className={cn('mt-1 text-base', disabled ? 'text-mc-400' : 'text-mc-300')}>
               {description}
             </div>
           )}
         </div>
       )}
 
+      {/* 44px hit area around the 50 × 28 Ore switch. The primitive draws the
+          focus ring on the handle and the hover face when this button is
+          focused or hovered; disabled comes from aria-disabled below. */}
       <button
         type="button"
         role="switch"
@@ -95,21 +103,29 @@ export const StretchSwitch: React.FC<StretchSwitchProps> = ({
         onPointerLeave={() => setIsPressed(false)}
         onClick={handleToggle}
         className={cn(
-          'relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors duration-200 focus-ring',
-          current
-            ? 'bg-[var(--text-primary)] border-[var(--text-primary)]'
-            : 'bg-[var(--surface-raised)] border-[var(--border)]',
+          'relative flex h-11 shrink-0 cursor-pointer items-center px-[2px] outline-none',
           disabled && 'cursor-not-allowed'
         )}
-        style={{ paddingInline: TRACK_PADDING }}
       >
-        <motion.span
-          style={{ x, scaleX, scaleY, width: THUMB_SIZE, height: THUMB_SIZE }}
-          className={cn(
-            'pointer-events-none block my-auto rounded-full shadow-xs origin-center',
-            current ? 'bg-[var(--bg)]' : 'bg-[var(--text-secondary)]'
-          )}
-        />
+        <span
+          aria-hidden="true"
+          data-state={current ? 'checked' : 'unchecked'}
+          aria-disabled={disabled || undefined}
+          className="mc-switch pointer-events-none"
+        >
+          <motion.span
+            style={{
+              x: thumbX,
+              y: stretchH / 2,
+              marginLeft: current ? -stretchW : 0,
+              width: HANDLE + stretchW,
+              height: HANDLE - stretchH,
+              // Position is driven by the spring above, not the CSS translate.
+              translate: 'none',
+            }}
+            className="mc-switch-handle block"
+          />
+        </span>
       </button>
     </div>
   );

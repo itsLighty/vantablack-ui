@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/photo-box",
-  "installPromptHash": "06557bf1146c5c4254cc7f9a6cb69519076cd83be2aa5f9ba146def0dd0da993",
+  "installPromptHash": "a0dd2bb2a67cab206226b2ed20a2fb5a8aa71cdbd6c30bea0ed395ccd854e568",
   "features": [
     "Translucent frosted glass cover with realistic backdrop-blur and warm gradient sheen",
     "Sliding paper box drawer physics with spring-tuned easing and offset lip reveal",

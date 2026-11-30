@@ -13,8 +13,8 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   void props;
 return (
-        <div className="py-12 flex flex-col items-center justify-center w-full max-w-sm mx-auto">
-          <LockInput label="Email" placeholder="you@studio.dev" defaultValue="you@studio.dev" />
+        <div className="py-12 px-4 flex flex-col items-center justify-center w-full max-w-sm mx-auto">
+          <LockInput label="Email" placeholder="you@studio.dev" defaultValue="you@studio.dev" description="Focus the field to lock it in." />
         </div>
       );
 }

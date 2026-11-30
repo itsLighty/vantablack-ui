@@ -13,16 +13,16 @@ export const ScrollProgressNavShowcase: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-xl mx-auto space-y-4">
-      <div className="flex items-center justify-between px-1 text-xs text-[#6B6B6B] font-mono">
+    <div className="w-full max-w-4xl mx-auto space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 px-1 text-base text-mc-300">
         <span>Simulated Scroll Viewport</span>
-        <span>Scroll or click pills to test navigation</span>
+        <span>Scroll or pick a section to test navigation</span>
       </div>
 
       {/* Simulated Scrollable Container */}
-      <div className="relative rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] overflow-hidden shadow-md">
+      <div className="relative mc-popup overflow-hidden">
         {/* Floating / Sticky Nav inside container */}
-        <div className="p-3 sticky top-0 z-30 bg-[#0E0E0E]/90 backdrop-blur-md border-b border-[#1F1F1F] flex justify-center">
+        <div className="sticky top-0 z-30 flex justify-center px-2 pb-4 pt-2">
           <ScrollProgressNav
             mode="inline"
             sections={sections}
@@ -33,44 +33,44 @@ export const ScrollProgressNavShowcase: React.FC = () => {
         {/* Scrollable Content Body */}
         <div
           ref={containerRef}
-          className="h-[300px] overflow-y-auto p-5 space-y-6 scroll-smooth"
+          className="mc-list h-[300px] overflow-y-auto p-4 space-y-2 scroll-smooth"
         >
-          <div id="sec-overview" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">01 Overview</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">Edge First Motion Architecture</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
+          <div id="sec-overview" className="space-y-1 border-2 border-mc-900 bg-mc-800 px-4 py-3">
+            <span className="text-base leading-5 text-mc-400">01 Overview</span>
+            <h4 className="text-base font-normal leading-5 text-mc-50">Edge First Motion Architecture</h4>
+            <p className="text-base leading-5 text-mc-300">
               EasyUI is engineered from the ground up for minimal latency, zero-jank spring physics, and Apple-grade micro interactions.
             </p>
           </div>
 
-          <div id="sec-architecture" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">02 Architecture</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">Neutral Dark Design Tokens</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
-              Strict grayscale elevation hierarchy using #050505 canvas, #0E0E0E surface, and calibrated 1px #1F1F1F borders.
+          <div id="sec-architecture" className="space-y-1 border-2 border-mc-900 bg-mc-800 px-4 py-3">
+            <span className="text-base leading-5 text-mc-400">02 Architecture</span>
+            <h4 className="text-base font-normal leading-5 text-mc-50">Neutral Dark Design Tokens</h4>
+            <p className="text-base leading-5 text-mc-300">
+              Strict grayscale elevation hierarchy using #050505 canvas, #1e1e1f surface, and calibrated 2px #58585a borders.
             </p>
           </div>
 
-          <div id="sec-components" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">03 Components</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">44 Production UI Elements</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
+          <div id="sec-components" className="space-y-1 border-2 border-mc-900 bg-mc-800 px-4 py-3">
+            <span className="text-base leading-5 text-mc-400">03 Components</span>
+            <h4 className="text-base font-normal leading-5 text-mc-50">44 Production UI Elements</h4>
+            <p className="text-base leading-5 text-mc-300">
               Every component supports keyboard shortcuts, touch gestures, screen-reader semantics, and prefers-reduced-motion.
             </p>
           </div>
 
-          <div id="sec-telemetry" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">04 Telemetry</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">Real-Time Event Streams</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
+          <div id="sec-telemetry" className="space-y-1 border-2 border-mc-900 bg-mc-800 px-4 py-3">
+            <span className="text-base leading-5 text-mc-400">04 Telemetry</span>
+            <h4 className="text-base font-normal leading-5 text-mc-50">Real-Time Event Streams</h4>
+            <p className="text-base leading-5 text-mc-300">
               Sub-millisecond latency tracking and automated canary deployments across 32 regional edge nodes worldwide.
             </p>
           </div>
 
-          <div id="sec-pricing" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">05 Pricing</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">Open Source & Free Forever</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
+          <div id="sec-pricing" className="space-y-1 border-2 border-mc-900 bg-mc-800 px-4 py-3">
+            <span className="text-base leading-5 text-mc-400">05 Pricing</span>
+            <h4 className="text-base font-normal leading-5 text-mc-50">Open Source & Free Forever</h4>
+            <p className="text-base leading-5 text-mc-300">
               Install any component with the CLI. No subscriptions, no lock-in, 100% copy-pasteable TypeScript code.
             </p>
           </div>

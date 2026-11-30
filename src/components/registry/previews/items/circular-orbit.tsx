@@ -2,22 +2,17 @@ import { CircularOrbit } from '../../../ui/CircularOrbit';
 import type { ComponentPreviewProps } from '../types';
 
 export default function Preview(_props: ComponentPreviewProps) {
+  // Native size (no fractional scaling): the orbit sizes its slots to the 208px box.
   return (
-          <div className="h-52 w-full flex items-center justify-center p-1 pointer-events-none overflow-hidden">
-            <div className="w-full h-full flex items-center justify-center overflow-hidden">
-              <div
-                className="origin-center shrink-0"
-                style={{ width: 440, height: 440, transform: 'scale(0.44)' }}
-              >
-                <CircularOrbit
-                  title="Orbit"
-                  speed={0.00045}
-                  radius={160}
-                  pauseOnHover={false}
-                  className="!min-h-0 !h-[440px] !w-[440px]"
-                />
-              </div>
-            </div>
+          <div className="h-52 w-full flex items-center justify-center pointer-events-none overflow-hidden">
+            <CircularOrbit
+              title="Orbit"
+              speed={0.00045}
+              radius={90}
+              pauseOnHover={false}
+              className="!min-h-0 !h-52 !w-52"
+              titleClassName="!text-2xl"
+            />
           </div>
         );
 }

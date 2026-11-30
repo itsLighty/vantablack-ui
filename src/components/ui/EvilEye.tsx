@@ -11,21 +11,22 @@ import {
 import { cn } from '../../lib/utils';
 
 /**
- * A hanging "evil eye" charm — a deep navy amulet disc with concentric
- * rings (white, sky blue, navy pupil) and a braided cord — that swings
+ * A hanging "evil eye" charm — a deep blue amulet disc with concentric
+ * rings (white, turquoise, dark pupil) and a braided cord — that swings
  * with physical inertia as the pointer moves across it.
  *
- * The illustration is a single SVG painted with gradients and highlights
- * so it stays crisp at any size and adapts naturally to light / dark
- * surfaces.
+ * Ore UI edition: the charm is a pixel sprite (one art pixel = 4px, on the
+ * 2px grid) in the flat Ore palette with a 1-pixel #1e1e1f outline. It never
+ * rotates: it swings upright as a pendulum bob on a stepped cord, so every
+ * pixel stays square and axis-aligned.
  *
  * Motion runs on a pointer-driven MotionValue pipeline that never touches
  * React state during a frame:
  *
- *   pointer  →  MotionValue  →  spring  →  transform  →  rotation / lift
+ *   pointer  →  MotionValue  →  spring  →  transform  →  swing / bob
  *
- * The cord, the cap, and the disc each have slightly softer rotation so
- * the layers feel like independent bodies hanging from the same string.
+ * The spring angle positions the bob along its arc; the cord is redrawn
+ * from the anchor to the bail every frame.
  */
 export interface EvilEyeProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Maximum rotation in degrees at full pointer offset. */
@@ -41,12 +42,13 @@ export interface EvilEyeProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
 }
 
-const VIEW_BOX_WIDTH = 360;
-const VIEW_BOX_HEIGHT = 520;
-const ANCHOR_X = VIEW_BOX_WIDTH / 2;
-const DISC_CX = ANCHOR_X;
-const DISC_CY = 280;
-const DISC_R = 118;
+// Art grid, in art pixels (one art pixel = 4 CSS px; 2 CSS px on narrow boxes).
+const ART_W = 84;
+const ART_H = 140;
+const ANCHOR_X = ART_W / 2;
+const ROPE = 70; // ceiling anchor to disc centre at rest
+const DISC_R = 26;
+const SHADOW_Y = 128;
 
 export const EvilEye: React.FC<EvilEyeProps> = ({
   maxRotation = 13,
@@ -76,15 +78,9 @@ export const EvilEye: React.FC<EvilEyeProps> = ({
     mass: 1.6,
   });
 
-  // Pointer offset → visible motion.
+  // Pointer offset → the pendulum's swing angle and a small vertical bob.
   const rotate = useTransform(springX, [-1, 1], [-maxRotation, maxRotation]);
   const translateY = useTransform(springY, [-1, 1], [-5, 5]);
-
-  // Secondary motion: each layer swings a little less so the whole
-  // illustration never reads as a single rigid object.
-  const cordRotation = useTransform(springX, [-1, 1], [-9, 9]);
-  const discRotation = useTransform(springX, [-1, 1], [-5, 5]);
-  const capRotation = useTransform(springX, [-1, 1], [-7, 7]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -118,6 +114,140 @@ export const EvilEye: React.FC<EvilEyeProps> = ({
     };
   }, [pointerX, pointerY, reducedMotion]);
 
+  // ---------------------------------------------------------------------------
+  // Pixel sprite renderer: the canvas holds one canvas pixel per art pixel and
+  // is scaled up by a whole even factor with image-rendering: pixelated.
+  // ---------------------------------------------------------------------------
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!wrap || !canvas || !ctx) return;
+
+    let P = 4; // CSS px per art pixel (a multiple of the 2px grid)
+    let raf = 0;
+
+    const put = (x: number, y: number, c: string) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(x, y, 1, 1);
+    };
+
+    const draw = () => {
+      raf = 0;
+      ctx.clearRect(0, 0, ART_W, ART_H);
+
+      // pendulum bob position from the spring angle, in whole art pixels
+      const a = (rotate.get() * Math.PI) / 180;
+      const bob = Math.round(translateY.get() / P);
+      const cx = Math.round(ANCHOR_X + Math.sin(a) * ROPE);
+      const cy = Math.round(Math.cos(a) * ROPE) + bob;
+
+      // floor shadow: a still, stepped two-band ellipse that trails the bob
+      const sx0 = ANCHOR_X + (cx - ANCHOR_X) * 0.6;
+      for (let y = SHADOW_Y - 2; y <= SHADOW_Y + 2; y++) {
+        for (let x = 0; x < ART_W; x++) {
+          const e = ((x + 0.5 - sx0) / 22) ** 2 + ((y + 0.5 - SHADOW_Y) / 2.6) ** 2;
+          if (e <= 1) put(x, y, e < 0.4 ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.25)');
+        }
+      }
+
+      // cord: braided two-tone stepped line from the ceiling anchor to the bail
+      const bailTop = cy - DISC_R - 8;
+      let x0 = ANCHOR_X;
+      let y0 = 0;
+      const dx = Math.abs(cx - x0);
+      const dy = -Math.abs(bailTop - y0);
+      const stepX = x0 < cx ? 1 : -1;
+      const stepY = y0 < bailTop ? 1 : -1;
+      let err = dx + dy;
+      for (;;) {
+        put(x0, y0, (y0 >> 1) % 2 === 0 ? '#89afff' : '#2e6be5');
+        if (x0 === cx && y0 === bailTop) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) {
+          err += dy;
+          x0 += stepX;
+        }
+        if (e2 <= dx) {
+          err += dx;
+          y0 += stepY;
+        }
+      }
+
+      // bail: a 5×4 loop (light top/left, shaded right)
+      for (let y = 0; y < 4; y++) {
+        for (let x = -2; x <= 2; x++) {
+          if (y === 0 || Math.abs(x) === 2) put(cx + x, bailTop + y, y === 0 || x === -2 ? '#d0d1d5' : '#8c8d90');
+        }
+      }
+
+      // cap: 11×5 stone block with the Ore bevel and outline
+      const capTop = bailTop + 4;
+      for (let y = 0; y < 5; y++) {
+        for (let x = -5; x <= 5; x++) {
+          let c = '#d0d1d5';
+          if (y === 0 || y === 4 || x === -5 || x === 5) c = '#1e1e1f';
+          else if (y === 1 || x === -4) c = '#e3e3e5';
+          else if (y === 3 || x === 4) c = '#8c8d90';
+          put(cx + x, capTop + y, c);
+        }
+      }
+
+      // disc: concentric rings around the centre pixel (a symmetric stepped circle)
+      for (let y = -DISC_R; y <= DISC_R; y++) {
+        for (let x = -DISC_R; x <= DISC_R; x++) {
+          const d = Math.hypot(x, y);
+          if (d > DISC_R + 0.5) continue;
+          const lit = x + y < -2; // the top-left half catches the light
+          const shade = x + y > 2;
+          let c: string;
+          if (d > DISC_R - 0.5) c = '#1e1e1f'; // outline
+          else if (d > DISC_R - 1.5) c = lit ? '#89afff' : shade ? '#1d4fb8' : '#2e6be5'; // rim bevel
+          else if (d > 19.5) c = '#2e6be5'; // blue ring
+          else if (d > 18.5) c = '#1e1e1f';
+          else if (d > 12.5) c = shade && d > 17.5 ? '#d0d1d5' : '#ffffff'; // white ring
+          else if (d > 11.5) c = '#1e1e1f';
+          else if (d > 6.5) c = lit && d > 10.5 ? '#89ffe1' : '#2ccea6'; // turquoise iris
+          else c = '#1e1e1f'; // pupil
+          put(cx + x, cy + y, c);
+        }
+      }
+      // pupil glint and a sheen on the white ring
+      put(cx - 3, cy - 4, '#ffffff');
+      put(cx - 2, cy - 4, '#ffffff');
+      put(cx - 3, cy - 3, '#ffffff');
+      put(cx - 12, cy - 11, '#ffffff');
+    };
+
+    const resize = () => {
+      const w = wrap.clientWidth || ART_W * 4;
+      // largest even art-pixel size that fits (4px, or 2px on narrow boxes)
+      P = Math.max(2, Math.min(4, Math.floor(w / ART_W / 2) * 2));
+      canvas.width = ART_W;
+      canvas.height = ART_H;
+      canvas.style.width = `${ART_W * P}px`;
+      canvas.style.height = `${ART_H * P}px`;
+      ctx.imageSmoothingEnabled = false;
+      draw();
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
+    const unsubs = [rotate, translateY].map((mv) => mv.on('change', schedule));
+    return () => {
+      ro.disconnect();
+      unsubs.forEach((u) => u());
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [rotate, translateY]);
+
   return (
     <div
       ref={containerRef}
@@ -129,217 +259,8 @@ export const EvilEye: React.FC<EvilEyeProps> = ({
       )}
       {...props}
     >
-      {/* Thin ceiling line the amulet hangs from. */}
-      <div className="absolute left-1/2 top-0 h-16 w-px -translate-x-1/2 bg-neutral-300 dark:bg-neutral-500" />
-
-      <motion.div
-        style={{ rotate, y: translateY }}
-        className="relative mt-14 w-[360px] max-w-full origin-top will-change-transform"
-      >
-        <svg
-          viewBox={`0 0 ${VIEW_BOX_WIDTH} ${VIEW_BOX_HEIGHT}`}
-          className="block w-full h-auto overflow-visible"
-          aria-hidden="true"
-        >
-          <defs>
-            {/* Outer disc — deep navy with a soft 3D falloff. */}
-            <radialGradient id="ee-disc-body" cx="38%" cy="32%" r="78%">
-              <stop offset="0%" stopColor="#3A55B0" />
-              <stop offset="55%" stopColor="#1B2C73" />
-              <stop offset="100%" stopColor="#0A1340" />
-            </radialGradient>
-            <radialGradient id="ee-disc-shadow" cx="65%" cy="80%" r="55%">
-              <stop offset="0%" stopColor="#04082A" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#04082A" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="ee-disc-highlight" cx="32%" cy="22%" r="22%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="ee-disc-rim" cx="50%" cy="50%" r="50%">
-              <stop offset="92%" stopColor="#3A55B0" stopOpacity="0" />
-              <stop offset="100%" stopColor="#3A55B0" stopOpacity="0.9" />
-            </radialGradient>
-
-            {/* White ring — gentle painted gradient. */}
-            <radialGradient id="ee-ring-white" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#D8DCEA" />
-            </radialGradient>
-
-            {/* Sky blue ring. */}
-            <radialGradient id="ee-ring-blue" cx="40%" cy="35%" r="60%">
-              <stop offset="0%" stopColor="#A6D9F2" />
-              <stop offset="100%" stopColor="#5FA8DA" />
-            </radialGradient>
-
-            {/* Pupil. */}
-            <radialGradient id="ee-pupil" cx="40%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="#1B2C73" />
-              <stop offset="100%" stopColor="#04082A" />
-            </radialGradient>
-
-            {/* Metallic cap. */}
-            <linearGradient id="ee-cap-body" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#D8D8E0" />
-              <stop offset="50%" stopColor="#9C9CA8" />
-              <stop offset="100%" stopColor="#6A6A78" />
-            </linearGradient>
-            <linearGradient id="ee-cap-rim" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#5A5A66" />
-              <stop offset="50%" stopColor="#E8E8F0" />
-              <stop offset="100%" stopColor="#5A5A66" />
-            </linearGradient>
-
-            {/* Braided cord — saturated blue so it stays visible on dark surfaces. */}
-            <linearGradient id="ee-cord" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#1F3FB0" />
-              <stop offset="50%" stopColor="#4F7AE8" />
-              <stop offset="100%" stopColor="#1F3FB0" />
-            </linearGradient>
-
-            {/* Soft floor shadow. */}
-            <radialGradient id="ee-floor" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#000000" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {/* =====================================================
-              BRAIDED CORD — the two strands the cap is threaded on
-          ====================================================== */}
-          <motion.g style={{ rotate: cordRotation, transformOrigin: `${ANCHOR_X}px 0px` }}>
-            <path
-              d={`M${ANCHOR_X - 14} 0 C ${ANCHOR_X - 22} 30, ${ANCHOR_X - 6} 60, ${ANCHOR_X - 10} 92`}
-              stroke="url(#ee-cord)"
-              strokeWidth="7"
-              fill="none"
-              strokeLinecap="round"
-            />
-            <path
-              d={`M${ANCHOR_X - 14} 0 C ${ANCHOR_X - 22} 30, ${ANCHOR_X - 6} 60, ${ANCHOR_X - 10} 92`}
-              stroke="#A8C4F5"
-              strokeWidth="1.6"
-              fill="none"
-              strokeLinecap="round"
-              strokeDasharray="3 3"
-              opacity="0.85"
-            />
-            <path
-              d={`M${ANCHOR_X + 14} 0 C ${ANCHOR_X + 22} 30, ${ANCHOR_X + 6} 60, ${ANCHOR_X + 10} 92`}
-              stroke="url(#ee-cord)"
-              strokeWidth="7"
-              fill="none"
-              strokeLinecap="round"
-            />
-            <path
-              d={`M${ANCHOR_X + 14} 0 C ${ANCHOR_X + 22} 30, ${ANCHOR_X + 6} 60, ${ANCHOR_X + 10} 92`}
-              stroke="#A8C4F5"
-              strokeWidth="1.6"
-              fill="none"
-              strokeLinecap="round"
-              strokeDasharray="3 3"
-              opacity="0.85"
-            />
-          </motion.g>
-
-          {/* =====================================================
-              METALLIC CAP — the small loop at the top of the disc
-          ====================================================== */}
-          <motion.g style={{ rotate: capRotation, transformOrigin: `${DISC_CX}px ${DISC_CY - DISC_R + 10}px` }}>
-            {/* Cap body */}
-            <rect
-              x={DISC_CX - 18}
-              y={DISC_CY - DISC_R - 4}
-              width={36}
-              height={22}
-              rx={6}
-              fill="url(#ee-cap-body)"
-            />
-            {/* Cap rim highlight */}
-            <rect
-              x={DISC_CX - 18}
-              y={DISC_CY - DISC_R + 14}
-              width={36}
-              height={4}
-              fill="url(#ee-cap-rim)"
-              opacity="0.7"
-            />
-            {/* Tiny pin where the cord threads through */}
-            <rect
-              x={DISC_CX - 1.5}
-              y={DISC_CY - DISC_R - 4}
-              width={3}
-              height={22}
-              fill="#3A3A44"
-              opacity="0.9"
-            />
-            {/* Soft metal highlight */}
-            <ellipse
-              cx={DISC_CX - 8}
-              cy={DISC_CY - DISC_R + 4}
-              rx={8}
-              ry={2}
-              fill="#FFFFFF"
-              opacity="0.4"
-            />
-          </motion.g>
-
-          {/* =====================================================
-              EVIL EYE DISC — the main painted amulet
-          ====================================================== */}
-          <motion.g
-            style={{ rotate: discRotation, transformOrigin: `${DISC_CX}px ${DISC_CY}px` }}
-          >
-            {/* Outer navy disc */}
-            <circle cx={DISC_CX} cy={DISC_CY} r={DISC_R} fill="url(#ee-disc-body)" />
-            {/* Soft inner shadow for volume */}
-            <circle cx={DISC_CX} cy={DISC_CY} r={DISC_R} fill="url(#ee-disc-shadow)" />
-            {/* Subtle rim light */}
-            <circle cx={DISC_CX} cy={DISC_CY} r={DISC_R} fill="url(#ee-disc-rim)" />
-            {/* Specular highlight blob in the upper-left */}
-            <ellipse
-              cx={DISC_CX - 36}
-              cy={DISC_CY - 48}
-              rx={36}
-              ry={22}
-              fill="url(#ee-disc-highlight)"
-            />
-            {/* White ring */}
-            <circle cx={DISC_CX} cy={DISC_CY} r={DISC_R * 0.72} fill="url(#ee-ring-white)" />
-            {/* Sky blue ring */}
-            <circle cx={DISC_CX} cy={DISC_CY} r={DISC_R * 0.48} fill="url(#ee-ring-blue)" />
-            {/* Pupil */}
-            <circle cx={DISC_CX} cy={DISC_CY} r={DISC_R * 0.26} fill="url(#ee-pupil)" />
-            {/* Pupil highlight (the signature "alive" glint) */}
-            <ellipse
-              cx={DISC_CX - DISC_R * 0.08}
-              cy={DISC_CY - DISC_R * 0.1}
-              rx={6}
-              ry={4}
-              fill="#FFFFFF"
-              opacity="0.9"
-            />
-            <circle
-              cx={DISC_CX + DISC_R * 0.1}
-              cy={DISC_CY + DISC_R * 0.08}
-              r={1.6}
-              fill="#FFFFFF"
-              opacity="0.7"
-            />
-          </motion.g>
-
-          {/* =====================================================
-              FLOOR SHADOW — a soft painted ellipse beneath the disc
-          ====================================================== */}
-          <ellipse
-            cx={DISC_CX}
-            cy={DISC_CY + DISC_R + 60}
-            rx={DISC_R * 0.9}
-            ry={10}
-            fill="url(#ee-floor)"
-          />
-        </svg>
+      <motion.div ref={wrapRef} className="relative flex w-full max-w-[360px] justify-center">
+        <canvas ref={canvasRef} aria-hidden="true" className="block shrink-0 [image-rendering:pixelated]" />
       </motion.div>
 
       {caption && <span className="sr-only">{caption}</span>}

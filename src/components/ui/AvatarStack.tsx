@@ -29,11 +29,12 @@ export interface AvatarStackProps
   showTooltip?: boolean;
 }
 
+// Inventory-slot sizes in whole GUI pixels: 16 / 18 (native slot) / 24 / 32.
 const sizeClasses = {
-  sm: "h-7 w-7 text-xs",
-  md: "h-9 w-9 text-sm",
-  lg: "h-11 w-11 text-base",
-  xl: "h-14 w-14 text-lg",
+  sm: "size-8 text-base",
+  md: "size-9 text-base",
+  lg: "size-12 text-base",
+  xl: "size-16 text-base",
 };
 
 const overlapClasses = {
@@ -95,14 +96,14 @@ export function AvatarStack({
             <AnimatePresence>
               {showTooltip && isHovered && displayName && (
                 <motion.div
-                  initial={{ opacity: 0, y: 6, scale: 0.85 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 4, scale: 0.9 }}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
                   transition={{ type: "spring", stiffness: 450, damping: 25 }}
-                  className="absolute -top-9 left-1/2 -translate-x-1/2 z-60 pointer-events-none whitespace-nowrap rounded-md bg-[#121214] px-2 py-0.5 text-xs font-medium text-white shadow-xl border border-white/10"
+                  className="absolute bottom-full left-1/2 mb-4 -translate-x-1/2 z-60 pointer-events-none"
                 >
-                  {displayName}
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-[#121214] border-r border-b border-white/10" />
+                  {/* item-tooltip look: the game's tooltip sprites, no arrow */}
+                  <div className="mc-tooltip whitespace-nowrap text-base text-mc-50">{displayName}</div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -110,8 +111,8 @@ export function AvatarStack({
             {/* Avatar Circle */}
             <motion.div
               animate={{
-                scale: isHovered ? 1.25 : 1,
-                y: isHovered ? -6 : 0,
+                // lift by whole GUI pixels; sprites are never scaled fractionally
+                y: isHovered ? -8 : 0,
               }}
               transition={{
                 type: "spring",
@@ -119,9 +120,7 @@ export function AvatarStack({
                 damping: 25,
               }}
               className={cn(
-                "relative overflow-hidden rounded-full cursor-pointer",
-                "border-2 border-background bg-muted",
-                isHovered && "ring-2 ring-primary/40 shadow-xl shadow-black/40",
+                "mc-slot relative overflow-hidden cursor-pointer",
                 sizeClasses[size]
               )}
             >
@@ -135,8 +134,8 @@ export function AvatarStack({
               ) : (
                 <div
                   className={cn(
-                    "flex h-full w-full items-center justify-center bg-muted",
-                    "font-medium text-muted-foreground"
+                    "flex h-full w-full items-center justify-center",
+                    "font-normal text-mc-50"
                   )}
                 >
                   {avatar.fallback ?? getInitials(avatar.alt)}
@@ -151,8 +150,8 @@ export function AvatarStack({
         <div
           className={cn(
             "relative z-10 flex shrink-0 items-center justify-center",
-            "rounded-full border-2 border-background",
-            "bg-muted font-medium text-muted-foreground",
+            "mc-slot",
+            "font-normal text-mc-50",
             overlapClasses[overlap],
             sizeClasses[size]
           )}

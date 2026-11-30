@@ -13,12 +13,18 @@ export interface MorphingIconProps
   size?: number;
 }
 
+// Minecraft edition: pixel icons are never rotated or scaled (that would knock
+// their art pixels off the 2px grid). The morph is a vertical swap instead: the
+// old icon slides out upwards while the new one slides in from below, in whole
+// GUI pixels, crossfading on the way.
+const SLIDE = 8; // px, 4 GUI px
+
 export function MorphingIcon({
   from,
   to,
   active = false,
   duration = 0.3,
-  size = 20,
+  size = 24,
   className,
   ...props
 }: MorphingIconProps) {
@@ -37,10 +43,10 @@ export function MorphingIcon({
       <motion.div
         className="absolute inset-0 flex items-center justify-center"
         initial={false}
+        transformTemplate={({ y }) => `translateY(${Math.round(parseFloat(String(y ?? 0)) / 2) * 2}px)`}
         animate={{
           opacity: active ? 0 : 1,
-          scale: active ? 0.65 : 1,
-          rotate: active ? -90 : 0,
+          y: active ? -SLIDE : 0,
         }}
         transition={{
           duration,
@@ -54,10 +60,10 @@ export function MorphingIcon({
       <motion.div
         className="absolute inset-0 flex items-center justify-center"
         initial={false}
+        transformTemplate={({ y }) => `translateY(${Math.round(parseFloat(String(y ?? 0)) / 2) * 2}px)`}
         animate={{
           opacity: active ? 1 : 0,
-          scale: active ? 1 : 0.65,
-          rotate: active ? 0 : 90,
+          y: active ? 0 : SLIDE,
         }}
         transition={{
           duration,

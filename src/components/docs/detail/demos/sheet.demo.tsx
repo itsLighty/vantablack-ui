@@ -4,7 +4,7 @@ const { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescrip
 
 export const SheetDemo: React.FC = () => (
   <Sheet>
-    <SheetTrigger className="h-9 rounded-lg bg-[var(--text-primary)] px-4 text-xs font-medium text-[var(--bg)] cursor-pointer">
+    <SheetTrigger className="mc-button h-[52px] min-w-[200px] max-w-full whitespace-nowrap px-3 text-base">
       Open sheet
     </SheetTrigger>
     <SheetContent side="right">
@@ -15,36 +15,36 @@ export const SheetDemo: React.FC = () => (
         </SheetDescription>
       </SheetHeader>
       <SheetBody>
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Name</label>
+        <div className="space-y-5">
+          <label className="block space-y-2 text-base leading-5 text-mc-300">
+            <span className="block">Name</span>
             <input
               defaultValue="Suraj Maurya"
-              className="h-9 w-full rounded-lg border border-neutral-200 bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/40 dark:border-neutral-800 dark:focus-visible:ring-neutral-600/50"
+              className="mc-field h-[46px] w-full px-3 text-base text-mc-50 outline-none"
             />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Email</label>
+          </label>
+          <label className="block space-y-2 text-base leading-5 text-mc-300">
+            <span className="block">Email</span>
             <input
               defaultValue="suraj@easyui.site"
-              className="h-9 w-full rounded-lg border border-neutral-200 bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/40 dark:border-neutral-800 dark:focus-visible:ring-neutral-600/50"
+              className="mc-field h-[46px] w-full px-3 text-base text-mc-50 outline-none"
             />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Bio</label>
+          </label>
+          <label className="block space-y-2 text-base leading-5 text-mc-300">
+            <span className="block">Bio</span>
             <textarea
               rows={3}
               defaultValue="Building tactile, micro-animated React components."
-              className="w-full rounded-lg border border-neutral-200 bg-transparent px-3 py-2 text-sm outline-none resize-none focus-visible:ring-2 focus-visible:ring-neutral-400/40 dark:border-neutral-800 dark:focus-visible:ring-neutral-600/50"
+              className="mc-field w-full resize-none px-3 py-[6px] text-base leading-5 text-mc-50 outline-none"
             />
-          </div>
+          </label>
         </div>
       </SheetBody>
       <SheetFooter>
-        <SheetClose className="h-9 rounded-lg px-3 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white">
+        <SheetClose className="mc-button mc-button-general h-[52px] min-w-0 flex-1 whitespace-nowrap px-3 text-base">
           Cancel
         </SheetClose>
-        <SheetClose className="h-9 rounded-lg bg-neutral-900 px-4 text-sm text-white dark:bg-white dark:text-neutral-900">
+        <SheetClose className="mc-button mc-button-colored h-[52px] min-w-0 flex-1 whitespace-nowrap px-3 text-base">
           Save
         </SheetClose>
       </SheetFooter>

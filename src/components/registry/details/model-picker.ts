@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Framer Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/model-picker",
-  "installPromptHash": "ba016a0a87b4354f7232c36724eeac5abd2dac2e3d9f6e8a7102dc6e7e0b1883",
+  "installPromptHash": "cef473cad0868008a4b1f73848bd3d6390bdadd0830dcccfd0e904252fa6bd74",
   "features": [
     "Desktop popover and mobile bottom sheet layouts",
     "Provider grouping, model search, tags, and capability indicators",
@@ -77,7 +77,8 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-11-23",
   "usageCode": "import { ModelPicker, type AIModel } from \"@/components/ui/ModelPicker\";\n\nconst models: AIModel[] = [\n  { id: \"claude\", name: \"Claude\", speed: 3, intelligence: 5 },\n  { id: \"claude-haiku\", name: \"Claude Haiku\", speed: 5, intelligence: 2 },\n  { id: \"gemini-pro\", name: \"Gemini Pro\", speed: 4, intelligence: 5 },\n  { id: \"gemini-flash\", name: \"Gemini Flash\", speed: 5, intelligence: 3 },\n  { id: \"gpt\", name: \"GPT\", speed: 3, intelligence: 5 },\n  { id: \"gpt-mini\", name: \"GPT Mini\", speed: 5, intelligence: 2 },\n];\n\nexport function Demo() {\n  return <ModelPicker models={models} defaultValue=\"gpt\" />;\n}",
   "dependencies": [
-    "framer-motion"
+    "framer-motion",
+    "lucide-react"
   ],
   "files": [
     {

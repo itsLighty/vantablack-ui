@@ -8,9 +8,6 @@ import {
   cx,
   defaultFormat,
   defaultTick,
-  focus,
-  muted,
-  Tooltip,
   useDismissOutside,
   useElementWidth,
 } from "../../lib/chart-primitives";
@@ -55,7 +52,20 @@ export interface LiveLineChartProps {
   className?: string;
 }
 
-const LIVE_M = { l: 46, t: 8, r: 12, b: 22 };
+// Margins in CSS px, all even so the plot sits on the 2px GUI-pixel grid. The
+// left gutter is wide enough for five glyphs of the pixel font ("754.7").
+const LIVE_M = { l: 72, t: 10, r: 12, b: 28 };
+
+/** Plot geometry, snapped to whole GUI pixels (2px). */
+const plotGeom = (w: number, h: number) => ({
+  l: LIVE_M.l,
+  t: LIVE_M.t,
+  iw: Math.max(10, Math.floor((w - LIVE_M.l - LIVE_M.r) / 2) * 2),
+  ih: Math.max(10, Math.floor((h - LIVE_M.t - LIVE_M.b) / 2) * 2),
+});
+/** y of grid row i (0..2) in CSS px, on the GUI grid. */
+const gridY = (g: { t: number; ih: number }, i: number) => g.t + Math.round(g.ih / 4) * 2 * i;
+const snap = (n: number) => Math.round(n / 2) * 2;
 
 export function LiveLineChart({
   source,
@@ -76,12 +86,14 @@ export function LiveLineChart({
   const [rootRef, width] = useElementWidth<HTMLDivElement>(640);
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const lineEl = useRef<SVGPathElement>(null);
-  const areaEl = useRef<SVGPathElement>(null);
-  const headEl = useRef<SVGCircleElement>(null);
-  const haloEl = useRef<SVGCircleElement>(null);
+  // The series is rasterised onto a canvas at GUI resolution (1 canvas px = 2 CSS px).
+  const plotEl = useRef<HTMLCanvasElement>(null);
+  const colorRef = useRef(color);
+  colorRef.current = color;
+  const headEl = useRef<SVGRectElement>(null);
+  const haloEl = useRef<SVGRectElement>(null);
   const crossLine = useRef<SVGLineElement>(null);
-  const crossDot = useRef<SVGCircleElement>(null);
+  const crossDot = useRef<SVGRectElement>(null);
   const tickEls = useRef<(SVGTextElement | null)[]>([]);
 
   const buf = useRef<TimestampedPoint[]>([]);
@@ -149,14 +161,16 @@ export function LiveLineChart({
 
     const geom = () => {
       const { w, h } = size.current;
-      return { l: LIVE_M.l, t: LIVE_M.t, iw: Math.max(10, w - LIVE_M.l - LIVE_M.r), ih: Math.max(10, h - LIVE_M.t - LIVE_M.b) };
+      return plotGeom(w, h);
     };
 
     const draw = (dt: number, now: number) => {
       const b = buf.current;
       const { win, domain: fixed } = live.current;
       const g = geom();
-      if (b.length < 2 || !lineEl.current || !areaEl.current) return;
+      const cv = plotEl.current;
+      const ctx = cv?.getContext("2d");
+      if (b.length < 2 || !cv || !ctx) return;
 
       // y-range eases toward what's on screen
       let lo: number, hi: number;
@@ -177,13 +191,41 @@ export function LiveLineChart({
       }
 
       const f = buildFrame(b, dc, win, dom, g);
-      lineEl.current.setAttribute("d", f.line);
-      areaEl.current.setAttribute("d", f.area);
+
+      // Pixel plot: one GUI-px column per sample, joined vertically so the line
+      // is an unbroken 1-GUI-px staircase; translucent flat fill underneath.
+      const L = g.l / 2, T = g.t / 2, IW = g.iw / 2, IH = g.ih / 2;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#58585a";
+      for (let i = 0; i < 3; i++) ctx.fillRect(L, gridY(g, i) / 2, IW, 1);
+      const span = dom.hi - dom.lo || 1;
+      const rowOf = (v: number) => clamp(Math.round(T + IH - ((v - dom.lo) / span) * IH), T, T + IH);
+      let prev: number | null = null;
+      for (let c = 0; c < IW; c++) {
+        const v = valueAt(b, f.tStart + ((c + 0.5) / IW) * win);
+        if (v === null) { prev = null; continue; }
+        const y = rowOf(v);
+        // Flat neutral Ore fill under the line; the line carries the accent.
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#48494a";
+        ctx.fillRect(L + c, y + 1, 1, T + IH - y);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = colorRef.current;
+        const a = prev === null ? y : Math.min(prev, y);
+        const z = prev === null ? y : Math.max(prev, y);
+        ctx.fillRect(L + c, a, 1, z - a + 1);
+        prev = y;
+      }
       if (f.head && headEl.current && haloEl.current) {
-        headEl.current.setAttribute("cx", String(f.head.x));
-        headEl.current.setAttribute("cy", String(f.head.y));
-        haloEl.current.setAttribute("cx", String(f.head.x));
-        haloEl.current.setAttribute("cy", String(f.head.y));
+        // 8x8 block on the GUI grid, centred on the line's newest pixel. The
+        // head's 2px stroke is centred on its edge, hence the +1 / 6x6 inner rect.
+        const hx = (L + IW) * 2 - 4;
+        const hy = rowOf(valueAt(b, dc) ?? dom.lo) * 2 - 4;
+        headEl.current.setAttribute("x", String(hx + 1));
+        headEl.current.setAttribute("y", String(hy + 1));
+        haloEl.current.setAttribute("x", String(hx));
+        haloEl.current.setAttribute("y", String(hy));
       }
 
       // y-axis labels (updated ~5×/s so the numbers stay readable while the range eases)
@@ -198,15 +240,15 @@ export function LiveLineChart({
       // scrubbing (hover / touch): crosshair follows the pointer on the frozen frame
       const hx = flags.current.hoverX;
       if (hx !== null && crossLine.current && crossDot.current) {
-        const x = clamp(hx, g.l, g.l + g.iw);
-        const t = f.tStart + ((x - g.l) / g.iw) * win;
+        const x = clamp(snap(hx), g.l, g.l + g.iw - 2);
+        const t = f.tStart + ((x / 2 - L + 0.5) / IW) * win;
         const v = valueAt(b, t);
         if (v !== null) {
-          const y = g.t + g.ih - ((v - dom.lo) / (dom.hi - dom.lo || 1)) * g.ih;
-          crossLine.current.setAttribute("x1", String(x));
-          crossLine.current.setAttribute("x2", String(x));
-          crossDot.current.setAttribute("cx", String(x));
-          crossDot.current.setAttribute("cy", String(y));
+          const y = rowOf(v) * 2;
+          crossLine.current.setAttribute("x1", String(x + 1));
+          crossLine.current.setAttribute("x2", String(x + 1));
+          crossDot.current.setAttribute("x", String(x - 3));
+          crossDot.current.setAttribute("y", String(y - 3));
           const ago = Math.max(0, (dc - t) / 1000);
           const key = `${Math.round(x)}|${v.toFixed(2)}|${ago.toFixed(1)}`;
           if (key !== lastScrub) {
@@ -284,22 +326,22 @@ export function LiveLineChart({
     setScrub(null);
   };
 
-  const g = { l: LIVE_M.l, t: LIVE_M.t, iw: Math.max(10, width - LIVE_M.l - LIVE_M.r), ih: Math.max(10, height - LIVE_M.t - LIVE_M.b) };
+  const g = plotGeom(width, height);
   const delta = latest !== null && first !== null && first !== 0 ? ((latest - first) / Math.abs(first)) * 100 : null;
   const winS = windowSeconds;
 
   return (
     <div ref={rootRef} className={cx("w-full", className)}>
       {showReadout && (
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[28px] font-semibold leading-none tracking-[-0.035em] tabular-nums text-neutral-900 dark:text-neutral-50 sm:text-[32px]">
+            <p className="text-2xl font-normal tabular-nums text-mc-50">
               {latest === null ? "—" : formatValue(latest)}
-              {unit && <span className={`ml-1.5 text-[13px] font-normal tracking-normal ${muted}`}>{unit}</span>}
+              {unit && <span className="ml-2 font-sans text-base text-mc-300">{unit}</span>}
             </p>
             {delta !== null && (
-              <p className={`mt-1.5 text-[12px] tabular-nums ${muted}`}>
-                <span className={delta >= 0 ? "text-emerald-500" : "text-rose-500"}>
+              <p className="mt-1 text-base tabular-nums text-mc-300">
+                <span className={delta >= 0 ? "text-mc-green" : "text-mc-red"}>
                   {delta >= 0 ? "▲" : "▼"} {pctText(Math.abs(delta))}
                 </span>{" "}
                 over the last {winS >= 120 ? `${Math.round(winS / 60)} min` : `${winS}s`}
@@ -311,41 +353,49 @@ export function LiveLineChart({
             onClick={() => setManualPause((p) => !p)}
             aria-pressed={manualPause}
             aria-label={manualPause ? "Resume live updates" : "Pause live updates"}
-            className={`inline-flex h-9 items-center gap-2 rounded-full bg-black/[0.04] pl-3 pr-3.5 text-[12px] font-medium text-neutral-600 transition-[background-color,transform] duration-150 active:scale-[0.97] dark:bg-white/[0.05] dark:text-neutral-300 sm:h-8 [@media(hover:hover)]:hover:bg-black/[0.07] dark:[@media(hover:hover)]:hover:bg-white/[0.09] ${focus}`}
+            className="mc-button inline-flex h-[52px] min-w-28 items-center justify-center gap-2 px-[10px] text-base leading-5 text-mc-50"
           >
-            <span className="relative flex h-2 w-2">
-              {!paused && !reduce && <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/70" />}
-              <span className={cx("relative h-2 w-2 rounded-full", paused ? "bg-amber-400" : "bg-emerald-500")} />
-            </span>
+            {/* Status lamp: a 3x3 GUI-px square, blinking while live */}
+            <span
+              className={cx(
+                "size-[6px] shrink-0",
+                paused ? "bg-mc-gold" : "bg-mc-green",
+                !paused && !reduce && "animate-pulse"
+              )}
+            />
             {paused ? "Paused" : "Live"}
           </button>
         </div>
       )}
 
       <div ref={wrapRef} className="relative" style={{ height }}>
+        <canvas
+          ref={plotEl}
+          width={Math.max(1, Math.ceil(width / 2))}
+          height={Math.max(1, Math.ceil(height / 2))}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 [image-rendering:pixelated]"
+          style={{ width: Math.ceil(width / 2) * 2, height: Math.ceil(height / 2) * 2 }}
+        />
         <svg
           ref={svgRef}
           width={width}
           height={height}
           role="img"
           aria-label={ariaLabel ?? `Live chart of the last ${winS} seconds${latest !== null ? `, currently ${formatValue(latest)} ${unit}` : ""}`}
-          className="block touch-pan-y overflow-visible"
+          className="relative block touch-pan-y overflow-visible"
+          shapeRendering="crispEdges"
         >
           <defs>
-            <linearGradient id={`${uid}-a`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={color} stopOpacity="0.26" />
-              <stop offset="1" stopColor={color} stopOpacity="0" />
-            </linearGradient>
             <clipPath id={`${uid}-c`}>
               <rect x={g.l} y={0} width={g.iw + LIVE_M.r} height={height} />
             </clipPath>
           </defs>
 
           {[0, 1, 2].map((i) => {
-            const gy = g.t + (g.ih / 2) * i;
+            const gy = gridY(g, i) + 1;
             return (
               <g key={i}>
-                <line x1={g.l} x2={width - LIVE_M.r} y1={gy} y2={gy} className="stroke-black/[0.06] dark:stroke-white/[0.07]" />
                 <text
                   ref={(el) => {
                     tickEls.current[i] = el;
@@ -354,7 +404,7 @@ export function LiveLineChart({
                   y={gy}
                   textAnchor="end"
                   dominantBaseline="middle"
-                  className="fill-neutral-500 text-[11px] tabular-nums"
+                  className="fill-mc-300 text-base tabular-nums"
                 />
               </g>
             );
@@ -365,32 +415,30 @@ export function LiveLineChart({
               x={g.l + g.iw * p}
               y={height - 6}
               textAnchor={i === 0 ? "start" : i === 2 ? "end" : "middle"}
-              className="fill-neutral-500 text-[11px]"
+              className="fill-mc-300 text-base"
             >
               {i === 2 ? "now" : `−${Math.round(winS * (1 - p))}s`}
             </text>
           ))}
 
+          {/* head of the line: a 4x4 GUI-px block with a black outline */}
           <g clipPath={`url(#${uid}-c)`}>
-            <path ref={areaEl} fill={`url(#${uid}-a)`} />
-            <path ref={lineEl} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <motion.rect
+              ref={haloEl}
+              width={8}
+              height={8}
+              fill={color}
+              style={{ transformBox: "fill-box", transformOrigin: "center", opacity: hovering ? 0 : 1 }}
+              animate={paused || reduce ? { scale: 1, opacity: 0 } : { scale: [1, 3], opacity: [0.4, 0] }}
+              transition={paused || reduce ? { duration: 0 } : { repeat: Infinity, duration: 1.6, ease: "easeOut" }}
+            />
           </g>
+          <rect ref={headEl} width={6} height={6} fill={color} stroke="#1e1e1f" strokeWidth={2} />
 
-          {/* head of the line */}
-          <motion.circle
-            ref={haloEl}
-            r={4}
-            fill={color}
-            style={{ transformBox: "fill-box", transformOrigin: "center", opacity: hovering ? 0 : 1 }}
-            animate={paused || reduce ? { scale: 1, opacity: 0 } : { scale: [1, 3], opacity: [0.4, 0] }}
-            transition={paused || reduce ? { duration: 0 } : { repeat: Infinity, duration: 1.6, ease: "easeOut" }}
-          />
-          <circle ref={headEl} r={4} fill={color} className="stroke-white dark:stroke-[#0b0b0c]" strokeWidth={2} />
-
-          {/* scrubber */}
-          <g style={{ opacity: hovering ? 1 : 0, transition: "opacity .12s" }} pointerEvents="none">
-            <line ref={crossLine} y1={g.t} y2={g.t + g.ih} strokeDasharray="2 3" className="stroke-black/20 dark:stroke-white/25" />
-            <circle ref={crossDot} r={5} fill={color} className="stroke-white dark:stroke-[#0b0b0c]" strokeWidth={2} />
+          {/* scrubber: dashed 1-GUI-px white rule + outlined block on the line */}
+          <g style={{ opacity: hovering ? 1 : 0 }} pointerEvents="none">
+            <line ref={crossLine} y1={g.t} y2={g.t + g.ih} strokeWidth={2} strokeDasharray="4 4" stroke="#ffffff" />
+            <rect ref={crossDot} width={8} height={8} fill={color} stroke="#ffffff" strokeWidth={2} />
           </g>
 
           <rect
@@ -405,17 +453,25 @@ export function LiveLineChart({
           />
         </svg>
 
-        <Tooltip pos={scrub && hovering ? { x: scrub.x, y: scrub.y } : null} boundsWidth={width}>
-          {scrub && (
-            <>
-              <p className="font-medium tabular-nums text-neutral-900 dark:text-neutral-100">
-                {formatValue(scrub.v)}
-                {unit && <span className="ml-1 font-normal text-neutral-500">{unit}</span>}
-              </p>
-              <p className="mt-0.5 tabular-nums text-neutral-500">{scrub.ago < 0.5 ? "now" : `${scrub.ago.toFixed(1)}s ago`}</p>
-            </>
-          )}
-        </Tooltip>
+        {/* Item-style tooltip, 12px (6 GUI px) right of / above the cursor, flipped near the right edge */}
+        {scrub && hovering && (
+          <div
+            className={cx(
+              "mc-tooltip pointer-events-none absolute z-20 whitespace-nowrap text-base",
+              scrub.x > width / 2 ? "-translate-x-full" : ""
+            )}
+            style={{
+              left: snap(scrub.x > width / 2 ? scrub.x - 12 : scrub.x + 12),
+              top: Math.max(0, snap(scrub.y - 48)),
+            }}
+          >
+            <p className="mb-1 tabular-nums text-mc-50">
+              {formatValue(scrub.v)}
+              {unit && <span className="ml-2 text-mc-300">{unit}</span>}
+            </p>
+            <p className="tabular-nums text-mc-300">{scrub.ago < 0.5 ? "now" : `${scrub.ago.toFixed(1)}s ago`}</p>
+          </div>
+        )}
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {paused ? "Live updates paused" : ""}

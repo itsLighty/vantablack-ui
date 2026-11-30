@@ -23,7 +23,7 @@ const AvatarStackPreview: React.FC<{ isHovered?: boolean }> = () => {
           showCount={true}
         />
       </div>
-      <span className="mt-3 text-[10px] font-mono text-text-muted">Spring hover elevation</span>
+      <span className="mt-3 text-base text-mc-300">Hover to lift a head</span>
     </div>
   );
 };

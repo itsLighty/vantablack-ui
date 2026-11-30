@@ -13,6 +13,7 @@ import {
   ITEMS_PER_PAGE,
 } from '../../lib/components';
 import { cn } from '../../lib/utils';
+import { mcButton, mcButtonCta, mcButtonGeneral, mcLink, mcRail, mcSearchField } from '../layout/mc-chrome';
 
 export interface AllComponentsPageProps {
   currentPage: number;
@@ -136,31 +137,31 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
   };
 
   return (
-    <main className="min-h-screen bg-background text-text-primary pt-12 sm:pt-20 pb-24">
+    <main className="min-h-screen text-mc-50 pt-8 sm:pt-12 pb-24">
       <Container size="xl">
         {/* Breadcrumb — quiet, no border */}
-        <div className="flex items-center gap-2 mb-10 sm:mb-14 text-[12px] text-text-muted">
+        <div className="flex items-center gap-2 mb-8 sm:mb-10 text-base text-mc-300">
           <button
             onClick={onNavigateHome}
-            className="hover:text-text-primary transition-colors focus-ring rounded cursor-pointer"
+            className={mcLink}
           >
             EasyUI
           </button>
-          <span aria-hidden>/</span>
-          <span className="text-text-secondary">All components</span>
+          <span aria-hidden className="text-mc-400">/</span>
+          <span className="text-mc-50">All components</span>
         </div>
 
         {/* Section header — eyebrow + headline + short directory introduction */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <div>
-            <span className="text-[11px] font-mono text-text-muted uppercase tracking-[0.18em]">
+            <span className="text-base text-mc-300">
               Directory
             </span>
-            <h1 className="mt-3 text-4xl sm:text-[52px] font-semibold text-text-primary tracking-[-0.025em] leading-[1.05]">
+            <h1 className="mt-3 text-2xl font-normal text-mc-50">
               <span className="md:block">React Component Library</span>{" "}
               <span className="md:block">with Copy Paste UI</span>
             </h1>
-            <p className="mt-4 text-[14px] text-text-secondary max-w-md leading-relaxed">
+            <p className="mt-4 text-base text-mc-300 max-w-xl">
               {allSortedComponents.length} components to explore. Copy accessible, typed React UI into your project through the shadcn registry. Browse live demos, review Tailwind styles, and install only what you need.
             </p>
           </div>
@@ -168,46 +169,46 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
           {/* Search Bar — simplified */}
           <div className="flex flex-col items-start md:items-end gap-3 w-full md:w-auto">
             <InspirationNote />
-            <div className="relative w-full md:w-64">
-              <Search className="w-3.5 h-3.5 text-text-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative w-full md:w-72">
+              <Search className="z-10 size-6 text-mc-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search..."
-                className="w-full pl-9 pr-3 py-2 text-[14px] rounded-lg bg-surface border border-border focus:border-text-subtle text-text-primary placeholder-text-muted focus:outline-none transition-colors"
+                aria-label="Search components"
+                className={cn(mcSearchField, 'pl-11')}
               />
             </div>
           </div>
         </div>
 
-        {/* Category filter — text-only, generous spacing */}
-        <div className="flex items-center gap-7 overflow-x-auto pb-4 mb-10 sm:mb-12 scrollbar-none">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => handleCategoryChange(cat)}
-              className={cn(
-                'relative text-[13px] font-medium whitespace-nowrap transition-colors focus-ring cursor-pointer',
-                selectedCategory === cat
-                  ? 'text-text-primary'
-                  : 'text-text-muted hover:text-text-secondary'
-              )}
-            >
-              {cat}
-              {selectedCategory === cat && (
-                <span className="absolute -bottom-1 left-0 right-0 h-px bg-text-primary" aria-hidden />
-              )}
-            </button>
-          ))}
+        {/* Category filter: Ore horizontal navbar, 54px tabs joined at one unit; the current one sinks into #373a39 */}
+        <div className="relative mb-8 sm:mb-10">
+          <div className="flex items-end overflow-x-auto scrollbar-none p-[2px]">
+            {categories.map((cat, i) => (
+              <button
+                key={cat}
+                onClick={() => handleCategoryChange(cat)}
+                aria-pressed={selectedCategory === cat}
+                className={cn(
+                  'mc-tab relative flex h-[54px] min-w-28 shrink-0 items-center justify-center px-4 text-base whitespace-nowrap cursor-pointer focus-visible:z-10',
+                  i > 0 && '-ml-[2px]',
+                  selectedCategory === cat && 'mc-tab-selected z-[1]'
+                )}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Components Grid */}
         {filteredComponents.length === 0 ? (
-          <div className="py-24 text-center rounded-xl border border-border bg-surface px-4">
+          <div className={cn(mcRail, 'py-24 text-center px-5')}>
             {selectedCategory === 'Recent' ? (
               <div className="space-y-3 max-w-md mx-auto">
-                <p className="text-sm text-text-secondary leading-relaxed">
+                <p className="text-base text-mc-300">
                   No recent components available at the moment. Check out all components on the components page.
                 </p>
                 <div className="flex items-center justify-center gap-3 pt-1">
@@ -218,7 +219,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
                       setSearchQuery('');
                       onPageChange(1);
                     }}
-                    className="px-4 py-2 text-xs rounded-xl bg-accent text-background font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                    className={cn(mcButton, mcButtonCta)}
                   >
                     View all components
                   </button>
@@ -226,7 +227,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
               </div>
             ) : (
               <div className="space-y-3 max-w-md mx-auto">
-                <p className="text-sm text-text-muted">No components found matching your search.</p>
+                <p className="text-base text-mc-300">No components found matching your search.</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -234,7 +235,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
                     setSearchQuery('');
                     onPageChange(1);
                   }}
-                  className="mt-2 text-xs text-text-primary hover:underline focus-ring rounded cursor-pointer"
+                  className={cn(mcButton, mcButtonGeneral, 'mt-2')}
                 >
                   Reset filters
                 </button>
@@ -243,7 +244,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {pagination.items.map((comp) => (
                 <ComponentCard
                   key={comp.id}
@@ -255,7 +256,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
             </div>
 
             {/* Pagination Controls */}
-            <div className="mt-16 sm:mt-20">
+            <div className="mt-12 sm:mt-16">
               <ComponentPagination
                 currentPage={pagination.currentPage}
                 totalPages={pagination.totalPages}

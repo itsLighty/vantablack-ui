@@ -157,7 +157,7 @@ const meta: EasyUIComponentMeta = {
 
 export function SparklesDemo() {
   return (
-    <div className="relative w-full h-80 rounded-2xl overflow-hidden bg-slate-950 flex flex-col items-center justify-center">
+    <div className="relative w-full h-80 rounded-none overflow-hidden bg-slate-950 flex flex-col items-center justify-center">
       <SparklesCore
         id="tsparticlesfullpage"
         background="transparent"
@@ -167,7 +167,7 @@ export function SparklesDemo() {
         className="w-full h-full"
         particleColor="#FFFFFF"
         particleShape="mixed"
-        particleColors={["#60A5FA", "#C084FC", "#F472B6", "#FFFFFF"]}
+        particleColors={["#2ccea6", "#ad99e7", "#ff8a8a", "#FFFFFF"]}
         cursorMode="repulse"
         clickPush={10}
       >

@@ -18,7 +18,7 @@ Compare the project with requirements declared by the component. The available m
 
 npx shadcn@latest add Surajmaurya1/easyui/orbital-loading-ring
 
-No additional package dependencies were detected by the registry sync.
+Dependencies (install only those missing): framer-motion.
 
 ## Usage
 

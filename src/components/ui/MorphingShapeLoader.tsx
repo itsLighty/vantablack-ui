@@ -1,35 +1,41 @@
 'use client';
 
-import React, { useMemo, useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useMemo, useEffect, useRef, useState } from 'react';
+import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
 
 /* =========================================================================
  * MorphingShapeLoader
- * A loading indicator that continuously morphs between configurable SVG
- * shapes. The morph happens through real path interpolation (not fade in /
- * out) — the geometry of the path is interpolated between matched-control-
- * point shapes, so the transition is genuinely continuous.
+ * A loading indicator that continuously morphs between configurable
+ * shapes. The morph happens through real geometry interpolation (not fade
+ * in / out): every shape shares the same matched control points, and the
+ * points are interpolated between shapes, so the transition is genuinely
+ * continuous.
+ *
+ * Minecraft edition: the interpolated shape is rasterised onto a coarse
+ * pixel grid (1 art pixel = 2 GUI px = 4 CSS px), hard-thresholded (no
+ * anti-aliasing) and scaled up with nearest-neighbour, like an item sprite.
  * =======================================================================*/
 
 export type ShapeKind = 'circle' | 'square' | 'triangle' | 'hexagon' | 'star' | 'pentagon';
 
 // All shapes are expressed with a fixed number of control points so they
-// can be smoothly interpolated as SVG paths.
+// can be smoothly interpolated.
 const SHAPE_POINTS = 8;
 const VIEWBOX = 100;
 const CENTER = VIEWBOX / 2;
 const RADIUS = 36;
+/** CSS px per art pixel (2 GUI px). */
+const CELL = 4;
+
+type Anchors = Array<[number, number]>;
 
 /**
- * Build a closed SVG path of the shape "kind" using N evenly distributed
- * anchor points. We keep the path command structure identical across
- * shapes (all "M ... L ... L ... Z") so that browsers can interpolate
- * the numeric values smoothly.
+ * Build the N evenly distributed anchor points of the shape "kind".
  */
-function buildPath(kind: ShapeKind, points: number, radius: number): string {
-  const anchors: Array<[number, number]> = [];
+function buildAnchors(kind: ShapeKind, points: number, radius: number): Anchors {
+  const anchors: Anchors = [];
   for (let i = 0; i < points; i++) {
     const angle = (Math.PI * 2 * i) / points - Math.PI / 2;
     let r = radius;
@@ -65,16 +71,74 @@ function buildPath(kind: ShapeKind, points: number, radius: number): string {
       }
     }
 
-    const x = CENTER + Math.cos(angle) * r;
-    const y = CENTER + Math.sin(angle) * r;
-    anchors.push([x, y]);
+    anchors.push([CENTER + Math.cos(angle) * r, CENTER + Math.sin(angle) * r]);
+  }
+  return anchors;
+}
+
+const lerpAnchors = (a: Anchors, b: Anchors, t: number): Anchors =>
+  a.map(([x, y], i) => [x + (b[i][0] - x) * t, y + (b[i][1] - y) * t]);
+
+/** #rgb / #rrggbb / rgb() → [r, g, b] via the canvas colour parser. */
+function parseColor(ctx: CanvasRenderingContext2D, color: string): [number, number, number] {
+  ctx.fillStyle = '#1e1e1f';
+  ctx.fillStyle = color;
+  const v = String(ctx.fillStyle);
+  if (v.startsWith('#') && v.length === 7) {
+    return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)];
+  }
+  const m = v.match(/\d+(\.\d+)?/g);
+  return m ? [Number(m[0]), Number(m[1]), Number(m[2])] : [255, 255, 255];
+}
+
+/**
+ * Rasterise the shape onto a (grid × grid) canvas: draw it, threshold the
+ * coverage to fully on / off, then paint it in one solid colour.
+ */
+function drawShape(
+  canvas: HTMLCanvasElement,
+  anchors: Anchors,
+  color: string,
+  strokeWidth: number,
+  filled: boolean
+) {
+  const grid = canvas.width;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return;
+  const k = grid / VIEWBOX;
+
+  ctx.clearRect(0, 0, grid, grid);
+  ctx.beginPath();
+  anchors.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * k, y * k) : ctx.lineTo(x * k, y * k)));
+  ctx.closePath();
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineJoin = 'miter';
+  ctx.miterLimit = 4;
+  if (filled) ctx.fill();
+  else {
+    // At least 2 art pixels thick so the outline reads as a solid band.
+    ctx.lineWidth = Math.max(2, Math.round(strokeWidth * grid));
+    ctx.stroke();
   }
 
-  // Build path with identical command structure across shapes.
-  const cmds = anchors.map(
-    ([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(3)},${y.toFixed(3)}`
-  );
-  return cmds.join(' ') + ' Z';
+  const img = ctx.getImageData(0, 0, grid, grid);
+  const src = img.data;
+  const on = new Uint8Array(grid * grid);
+  for (let i = 0; i < on.length; i++) on[i] = src[i * 4 + 3] >= 128 ? 1 : 0;
+
+  const [r, g, b] = parseColor(ctx, color);
+
+  const out = ctx.createImageData(grid, grid);
+  const d = out.data;
+  for (let i = 0; i < on.length; i++) {
+    if (!on[i]) continue;
+    d[i * 4] = r;
+    d[i * 4 + 1] = g;
+    d[i * 4 + 2] = b;
+    d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
 }
 
 export interface MorphingShapeLoaderProps {
@@ -119,17 +183,26 @@ export const MorphingShapeLoader: React.FC<MorphingShapeLoaderProps> = ({
   // Theme-aware colors: white in dark mode, near-black in light mode so the
   // shape stays visible against either background. A caller-provided `color`
   // always wins.
-  const fgColor = color ?? (isDark ? '#FAFAFA' : '#0A0A0A');
+  const fgColor = color ?? (isDark ? '#ffffff' : '#1e1e1f');
 
   const [shapeIndex, setShapeIndex] = useState(0);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Pre-compute the path strings for each shape. Because all paths share
-  // the same command structure (M L L L L L L L Z), the d-string can be
-  // smoothly interpolated by Framer Motion.
-  const paths = useMemo(
-    () => shapes.map((kind) => buildPath(kind, SHAPE_POINTS, RADIUS)),
+  // Snap the drawing to whole art pixels.
+  const grid = Math.max(8, Math.round(size / CELL));
+  const px = grid * CELL;
+
+  // Pre-compute the anchors of each shape. All shapes share the same
+  // number of control points, so they interpolate point by point.
+  const shapeAnchors = useMemo(
+    () => shapes.map((kind) => buildAnchors(kind, SHAPE_POINTS, RADIUS)),
     [shapes]
   );
+
+  // Morph progress between the previous and the current shape (0 → 1).
+  const progress = useMotionValue(1);
+  const fromRef = useRef<Anchors | null>(null);
+  const shownRef = useRef<Anchors | null>(null);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -157,82 +230,54 @@ export const MorphingShapeLoader: React.FC<MorphingShapeLoaderProps> = ({
     };
   }, [shapeIndex, shapes.length, duration, holdDuration, loop, reducedMotion]);
 
-  const currentPath = paths[shapeIndex] ?? paths[0];
+  const target = shapeAnchors[shapeIndex] ?? shapeAnchors[0];
 
-  // For reduced motion we just render a single static shape and skip animation.
-  if (reducedMotion) {
-    return (
-      <div
-        className={cn(
-          'inline-flex flex-col items-center justify-center gap-2 text-text-primary dark:text-[#FAFAFA]',
-          className
-        )}
-        style={{ width: size, height: size }}
-        role="status"
-        aria-label={label}
-      >
-        <svg
-          viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
-          width={size}
-          height={size}
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <path
-            d={currentPath}
-            fill={filled ? fgColor : 'none'}
-            stroke={filled ? 'none' : fgColor}
-            strokeWidth={strokeWidth * VIEWBOX}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity={0.85}
-          />
-        </svg>
-        <span className="sr-only">{label}</span>
-      </div>
-    );
-  }
+  // Morph from whatever is on screen to the new target shape.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !target) return;
+    const render = (anchors: Anchors) => {
+      shownRef.current = anchors;
+      drawShape(canvas, anchors, fgColor, strokeWidth, filled);
+    };
+
+    if (reducedMotion || !shownRef.current) {
+      render(target);
+      return;
+    }
+
+    fromRef.current = shownRef.current;
+    progress.jump(0);
+    const unsub = progress.on('change', (t) => {
+      if (fromRef.current) render(lerpAnchors(fromRef.current, target, t));
+    });
+    const controls = animate(progress, 1, {
+      duration,
+      ease: [0.45, 0.05, 0.2, 1],
+    });
+    return () => {
+      controls.stop();
+      unsub();
+    };
+  }, [target, fgColor, strokeWidth, filled, duration, reducedMotion, progress, grid]);
 
   return (
     <div
       className={cn(
-        'inline-flex flex-col items-center justify-center gap-2 text-text-primary dark:text-[#FAFAFA]',
+        'inline-flex flex-col items-center justify-center gap-2 text-text-primary dark:text-mc-50',
         className
       )}
       style={{ width: size, height: size }}
       role="status"
       aria-label={label}
     >
-      <svg
-        viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
-        width={size}
-        height={size}
-        xmlns="http://www.w3.org/2000/svg"
+      <canvas
+        ref={canvasRef}
+        width={grid}
+        height={grid}
         aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="morph-loader-fill" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={fgColor} stopOpacity="0.95" />
-            <stop offset="100%" stopColor={fgColor} stopOpacity="0.55" />
-          </linearGradient>
-        </defs>
-
-        {/* Continuously morph the path d-attribute between matched-control
-            shape strings. Framer Motion's <motion.path> will interpolate
-            commands individually because the structure is identical. */}
-        <motion.path
-          animate={{ d: currentPath }}
-          transition={{
-            duration,
-            ease: [0.45, 0.05, 0.2, 1],
-          }}
-          fill={filled ? 'url(#morph-loader-fill)' : 'none'}
-          stroke={filled ? 'none' : fgColor}
-          strokeWidth={strokeWidth * VIEWBOX}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+        style={{ width: px, height: px, imageRendering: 'pixelated' }}
+      />
       <span className="sr-only">{label}</span>
     </div>
   );

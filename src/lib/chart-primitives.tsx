@@ -18,7 +18,8 @@ import { motion, useSpring } from "framer-motion";
 /*  registry generator ships it as a shared `registry:lib` dependency.         */
 /* -------------------------------------------------------------------------- */
 
-export const CHART_COLORS = ["#6d7cff", "#34d1bf", "#ffb44c", "#ff6b8b", "#a78bfa", "#5ac8fa"];
+// Minecraft formatting colours, ordered for contrast between neighbouring series.
+export const CHART_COLORS = ["#9ddf77", "#89ffe1", "#ffec72", "#ff8a8a", "#ad99e7", "#e1b922"];
 
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 export const SPRING = { type: "spring", duration: 0.5, bounce: 0 } as const;
@@ -31,10 +32,9 @@ export const fullFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1
 export const defaultFormat = (n: number) => fullFmt.format(n);
 export const defaultTick = (n: number) => compactFmt.format(n);
 
-export const ring = "ring-1 ring-black/[0.07] dark:ring-white/[0.07]";
-export const muted = "text-neutral-500";
-export const focus =
-  "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-white/40";
+export const ring = "";
+export const muted = "text-mc-300";
+export const focus = "outline-none";
 
 // "Nice" step so that step × 4 covers `raw × 4`
 export function niceStep(raw: number) {
@@ -136,7 +136,8 @@ export function Tooltip({
     <motion.div
       ref={ref}
       aria-hidden
-      className={`pointer-events-none absolute left-0 top-0 z-20 min-w-[112px] rounded-xl bg-white/95 px-3 py-2 text-[12px] shadow-lg backdrop-blur dark:bg-neutral-900/95 ${ring}`}
+      // The game's item tooltip (tooltip/background + frame sprites).
+      className="mc-tooltip pointer-events-none absolute left-0 top-0 z-20 min-w-[112px] text-base"
       style={{ x, y }}
       initial={false}
       animate={{ opacity: pos ? 1 : 0 }}
@@ -148,7 +149,7 @@ export function Tooltip({
 }
 
 export function Dot({ color }: { color: string }) {
-  return <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden />;
+  return <span className="inline-block h-2 w-2 shrink-0" style={{ background: color }} aria-hidden />;
 }
 
 /* ---------------------------------- Card ----------------------------------- */
@@ -167,14 +168,12 @@ export function ChartCard({
   className?: string;
 }) {
   return (
-    <section
-      className={`min-w-0 rounded-[20px] bg-white p-4 text-neutral-700 dark:bg-[#0b0b0c] dark:text-neutral-300 sm:p-5 ${ring} ${className}`}
-      style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 24px 48px -32px rgba(0,0,0,0.18)" }}
-    >
+    // A dark popup panel (popup/background sprite), title white, description §7.
+    <section className={`mc-popup min-w-0 p-3 text-mc-50 sm:p-4 ${className}`}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[14px] font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">{title}</h3>
-          {description && <p className={`mt-0.5 text-[12.5px] ${muted}`}>{description}</p>}
+          <h3 className="text-base font-normal text-mc-50">{title}</h3>
+          {description && <p className={`mt-0.5 text-base ${muted}`}>{description}</p>}
         </div>
         {actions}
       </header>
@@ -196,7 +195,9 @@ export function SegmentedControl<T extends string>({
 }) {
   const id = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="relative inline-flex shrink-0 rounded-full bg-black/[0.04] p-0.5 dark:bg-white/[0.05]">
+    // Ore selectable button group: fused outlines, the current choice is the
+    // green face sunk into its ledge with the white indicator bar.
+    <div role="radiogroup" aria-label={label} className="relative inline-flex shrink-0 gap-0">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -205,18 +206,10 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={on}
+            data-group={id}
             onClick={() => onChange(o.value)}
-            className={`relative z-10 h-8 rounded-full px-3.5 text-[12px] font-medium transition-colors duration-150 [-webkit-tap-highlight-color:transparent] sm:h-7 sm:px-3 ${focus} ${
-              on ? "text-neutral-900 dark:text-white" : "text-neutral-500"
-            }`}
+            className={cx("mc-button mc-selectable relative h-[54px] min-w-[64px] px-3 text-base [-webkit-tap-highlight-color:transparent] [&:not(:first-child)]:-ml-[2px]", on ? "mc-button-current" : "mc-button-general")}
           >
-            {on && (
-              <motion.span
-                layoutId={id}
-                className="absolute inset-0 -z-10 rounded-full bg-white shadow-sm dark:bg-neutral-800"
-                transition={{ type: "spring", duration: 0.3, bounce: 0.15 }}
-              />
-            )}
             {o.label}
           </button>
         );

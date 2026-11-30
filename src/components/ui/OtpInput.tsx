@@ -109,7 +109,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({
     <div
       role="group"
       aria-label={ariaLabel}
-      className={cn('flex gap-2', className)}
+      className={cn('flex w-full max-w-[328px] gap-[8px]', className)}
     >
       {Array.from({ length }).map((_, i) => (
         <motion.input
@@ -128,16 +128,19 @@ export const OTPInput: React.FC<OTPInputProps> = ({
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={handlePaste}
           onFocus={(e) => e.target.select()}
-          animate={poppedIndex === i ? { scale: [1, 1.25, 1] } : { scale: 1 }}
+          // Entry feedback: a 2-GUI-px hop (no fractional scaling of the sprite).
+          animate={poppedIndex === i ? { y: [0, -4, 0] } : { y: 0 }}
           onAnimationComplete={() => {
             if (poppedIndex === i) setPoppedIndex(null);
           }}
-          transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+          transition={{ duration: 0.16, ease: (t: number) => Math.round(t * 2) / 2 }}
           className={cn(
-            'h-12 w-10 rounded-md border border-white bg-gray-200 text-black dark:border-[#1F1F1F] dark:bg-[#0E0E0E] dark:text-white',
-            'text-center text-lg font-medium',
-            'outline-none focus:border-[#7C3AED] placeholder:text-gray-400',
-            'disabled:cursor-not-allowed disabled:opacity-50',
+            // Each digit is an Ore textbox: #313233 well, #242425 2-unit top
+            // shadow, #1e1e1f frame, white ring on the active slot (mc-field).
+            // 24×30 Ore units; 32px Minecraft Ten digit sits below the shadow.
+            'mc-field h-[52px] w-0 min-w-0 max-w-[48px] flex-1 sm:h-[60px] p-0 pt-[4px] text-center text-2xl leading-[36px] font-normal text-[#ffffff] caret-[#ffffff]',
+            'selection:bg-mc-50 selection:text-mc-950',
+            'disabled:cursor-not-allowed',
             boxClassName
           )}
         />

@@ -8,10 +8,11 @@ import React, {
   useState,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Cpu, Database, Layers, RotateCcw, Shield, Trash2 } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
 /*  ParticleDelete — items dissolve into dust, the list closes the gap.        */
-/*  One file. Deps: react 19, framer-motion, tailwindcss. No lucide, no lib.   */
+/*  One file. Deps: react 19, framer-motion, tailwindcss, lucide-react.        */
 /*                                                                             */
 /*  Exports: ParticleDelete · ParticleDeleteContainer · particleDelete()       */
 /*           useParticleDelete() · restoreParticleDelete()                     */
@@ -34,8 +35,12 @@ export type ParticleDeleteOptions = {
   colors?: string[];
 };
 
-// Neutral grey palette with balanced contrast for visibility on both light and dark backgrounds
-const DEFAULT_PARTICLE_COLORS = ["#8a8a8e", "#71717a", "#9ca3af", "#6b7280", "#78716c"];
+// Minecraft GUI greys, like the block-break particles of a stone block.
+const DEFAULT_PARTICLE_COLORS = ["#8c8d90", "#6d6d6e", "#b1b2b5", "#58585a", "#d0d1d5"];
+
+// Particles and the erosion edge snap to the GUI pixel grid (1 GUI px = 2 CSS px).
+const GP = 2;
+const snap = (v: number) => Math.round(v / GP) * GP;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -97,8 +102,8 @@ export function particleDelete(el: HTMLElement, options: ParticleDeleteOptions =
   canvas.height = Math.round(ch * dpr);
   Object.assign(canvas.style, {
     position: "absolute",
-    left: `${rect.left + window.scrollX - pad}px`,
-    top: `${rect.top + window.scrollY - pad}px`,
+    left: `${Math.round(rect.left + window.scrollX - pad)}px`,
+    top: `${Math.round(rect.top + window.scrollY - pad)}px`,
     width: `${cw}px`,
     height: `${ch}px`,
     pointerEvents: "none",
@@ -108,6 +113,7 @@ export function particleDelete(el: HTMLElement, options: ParticleDeleteOptions =
   const ctx = canvas.getContext("2d");
   if (!ctx) return Promise.resolve();
   ctx.scale(dpr, dpr);
+  ctx.imageSmoothingEnabled = false;
   ctx.translate(pad, pad);
   document.body.appendChild(canvas);
 
@@ -142,7 +148,7 @@ export function particleDelete(el: HTMLElement, options: ParticleDeleteOptions =
       vy: horizontal ? cross : along,
       life: 520 + Math.random() * 620,
       age: 0,
-      size: big ? 2.4 + Math.random() * 1.2 : 0.7 + Math.random() * 1.5,
+      size: big ? 3 * GP : Math.random() < 0.35 ? 2 * GP : GP,
       ph: Math.random() * Math.PI * 2,
       a0: 0.55 + Math.random() * 0.45,
       ci: pick(),
@@ -153,7 +159,7 @@ export function particleDelete(el: HTMLElement, options: ParticleDeleteOptions =
   let next = 0;
   let live = 0;
 
-  el.style.willChange = "mask-image, filter";
+  el.style.willChange = "mask-image";
 
   return new Promise<void>((resolve) => {
     const start = performance.now();
@@ -179,10 +185,11 @@ export function particleDelete(el: HTMLElement, options: ParticleDeleteOptions =
       const p = clamp01(t / duration);
       const f = 0.5 * (1 - Math.cos(Math.PI * p));
       const pos = f * (100 + SOFT);
-      const mask = `linear-gradient(${angle}deg, transparent ${(pos - SOFT).toFixed(2)}%, #000 ${pos.toFixed(2)}%)`;
+      // Hard, pixel-snapped erosion edge (no feathering, no blur).
+      const edge = snap(((pos - SOFT) / 100) * L);
+      const mask = `linear-gradient(${angle}deg, transparent ${edge}px, #000 ${edge}px)`;
       el.style.maskImage = mask;
       el.style.webkitMaskImage = mask;
-      el.style.filter = `blur(${(f * 1.4).toFixed(2)}px)`;
 
       // 2) release specks as the edge passes them
       while (next < queue.length && queue[next].t0 <= t) {
@@ -215,9 +222,10 @@ export function particleDelete(el: HTMLElement, options: ParticleDeleteOptions =
           q.x += q.vx * dt;
           q.y += q.vy * dt;
           const k = q.age / q.life;
-          const s = q.size * (1 - 0.5 * k);
-          ctx.globalAlpha = q.a0 * (1 - k) ** 1.6;
-          ctx.fillRect(q.x - s / 2, q.y - s / 2, s, s);
+          // Shrinks in whole GUI pixels, drawn as a square texel on the grid.
+          const s = Math.max(GP, snap(q.size * (1 - 0.5 * k)));
+          ctx.globalAlpha = k > 0.75 ? 0.5 * q.a0 : q.a0;
+          ctx.fillRect(snap(q.x - s / 2), snap(q.y - s / 2), s, s);
         }
       }
       ctx.globalAlpha = 1;
@@ -358,38 +366,25 @@ const DEFAULT_SAMPLE_ITEMS: ParticleDeleteItem[] = [
 
 /* ---------------------------------- Icons ---------------------------------- */
 
-const ICON_PATHS: Record<string, string> = {
-  shield: "M12 3 4.5 6v5.5c0 4.4 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5.1 7.5-9.5V6Z",
-  database:
-    "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6",
-  cpu: "M7 7h10v10H7ZM10 10h4v4h-4ZM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
-  layers: "m12 3 9 5-9 5-9-5ZM3 12.5l9 5 9-5",
-  trash: "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3",
-  restore: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",
-};
+const ICONS = {
+  shield: Shield,
+  database: Database,
+  cpu: Cpu,
+  layers: Layers,
+  trash: Trash2,
+  restore: RotateCcw,
+} as const;
 
-function Icon({ name, className = "h-4 w-4" }: { name: string; className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d={ICON_PATHS[name] ?? ICON_PATHS.layers} />
-    </svg>
-  );
+// Pixel-art icon (lucide-react renders as pixelarticons): 24px, 2px per art pixel.
+function Icon({ name, className = "size-6" }: { name: string; className?: string }) {
+  const Glyph = ICONS[name as keyof typeof ICONS] ?? Layers;
+  return <Glyph className={className} aria-hidden />;
 }
 
 /* -------------------------------- Component -------------------------------- */
 
 const SPRING = { type: "spring", duration: 0.45, bounce: 0 } as const;
-const ring =
-  "outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0c]";
+
 
 export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
   initialItems = DEFAULT_SAMPLE_ITEMS,
@@ -463,22 +458,22 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
       className={`mx-auto w-full max-w-lg ${className}`}
       {...props}
     >
+      {/* Ore popup: #585959 header strip (title + count tag) over a #373a39 body */}
+      <div className="mc-popup-frame text-mc-50">
       <motion.div
-        className="overflow-hidden rounded-2xl bg-[#0b0b0c] text-neutral-100 ring-1 ring-white/[0.07]"
-        style={{
-          boxShadow:
-            "inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.4), 0 28px 56px -28px rgba(0,0,0,0.85)",
-        }}
+        className="overflow-hidden"
         initial={false}
         animate={{ height: height ?? "auto" }}
         transition={reduce ? { duration: 0 } : SPRING}
       >
-        <div ref={innerRef} className="p-2">
+        <div ref={innerRef}>
           {/* Header */}
-          <div className="flex h-9 items-center justify-between px-2.5">
-            <div className="flex items-baseline gap-2">
-              <h2 className="text-[12px] font-medium tracking-[0.01em] text-neutral-300">Resources</h2>
-              <span className="relative inline-flex h-4 min-w-[1ch] overflow-hidden text-[11px] tabular-nums text-neutral-600">
+          <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] pl-[14px] pr-[14px]">
+            {/* OrePopupHeader: title centred in the space left of the trailing group */}
+            <h2 className="min-w-0 flex-[1_0_0] truncate text-center text-base leading-[20px] font-normal text-mc-50">Resources</h2>
+            <div className="inline-flex shrink-0 items-center gap-[8px]">
+              {/* Ore popup header badge: borderless #d2d4d6 count, dark text */}
+              <span className="mc-popup-badge relative min-w-[26px] overflow-hidden text-base tabular-nums">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
                     key={items.length}
@@ -491,44 +486,47 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
                   </motion.span>
                 </AnimatePresence>
               </span>
-            </div>
 
-            <AnimatePresence initial={false}>
-              {removed.length > 0 && (
-                <motion.button
-                  key="restore"
-                  ref={restoreRef}
-                  type="button"
-                  onClick={handleRestore}
-                  initial={{ opacity: 0, x: reduce ? 0 : 6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className={`-mr-1 inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11.5px] text-neutral-500 transition-colors duration-150 [@media(hover:hover)]:hover:text-neutral-200 ${ring}`}
-                >
-                  <Icon name="restore" className="h-3 w-3" />
-                  Restore{removed.length > 1 ? ` ${removed.length}` : ""}
-                </motion.button>
-              )}
-            </AnimatePresence>
+              <AnimatePresence initial={false}>
+                {removed.length > 0 && (
+                  <motion.button
+                    key="restore"
+                    ref={restoreRef}
+                    type="button"
+                    onClick={handleRestore}
+                    initial={{ opacity: 0, x: reduce ? 0 : 6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="mc-button inline-flex h-[44px] items-center gap-[8px] px-[10px] whitespace-nowrap text-base leading-[20px]"
+                  >
+                    <Icon name="restore" className="size-6 shrink-0" />
+                    Restore{removed.length > 1 ? ` ${removed.length}` : ""}
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
           {/* Rows */}
           {items.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-10">
-              <span className="h-6 w-6 rounded-full border border-dashed border-white/15" aria-hidden />
-              <p className="text-[12.5px] text-neutral-500">Nothing left. All dissolved.</p>
+            <div className="flex flex-col items-center gap-[16px] px-[20px] py-[32px]">
+              <span className="mc-slot grid size-12 place-items-center text-[#8c8d90]" aria-hidden>
+                <Icon name="layers" className="size-6" />
+              </span>
+              <p className="text-base leading-[20px] text-[#b1b2b5]">Nothing left. All dissolved.</p>
               <button
                 ref={emptyRestoreRef}
                 type="button"
                 onClick={handleRestore}
-                className={`rounded-lg px-2.5 py-1.5 text-[12px] text-neutral-300 underline decoration-white/20 underline-offset-4 transition-colors duration-150 [@media(hover:hover)]:hover:text-white ${ring}`}
+                className="mc-button mc-button-colored inline-flex h-[52px] w-[220px] max-w-full items-center justify-center gap-[8px] px-[10px] text-base leading-[20px]"
               >
+                <Icon name="restore" className="size-6 shrink-0" />
                 Restore resources
               </button>
             </div>
           ) : (
-            <ul className="mt-1 flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-[4px] p-[12px]">
               <AnimatePresence initial={false}>
                 {items.map((item) => {
                   const busy = deleting.includes(item.id);
@@ -547,31 +545,24 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
                         }}
                         title={`${item.category} · ${item.meta}`}
                         aria-busy={busy}
-                        className={`group flex items-center gap-3 rounded-xl bg-white/[0.025] px-3 py-2.5 ring-1 ring-white/[0.06] transition-[background-color,box-shadow] duration-200 focus-within:bg-white/[0.045] [@media(hover:hover)]:hover:bg-white/[0.045] [@media(hover:hover)]:hover:ring-white/[0.11] ${
+                        // Ore list row: #424444 hover face (also while its delete
+                        // button has keyboard focus, which wears the white ring).
+                        className={`group flex min-h-[76px] items-center gap-[12px] px-[8px] py-[8px] hover:bg-[#424444] has-[:focus-visible]:bg-[#424444] ${
                           busy ? "pointer-events-none" : ""
                         }`}
                       >
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/[0.04] text-neutral-400 ring-1 ring-white/[0.06]">
-                          <Icon name={item.icon} className="h-[15px] w-[15px]" />
+                        <span className="mc-slot grid size-12 shrink-0 place-items-center text-mc-50">
+                          <Icon name={item.icon} className="size-6" />
                         </span>
 
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium leading-tight tracking-[-0.01em] text-neutral-100">
+                          <span className="block truncate text-base leading-[20px] font-normal text-mc-50">
                             {item.title}
                           </span>
-                          <span className="mt-0.5 block truncate text-[12px] leading-tight text-neutral-500">
+                          <span className="block truncate text-base leading-[20px] text-[#b1b2b5]">
                             {item.description}
                           </span>
-                        </span>
-
-                        <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-neutral-500">
-                          <span
-                            className="h-1.5 w-1.5 rounded-full bg-emerald-400"
-                            style={{ boxShadow: "0 0 8px rgba(52,211,153,0.55)" }}
-                            aria-hidden
-                          />
-                          <span className="hidden sm:inline">{item.tag}</span>
-                          <span className="sr-only sm:hidden">{item.tag}</span>
+                          <span className="block truncate text-base leading-[20px] text-mc-green">{item.tag}</span>
                         </span>
 
                         <button
@@ -583,9 +574,9 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
                           disabled={busy}
                           onClick={() => handleDelete(item)}
                           aria-label={`Delete ${item.title}`}
-                          className={`-mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-neutral-600 transition-[color,background-color,opacity,transform] duration-150 active:scale-[0.92] [-webkit-tap-highlight-color:transparent] focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:hover:bg-rose-500/10 [@media(hover:hover)]:hover:text-rose-300 ${ring}`}
+                          className="mc-button mc-button-destructive grid size-11 shrink-0 place-items-center p-0 [-webkit-tap-highlight-color:transparent] focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
                         >
-                          <Icon name="trash" className="h-[15px] w-[15px]" />
+                          <Icon name="trash" className="size-4" />
                         </button>
                       </div>
                     </motion.li>
@@ -596,6 +587,7 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
           )}
         </div>
       </motion.div>
+      </div>
 
       <p className="sr-only" role="status" aria-live="polite">
         {announce}

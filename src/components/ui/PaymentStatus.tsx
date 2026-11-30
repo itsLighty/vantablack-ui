@@ -4,17 +4,18 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Check,
-  AlertCircle,
   RotateCcw,
   Copy,
   Download,
   Receipt,
   CreditCard,
   ArrowRight,
-  ShieldCheck
+  ShieldCheck,
+  X
 } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { OreSpinner } from '../../lib/mc';
 
 export type PaymentLifecycleStatus =
   | 'processing'
@@ -22,6 +23,12 @@ export type PaymentLifecycleStatus =
   | 'success'
   | 'failed'
   | 'refunded';
+
+// Quantise a tween into whole steps so motion moves in GUI pixels, not sub-pixels.
+const stepped = (n: number) => (t: number) => Math.round(t * n) / n;
+
+// Status frame: a sunken Ore tile (24×24 units) holding the 24px pixel status icon.
+const frame = 'mc-slot relative size-12 flex items-center justify-center';
 
 export interface PaymentReceiptItem {
   name: string;
@@ -135,81 +142,95 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
     }
   };
 
+  // Metadata rows: one line each — label left, value right-aligned,
+  // never wrapping (the value truncates first).
+  const row = 'flex min-h-[44px] flex-nowrap items-center justify-between gap-x-3 whitespace-nowrap';
+  const rowLabel = 'shrink-0 text-[#b1b2b5]';
+  const isPending = status === 'processing' || status === 'verifying';
+
   return (
     <div
       className={cn(
-        'w-full max-w-md mx-auto rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] p-6 sm:p-7 text-left font-sans shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] transition-all select-none',
+        // Ore popup: #585959 title strip · #373a39 body · #585959 action strip
+        'mc-popup-frame w-full max-w-md mx-auto p-0 text-left font-sans text-base leading-[20px] select-none',
         className
       )}
     >
+      <div className="mc-popup-header flex h-[47px] items-center justify-center px-[14px]">
+        <h2 className="truncate text-base leading-[20px] font-normal text-mc-50">{merchantName}</h2>
+      </div>
+
+      <div className="px-[20px] pt-[20px] pb-[16px]">
       <div className="flex flex-col items-center text-center">
-        {/* Status Indicator Badge */}
-        <div className="relative mb-5">
+        {/* Status indicator */}
+        <div className="relative mb-[12px]">
           {status === 'processing' && (
-            <div className="w-14 h-14 rounded-full bg-[#141414] border border-[#1F1F1F] flex items-center justify-center relative">
-              <motion.div
-                className="absolute inset-0 rounded-full border border-white/30 border-t-white"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
-              />
-              <CreditCard className="w-5 h-5 text-[#525252]" />
+            <div className={frame}>
+              <CreditCard className="size-6 text-mc-50" />
             </div>
           )}
 
           {status === 'verifying' && (
-            <div className="w-14 h-14 rounded-full bg-[#141414] border border-[#1F1F1F] flex items-center justify-center relative">
-              <motion.div
-                className="absolute inset-1 rounded-full border border-sky-400/40 border-t-sky-400"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-              />
-              <ShieldCheck className="w-6 h-6 text-sky-400" />
+            <div className={frame}>
+              <ShieldCheck className="size-6 text-mc-50" />
             </div>
           )}
 
           {status === 'success' && (
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
+              initial={{ y: 8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
               transition={motionTransitions.springSnappy}
-              className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 relative"
+              className={frame}
             >
-              <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <motion.path
-                  d="M20 6L9 17l-5-5"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.4, delay: 0.1, ease: 'easeOut' }}
-                />
-              </svg>
+              {/* the tick is "drawn" left to right, one art pixel at a time */}
+              <motion.span
+                className="flex"
+                initial={{ clipPath: 'inset(0 100% 0 0)' }}
+                animate={{ clipPath: 'inset(0 0% 0 0)' }}
+                transition={{ duration: 0.4, delay: 0.1, ease: stepped(12) }}
+              >
+                <Check className="size-6 text-mc-green" />
+              </motion.span>
             </motion.div>
           )}
 
           {status === 'failed' && (
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
+              initial={{ y: 8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
               transition={motionTransitions.springSnappy}
-              className="w-14 h-14 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400"
+              className={frame}
             >
-              <AlertCircle className="w-7 h-7" />
+              <X className="size-6 text-mc-red" />
             </motion.div>
           )}
 
           {status === 'refunded' && (
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
+              initial={{ y: 8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
               transition={motionTransitions.springSnappy}
-              className="w-14 h-14 rounded-full bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-[#525252]"
+              className={frame}
             >
-              <RotateCcw className="w-6 h-6" />
+              <RotateCcw className="size-6 text-mc-blue" />
             </motion.div>
           )}
         </div>
 
-        {/* Heading and Subtext */}
-        <h3 className="text-lg sm:text-xl font-semibold text-[#FAFAFA] tracking-tight">
+        {/* Heading and subtext */}
+        <h3
+          className={cn(
+            'text-base leading-[20px] font-normal',
+            status === 'success'
+              ? 'text-mc-green'
+              : status === 'failed'
+              ? 'text-mc-red'
+              : status === 'refunded'
+              ? 'text-mc-blue'
+              : 'text-mc-50'
+          )}
+        >
           {status === 'processing' && 'Processing Payment'}
           {status === 'verifying' && 'Verifying Transaction'}
           {status === 'success' && 'Payment Successful'}
@@ -217,7 +238,7 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
           {status === 'refunded' && 'Payment Refunded'}
         </h3>
 
-        <p className="text-xs sm:text-sm text-[#A1A1A1] mt-1 max-w-xs">
+        <p className="text-base leading-[20px] text-[#b1b2b5] mt-[4px] max-w-sm">
           {status === 'processing' && 'Securely communicating with payment provider...'}
           {status === 'verifying' && 'Confirming token authorization and anti-fraud checks...'}
           {status === 'success' && `Your purchase with ${merchantName} is confirmed.`}
@@ -225,76 +246,64 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
           {status === 'refunded' && refundReason}
         </p>
 
-        {/* Amount Pill */}
-        <div className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#141414] border border-[#1F1F1F]">
-          <span className="text-[11px] font-mono text-[#6B6B6B]">Total</span>
-          <span className="text-sm font-semibold font-mono text-[#FAFAFA]">
-            {formattedAmount}
-          </span>
+        {isPending && <OreSpinner cell={2} className="mt-[12px] text-mc-50" />}
+
+        {/* Amount: 32px Minecraft Ten figure */}
+        <div className="mt-[16px] flex flex-col items-center">
+          <span className="text-[#b1b2b5]">Total</span>
+          <span className="text-2xl text-mc-50 tabular-nums">{formattedAmount}</span>
         </div>
       </div>
 
-      {/* Transaction Details Staggered Card */}
+      {/* Transaction details */}
       <AnimatePresence mode="wait">
         {(status === 'success' || status === 'refunded') && (
           <motion.div
+            key="details"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={motionTransitions.springGentle}
-            className="mt-6 pt-5 border-t border-[#1F1F1F] space-y-2.5 text-xs"
+            className="mt-[16px]"
           >
-            <div className="flex items-center justify-between py-1">
-              <span className="text-[#A1A1A1]">Transaction ID</span>
-              <button
-                type="button"
-                onClick={handleCopyId}
-                className="inline-flex items-center gap-1 font-mono text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring px-1.5 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] cursor-pointer"
-                title="Copy Transaction ID"
-              >
-                <span>{transactionId.slice(0, 14)}...</span>
-                {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-[#6B6B6B]" />}
-              </button>
+            <div className="mc-separator-top mb-[8px]" aria-hidden />
+            <div className="flex flex-col">
+              <div className={row}>
+                <span className={rowLabel}>
+                  <span className="sm:hidden">ID</span>
+                  <span className="hidden sm:inline">Transaction ID</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyId}
+                  className="mc-button ml-auto inline-flex h-[44px] min-w-0 items-center gap-[8px] px-[10px] whitespace-nowrap"
+                  title="Copy Transaction ID"
+                  aria-label={`Copy transaction ID ${transactionId}`}
+                >
+                  <span className="min-w-0 truncate">{transactionId.slice(0, 14)}...</span>
+                  {copied ? <Check className="size-4 shrink-0 text-mc-green" /> : <Copy className="size-4 shrink-0" />}
+                </button>
+              </div>
+
+              <div className={row}>
+                <span className={rowLabel}>Date</span>
+                <span className="ml-auto min-w-0 truncate text-mc-50">{formattedDate}</span>
+              </div>
+
+              <div className={row}>
+                <span className={rowLabel}>Method</span>
+                <span className="ml-auto flex min-w-0 items-center gap-[8px] text-mc-50">
+                  {/* 16px glyph slot (dropped on phones to keep one line) */}
+                  <CreditCard className="hidden size-4 shrink-0 text-[#b1b2b5] sm:block" />
+                  <span className="min-w-0 truncate">
+                    {paymentMethod}
+                    {last4 ? ` •••• ${last4}` : ''}
+                  </span>
+                </span>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between py-1">
-              <span className="text-[#A1A1A1]">Date & Time</span>
-              <span className="font-mono text-[#FAFAFA]">{formattedDate}</span>
-            </div>
-
-            <div className="flex items-center justify-between py-1">
-              <span className="text-[#A1A1A1]">Payment Method</span>
-              <span className="text-[#FAFAFA] flex items-center gap-1.5">
-                <CreditCard className="w-3.5 h-3.5 text-[#525252]" />
-                {paymentMethod} {last4 ? `(•••• ${last4})` : ''}
-              </span>
-            </div>
-
-            {/* Receipt Actions */}
-            <div className="pt-4 mt-2 border-t border-[#1F1F1F] flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowReceiptDetails(!showReceiptDetails);
-                  onViewReceipt?.();
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
-              >
-                <Receipt className="w-3.5 h-3.5 text-[#525252]" />
-                <span>{showReceiptDetails ? 'Hide Details' : 'View Receipt'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5 text-[#525252]" />
-                <span>Download</span>
-              </button>
-            </div>
-
-            {/* Unfolding Receipt Item Breakdown */}
+            {/* Itemised breakdown (unfolds) */}
             <AnimatePresence>
               {showReceiptDetails && (
                 <motion.div
@@ -302,54 +311,91 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={motionTransitions.springGentle}
-                  className="overflow-hidden pt-2 space-y-1.5 bg-[#050505] p-3 rounded-lg border border-[#1F1F1F]"
+                  className="overflow-hidden"
                 >
-                  <p className="text-[10px] font-mono uppercase text-[#6B6B6B] tracking-wider mb-1">
-                    Itemized Breakdown
-                  </p>
-                  {items.map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between text-xs text-[#A1A1A1]">
-                      <span>
-                        {item.quantity ? `${item.quantity}x ` : ''}
-                        {item.name}
-                      </span>
-                      <span className="font-mono text-[#FAFAFA]">{item.price}</span>
+                  <div className="mc-slot mt-[8px] px-[12px] pt-[12px] pb-[8px] flex flex-col gap-[4px]">
+                    <p className="text-[#b1b2b5] mb-[4px]">Itemized Breakdown</p>
+                    {items.map((item, idx) => (
+                      <div key={idx} className="flex items-baseline justify-between gap-[8px] text-mc-50">
+                        <span className="min-w-0 truncate">
+                          {item.quantity ? `${item.quantity}x ` : ''}
+                          {item.name}
+                        </span>
+                        <span className="shrink-0">{item.price}</span>
+                      </div>
+                    ))}
+                    <div className="mc-separator-top mt-[4px]" aria-hidden />
+                    <div className="flex justify-between text-mc-50">
+                      <span>Total Paid</span>
+                      <span>{formattedAmount}</span>
                     </div>
-                  ))}
-                  <div className="pt-2 mt-1 border-t border-[#1F1F1F] flex justify-between font-medium text-xs text-[#FAFAFA]">
-                    <span>Total Paid</span>
-                    <span className="font-mono">{formattedAmount}</span>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </motion.div>
         )}
+      </AnimatePresence>
+      </div>
+
+      {/* Action strip: one green CTA, stone secondary */}
+      <AnimatePresence initial={false}>
+        {(status === 'success' || status === 'refunded') && (
+          <motion.div
+            key="receipt-actions"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="mc-popup-actions grid grid-cols-1 gap-[8px] p-[12px] sm:grid-cols-2"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setShowReceiptDetails(!showReceiptDetails);
+                onViewReceipt?.();
+              }}
+              aria-expanded={showReceiptDetails}
+              className="mc-button mc-button-general h-[52px] inline-flex items-center justify-center gap-[8px] px-[10px]"
+            >
+              <Receipt className="size-6 shrink-0" />
+              <span className="truncate">{showReceiptDetails ? 'Hide Details' : 'View Receipt'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="mc-button mc-button-colored h-[52px] inline-flex items-center justify-center gap-[8px] px-[10px]"
+            >
+              <Download className="size-6 shrink-0" />
+              <span className="truncate">Download</span>
+            </button>
+          </motion.div>
+        )}
 
         {status === 'failed' && (
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            transition={motionTransitions.springGentle}
-            className="mt-6 pt-5 border-t border-[#1F1F1F] space-y-2"
+            key="failed-actions"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="mc-popup-actions flex flex-col gap-[8px] p-[12px]"
           >
             <button
               type="button"
               onClick={onRetry}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#FAFAFA] hover:bg-white text-[#050505] font-medium text-xs sm:text-sm transition-all focus-ring shadow-xs cursor-pointer"
+              className="mc-button mc-button-colored w-full h-[52px] inline-flex items-center justify-center gap-[8px] px-[10px]"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="size-6" />
               <span>Try Again</span>
             </button>
 
             <button
               type="button"
               onClick={onChangePaymentMethod}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] text-[#A1A1A1] hover:text-[#FAFAFA] font-medium text-xs transition-colors focus-ring cursor-pointer"
+              className="mc-button mc-button-general w-full h-[52px] inline-flex items-center justify-center gap-[8px] px-[10px]"
             >
               <span>Change Payment Method</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#6B6B6B]" />
+              <ArrowRight className="size-6" />
             </button>
           </motion.div>
         )}

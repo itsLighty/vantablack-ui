@@ -8,16 +8,16 @@ const meta: EasyUIComponentMeta = {
   badges: ['CSS & SVG', 'Calm Motion', 'Zero Deps', 'Accessible'],
   createdAt: '2026-08-24',
   features: [
-    '4 refined motion variants: rotating arc, breathing dots, sliding line, and expanding concentric rings',
+    '4 Ore pixel variants: the 7×7 Ore spinner (4-cell arc, 16 frames), stepped dots, the framed Ore loading bar sweep, and stepping square rings',
     'Configurable dimensions and stroke colors with seamless dark mode support',
     'Accessible role="status" and aria-busy telemetry without screen reader interruption',
     'Automatic reduced-motion adaptation for sensitive viewers',
   ],
   props: [
-    { name: 'size', type: 'number', default: '32', description: 'Diameter or width scale in pixels' },
+    { name: 'size', type: 'number', default: '32', description: 'Scale in pixels; the spinner snaps to 28px (default), 42px or 56px' },
     { name: 'variant', type: "'arc' | 'dots' | 'line' | 'rings'", default: "'arc'", description: 'Visual animation mode' },
     { name: 'label', type: 'string', default: "'Loading...'", description: 'Accessible screen reader text label' },
-    { name: 'reduceMotion', type: 'boolean', default: 'false', description: 'Disables high-velocity continuous spins' },
+    { name: 'reduceMotion', type: 'boolean', default: 'false', description: 'Holds a single still frame instead of animating' },
     { name: 'color', type: 'string', default: "'currentColor'", description: 'CSS color string for indicator strokes' },
     { name: 'className', type: 'string', default: 'undefined', description: 'Additional CSS class names' },
   ],
@@ -30,11 +30,11 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   return (
-    <div className="flex items-center gap-6 p-8 bg-[#0A0A0A] rounded-2xl border border-[#222222]">
-      <Loader variant="arc" size={32} />
+    <div className="mc-popup flex items-center gap-6 p-5">
+      <Loader variant="arc" size={28} />
       <Loader variant="dots" size={28} />
-      <Loader variant="line" size={36} />
-      <Loader variant="rings" size={32} />
+      <Loader variant="line" size={28} />
+      <Loader variant="rings" size={28} />
     </div>
   );
 }`,

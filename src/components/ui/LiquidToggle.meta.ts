@@ -22,7 +22,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Disabled state' },
     { name: 'offLabel', type: 'string', default: "'Off'", description: 'Screen reader label when off' },
     { name: 'onLabel', type: 'string', default: "'On'", description: 'Screen reader label when on' },
-    { name: 'accentColor', type: 'string', default: "'#FAFAFA'", description: 'Blob color when on' },
+    { name: 'accentColor', type: 'string', default: "'#ffffff'", description: 'Blob color when on' },
     { name: 'showLabels', type: 'boolean', default: 'true', description: 'Show OFF/ON text inside the track' },
     { name: 'width', type: 'number', default: '56', description: 'Track width in px' },
     { name: 'height', type: 'number', default: '32', description: 'Track height in px' },

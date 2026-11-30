@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/skeleton",
-  "installPromptHash": "b1b633a6402bd1d54f8bf9a0a6b71a4022059294e732987822968ef3d3e35d9f",
+  "installPromptHash": "c88fb5c4116f6fbca39b8b1ca99a3ad0d322ec3e54a8f0c3c44e307604af1610",
   "features": [
     "Quiet shimmer blocks with smooth gradient light sweep animation",
     "SkeletonReveal transitions seamlessly to live content using fade, subtle rise, and un-blur",

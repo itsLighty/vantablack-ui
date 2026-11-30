@@ -29,10 +29,10 @@ import { DotShader } from "@/components/ui/dot-shader";
 
 export function Demo() {
   return (
-    <div className="relative w-full min-h-[500px] rounded-2xl overflow-hidden bg-background border border-border">
+    <div className="relative w-full min-h-[500px] rounded-none overflow-hidden bg-background border-2 border-border">
       <DotShader
         dotColor="rgba(255, 255, 255, 0.15)"
-        accentColor="#00F0FF"
+        accentColor="#89ffe1"
         spacing={24}
         dotSize={1.5}
         cursorRadius={200}
@@ -59,7 +59,7 @@ export function Demo() {
 Declared props:
 - `children` (ReactNode) — Optional content rendered above the interactive dot shader canvas with full clickability
 - `dotColor` (string); default: 'rgba(255, 255, 255, 0.15)' — Idle color of the background matrix dots (hex, rgb, or rgba)
-- `accentColor` (string); default: '#00F0FF' — Luminous highlight color of dots illuminated by cursor proximity
+- `accentColor` (string); default: '#89ffe1' — Luminous highlight color of dots illuminated by cursor proximity
 - `dotSize` (number); default: 1.5 — Base radius in pixels of each individual dot
 - `spacing` (number); default: 22 — Distance in pixels between adjacent dots in the grid
 - `cursorRadius` (number); default: 180 — Radius in pixels of cursor influence and repulsion

@@ -7,7 +7,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
           <div className="h-52 flex items-center justify-center p-4">
-            <motion.div animate={{ y: hovered ? -3 : 0 }} transition={{ type: 'spring', stiffness: 350, damping: 20 }}>
+            <motion.div animate={{ y: hovered ? -4 : 0 }} transition={{ type: 'spring', stiffness: 350, damping: 20 }}>
               <FloatingActionDock
                 items={[
                   { id: '1', label: 'Code', icon: <Code2 /> },

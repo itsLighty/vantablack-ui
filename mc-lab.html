@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ore primitives lab</title>
+    <script type="module">
+      import './src/styles/index.css';
+    </script>
+    <style>
+      body { margin: 0; background: #262627; color: #fff; }
+      .row { display: flex; gap: 12px; align-items: center; }
+      .cell { width: 110px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+      .lbl { width: 150px; color: #b1b2b5; font-size: 16px; }
+      section { padding: 20px; }
+    </style>
+  </head>
+  <body>
+    <!-- Button state matrix (Ore "All 8 States") -->
+    <section id="buttons">
+      <div class="row" style="margin-bottom:12px"><span class="lbl">State</span><span class="cell">Colored</span><span class="cell">General</span><span class="cell">Destructive</span><span class="cell">Warning</span><span class="cell">Realms</span><span class="cell">Dark</span></div>
+      <div class="row" style="margin-bottom:12px"><span class="lbl">Default</span>
+        <button class="mc-button mc-button-colored cell">Label</button><button class="mc-button mc-button-general cell">Label</button><button class="mc-button mc-button-destructive cell">Label</button><button class="mc-button mc-button-warning cell">Label</button><button class="mc-button mc-button-realms cell">Label</button><button class="mc-button cell">Label</button></div>
+      <div class="row" style="margin-bottom:12px"><span class="lbl">Hovered</span>
+        <button class="mc-button mc-button-colored mc-button-highlighted cell">Label</button><button class="mc-button mc-button-general mc-button-highlighted cell">Label</button><button class="mc-button mc-button-destructive mc-button-highlighted cell">Label</button><button class="mc-button mc-button-warning mc-button-highlighted cell">Label</button><button class="mc-button mc-button-realms mc-button-highlighted cell">Label</button><button class="mc-button mc-button-highlighted cell">Label</button></div>
+      <div class="row" style="margin-bottom:12px"><span class="lbl">Focused</span>
+        <button class="mc-button mc-button-colored cell" style="outline:2px solid #fff">Label</button><button class="mc-button mc-button-general cell" style="outline:2px solid #fff">Label</button><button class="mc-button mc-button-destructive cell" style="outline:2px solid #fff">Label</button><button class="mc-button mc-button-warning cell" style="outline:2px solid #fff">Label</button><button class="mc-button mc-button-realms cell" style="outline:2px solid #fff">Label</button><button class="mc-button cell" style="outline:2px solid #fff">Label</button></div>
+      <div class="row" style="margin-bottom:12px"><span class="lbl">Focused + Hover</span>
+        <button class="mc-button mc-button-colored mc-button-highlighted cell" style="outline:2px solid #fff;--_fr:#fff">Label</button><button class="mc-button mc-button-general mc-button-highlighted cell" style="outline:2px solid #fff;--_fr:#fff">Label</button><button class="mc-button mc-button-destructive mc-button-highlighted cell" style="outline:2px solid #fff;--_fr:#fff">Label</button><button class="mc-button mc-button-warning mc-button-highlighted cell" style="outline:2px solid #fff;--_fr:#fff">Label</button><button class="mc-button mc-button-realms mc-button-highlighted cell" style="outline:2px solid #fff;--_fr:#fff">Label</button><button class="mc-button  mc-button-highlighted cell" style="outline:2px solid #fff;--_fr:#fff">Label</button></div>
+      <div class="row" style="margin-bottom:12px"><span class="lbl">Pressed</span>
+        <button class="mc-button mc-button-colored cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button mc-button-general cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button mc-button-destructive cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button mc-button-warning cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button mc-button-realms cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button></div>
+      <div class="row" style="margin-bottom:12px"><span class="lbl">Pressed + Hover</span>
+        <button class="mc-button mc-button-colored  cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button mc-button-general  cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button mc-button-destructive  cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button mc-button-warning  cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button mc-button-realms  cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button><button class="mc-button   cell" style="--_p:4px;--_s:0px;--_face:var(--_bg-p);--_face:var(--_bg-p);--_stroke:var(--_st-h);--_light:var(--_lt-h)">Label</button></div>
+      <div class="row" style="margin-bottom:12px"><span class="lbl">Subtly Disabled</span>
+        <button class="mc-button mc-button-colored cell" data-subtly-disabled="true">Label</button><button class="mc-button mc-button-general cell" data-subtly-disabled="true">Label</button><button class="mc-button mc-button-destructive cell" data-subtly-disabled="true">Label</button><button class="mc-button mc-button-warning cell" data-subtly-disabled="true">Label</button><button class="mc-button mc-button-realms cell" data-subtly-disabled="true">Label</button><button class="mc-button cell" data-subtly-disabled="true">Label</button></div>
+      <div class="row"><span class="lbl">Disabled</span>
+        <button class="mc-button mc-button-colored cell" disabled>Label</button><button class="mc-button mc-button-general cell" disabled>Label</button><button class="mc-button mc-button-destructive cell" disabled>Label</button><button class="mc-button mc-button-warning cell" disabled>Label</button><button class="mc-button mc-button-realms cell" disabled>Label</button><button class="mc-button cell" disabled>Label</button></div>
+    </section>
+
+    <!-- Popups (Ore "Action Popup" + "Menu Popup") -->
+    <section id="popups" class="row" style="align-items:flex-start;gap:20px">
+      <div class="mc-popup-frame" style="width:344px">
+        <div class="mc-popup-header" style="display:flex;align-items:center;gap:8px;min-height:47px;padding:6px 14px"><span style="flex:1 0 0;text-align:center">Action Popup</span><span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0"><span class="mc-cross-button"></span></span></div>
+        <div class="mc-popup-body" style="font-size:16px">Your main text goes here. This space should be used to tell the user about the content or actions it's going to perform.<p class="mc-popup-secondary" style="margin:8px 0 0">Your secondary text can go here.</p><p class="mc-popup-tertiary" style="margin:8px 0 0">And you can also put a tertiary text here.</p></div>
+        <div class="mc-popup-actions" style="padding:12px 8px;display:flex;flex-direction:column;gap:8px">
+          <button class="mc-button mc-button-colored" style="height:52px">Primary Action</button>
+          <button class="mc-button mc-button-general" style="height:52px">Cancel</button>
+        </div>
+      </div>
+      <div class="mc-popup-frame" style="width:344px">
+        <div class="mc-popup-header" style="display:flex;align-items:center;gap:8px;min-height:47px;padding:6px 14px"><span style="flex:1 0 0;text-align:center">Menu Popup</span><span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0"><span class="mc-popup-badge">3</span><span class="mc-cross-button"></span></span></div>
+        <div style="display:flex;flex-direction:column">
+          <div class="mc-menu-row" style="display:flex;align-items:center;padding:12px 14px">Try selecting this</div>
+          <div class="mc-menu-row" style="display:flex;align-items:center;padding:10px 14px;gap:12px"><svg width="16" height="14" viewBox="0 0 8 7" fill="#fff" shape-rendering="crispEdges"><path d="M3 0h1v1H3zM4 0h1v1H4zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM2 2h1v1H2zM5 2h1v1H5zM1 3h1v1H1zM2 3h1v1H2zM5 3h1v1H5zM6 3h1v1H6zM1 4h1v1H1zM2 4h1v1H2zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM0 5h1v1H0zM1 5h1v1H1zM2 5h1v1H2zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM0 6h1v1H0zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7z"/></svg>Maybe this?</div>
+          <div class="mc-menu-row" style="display:flex;align-items:center;padding:12px 14px">Or this!</div>
+        </div>
+        <div class="mc-popup-actions" style="padding:12px 8px;display:flex;gap:8px">
+          <button class="mc-button mc-button-colored" style="height:52px;flex:1">Save</button>
+          <button class="mc-button mc-button-general" style="height:52px;flex:1">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section id="controls" style="display:flex;flex-direction:column;gap:16px">
+      <div class="row"><span class="lbl">Checkbox</span><span class="mc-checkbox mc-checkbox-checked"></span><span class="mc-checkbox"></span><span class="mc-checkbox mc-checkbox-indeterminate"></span><button class="mc-checkbox mc-checkbox-checked" disabled></button><button class="mc-checkbox" disabled></button><button class="mc-checkbox mc-checkbox-indeterminate" disabled></button></div>
+      <div class="row"><span class="lbl">Switch</span><button class="mc-switch" role="switch" aria-checked="true"><span class="mc-switch-handle"></span></button><button class="mc-switch" role="switch" aria-checked="false"><span class="mc-switch-handle"></span></button><button class="mc-switch" role="switch" aria-checked="true" disabled><span class="mc-switch-handle"></span></button><button class="mc-switch" role="switch" aria-checked="false" disabled><span class="mc-switch-handle"></span></button></div>
+      <div class="row"><span class="lbl">Tooltip</span><span class="mc-tooltip">Tooltip text goes here</span><span class="lbl" style="width:auto">Tab</span><span style="display:flex"><button class="mc-tab mc-tab-selected" style="height:54px;padding:0 16px">Selected</button><button class="mc-tab" style="height:54px;padding:0 16px;margin-left:-2px">Tab</button><button class="mc-tab" style="height:54px;padding:0 16px;margin-left:-2px">Tab</button></span></div>
+      <div class="row"><span class="lbl">Slider 50%</span><div style="height:29px;display:flex;align-items:center"><div class="mc-ore-slider" style="--fill:50%;width:360px"><span class="mc-ore-slider-handle"></span></div></div></div>
+      <div class="row"><span class="lbl">Tags</span><span class="mc-tag">Gray</span><span class="mc-tag mc-tag-green">Green</span><span class="mc-tag mc-tag-red">Red</span><span class="mc-tag mc-tag-blue">Blue</span><span class="mc-tag mc-tag-yellow">Yellow</span><span class="mc-tag mc-tag-dark">Dark</span></div>
+      <div class="row"><span class="lbl">Slider pressed</span><div style="height:29px;display:flex;align-items:center"><div class="mc-ore-slider" style="--fill:50%;width:360px"><span class="mc-ore-slider-handle" data-pressed></span></div></div></div>
+      <div class="row"><span class="lbl">Slider disabled</span><div style="height:29px;display:flex;align-items:center"><div class="mc-ore-slider" aria-disabled="true" style="--fill:50%;width:360px"><span class="mc-ore-slider-handle"></span></div></div></div>
+      <div class="row"><span class="lbl">Textbox</span><div class="mc-field" style="width:300px;height:60px;display:flex;align-items:center;padding:0 12px;color:#b1b2b5">Enter world name...</div><div class="mc-field" style="width:300px;height:60px;display:flex;align-items:center;padding:0 12px;outline:2px solid #fff">Survival Island</div></div>
+      <div class="row"><span class="lbl">Selectable</span><div style="display:flex"><button class="mc-button mc-button-current mc-selectable" style="width:200px">Survival</button><button class="mc-button mc-button-general mc-selectable" style="width:200px;margin-left:-2px">Creative</button><button class="mc-button mc-button-general mc-selectable" style="width:200px;margin-left:-2px">Adventure</button></div></div>
+      <div class="row"><span class="lbl">Selectable off</span><div style="display:flex"><button class="mc-button mc-button-current mc-selectable" disabled style="width:200px">Survival</button><button class="mc-button mc-button-general mc-selectable" disabled style="width:200px;margin-left:-2px">Creative</button></div></div>
+      <div class="row"><span class="lbl">Messages</span><div class="mc-message" style="--msg:#2e6be5;width:300px">Vibrant blue message</div><div class="mc-message" style="--msg:#387e24;width:300px">Vibrant green message</div></div>
+      <div class="row"><span class="lbl">Toast</span><div class="mc-toast" style="width:300px"><div class="mc-toast-title">World saved</div>Your world was saved successfully.</div><div class="row" style="gap:8px"><span class="lbl" style="width:auto">Progress</span><div class="mc-progress" style="width:300px;position:relative"><div class="mc-progress-fill" style="width:58%"></div></div></div></div>
+    </section>
+  </body>
+</html>

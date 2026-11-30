@@ -9,7 +9,7 @@ export const ToastDemo: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="px-4 py-2 rounded-lg bg-[var(--text-primary)] text-[var(--bg)] text-xs font-medium cursor-pointer"
+        className="mc-button h-[52px] w-[240px] px-4 text-base whitespace-nowrap"
       >
         Show toast
       </button>

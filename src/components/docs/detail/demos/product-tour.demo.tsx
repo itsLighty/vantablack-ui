@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { DEMO_COMPONENTS } from '../demo-registry';
 const { ProductTour } = DEMO_COMPONENTS;
+
+// 2px-grid pixel magnifier (Ore glyph style, single colour).
+const PixelSearch = () => (
+  <svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor" shapeRendering="crispEdges" aria-hidden className="shrink-0">
+    <path d="M3 1h4v1H3zM2 2h1v1H2zM7 2h1v1H7zM1 3h1v4H1zM8 3h1v4H8zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3zM8 8h1v1H8zM9 9h1v1H9zM10 10h1v1h-1z" />
+  </svg>
+);
 
 export const ProductTourDemoShowcase: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -14,45 +21,46 @@ export const ProductTourDemoShowcase: React.FC = () => {
     { target: '[data-tour="stage-activity"]', title: "Stay in the loop", body: "Everything your team does lands in this live feed.", placement: "top" as const },
   ];
 
-  const cardStyle = "rounded-2xl border border-[var(--border)] bg-card p-3 sm:p-4";
+  const cardStyle = "mc-popup p-[2px] sm:p-[8px]";
 
   return (
-    <div className="w-full max-w-2xl flex flex-col gap-4 p-2 sm:p-4">
-      <header className="flex items-center gap-2">
+    <div className="w-full max-w-2xl flex flex-col gap-[16px] p-2 sm:p-4 text-base leading-[20px]">
+      <header className="flex flex-wrap items-center gap-[8px]">
         <div
           data-tour="stage-search"
-          className="flex h-9 flex-1 min-w-0 items-center gap-2 rounded-xl border border-[var(--border)] bg-card px-3 text-xs text-[var(--text-muted)]"
+          className="mc-field flex h-[52px] flex-1 basis-full sm:basis-0 min-w-0 items-center gap-[8px] px-[12px] pt-[4px] text-[#b1b2b5]"
         >
-          <Search className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-          <span className="hidden sm:inline truncate">Search projects…</span>
+          <PixelSearch />
+          <span className="truncate">Search projects…</span>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-[8px] shrink-0 max-sm:w-full max-sm:[&>*]:flex-1">
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="h-9 rounded-xl border border-[var(--border)] bg-card px-3 sm:px-3.5 text-xs font-medium text-[var(--text-primary)] shadow-2xs hover:bg-[var(--accent)] transition cursor-pointer whitespace-nowrap"
+            className="mc-button mc-button-colored h-[52px] px-[10px] whitespace-nowrap"
           >
             Start tour
           </button>
           <button
             type="button"
             data-tour="stage-new"
-            className="h-9 rounded-xl bg-[var(--text-primary)] px-3 sm:px-3.5 text-xs font-medium text-[var(--bg)] shadow-2xs cursor-pointer whitespace-nowrap"
+            className="mc-button inline-flex h-[52px] items-center justify-center gap-[8px] px-[10px] whitespace-nowrap"
           >
-            + New project
+            <Plus className="size-6 shrink-0" />
+            New project
           </button>
         </div>
       </header>
 
-      <div data-tour="stage-stats" className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div data-tour="stage-stats" className="grid grid-cols-3 gap-[8px] sm:gap-[12px]">
         {[
           { label: "Revenue", val: "$48.2k" },
           { label: "Active users", val: "2,841" },
           { label: "Growth", val: "+24.8%" },
         ].map((item) => (
           <div key={item.label} className={cardStyle}>
-            <p className="text-[11px] text-[var(--text-muted)]">{item.label}</p>
-            <p className="mt-0.5 text-base sm:text-lg font-semibold tabular-nums text-[var(--text-primary)]">
+            <p className="truncate text-[#b1b2b5]">{item.label}</p>
+            <p className="mt-[4px] text-base leading-[20px] sm:text-2xl sm:leading-[36px] tabular-nums text-mc-50">
               {item.val}
             </p>
           </div>
@@ -60,16 +68,20 @@ export const ProductTourDemoShowcase: React.FC = () => {
       </div>
 
       <div data-tour="stage-activity" className={`${cardStyle} min-h-24`}>
-        <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-          <p className="text-xs font-medium text-[var(--text-primary)]">Recent Activity</p>
-          <span className="text-[10px] text-emerald-500 font-medium">● Live</span>
+        <div className="flex items-center justify-between pb-[8px]">
+          <p className="text-mc-50">Recent Activity</p>
+          <span className="flex items-center gap-[8px] text-mc-green">
+            <span className="size-2 bg-mc-green" aria-hidden />
+            Live
+          </span>
         </div>
-        <p className="mt-2 text-xs text-[var(--text-muted)]">
+        <div className="mc-separator-top" aria-hidden />
+        <p className="mt-[8px] text-[#b1b2b5]">
           Deployed release v2.4.0 to production · 2 minutes ago
         </p>
       </div>
 
-      <p className="text-xs text-[var(--text-muted)] text-center px-2">
+      <p className="text-[#b1b2b5] text-center px-2">
         Click &quot;Start tour&quot; to launch the spotlight walkthrough with spring physics and responsive card docking.
       </p>
 

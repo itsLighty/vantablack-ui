@@ -20,7 +20,7 @@ export default function PackageBoxPreview({ isHovered = false }: ComponentPrevie
         }
       }}
     >
-      <div className="w-[360px] max-w-full origin-center scale-[0.40] xs:scale-[0.44] sm:scale-[0.48] shrink-0 pointer-events-none">
+      <div className="w-[360px] origin-center scale-50 shrink-0 pointer-events-none">
         <PackageBox
           open={isOpen}
           hint={false}

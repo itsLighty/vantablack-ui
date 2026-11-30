@@ -44,7 +44,7 @@ const meta: EasyUIComponentMeta = {
 export function Demo() {
   return (
     <PackageBox
-      colors={{ box: "#b07b4a", tape: "#d3c3aa" }}
+      colors={{ box: "#ff8a8a", tape: "#d0d1d5" }}
       slip={{
         title: "Thank you, Ana.",
         subtitle: "Your order is packed and on its way.",

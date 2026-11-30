@@ -18,7 +18,7 @@ Compare the project with requirements declared by the component. The available m
 
 npx shadcn@latest add Surajmaurya1/easyui/morphing-dialog
 
-Dependencies (install only those missing): framer-motion, lucide-react.
+Dependencies (install only those missing): framer-motion.
 
 ## Usage
 
@@ -33,7 +33,7 @@ export function Demo() {
       title="API Key Configuration"
       subtitle="Manage fine-grained token permissions"
       trigger={(open) => (
-        <button onClick={open} className="px-4 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-sm">
+        <button onClick={open} className="px-4 py-2 bg-neutral-900 border-2 border-neutral-800 rounded-none text-sm">
           Configure Keys
         </button>
       )}
@@ -48,6 +48,7 @@ Declared props:
 - `title` (string); default: Required — Dialog header title
 - `subtitle` (string); default: undefined — Secondary header description
 - `trigger` ((open: () => void) => ReactNode); default: Required — Render trigger button or card
+- `actions` ((close: () => void) => ReactNode); default: undefined — Footer buttons, docked in an Ore action strip
 
 ## Unverified items
 

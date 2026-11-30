@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   motion,
   useMotionValue,
@@ -10,9 +10,10 @@ import {
   useReducedMotion,
   AnimatePresence,
 } from 'framer-motion';
-import { ArrowDown, RefreshCw, Check, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { OreSpinner } from '../../lib/mc';
 
 export type PullStatus = 'idle' | 'pulling' | 'ready' | 'refreshing' | 'complete';
 
@@ -153,23 +154,20 @@ function generateSmoothPath(
     return { x, y, raw: val };
   });
 
-  let pathD = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i === 0 ? 0 : i - 1];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2] || p2;
-
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-    pathD += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  // Minecraft edition: points snap to a 2-unit grid and are joined with a
+  // stepped (horizontal → vertical) line, so the chart reads as pixel art.
+  for (const p of points) {
+    p.x = Math.round(p.x / 2) * 2;
+    p.y = Math.round(p.y / 2) * 2;
+  }
+  let pathD = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length; i++) {
+    const mid = Math.round((points[i - 1].x + points[i].x) / 4) * 2;
+    pathD += ` H ${mid} V ${points[i].y} H ${points[i].x}`;
   }
 
   const lastPoint = points[points.length - 1];
-  const areaD = `${pathD} L ${lastPoint.x.toFixed(1)} ${height} L ${points[0].x.toFixed(1)} ${height} Z`;
+  const areaD = `${pathD} V ${height} H ${points[0].x} Z`;
 
   return { pathD, areaD, points, endpoint: lastPoint };
 }
@@ -195,7 +193,6 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
 }) => {
   const [internalRange, setInternalRange] = useState('1D');
   const activeRange = controlledRange || internalRange;
-  const componentId = useId();
   const prefersReducedMotion = useReducedMotion();
 
   const [scrubIndex, setScrubIndex] = useState<number | null>(null);
@@ -220,9 +217,10 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
   // A `−` (U+2212) or `-` leading character means the value is down.
   const isNegative =
     displayChange.startsWith('−') || displayChange.startsWith('-');
-  const trendStroke = isNegative ? '#ef4444' : '#E5E5E5';
-  const trendGradient = isNegative ? '#ef4444' : '#A3A3A3';
-  const trendTextClass = isNegative ? 'text-[#ef4444]' : 'text-[#E5E5E5]';
+  // Up = §a green, down = §c red.
+  const trendStroke = isNegative ? '#ff8a8a' : '#9ddf77';
+  const trendFill = trendStroke;
+  const trendTextClass = isNegative ? 'text-mc-red' : 'text-mc-green';
 
   if (scrubIndex !== null && currentData.points[scrubIndex] !== undefined) {
     const minP = Math.min(...currentData.points);
@@ -265,38 +263,33 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
       role="region"
       aria-label="Financial asset performance card"
       className={cn(
-        'relative w-full max-w-[360px] select-none rounded-[28px]',
-        'bg-white dark:bg-[#161616]',
-        'border border-neutral-200/80 dark:border-[#262626]',
-        'p-5 sm:p-6 text-neutral-900 dark:text-[#F5F5F5]',
-        'shadow-[0_12px_36px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55),0_2px_8px_rgba(0,0,0,0.3)]',
-        'transition-colors duration-200 overflow-hidden',
+        'mc-popup relative w-full max-w-[360px] select-none overflow-hidden p-[8px] text-base leading-[20px] text-mc-50',
         className
       )}
       {...props}
     >
       {/* Top Header: Main Value & Change Metric */}
-      <div className="flex flex-col items-start gap-1 mb-2">
+      <div className="flex flex-col items-start gap-[4px] mb-[8px]">
         {/* Main Price / Balance Headline with soft Blur Crossfade on Update */}
-        <div className="flex items-baseline font-sans tracking-tight relative overflow-hidden">
+        <div className="flex items-baseline font-sans relative overflow-hidden">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={`val-${displayMain}`}
               initial={
                 prefersReducedMotion
                   ? false
-                  : { opacity: 0, y: 3, filter: 'blur(2px)' }
+                  : { opacity: 0, y: 4 }
               }
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -3, filter: 'blur(2px)' }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="flex items-baseline"
             >
-              <span className="text-[34px] sm:text-[38px] font-bold leading-none text-neutral-900 dark:text-white tracking-[-0.03em]">
+              <span className="text-2xl leading-[36px] font-normal text-mc-50">
                 {integerPart}
               </span>
               {decimalPart && (
-                <span className="text-[24px] sm:text-[26px] font-semibold text-neutral-400 dark:text-[#8A8A8A] leading-none ml-0.5 tracking-[-0.02em]">
+                <span className="text-2xl leading-[36px] font-normal text-[#8c8d90]">
                   .{decimalPart}
                 </span>
               )}
@@ -305,56 +298,43 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
         </div>
 
         {/* Change Metric & Context Label */}
-        <div className="flex items-center gap-1.5 text-[13px] font-medium leading-none">
+        <div className="flex flex-wrap items-center gap-x-[8px]">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={`change-${displayChange}`}
               initial={prefersReducedMotion ? false : { opacity: 0.4 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.18 }}
-              className={cn(trendTextClass, 'tracking-tight font-medium')}
+              className={trendTextClass}
             >
               {displayChange}
             </motion.span>
           </AnimatePresence>
-          <span className="text-neutral-500 dark:text-[#6F6F6F] font-normal transition-colors">
+          <span className="text-[#b1b2b5]">
             {displayContext}
           </span>
         </div>
       </div>
 
       {/* Smooth Line Chart Surface with Touch/Pointer Scrubbing */}
-      <div className="relative w-full h-[116px] my-2 overflow-visible flex items-center justify-center touch-none">
+      <div className="relative w-full h-[112px] my-2 overflow-visible flex items-center justify-center touch-none">
         <svg
           ref={chartRef}
           viewBox="0 0 320 110"
           className="w-full h-full overflow-visible cursor-crosshair"
+          shapeRendering="crispEdges"
           preserveAspectRatio="none"
           aria-hidden="true"
           onPointerMove={handleChartPointerMove}
           onPointerLeave={handleChartPointerLeave}
         >
-          {/* Subtle Glow Defs and Gradients */}
-          <defs>
-            <linearGradient id={`chart-grad-${componentId}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={trendGradient} stopOpacity="0.14" />
-              <stop offset="100%" stopColor={trendGradient} stopOpacity="0.0" />
-            </linearGradient>
-            <filter id={`glow-${componentId}`} x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          {/* Subtle Fill Area under the curve */}
+          {/* Flat fill under the stepped line (no gradient, no glow) */}
           {areaD && (
             <motion.path
               key={`area-${activeRange}`}
               d={areaD}
-              fill={`url(#chart-grad-${componentId})`}
+              fill={trendFill}
+              fillOpacity={0.12}
               initial={prefersReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4 }}
@@ -363,17 +343,17 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
 
           {/* Smooth Bezier Stroke Path.
               Direction-aware: stroke is red when the value is trending down
-              (`#ef4444`), otherwise the calm monochrome `#E5E5E5`. */}
+              (`#ff8a8a`), otherwise the calm monochrome `#e3e3e5`. */}
           {pathD && (
             <motion.path
               key={`path-${activeRange}-${displayMain}`}
               d={pathD}
               fill="none"
               stroke={trendStroke}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              filter={`url(#glow-${componentId})`}
+              strokeWidth="2"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+              vectorEffect="non-scaling-stroke"
               initial={prefersReducedMotion ? false : { pathLength: 0.3, opacity: 0.6 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={
@@ -391,41 +371,46 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
               y1="0"
               x2={activePoint.x}
               y2="110"
-              stroke="rgba(229, 229, 229, 0.35)"
-              strokeWidth="1.2"
-              strokeDasharray="3 3"
+              stroke="#8c8d90"
+              strokeWidth="2"
+              strokeDasharray="4 4"
+              vectorEffect="non-scaling-stroke"
             />
           )}
 
           {/* Endpoint / Scrubbed Indicator Dot */}
           {activePoint && (
             <g>
-              {/* Subtle ambient pulse ring during live refresh */}
+              {/* Live refresh: a square outline that blinks on/off (no scaling) */}
               {isRefreshing && (
-                <motion.circle
-                  cx={activePoint.x}
-                  cy={activePoint.y}
-                  r="9"
+                <motion.rect
+                  x={activePoint.x - 8}
+                  y={activePoint.y - 8}
+                  width="16"
+                  height="16"
                   fill="none"
                   stroke={trendStroke}
-                  strokeWidth="1.5"
-                  initial={{ scale: 0.7, opacity: 0.9 }}
-                  animate={{ scale: 1.7, opacity: 0 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: 'easeOut' }}
+                  strokeWidth="2"
+                  vectorEffect="non-scaling-stroke"
+                  initial={{ opacity: 1 }}
+                  animate={{ opacity: [1, 0, 1] }}
+                  transition={{ duration: 0.6, repeat: Infinity, ease: (t: number) => (t < 0.5 ? 0 : 1) }}
                 />
               )}
 
-              {/* Core hollow endpoint ring */}
-              <motion.circle
+              {/* Endpoint marker: a square texel */}
+              <motion.rect
                 key={`point-${activeRange}-${scrubIndex ?? 'end'}`}
-                cx={activePoint.x}
-                cy={activePoint.y}
-                r={scrubIndex !== null ? '6' : '5.5'}
-                className="fill-white dark:fill-[#161616]"
-                stroke={trendStroke}
-                strokeWidth="2.4"
-                initial={prefersReducedMotion ? false : { scale: 0.5, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
+                x={activePoint.x - 4}
+                y={activePoint.y - 4}
+                width="8"
+                height="8"
+                fill={trendStroke}
+                stroke="#1e1e1f"
+                strokeWidth="2"
+                vectorEffect="non-scaling-stroke"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
                 transition={motionTransitions.springSnappy}
               />
             </g>
@@ -437,9 +422,9 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
       <div
         role="tablist"
         aria-label="Time range filters"
-        className="flex items-center justify-between gap-2 mt-2 pt-1"
+        className="flex mt-[8px]"
       >
-        {timeRanges.map((range) => {
+        {timeRanges.map((range, i) => {
           const isSelected = activeRange === range;
           return (
             <button
@@ -449,22 +434,15 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
               aria-selected={isSelected}
               tabIndex={0}
               onClick={() => handleRangeSelect(range)}
+              // Ore selectable button group (outlines fused): every option is
+              // 27 units tall; the current one is the sunk green face itself.
               className={cn(
-                'relative flex-1 py-1.5 px-3 rounded-full text-[13px] font-semibold tracking-wide select-none',
-                'transition-colors duration-150 cursor-pointer focus-ring outline-none',
-                isSelected
-                  ? 'text-neutral-900 dark:text-white'
-                  : 'text-neutral-500 dark:text-[#737373] hover:text-neutral-900 dark:hover:text-[#D4D4D4]'
+                'mc-button mc-selectable relative flex min-w-0 flex-1 items-center justify-center px-[10px] text-base leading-[20px] font-normal select-none cursor-pointer',
+                i > 0 && '-ml-[2px]',
+                isSelected ? 'mc-button-current z-[1]' : 'mc-button-general'
               )}
             >
-              {isSelected && (
-                <motion.div
-                  layoutId={`timeRangePill-${componentId}`}
-                  className="absolute inset-0 bg-neutral-100 dark:bg-[#282828] border border-neutral-300/80 dark:border-[#383838] rounded-full -z-10 shadow-xs"
-                  transition={motionTransitions.springSnappy}
-                />
-              )}
-              <span>{range}</span>
+              <span className={isSelected ? 'text-white' : 'text-[#1e1e20]'}>{range}</span>
             </button>
           );
         })}
@@ -472,28 +450,31 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
 
       {/* Minimal Key Metrics Row (High / Low / Volume) */}
       {showMetrics && (
-        <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-neutral-100 dark:border-[#242424] text-center">
-          <div className="flex flex-col items-center">
-            <span className="text-[10px] uppercase font-medium text-neutral-400 dark:text-neutral-500 tracking-wider">
+        <div className="mc-separator-top mt-[12px]" aria-hidden />
+        )}
+      {showMetrics && (
+        <div className="flex flex-col pt-[4px]">
+          <div className="flex min-h-[28px] items-center justify-between gap-[8px]">
+            <span className="text-[#b1b2b5]">
               24h High
             </span>
-            <span className="text-[12px] font-medium text-neutral-800 dark:text-neutral-200 mt-0.5">
+            <span className="text-mc-50">
               {currentData.high || '$59,140.00'}
             </span>
           </div>
-          <div className="flex flex-col items-center">
-            <span className="text-[10px] uppercase font-medium text-neutral-400 dark:text-neutral-500 tracking-wider">
+          <div className="flex min-h-[28px] items-center justify-between gap-[8px]">
+            <span className="text-[#b1b2b5]">
               24h Low
             </span>
-            <span className="text-[12px] font-medium text-neutral-800 dark:text-neutral-200 mt-0.5">
+            <span className="text-mc-50">
               {currentData.low || '$57,410.80'}
             </span>
           </div>
-          <div className="flex flex-col items-center">
-            <span className="text-[10px] uppercase font-medium text-neutral-400 dark:text-neutral-500 tracking-wider">
+          <div className="flex min-h-[28px] items-center justify-between gap-[8px]">
+            <span className="text-[#b1b2b5]">
               Volume
             </span>
-            <span className="text-[12px] font-medium text-neutral-800 dark:text-neutral-200 mt-0.5">
+            <span className="text-mc-50">
               {currentData.volume || '$1.42B'}
             </span>
           </div>
@@ -502,29 +483,21 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
 
       {/* Optional Minimal Action Buttons */}
       {showActions && (
-        <div className="flex items-center gap-2 mt-3.5 pt-2">
+        <div className="grid grid-cols-2 gap-[8px] mt-[12px]">
           <button
             type="button"
             onClick={() => onActionClick?.('deposit')}
-            className={cn(
-              'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold',
-              'bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-100 dark:text-neutral-900',
-              'transition-all duration-150 cursor-pointer shadow-xs active:scale-[0.98]'
-            )}
+            className="mc-button mc-button-colored flex h-[52px] items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] whitespace-nowrap"
           >
-            <ArrowDownLeft className="w-3.5 h-3.5" />
+            <ArrowDownLeft className="size-6 shrink-0" />
             <span>Deposit</span>
           </button>
           <button
             type="button"
             onClick={() => onActionClick?.('withdraw')}
-            className={cn(
-              'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold',
-              'bg-neutral-100 hover:bg-neutral-200 text-neutral-800 dark:bg-[#252525] dark:hover:bg-[#303030] dark:text-neutral-200',
-              'border border-neutral-200/80 dark:border-[#353535] transition-all duration-150 cursor-pointer active:scale-[0.98]'
-            )}
+            className="mc-button flex h-[52px] items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] whitespace-nowrap"
           >
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="size-6 shrink-0" />
             <span>Transfer</span>
           </button>
         </div>
@@ -605,8 +578,8 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
         // Simulated network refresh with realistic delay
         await new Promise((resolve) => setTimeout(resolve, 1100));
         // Fluctuate prices realistically. The sign of the change drives the
-        // chart's semantic coloring — red (`#ef4444`) on a downtick, monochrome
-        // (`#E5E5E5`) on an uptick — matching EasyUI's directional convention.
+        // chart's semantic coloring — red (`#ff8a8a`) on a downtick, monochrome
+        // (`#e3e3e5`) on an uptick — matching EasyUI's directional convention.
         setDemoValues((prev) => {
           const deltaMultiplier = Math.random() * 0.035 - 0.018;
           const base1D = prev['1D'].value * (1 + deltaMultiplier);
@@ -765,11 +738,8 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
     [0, threshold * 0.3, threshold],
     [0, 0.75, 1]
   );
-  const indicatorScale = useTransform(rawTranslateY, [0, threshold], [0.75, 1]);
-
-  // Circumference for circular progress ring (radius = 6.5 -> 2 * PI * 6.5 ≈ 40.8)
-  const ringCircumference = 40.8;
-  const strokeDashoffset = ringCircumference * (1 - Math.min(1, pullProgress));
+  // Pull progress as a 1-GUI-px white outlined bar (16 GUI px wide), filled in 2px steps.
+  const barFill = Math.round(Math.min(1, pullProgress) * 14) * 2;
 
   return (
     <div
@@ -794,69 +764,39 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
           aria-hidden="true"
           style={{
             opacity: status === 'refreshing' || status === 'complete' ? 1 : indicatorOpacity,
-            scale: status === 'refreshing' || status === 'complete' ? 1 : indicatorScale,
           }}
-          className="absolute -top-11 left-0 right-0 h-10 flex items-center justify-center pointer-events-none z-20"
+          className="absolute -top-14 left-0 right-0 h-12 flex items-center justify-center pointer-events-none z-20"
         >
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-md border border-neutral-200/90 dark:border-[#303030] shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.45)] text-neutral-800 dark:text-[#F5F5F5] text-xs font-medium transition-colors">
+          {/* OreToast: one-line Noto Sans 14px message (inherited from
+              mc-toast) after a 16px leading slot */}
+          <div className="mc-toast flex h-12 items-center gap-[8px] px-[4px] text-mc-50">
             <AnimatePresence mode="wait">
               {status === 'refreshing' ? (
-                <motion.div
-                  key="refreshing"
-                  initial={{ rotate: 0 }}
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 0.75, repeat: Infinity, ease: 'linear' }}
-                  className="w-4 h-4 flex items-center justify-center text-[#E5E5E5]"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                </motion.div>
+                <span key="refreshing" className="flex items-center text-mc-50">
+                  <OreSpinner cell={2} />
+                </span>
               ) : status === 'complete' ? (
                 <motion.div
                   key="complete"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
                   transition={motionTransitions.springSnappy}
-                  className="w-4 h-4 rounded-full bg-[#1F1F1F] border border-[#2A2A2A] flex items-center justify-center text-[#F5F5F5]"
+                  className="size-4 flex items-center justify-center text-mc-green"
                 >
-                  <Check className="w-3 h-3 stroke-[2.5]" />
+                  <Check className="size-4" />
                 </motion.div>
               ) : (
-                /* Circular Pull Progress Arc with Center Arrow */
-                <div key="progress-ring" className="relative w-4 h-4 flex items-center justify-center">
-                  <svg className="w-4 h-4 -rotate-90">
-                    <circle
-                      cx="8"
-                      cy="8"
-                      r="6.5"
-                      stroke="currentColor"
-                      className="text-neutral-200 dark:text-white/15"
-                      strokeWidth="1.6"
-                      fill="none"
-                    />
-                    <motion.circle
-                      cx="8"
-                      cy="8"
-                      r="6.5"
-                      stroke="#E5E5E5"
-                      strokeWidth="1.8"
-                      fill="none"
-                      strokeDasharray={ringCircumference}
-                      strokeDashoffset={strokeDashoffset}
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <motion.div
-                    animate={{ rotate: status === 'ready' ? 180 : 0 }}
-                    transition={motionTransitions.springSnappy}
-                    className="absolute inset-0 flex items-center justify-center text-neutral-400 dark:text-[#A3A3A3]"
-                  >
-                    <ArrowDown className="w-2.5 h-2.5" />
-                  </motion.div>
+                <div key="progress" className="flex items-center gap-[8px]">
+                  {status === 'ready' ? <ArrowUp className="size-4 text-mc-50" /> : <ArrowDown className="size-4 text-[#b1b2b5]" />}
+                  {/* Ore progress bar: #48494a track, #6d6d6e frame, green fill */}
+                  <span className="mc-progress block w-[32px]">
+                    <span className="mc-progress-fill block" style={{ width: barFill }} />
+                  </span>
                 </div>
               )}
             </AnimatePresence>
 
-            <span className="text-[11px] font-sans tracking-tight text-neutral-600 dark:text-[#D4D4D4]">
+            <span className="whitespace-nowrap text-mc-50">
               {status === 'refreshing'
                 ? 'Refreshing...'
                 : status === 'complete'

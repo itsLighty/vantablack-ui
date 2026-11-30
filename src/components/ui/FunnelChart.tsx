@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion, useSpring } from "framer-motion";
 import {
   clamp,
   cx,
   defaultFormat,
-  muted,
-  Tooltip,
   useDismissOutside,
   useElementWidth,
 } from "../../lib/chart-primitives";
@@ -16,8 +14,12 @@ import { pctText } from "../../lib/dashboard-chart-utils";
 /* -------------------------------------------------------------------------- */
 /*  FunnelChart                                                               */
 /*                                                                            */
-/*  Conversion funnel with curved drop-off bridges and loss chips per stage.  */
-/*  Hand-written SVG · light and dark · measures its own container.            */
+/*  Conversion funnel with drop-off bridges and loss chips per stage.         */
+/*  Ore UI edition: every stage is an Ore progress bar — #48494a track in a   */
+/*  1-unit #6d6d6e frame with a 1-unit dark right/bottom edge — whose         */
+/*  full-height fill (one Ore accent, light top/left bevel) is centred so the */
+/*  stages still read as a funnel. Stair-stepped #313233 bridges join the     */
+/*  fills, drop-offs are dark-gray Ore tags, the tooltip is the Ore tooltip.  */
 /* -------------------------------------------------------------------------- */
 
 export interface FunnelStage {
@@ -36,7 +38,85 @@ export interface FunnelChartProps {
   className?: string;
 }
 
-const F = { text: 22, bar: 30, bridge: 30 };
+/** Row heights in px (all multiples of one Ore unit = 2px). */
+const F = { text: 28, bar: 24, bridge: 36 };
+const STEP = 2;
+const snap = (v: number) => Math.round(v / STEP) * STEP;
+
+/** One Ore accent for every stage (Ore green, the progress-bar fill). */
+const ACCENT = "#387e24";
+const ACCENT_HOT = "#50913d";
+
+/** SVG text in the Ore body font (no text shadow); `color` mirrors `fill`. */
+function ShadowText({
+  fill,
+  children,
+  style,
+  ...rest
+}: Omit<React.SVGProps<SVGTextElement>, "children"> & {
+  fill: string;
+  /** Either content, or a render function that styles a tspan in a colour. */
+  children: React.ReactNode | ((tint: (c: string) => React.CSSProperties) => React.ReactNode);
+}) {
+  const tint = (c: string) => ({ fill: c, color: c });
+  return (
+    <text fill={fill} style={{ color: fill, ...style }} {...rest}>
+      {typeof children === "function" ? children(tint) : children}
+    </text>
+  );
+}
+
+/** Ore tooltip that follows the hovered stage. */
+function McTooltip({
+  pos,
+  boundsWidth,
+  children,
+}: {
+  pos: { x: number; y: number } | null;
+  boundsWidth: number;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useRef(false);
+  const x = useSpring(0, { stiffness: 520, damping: 42, mass: 0.6 });
+  const y = useSpring(0, { stiffness: 520, damping: 42, mass: 0.6 });
+  // Small overhang allowed past the chart edges.
+  const M = 0;
+
+  useLayoutEffect(() => {
+    if (!pos) {
+      seen.current = false;
+      return;
+    }
+    const w = ref.current?.offsetWidth ?? 160;
+    const h = ref.current?.offsetHeight ?? 90;
+    const tx = snap(clamp(pos.x - w / 2, -M, Math.max(-M, boundsWidth - w + M)));
+    let ty = pos.y - h - 8;
+    if (ty < 0) ty = pos.y + F.bar + 8;
+    if (!seen.current) {
+      x.jump(tx);
+      y.jump(snap(ty));
+      seen.current = true;
+    } else {
+      x.set(tx);
+      y.set(snap(ty));
+    }
+  }, [pos, boundsWidth, x, y]);
+
+  return (
+    <motion.div
+      ref={ref}
+      aria-hidden
+      className="mc-tooltip pointer-events-none absolute left-0 top-0 z-20 min-w-[200px] whitespace-nowrap text-base leading-5"
+      style={{ x, y }}
+      initial={false}
+      animate={{ opacity: pos ? 1 : 0 }}
+      transition={{ duration: 0.1 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export function FunnelChart({
   stages,
@@ -48,7 +128,8 @@ export function FunnelChart({
 }: FunnelChartProps) {
   const reduce = useReducedMotion();
   const anim = animated && !reduce;
-  const [rootRef, width] = useElementWidth<HTMLDivElement>(480);
+  const [rootRef, rawWidth] = useElementWidth<HTMLDivElement>(480);
+  const width = Math.floor(rawWidth / STEP) * STEP;
   const [active, setActive] = useState<number | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   useDismissOutside(wrapRef, active !== null, useCallback(() => setActive(null), []));
@@ -56,20 +137,38 @@ export function FunnelChart({
   const n = stages.length;
   const top = Math.max(1e-9, stages[0]?.value ?? 1);
   const maxV = Math.max(top, ...stages.map((s) => s.value));
-  const block = F.text + F.bar + F.bridge;
-  const H = n * (F.text + F.bar) + Math.max(0, n - 1) * F.bridge;
-  const color = (i: number) =>
-    stages[i].color ?? `color-mix(in oklch, #6d7cff, #34d1bf ${n > 1 ? Math.round((i / (n - 1)) * 100) : 0}%)`;
-  const w = (i: number) => clamp((width * Math.max(0, stages[i].value)) / maxV, 28, width);
-  const bx = (i: number) => (width - w(i)) / 2;
+  // Narrow charts stack the value under the label instead of beside it.
+  const narrow = width < 380;
+  const TXT = narrow ? 48 : F.text;
+  const block = TXT + F.bar + F.bridge;
+  const H = n * (TXT + F.bar) + Math.max(0, n - 1) * F.bridge + STEP;
+  const color = (i: number, hot = false) => stages[i].color ?? (hot ? ACCENT_HOT : ACCENT);
+  // Track = chart width minus the 1-unit dark right edge. Fill widths are
+  // snapped to 4px so the centred fills stay on the 2px grid.
+  const trackW = width - STEP;
+  const w = (i: number) => clamp(Math.round((trackW * Math.max(0, stages[i].value)) / maxV / 4) * 4, 16, trackW);
+  const bx = (i: number) => snap((trackW - w(i)) / 2);
   const pct = (i: number) => (stages[i].value / top) * 100;
   const drop = (i: number) => (stages[i].value > 0 ? (1 - stages[i + 1].value / stages[i].value) * 100 : 0);
 
+  // Stair-stepped bridge: the old S-curve, sampled every GUI pixel row and
+  // snapped to the 2px grid (always the same number of points so `d` tweens).
   const bridge = (i: number) => {
-    const yb = i * block + F.text + F.bar;
+    const yb = i * block + TXT + F.bar + STEP;
     const l1 = bx(i), r1 = l1 + w(i), l2 = bx(i + 1), r2 = l2 + w(i + 1);
-    const m = F.bridge / 2;
-    return `M${l1} ${yb}L${r1} ${yb}C${r1} ${yb + m} ${r2} ${yb + m} ${r2} ${yb + F.bridge}L${l2} ${yb + F.bridge}C${l2} ${yb + m} ${l1} ${yb + m} ${l1} ${yb}Z`;
+    const rows = (F.bridge - STEP) / STEP;
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    const right: string[] = [];
+    const left: string[] = [];
+    for (let k = 0; k < rows; k++) {
+      const t = ease((k + 0.5) / rows);
+      const y0 = yb + k * STEP;
+      const xr = snap(r1 + (r2 - r1) * t);
+      const xl = snap(l1 + (l2 - l1) * t);
+      right.push(`L${xr} ${y0}L${xr} ${y0 + STEP}`);
+      left.unshift(`L${xl} ${y0 + STEP}L${xl} ${y0}`);
+    }
+    return `M${l1} ${yb}L${r1} ${yb}${right.join("")}${left.join("")}Z`;
   };
 
   const summary = useMemo(() => {
@@ -88,21 +187,22 @@ export function FunnelChart({
     e.preventDefault();
   };
 
-  if (!n) return <p className={`py-10 text-center text-[13px] ${muted}`}>No data</p>;
+  if (!n) return <p className="py-10 text-center text-base text-mc-300">No data</p>;
   const spring = reduce ? { duration: 0 } : ({ type: "spring", duration: 0.7, bounce: 0.1 } as const);
   const cur = active !== null ? stages[active] : null;
+  const chipW = 84;
+  const chipH = 28;
 
   return (
     <div ref={rootRef} className={cx("w-full", className)}>
       {showSummary && summary && (
-        <div className="mb-4 flex flex-wrap items-baseline gap-x-5 gap-y-1">
-          <p className="text-[13px] text-neutral-900 dark:text-neutral-100">
-            <span className="text-[22px] font-semibold tracking-[-0.03em] tabular-nums">{pctText(summary.conv)}</span>{" "}
-            <span className={muted}>overall conversion</span>
+        <div className="mb-5 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-base leading-5">
+          <p className="text-mc-50">
+            <span>{pctText(summary.conv)}</span> <span className="text-mc-300">overall conversion</span>
           </p>
-          <p className={`text-[12px] ${muted}`}>
+          <p className="text-mc-300">
             Biggest drop: {stages[summary.worst].label} → {stages[summary.worst + 1].label}{" "}
-            <span className="tabular-nums text-rose-500">−{pctText(summary.dropPct)}</span>
+            <span className="text-mc-red">−{pctText(summary.dropPct)}</span>
           </p>
         </div>
       )}
@@ -116,24 +216,16 @@ export function FunnelChart({
           tabIndex={0}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
-          className="block touch-pan-y overflow-visible rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/60 dark:focus-visible:ring-white/30"
+          shapeRendering="crispEdges"
+          className="block touch-pan-y overflow-visible text-base outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mc-50"
         >
-          <defs>
-            {stages.slice(0, -1).map((_, i) => (
-              <linearGradient key={i} id={`fg-${i}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" style={{ stopColor: color(i), stopOpacity: 0.34 }} />
-                <stop offset="1" style={{ stopColor: color(i + 1), stopOpacity: 0.08 }} />
-              </linearGradient>
-            ))}
-          </defs>
-
-          {/* bridges: the "lost" users between two stages */}
+          {/* bridges: the "lost" users between two stages (sunken #313233) */}
           {stages.slice(0, -1).map((_, i) => (
             <motion.path
               key={i}
-              fill={`url(#fg-${i})`}
+              fill={active === i ? "#48494a" : "#2c2d2e"}
               initial={anim ? { opacity: 0, d: bridge(i) } : false}
-              animate={{ opacity: active === null ? 1 : active === i ? 1 : 0.35, d: bridge(i) }}
+              animate={{ opacity: active === null ? 1 : active === i ? 1 : 0.5, d: bridge(i) }}
               transition={anim ? { opacity: { duration: 0.4, delay: 0.3 + i * 0.1 }, d: spring } : { d: spring, opacity: { duration: 0.2 } }}
             />
           ))}
@@ -143,20 +235,46 @@ export function FunnelChart({
             const dim = active !== null && active !== i;
             return (
               <g key={i} style={{ opacity: dim ? 0.5 : 1, transition: "opacity .2s" }}>
-                <text x={0} y={y + 14} className={cx("text-[12.5px]", active === i ? "fill-neutral-900 dark:fill-white" : "fill-neutral-600 dark:fill-neutral-400")}>
+                <ShadowText x={0} y={y + 16} fill={active === i ? "#ffffff" : "#b1b2b5"}>
                   {s.label}
-                </text>
-                <text x={width} y={y + 14} textAnchor="end" className="fill-neutral-900 text-[12.5px] tabular-nums dark:fill-neutral-100">
-                  {formatValue(s.value)}
-                  {width >= 300 && <tspan className="fill-neutral-500"> · {pctText(pct(i))}</tspan>}
-                </text>
+                </ShadowText>
+                <ShadowText x={narrow ? 0 : width} y={y + (narrow ? 38 : 16)} textAnchor={narrow ? "start" : "end"} fill="#ffffff">
+                  {(tint) => (
+                    <>
+                      {formatValue(s.value)}
+                      <tspan style={tint("#b1b2b5")}> · {pctText(pct(i))}</tspan>
+                    </>
+                  )}
+                </ShadowText>
+                {/* Ore progress track: #6d6d6e frame, #48494a well, dark right/bottom edge */}
+                <rect x={0} y={y + TXT} width={trackW} height={F.bar} fill="#6d6d6e" />
+                <rect x={STEP} y={y + TXT + STEP} width={trackW - 2 * STEP} height={F.bar - 2 * STEP} fill="#48494a" />
+                <rect x={trackW} y={y + TXT + STEP} width={STEP} height={F.bar} fill="rgba(0,0,0,0.5)" />
+                <rect x={STEP} y={y + TXT + F.bar} width={trackW - STEP} height={STEP} fill="rgba(0,0,0,0.5)" />
+                {/* full-height fill with the 1-unit light top/left bevel */}
                 <motion.rect
-                  y={y + F.text}
+                  y={y + TXT}
                   height={F.bar}
-                  rx={9}
-                  fill={color(i)}
-                  initial={anim ? { x: width / 2, width: 0 } : false}
+                  fill={color(i, active === i)}
+                  initial={anim ? { x: trackW / 2, width: 0 } : false}
                   animate={{ x: bx(i), width: w(i) }}
+                  transition={anim ? { type: "spring", duration: 0.9, bounce: 0.12, delay: i * 0.09 } : spring}
+                />
+                <motion.rect
+                  y={y + TXT}
+                  height={STEP}
+                  fill="rgba(255,255,255,0.2)"
+                  initial={anim ? { x: trackW / 2, width: 0 } : false}
+                  animate={{ x: bx(i), width: w(i) }}
+                  transition={anim ? { type: "spring", duration: 0.9, bounce: 0.12, delay: i * 0.09 } : spring}
+                />
+                <motion.rect
+                  y={y + TXT + STEP}
+                  width={STEP}
+                  height={F.bar - STEP}
+                  fill="rgba(255,255,255,0.2)"
+                  initial={anim ? { x: trackW / 2 } : false}
+                  animate={{ x: bx(i) }}
                   transition={anim ? { type: "spring", duration: 0.9, bounce: 0.12, delay: i * 0.09 } : spring}
                 />
               </g>
@@ -165,7 +283,7 @@ export function FunnelChart({
 
           {/* drop-off chips */}
           {stages.slice(0, -1).map((_, i) => {
-            const yc = i * block + F.text + F.bar + F.bridge / 2;
+            const yc = i * block + TXT + F.bar + STEP / 2 + F.bridge / 2;
             const hot = active === i;
             return (
               <motion.g
@@ -174,23 +292,12 @@ export function FunnelChart({
                 animate={{ opacity: active === null || hot ? 1 : 0.4 }}
                 transition={{ duration: 0.3, delay: anim && active === null ? 0.6 + i * 0.1 : 0 }}
               >
-                <rect
-                  x={width / 2 - 28}
-                  y={yc - 10}
-                  width={56}
-                  height={20}
-                  rx={10}
-                  className={cx("fill-white dark:fill-[#0b0b0c]", hot ? "stroke-rose-400/60" : "stroke-black/10 dark:stroke-white/12")}
-                />
-                <text
-                  x={width / 2}
-                  y={yc}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className={cx("text-[11px] tabular-nums", hot ? "fill-rose-500" : "fill-neutral-500")}
-                >
+                {/* Ore tag (dark-gray): 1-unit #1e1e1f frame, #37373a face */}
+                <rect x={snap(trackW / 2 - chipW / 2)} y={yc - chipH / 2} width={chipW} height={chipH} fill="#1e1e1f" />
+                <rect x={snap(trackW / 2 - chipW / 2) + STEP} y={yc - chipH / 2 + STEP} width={chipW - 2 * STEP} height={chipH - 2 * STEP} fill={hot ? "#48494a" : "#37373a"} />
+                <ShadowText x={snap(trackW / 2)} y={yc + 6} textAnchor="middle" fill={hot ? "#ff8a8a" : "#ffffff"}>
                   −{pctText(drop(i))}
-                </text>
+                </ShadowText>
               </motion.g>
             );
           })}
@@ -202,7 +309,7 @@ export function FunnelChart({
               x={0}
               y={i * block}
               width={width}
-              height={i === n - 1 ? F.text + F.bar : block}
+              height={i === n - 1 ? TXT + F.bar : block}
               fill="transparent"
               onPointerEnter={() => setActive(i)}
               onPointerDown={() => setActive(i)}
@@ -211,32 +318,32 @@ export function FunnelChart({
           ))}
         </svg>
 
-        <Tooltip
-          pos={active === null ? null : { x: width / 2, y: active * block + F.text }}
+        <McTooltip
+          pos={active === null ? null : { x: width / 2, y: active * block + TXT }}
           boundsWidth={width}
         >
           {cur && active !== null && (
             <>
-              <p className="mb-1 font-medium text-neutral-900 dark:text-neutral-100">{cur.label}</p>
+              <p className="mb-1 text-mc-50">{cur.label}</p>
               <p className="flex justify-between gap-4">
-                <span className="text-neutral-500">Users</span>
-                <span className="tabular-nums text-neutral-900 dark:text-neutral-100">{formatValue(cur.value)}</span>
+                <span className="text-mc-300">Users</span>
+                <span className="text-mc-50">{formatValue(cur.value)}</span>
               </p>
               <p className="flex justify-between gap-4">
-                <span className="text-neutral-500">Of top</span>
-                <span className="tabular-nums text-neutral-900 dark:text-neutral-100">{pctText(pct(active))}</span>
+                <span className="text-mc-300">Of top</span>
+                <span className="text-mc-50">{pctText(pct(active))}</span>
               </p>
               {active < n - 1 && (
-                <p className="mt-1.5 flex justify-between gap-4 border-t border-black/[0.06] pt-1.5 dark:border-white/[0.08]">
-                  <span className="text-neutral-500">Lost next</span>
-                  <span className="tabular-nums text-rose-500">
+                <p className="flex justify-between gap-4">
+                  <span className="text-mc-300">Lost next</span>
+                  <span className="text-mc-red">
                     −{formatValue(cur.value - stages[active + 1].value)} ({pctText(drop(active))})
                   </span>
                 </p>
               )}
             </>
           )}
-        </Tooltip>
+        </McTooltip>
       </div>
 
       <table className="sr-only">

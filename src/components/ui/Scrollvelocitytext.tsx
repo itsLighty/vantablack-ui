@@ -119,8 +119,15 @@ export const ScrollVelocityText = React.forwardRef<HTMLElement, ScrollVelocityTe
               ? 1
               : Math.max(0, 1 - (progress - fadeStart) / (1 - fadeStart));
 
-        el.style.letterSpacing = `${spacing.toFixed(4)}em`;
-        el.style.transform = scale !== 1 ? `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)` : "";
+        // Minecraft port: the bitmap font must stay on the pixel grid. Spacing
+        // moves in whole GUI pixels (2px) and scale in half steps (each glyph
+        // pixel stays a whole number of screen pixels), so the text grows in
+        // crisp, stepped jumps instead of blurring.
+        const fontSize = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+        const spacingPx = Math.round((spacing * fontSize) / 2) * 2;
+        const steppedScale = Math.max(0.5, Math.round(scale * 2) / 2);
+        el.style.letterSpacing = `${spacingPx}px`;
+        el.style.transform = steppedScale !== 1 ? `scale(${steppedScale})` : "";
         el.style.opacity = opacity.toFixed(4);
       },
       [minLetterSpacing, maxLetterSpacing, maxScale, fadeStart]
@@ -245,8 +252,6 @@ export const ScrollVelocityText = React.forwardRef<HTMLElement, ScrollVelocityTe
           .scroll-velocity-text-base {
             display: inline-block;
             will-change: letter-spacing, transform, opacity;
-            backface-visibility: hidden;
-            -webkit-font-smoothing: antialiased;
           }
           .${instanceClass} {
             transform-origin: ${transformOrigin};

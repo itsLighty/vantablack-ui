@@ -14,7 +14,7 @@ const meta: EasyUIComponentMeta = {
     'Stacked columns render each channel as an independent rounded capsule',
     'Columns scale to the tallest interval and keep a minimum width on narrow cards',
     'Pointer and touch scrubbing with a spring-tracked tooltip that glides beside the column',
-    'A ring wraps the whole hovered stack while the other columns recede toward the card colour',
+    'A hover face sits behind the whole hovered stack while the other columns recede toward the card colour',
     'Keyboard support with ArrowLeft, ArrowRight, Home, End, and Escape',
     'Hand-written SVG with a hidden data table for assistive technology',
     'Light and dark themes plus prefers-reduced-motion support',

@@ -23,7 +23,7 @@ export const SEO_CONFIG = {
   author: 'Suraj Maurya',
   repository: 'https://github.com/Surajmaurya1/easyui',
   locale: 'en_US',
-  themeColor: '#050505',
+  themeColor: '#1e1e1f',
   keywords: [
     'React components',
     'UI library',

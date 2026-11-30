@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Micro-interactions"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/avatar-stack",
-  "installPromptHash": "66a0237b27cc9889f49919a66a85d53325aaf810afeff094591861e332dd3ca4",
+  "installPromptHash": "3a2088065763e2e6b708d5eb2c41d1a280809e8e8749b75f0c689d8c255e3d91",
   "features": [
     "Dynamic z-index elevation on hover so the hovered avatar is 100% visible and unclipped",
     "Spring-animated scale and lift transition powered by Framer Motion",

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "New"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/meteors",
-  "installPromptHash": "9d6fa3aecc161665cdbfd614ae71407ce55ab912412305de5c2354d31f821691",
+  "installPromptHash": "5abecf81482cc5aa4b326b1bcbf96d579b7ba946922cc669b5699069dfa953c2",
   "features": [
     "Super lightweight pure CSS keyframe hardware-accelerated animations",
     "Configurable trajectory angle (default 215° diagonal down-left)",
@@ -35,13 +35,13 @@ const component: EasyComponentMeta = {
     {
       "name": "color",
       "type": "string",
-      "default": "'#94A3B8'",
+      "default": "'#b1b2b5'",
       "description": "Luminous head color and halo glow tint"
     },
     {
       "name": "trailColor",
       "type": "string",
-      "default": "'#64748B'",
+      "default": "'#8c8d90'",
       "description": "Base color of the gradient fading tail"
     },
     {
@@ -96,7 +96,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion automatically hides and freezes meteor animations"
   ],
   "createdAt": "2026-09-20",
-  "usageCode": "import { Meteors } from \"@/components/ui/meteors\";\n\nexport function MeteorCardDemo() {\n  return (\n    <div className=\"relative w-full max-w-sm rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 p-8 shadow-2xl\">\n      <Meteors number={25} color=\"#38BDF8\" trailColor=\"#0284C7\" />\n      <div className=\"relative z-10\">\n        <span className=\"text-xs font-mono uppercase text-sky-400\">Card Meteors</span>\n        <h3 className=\"text-xl font-bold text-white mt-2\">Space Exploration</h3>\n        <p className=\"text-sm text-slate-400 mt-2\">\n          Streams of glowing meteors darting across dark surfaces with gradient tails.\n        </p>\n      </div>\n    </div>\n  );\n}",
+  "usageCode": "import { Meteors } from \"@/components/ui/meteors\";\n\nexport function MeteorCardDemo() {\n  return (\n    <div className=\"relative w-full max-w-sm rounded-none overflow-hidden bg-slate-900 border-2 border-slate-800 p-8 shadow-2xl\">\n      <Meteors number={25} color=\"#2ccea6\" trailColor=\"#2ccea6\" />\n      <div className=\"relative z-10\">\n        <span className=\"text-xs font-mono uppercase text-sky-400\">Card Meteors</span>\n        <h3 className=\"text-xl font-bold text-white mt-2\">Space Exploration</h3>\n        <p className=\"text-sm text-slate-400 mt-2\">\n          Streams of glowing meteors darting across dark surfaces with gradient tails.\n        </p>\n      </div>\n    </div>\n  );\n}",
   "dependencies": [],
   "files": [
     {

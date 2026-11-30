@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  ChevronDown,
   ChevronRight,
   CreditCard,
   ArrowUpRight,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { OreSpinner } from '../../lib/mc';
 
 export interface DataRowItem {
   id: string;
@@ -142,6 +144,20 @@ const defaultItems: DataRowItem[] = [
   },
 ];
 
+// Ore tags: status badges in the Ore tag colour sets.
+const STATUS: Record<DataRowItem['status'], { label: string; tag: string }> = {
+  active: { label: 'Active', tag: 'mc-tag-green' },
+  pending: { label: 'Pending', tag: 'mc-tag-gold' },
+  paused: { label: 'Paused', tag: '' },
+  churned: { label: 'Churned', tag: 'mc-tag-red' },
+};
+
+/* Ore UI port: the table is an Ore popup frame with a #585959 header strip;
+   rows carry a 1-unit divider and a faint hover face; an expanded row gets the
+   Ore navbar selection (#48494a, #2b2c2c top / #5a5b5c bottom rule; white is
+   keyboard focus only) and its details open in
+   a sunken well below. Actions are dark Ore buttons. The chevron swaps glyphs
+   instead of rotating (pixel art is never rotated). */
 export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
   items = defaultItems,
   allowMultiple = false,
@@ -171,52 +187,32 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
   };
 
   const getStatusBadge = (status: DataRowItem['status']) => {
-    switch (status) {
-      case 'active':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-mono border border-emerald-500/20">
-            <span className="w-1 h-1 rounded-full bg-emerald-400" />
-            Active
-          </span>
-        );
-      case 'pending':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[10px] font-mono border border-amber-500/20">
-            <span className="w-1 h-1 rounded-full bg-amber-400" />
-            Pending
-          </span>
-        );
-      case 'paused':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-neutral-500/10 text-[#A1A1A1] text-[10px] font-mono border border-neutral-500/20">
-            <span className="w-1 h-1 rounded-full bg-[#808080]" />
-            Paused
-          </span>
-        );
-      case 'churned':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 text-[10px] font-mono border border-rose-500/20">
-            <span className="w-1 h-1 rounded-full bg-rose-400" />
-            Churned
-          </span>
-        );
-    }
+    const s = STATUS[status];
+    return (
+      <span className={cn('mc-tag text-base whitespace-nowrap', s.tag)}>{s.label}</span>
+    );
   };
 
   if (isLoading) {
     return (
-      <div className={cn('w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-4 space-y-3', className)}>
+      <div className={cn('mc-popup-frame flex w-full flex-col items-center gap-3 p-[20px]', className)}>
         {[1, 2, 3].map((n) => (
-          <div key={n} className="h-12 rounded-lg bg-[#141414] animate-pulse" />
+          <div key={n} className="mc-slot h-12 w-full" />
         ))}
+        <span role="status" className="inline-flex items-center gap-[8px] text-base text-mc-300">
+          <OreSpinner cell={2} />
+          Loading
+        </span>
       </div>
     );
   }
 
+  const actionButton = 'mc-button flex h-[44px] w-full items-center justify-between gap-2 px-[10px] text-base whitespace-nowrap';
+
   return (
-    <div className={cn('w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] overflow-hidden select-none font-sans', className)}>
-      {/* Desktop Table Header (hidden on mobile) */}
-      <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-3 border-b border-[#1F1F1F] text-[11px] font-mono text-[#6B6B6B] bg-[#141414]">
+    <div className={cn('mc-popup-frame w-full overflow-hidden select-none', className)}>
+      {/* Desktop Table Header strip (hidden on mobile) */}
+      <div className="mc-popup-header hidden min-h-[47px] grid-cols-12 items-center gap-4 px-[14px] py-[8px] text-base text-[#e3e3e5] md:grid">
         <div className="col-span-5">User & Account</div>
         <div className="col-span-2">Status</div>
         <div className="col-span-2">Revenue</div>
@@ -225,83 +221,69 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
       </div>
 
       {/* Row Items */}
-      <div className="divide-y divide-[#1F1F1F]">
+      <div>
         {items.map((item) => {
           const isExpanded = expandedIds.includes(item.id);
+          const Chevron = isExpanded ? ChevronDown : ChevronRight;
 
           return (
-            <div key={item.id} className="transition-colors hover:bg-[#141414]/60">
+            <div key={item.id}>
               {/* Row Header Target */}
               <button
                 type="button"
                 onClick={() => toggleRow(item.id)}
-                className="w-full text-left p-3.5 sm:px-5 sm:py-3.5 focus-ring block cursor-pointer"
+                className={cn(
+                  'block min-h-[60px] w-full cursor-pointer px-3 py-[10px] text-left outline-none focus-visible:shadow-[inset_0_0_0_2px_#ffffff] sm:px-5',
+                  isExpanded
+                    ? 'mc-selected'
+                    : 'shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] [@media(hover:hover)]:hover:bg-[#3e4140]'
+                )}
                 aria-expanded={isExpanded}
               >
                 {/* Desktop layout */}
-                <div className="hidden md:grid grid-cols-12 gap-4 items-center">
-                  <div className="col-span-5 flex items-center gap-3">
-                    <motion.div
-                      animate={{ rotate: isExpanded ? 90 : 0 }}
-                      transition={motionTransitions.springSnappy}
-                      className="text-[#525252]"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </motion.div>
+                <div className="hidden grid-cols-12 items-center gap-4 md:grid">
+                  <div className="col-span-5 flex min-w-0 items-center gap-3">
+                    <Chevron className="size-6 shrink-0 text-[#b1b2b5]" />
 
-                    <div className="w-7 h-7 rounded-full bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-[11px] font-medium text-[#FAFAFA] shrink-0">
+                    <div className="mc-slot grid size-[40px] shrink-0 place-items-center text-base text-[#ffffff]">
                       {item.user.name.slice(0, 2).toUpperCase()}
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-[#FAFAFA] truncate">{item.user.name}</p>
-                      <p className="text-[11px] text-[#6B6B6B] truncate font-mono">{item.user.email}</p>
+                      <p className="truncate text-base text-[#ffffff]">{item.user.name}</p>
+                      <p className="truncate text-base text-[#b1b2b5]">{item.user.email}</p>
                     </div>
                   </div>
 
                   <div className="col-span-2">{getStatusBadge(item.status)}</div>
 
-                  <div className="col-span-2 text-xs font-mono text-[#FAFAFA] font-medium">
-                    {item.revenue}
-                  </div>
+                  <div className="col-span-2 truncate text-base text-[#ffffff]">{item.revenue}</div>
 
-                  <div className="col-span-2 text-xs font-mono text-[#6B6B6B]">
-                    {item.date}
-                  </div>
+                  <div className="col-span-2 truncate text-base text-[#b1b2b5]">{item.date}</div>
 
                   <div className="col-span-1 flex justify-end">
-                    <span className="text-[11px] font-mono text-[#525252] hover:text-white transition-colors">
-                      {isExpanded ? 'Hide' : 'View'}
-                    </span>
+                    <span className="text-base text-[#ffffff]">{isExpanded ? 'Hide' : 'View'}</span>
                   </div>
                 </div>
 
                 {/* Mobile Responsive Card layout */}
-                <div className="md:hidden flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-xs font-medium text-[#FAFAFA] shrink-0">
+                <div className="flex items-center justify-between gap-3 md:hidden">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="mc-slot grid size-[40px] shrink-0 place-items-center text-base text-[#ffffff]">
                       {item.user.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-xs font-medium text-[#FAFAFA] truncate">{item.user.name}</p>
-                        {getStatusBadge(item.status)}
+                      <div className="flex min-w-0 items-center gap-2">
+                        <p className="truncate text-base text-[#ffffff]">{item.user.name}</p>
                       </div>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-mono text-[#6B6B6B]">
-                        <span className="text-[#FAFAFA] font-medium">{item.revenue}</span>
-                        <span>·</span>
-                        <span className="truncate">{item.user.email}</span>
+                      <div className="mt-[2px] flex min-w-0 items-center gap-2 text-base">
+                        <span className="shrink-0 text-[#ffffff]">{item.revenue}</span>
+                        {getStatusBadge(item.status)}
                       </div>
                     </div>
                   </div>
 
-                  <motion.div
-                    animate={{ rotate: isExpanded ? 90 : 0 }}
-                    transition={motionTransitions.springSnappy}
-                    className="text-[#525252] shrink-0 p-1"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </motion.div>
+                  <Chevron className="size-6 shrink-0 text-[#b1b2b5]" />
                 </div>
               </button>
 
@@ -313,48 +295,40 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={motionTransitions.springGentle}
-                    className="overflow-hidden bg-[#141414]/40 border-t border-[#1F1F1F]"
+                    className="overflow-hidden"
                   >
-                    <div className="p-4 sm:p-5 sm:pl-12 space-y-5">
-                      {/* 3-Column Minimal Grid on Desktop, Clean Stack on Mobile */}
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
-                        {/* Section 1: Account Specs (Clean Key-Value Pairs) */}
-                        <div className="md:col-span-5 space-y-3">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">
-                            Account Metadata
-                          </span>
-                          <div className="space-y-2 text-xs">
-                            <div className="flex items-center justify-between py-1 border-b border-[#1F1F1F]/60">
-                              <span className="text-[#6B6B6B]">Plan Tier</span>
-                              <span className="text-[#FAFAFA] font-medium">{item.metadata?.plan || 'Standard'}</span>
-                            </div>
-                            <div className="flex items-center justify-between py-1 border-b border-[#1F1F1F]/60">
-                              <span className="text-[#6B6B6B]">Location</span>
-                              <span className="text-[#A1A1A1]">{item.metadata?.location || 'Unknown'}</span>
-                            </div>
-                            <div className="flex items-center justify-between py-1 border-b border-[#1F1F1F]/60">
-                              <span className="text-[#6B6B6B]">Payment Method</span>
-                              <span className="text-[#A1A1A1] font-mono text-[11px]">{item.metadata?.billingMethod || 'Card'}</span>
-                            </div>
-                            <div className="flex items-center justify-between py-1 border-b border-[#1F1F1F]/60">
-                              <span className="text-[#6B6B6B]">Last Active</span>
-                              <span className="text-[#A1A1A1] font-mono text-[11px]">{item.metadata?.lastActive || 'Recently'}</span>
-                            </div>
+                    {/* sunken Ore well under the selected row */}
+                    <div className="space-y-4 bg-[#313233] p-[12px] shadow-[inset_0_4px_0_#242425,inset_0_-2px_0_rgb(0_0_0/0.22)] sm:p-[20px] sm:pl-14">
+                      {/* 3-Column Grid on Desktop, Stack on Mobile */}
+                      <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-6">
+                        {/* Section 1: Account Specs (Key-Value Pairs) */}
+                        <div className="space-y-2 md:col-span-5">
+                          <span className="block text-base text-[#ffffff]">Account Metadata</span>
+                          <div className="text-base">
+                            {[
+                              ['Plan Tier', item.metadata?.plan || 'Standard', 'text-[#ffffff]'],
+                              ['Location', item.metadata?.location || 'Unknown', 'text-[#e3e3e5]'],
+                              ['Payment', item.metadata?.billingMethod || 'Card', 'text-[#e3e3e5]'],
+                              ['Last Active', item.metadata?.lastActive || 'Recently', 'text-[#e3e3e5]'],
+                            ].map(([k, v, c]) => (
+                              <div key={k} className="flex min-h-[32px] items-center justify-between gap-3 border-b-2 border-[#48494a] py-[4px]">
+                                <span className="shrink-0 text-[#b1b2b5]">{k}</span>
+                                <span className={cn('truncate', c)}>{v}</span>
+                              </div>
+                            ))}
                           </div>
                         </div>
 
-                        {/* Section 2: Recent Activity (Subtle Timeline) */}
-                        <div className="md:col-span-4 space-y-3">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">
-                            Recent Activity
-                          </span>
-                          <div className="space-y-2.5">
+                        {/* Section 2: Recent Activity */}
+                        <div className="space-y-2 md:col-span-4">
+                          <span className="block text-base text-[#ffffff]">Recent Activity</span>
+                          <div className="space-y-[8px]">
                             {item.recentActivity?.map((act, i) => (
-                              <div key={i} className="flex items-start gap-2.5 text-xs">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#6B6B6B] mt-1.5 shrink-0" />
-                                <div className="min-w-0 space-y-0.5">
-                                  <p className="text-[#FAFAFA] text-[11px] leading-relaxed">{act.action}</p>
-                                  <span className="text-[10px] font-mono text-[#6B6B6B] block">{act.timestamp}</span>
+                              <div key={i} className="flex items-start gap-2 text-base">
+                                <span className="mt-[6px] size-2 shrink-0 bg-[#8c8d90]" />
+                                <div className="min-w-0">
+                                  <p className="text-[#e3e3e5]">{act.action}</p>
+                                  <span className="block text-[#8c8d90]">{act.timestamp}</span>
                                 </div>
                               </div>
                             ))}
@@ -362,48 +336,32 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                         </div>
 
                         {/* Section 3: Actions & ID */}
-                        <div className="md:col-span-3 flex flex-col justify-between space-y-4">
+                        <div className="flex flex-col justify-between space-y-4 md:col-span-3">
                           <div className="space-y-2">
-                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">
-                              Actions
-                            </span>
-                            <div className="space-y-1.5">
-                              <button
-                                type="button"
-                                onClick={(e) => handleCopyEmail(item.user.email, item.id, e)}
-                                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
-                              >
-                                <span>Copy Email</span>
+                            <span className="block text-base text-[#ffffff]">Actions</span>
+                            <div className="space-y-2">
+                              <button type="button" onClick={(e) => handleCopyEmail(item.user.email, item.id, e)} className={actionButton}>
+                                <span className="truncate">{copiedId === item.id ? 'Copied!' : 'Copy Email'}</span>
                                 {copiedId === item.id ? (
-                                  <Check className="w-3 h-3 text-emerald-400" />
+                                  <Check className="size-6 shrink-0 text-[#9ddf77]" />
                                 ) : (
-                                  <Copy className="w-3 h-3 text-[#6B6B6B]" />
+                                  <Copy className="size-6 shrink-0" />
                                 )}
                               </button>
 
-                              <button
-                                type="button"
-                                onClick={() => onRowAction?.('manage-billing', item)}
-                                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
-                              >
-                                <span>Manage Billing</span>
-                                <CreditCard className="w-3 h-3 text-[#6B6B6B]" />
+                              <button type="button" onClick={() => onRowAction?.('manage-billing', item)} className={actionButton}>
+                                <span className="truncate">Billing</span>
+                                <CreditCard className="size-6 shrink-0" />
                               </button>
 
-                              <button
-                                type="button"
-                                onClick={() => onRowAction?.('view-profile', item)}
-                                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
-                              >
-                                <span>User Profile</span>
-                                <ArrowUpRight className="w-3 h-3 text-[#6B6B6B]" />
+                              <button type="button" onClick={() => onRowAction?.('view-profile', item)} className={actionButton}>
+                                <span className="truncate">User Profile</span>
+                                <ArrowUpRight className="size-6 shrink-0" />
                               </button>
                             </div>
                           </div>
 
-                          <div className="text-[10px] font-mono text-[#6B6B6B] pt-2 border-t border-[#1F1F1F]/60">
-                            Ref: {item.id}
-                          </div>
+                          <div className="border-t-2 border-[#48494a] pt-2 text-base text-[#8c8d90]">Ref: {item.id}</div>
                         </div>
                       </div>
                     </div>

@@ -1,38 +1,36 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
+// Mirrors UnfoldAccordion: Ore menu rows with a popup body docked under the
+// open row.
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
-          <div className="h-52 flex items-center justify-center p-3 pointer-events-none">
-            <div className="w-full max-w-[240px] rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-              <div className="flex items-center justify-between p-2.5 text-[11px] font-medium text-[var(--text-primary)]">
-                <span>Spring physics</span>
-                <motion.span
-                  animate={{ rotate: hovered ? 180 : 0 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  className="text-[var(--text-secondary)]"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </motion.span>
-              </div>
-              <AnimatePresence initial={false}>
-                {hovered && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 280, damping: 30 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="px-2.5 pb-2.5 pt-0 text-[10px] text-[var(--text-secondary)] leading-relaxed">
-                      Spring tokens coordinate chevron, height, and content.
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        );
+    <div className="h-52 flex items-center justify-center p-3 pointer-events-none">
+      <div className="mc-popup-frame flex w-full max-w-[260px] flex-col">
+        <div className="mc-menu-row flex min-h-[52px] items-center justify-between gap-[12px] px-[14px]">
+          <span className="truncate text-base text-mc-50">Spring physics</span>
+          {hovered ? <ChevronUp className="size-4 shrink-0" /> : <ChevronDown className="size-4 shrink-0" />}
+        </div>
+        <AnimatePresence initial={false}>
+          {hovered && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 30 }}
+              className="overflow-hidden bg-mc-750"
+            >
+              <div className="p-[20px] text-base text-mc-50">Chevron, height and content move together.</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div className="mc-menu-row flex min-h-[52px] items-center justify-between gap-[12px] px-[14px]">
+          <span className="truncate text-base text-mc-50">Accessible</span>
+          <ChevronDown className="size-4 shrink-0" />
+        </div>
+      </div>
+    </div>
+  );
 }

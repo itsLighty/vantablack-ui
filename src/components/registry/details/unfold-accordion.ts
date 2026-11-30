@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/unfold-accordion",
-  "installPromptHash": "db1b5f9b0ea6d4cab1c9fef3e7871d8064ba5b0fa9b2196c11ccf2b7c59fe9fa",
+  "installPromptHash": "0710659ad0dfb2b5afe35397ace3d13e6132e55131dc0c0074093f9f3cb769c6",
   "features": [
     "Chevron rotation, content height, and inner content slide are tuned to overlap",
     "Inner content uses a slightly faster ease so it \"leads\" the chevron by a hair",

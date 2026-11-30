@@ -15,7 +15,6 @@ import {
   clamp,
   cx,
   fullFmt,
-  muted,
   useDismissOutside,
   useElementWidth,
 } from "../../lib/chart-primitives";
@@ -63,7 +62,12 @@ const weekday = (day: number) => (((day + 4) % 7) + 7) % 7; // 0 = Sunday
 const dayFmt = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const monthFmt = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const LEVEL_MIX = [0, 28, 52, 76, 100];
+const LEVEL_MIX = [0, 30, 55, 80, 100];
+// Empty cell = Ore sunken slot surface (#313233), visible on the #373a39 popup.
+const EMPTY = "#313233";
+const DEFAULT_COLOR = "#9ddf77";
+// Default ramp: one Ore accent (green), stepped from the fill to the pastel.
+const GREEN_RAMP = [EMPTY, "#2b5420", "#387e24", "#5c9e3f", "#9ddf77"];
 
 interface HeatCell {
   c: number;
@@ -80,7 +84,7 @@ export function ActivityHeatmap({
   weeks = 53,
   endDate,
   weekStart = 0,
-  color = "#34d399",
+  color = DEFAULT_COLOR,
   unit = "contributions",
   minCell = 11,
   animated = true,
@@ -96,14 +100,16 @@ export function ActivityHeatmap({
 
   const hours = mode === "hours";
   const narrow = width < 440;
-  const LW = hours ? (narrow ? 30 : 36) : narrow ? 18 : 30;
-  const TOP = 18;
-  const gap = hours ? (narrow ? 2 : 3) : 3;
+  // Pixel grid: every coordinate is a whole, even number of px (1 GUI px = 2px).
+  const even = (n: number) => Math.max(2, Math.floor(n / 2) * 2);
+  const LW = hours ? (narrow ? 20 : 48) : narrow ? 20 : 48;
+  const TOP = 24;
+  const gap = 2;
   const innerW = Math.max(40, width - LW);
 
   // columns that fit
   const cols = hours ? 24 : clamp(Math.min(weeks, Math.floor((innerW + gap) / (minCell + gap))), 4, weeks);
-  const cw = (innerW - (cols - 1) * gap) / cols;
+  const cw = even((innerW - (cols - 1) * gap) / cols);
   const cell = hours ? cw : Math.min(cw, 16);
   const ch = hours ? clamp(cw, 10, 22) : cell;
   const cwEff = hours ? cw : cell;
@@ -211,8 +217,14 @@ export function ActivityHeatmap({
   const summary = hours
     ? `${fullFmt.format(total)} ${unit} per week`
     : `${fullFmt.format(total)} ${unit} in the last ${cols >= 52 ? "year" : cols >= 8 ? `${Math.round(cols / 4.345)} months` : `${cols} weeks`}`;
-  const lvlFill = (l: number): CSSProperties =>
-    l === 0 ? {} : { fill: `color-mix(in srgb, ${color} ${LEVEL_MIX[l]}%, transparent)` };
+  // Opaque, stepped shades of the colour over the empty-cell slot (#313233).
+  const lvlColor = (l: number) =>
+    l === 0
+      ? EMPTY
+      : color.toLowerCase() === DEFAULT_COLOR
+        ? GREEN_RAMP[l]
+        : `color-mix(in srgb, ${color} ${LEVEL_MIX[l]}%, ${EMPTY})`;
+  const lvlFill = (l: number): CSSProperties => ({ fill: lvlColor(l) });
 
   return (
     <div ref={rootRef} className={cx("w-full", className)}>
@@ -225,11 +237,11 @@ export function ActivityHeatmap({
         }}
       />
 
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-[13px] font-medium tabular-nums text-neutral-900 dark:text-neutral-100">{summary}</p>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0">
+        <p className="text-base tabular-nums text-mc-50">{summary}</p>
         {model.best && model.best.v > 0 && (
-          <p className={`text-[12px] ${muted}`}>
-            Peak {model.best.title} · <span className="tabular-nums">{fullFmt.format(model.best.v)}</span>
+          <p className="text-base text-mc-300">
+            Peak {model.best.title}: <span className="tabular-nums">{fullFmt.format(model.best.v)}</span>
           </p>
         )}
       </div>
@@ -243,15 +255,15 @@ export function ActivityHeatmap({
           tabIndex={0}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
-          className="block touch-pan-y overflow-visible rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/60 dark:focus-visible:ring-white/30"
+          className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mc-50"
         >
           {topLabels.map((l) => (
-            <text key={l.c} x={gx(l.c)} y={11} className="fill-neutral-500 text-[11px]">
+            <text key={l.c} x={gx(l.c)} y={16} className="fill-mc-300 text-base">
               {l.text}
             </text>
           ))}
           {rowNames.map((l) => (
-            <text key={l.r} x={0} y={gy(l.r) + ch / 2} dominantBaseline="middle" className="fill-neutral-500 text-[10.5px]">
+            <text key={l.r} x={0} y={gy(l.r) + ch / 2} dominantBaseline="middle" className="fill-mc-300 text-base">
               {l.text}
             </text>
           ))}
@@ -263,8 +275,7 @@ export function ActivityHeatmap({
                 x={LW - 2}
                 width={24 * (cwEff + gap)}
                 height={ch + 4}
-                rx={5}
-                className="fill-black/[0.035] dark:fill-white/[0.04]"
+                className="fill-mc-50/10"
                 initial={false}
                 animate={{ y: gy(active?.r ?? 0) - 2, opacity: active ? 1 : 0 }}
                 transition={reduce ? { duration: 0 } : { duration: 0.15 }}
@@ -272,9 +283,8 @@ export function ActivityHeatmap({
               <motion.rect
                 y={TOP - 2}
                 width={cwEff + 4}
-                height={7 * (ch + gap)}
-                rx={5}
-                className="fill-black/[0.035] dark:fill-white/[0.04]"
+                height={7 * (ch + gap) + 2}
+                className="fill-mc-50/10"
                 initial={false}
                 animate={{ x: gx(active?.c ?? 0) - 2, opacity: active ? 1 : 0 }}
                 transition={reduce ? { duration: 0 } : { duration: 0.15 }}
@@ -291,8 +301,8 @@ export function ActivityHeatmap({
                 y={gy(x.r)}
                 width={cwEff}
                 height={ch}
-                rx={Math.min(3, cwEff / 4)}
-                className={cx(anim && "cj-cell", l === 0 && "fill-black/[0.05] dark:fill-white/[0.06]")}
+                shapeRendering="crispEdges"
+                className={cx(anim && "cj-cell")}
                 style={{ ...lvlFill(l), ["--d" as string]: anim ? `${(x.c * 0.012 + x.r * 0.02).toFixed(3)}s` : undefined } as CSSProperties}
               />
             );
@@ -302,10 +312,10 @@ export function ActivityHeatmap({
           <motion.rect
             width={cwEff + 2}
             height={ch + 2}
-            rx={Math.min(4, cwEff / 3)}
             fill="none"
-            strokeWidth={1.5}
-            className="stroke-neutral-900 dark:stroke-white"
+            strokeWidth={2}
+            shapeRendering="crispEdges"
+            className="stroke-mc-50"
             initial={false}
             animate={{ x: gx(active?.c ?? 0) - 1, y: gy(active?.r ?? 0) - 1, opacity: active ? 1 : 0 }}
             transition={reduce ? { duration: 0 } : { x: { duration: 0.12 }, y: { duration: 0.12 }, opacity: { duration: 0.12 } }}
@@ -326,10 +336,10 @@ export function ActivityHeatmap({
         <Tooltip pos={active ? { x: gx(active.c) + cwEff / 2, y: gy(active.r) } : null} boundsWidth={width}>
           {cur && (
             <>
-              <p className="font-medium tabular-nums text-neutral-900 dark:text-neutral-100">
-                {fullFmt.format(cur.v)} <span className="font-normal text-neutral-500">{unit}</span>
+              <p className="text-base tabular-nums text-mc-50">
+                {fullFmt.format(cur.v)} <span className="text-mc-300">{unit}</span>
               </p>
-              <p className="mt-0.5 text-neutral-500">{cur.title}</p>
+              <p className="text-base text-mc-300">{cur.title}</p>
             </>
           )}
         </Tooltip>
@@ -339,15 +349,11 @@ export function ActivityHeatmap({
         {cur ? `${cur.title}: ${fullFmt.format(cur.v)} ${unit}` : ""}
       </p>
 
-      <div className="mt-3 flex items-center justify-end gap-2 text-[11.5px] text-neutral-500">
+      <div className="mt-2 flex items-center justify-end gap-2 text-base text-mc-300">
         Less
-        <span className="flex gap-[3px]" aria-hidden>
-          {LEVEL_MIX.map((m, i) => (
-            <span
-              key={i}
-              className={cx("h-[11px] w-[11px] rounded-[3px]", i === 0 && "bg-black/[0.05] dark:bg-white/[0.06]")}
-              style={i === 0 ? undefined : { background: `color-mix(in srgb, ${color} ${m}%, transparent)` }}
-            />
+        <span className="flex gap-[2px]" aria-hidden>
+          {LEVEL_MIX.map((_m, i) => (
+            <span key={i} className="size-3" style={{ background: lvlColor(i) }} />
           ))}
         </span>
         More

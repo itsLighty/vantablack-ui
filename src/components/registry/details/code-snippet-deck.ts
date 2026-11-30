@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Live Customizer"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/code-snippet-deck",
-  "installPromptHash": "48b26d4f1deba8e975009cdc3bcb3a05216fb6ce2ca677ca7bb9f96e120e8632",
+  "installPromptHash": "db80c23ea45f33ab620fab1a202fa1c2be7008ec8a7664ddee2058491ed77d8f",
   "features": [
     "Seamless multi-runtime tab switching (cURL, TypeScript, Python, Go, Rust)",
     "Dynamic parameter tuning drawer that updates generated code in real time",
@@ -82,11 +82,6 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
-    },
-    {
-      "path": "src/lib/motion-tokens.ts",
-      "type": "registry:lib",
-      "target": "lib/motion-tokens.ts"
     }
   ]
 };

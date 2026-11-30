@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-4 w-full max-w-2xl mx-auto">
+        <div className="py-4 px-4 w-full max-w-5xl mx-auto">
           <FocusMode key={demoKey} />
         </div>
       );

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Check } from 'lucide-react';
 import { cn } from '../../../../lib/utils';
 import { DEMO_COMPONENTS } from '../demo-registry';
 const { SelectionBasket } = DEMO_COMPONENTS;
@@ -28,49 +27,46 @@ export const SelectionBasketShowcase: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full max-w-xl mx-auto min-h-[340px] pb-16 p-4 rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] flex flex-col justify-between select-none shadow-md">
-      <div className="space-y-3">
-        <div className="flex items-center justify-between px-1 text-xs text-[#6B6B6B] font-mono">
-          <span>Select items to trigger bottom toolbar</span>
+    <div className="mc-popup relative w-full max-w-3xl mx-auto min-h-[440px] pb-40 flex flex-col justify-between select-none">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3 text-base leading-5 text-mc-300">
+          <span>Select items to show the bulk-action toolbar</span>
           <button
             type="button"
             onClick={handleSelectAll}
-            className="text-[11px] text-[#A1A1A1] hover:text-white transition-colors underline underline-offset-2 cursor-pointer"
+            className="mc-button mc-button-general h-11 px-3 text-base"
           >
             {selectedIds.length === items.length ? 'Deselect All' : 'Select All'}
           </button>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="mc-list space-y-[2px] p-[2px]" role="listbox" aria-multiselectable="true" aria-label="Files">
           {items.map((item) => {
             const isChecked = selectedIds.includes(item.id);
             return (
               <div
                 key={item.id}
+                role="option"
+                tabIndex={0}
+                aria-selected={isChecked}
                 onClick={() => toggleSelect(item.id)}
+                onKeyDown={(e) => {
+                  if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    toggleSelect(item.id);
+                  }
+                }}
                 className={cn(
-                  'flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer',
-                  isChecked
-                    ? 'bg-[#141414] border-[#4A4A4A] text-white shadow-xs'
-                    : 'bg-[#0E0E0E] border-[#1F1F1F] text-[#A1A1A1] hover:bg-[#141414] hover:text-[#FAFAFA]'
+                  'flex min-h-[52px] cursor-pointer items-center justify-between gap-3 px-3 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white',
+                  isChecked ? 'bg-mc-700' : 'hover:bg-mc-700/50'
                 )}
               >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={cn(
-                      'w-4 h-4 rounded border flex items-center justify-center transition-colors',
-                      isChecked
-                        ? 'bg-[#FAFAFA] border-[#FAFAFA] text-[#050505]'
-                        : 'border-[#1F1F1F] bg-[#141414]'
-                    )}
-                  >
-                    {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                  </div>
-                  <span className="text-xs font-mono">{item.name}</span>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className={cn('mc-checkbox shrink-0', isChecked && 'mc-checkbox-checked')} aria-hidden="true" />
+                  <span className="truncate text-base text-mc-50">{item.name}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-mono text-[#6B6B6B]">
+                <div className="hidden shrink-0 items-center gap-3 text-base text-mc-400 sm:flex">
                   <span>{item.type}</span>
-                  <span>·</span>
                   <span>{item.size}</span>
                 </div>
               </div>

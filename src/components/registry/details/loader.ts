@@ -16,9 +16,9 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/loader",
-  "installPromptHash": "c582c2da9a3ed2812622db642aa183f288e886f36637f9c2b8195879c5cb3177",
+  "installPromptHash": "7f1aee51a37a59993a3815e81bf0e6df8cf76dd91338b69d0a888093d3377c54",
   "features": [
-    "4 refined motion variants: rotating arc, breathing dots, sliding line, and expanding concentric rings",
+    "4 Ore pixel variants: the 7×7 Ore spinner (4-cell arc, 16 frames), stepped dots, the framed Ore loading bar sweep, and stepping square rings",
     "Configurable dimensions and stroke colors with seamless dark mode support",
     "Accessible role=\"status\" and aria-busy telemetry without screen reader interruption",
     "Automatic reduced-motion adaptation for sensitive viewers"
@@ -28,7 +28,7 @@ const component: EasyComponentMeta = {
       "name": "size",
       "type": "number",
       "default": "32",
-      "description": "Diameter or width scale in pixels"
+      "description": "Scale in pixels; the spinner snaps to 28px (default), 42px or 56px"
     },
     {
       "name": "variant",
@@ -46,7 +46,7 @@ const component: EasyComponentMeta = {
       "name": "reduceMotion",
       "type": "boolean",
       "default": "false",
-      "description": "Disables high-velocity continuous spins"
+      "description": "Holds a single still frame instead of animating"
     },
     {
       "name": "color",
@@ -67,7 +67,7 @@ const component: EasyComponentMeta = {
     "Full prefers-reduced-motion compatibility with gentle opacity pulsing"
   ],
   "createdAt": "2026-08-24",
-  "usageCode": "import { Loader } from \"@/components/ui/loader\";\n\nexport function Demo() {\n  return (\n    <div className=\"flex items-center gap-6 p-8 bg-[#0A0A0A] rounded-2xl border border-[#222222]\">\n      <Loader variant=\"arc\" size={32} />\n      <Loader variant=\"dots\" size={28} />\n      <Loader variant=\"line\" size={36} />\n      <Loader variant=\"rings\" size={32} />\n    </div>\n  );\n}",
+  "usageCode": "import { Loader } from \"@/components/ui/loader\";\n\nexport function Demo() {\n  return (\n    <div className=\"mc-popup flex items-center gap-6 p-5\">\n      <Loader variant=\"arc\" size={28} />\n      <Loader variant=\"dots\" size={28} />\n      <Loader variant=\"line\" size={28} />\n      <Loader variant=\"rings\" size={28} />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],
@@ -81,6 +81,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ]
 };

@@ -37,7 +37,7 @@ export default function ComponentDemo(props: DemoProps) {
         {mode === 'calendar' ? (
           <ActivityHeatmap key="cal" mode="calendar" data={CHART_DAYS} unit="contributions" />
         ) : (
-          <ActivityHeatmap key="hrs" mode="hours" matrix={CHART_MATRIX} unit="events" color="#6d7cff" />
+          <ActivityHeatmap key="hrs" mode="hours" matrix={CHART_MATRIX} unit="events" />
         )}
       </ChartCard>
     </div>

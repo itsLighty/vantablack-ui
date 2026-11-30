@@ -15,9 +15,11 @@ import { cn } from '../../lib/utils';
  * suspended beneath — that swings with physical inertia as the pointer
  * moves across it.
  *
- * The illustration is a single SVG painted with gradients and highlights
- * so it stays crisp at any size and adapts naturally to light / dark
- * surfaces.
+ * Minecraft edition: the illustration is pixel art on an 88 × 128 grid
+ * (1 art pixel = 4 CSS px = 2 GUI px), drawn like the game's own HUD
+ * sprites: a black outline, flat fills from the formatting palette, one
+ * highlight tone top-left and one shade tone bottom-right. It is generated
+ * once from simple shape rules and drawn to a pixelated canvas.
  *
  * Motion runs on a pointer-driven MotionValue pipeline that never touches
  * React state during a frame:
@@ -42,9 +44,200 @@ export interface NimbuMirchiProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
 }
 
-const VIEW_BOX_WIDTH = 360;
-const VIEW_BOX_HEIGHT = 520;
-const ANCHOR_X = VIEW_BOX_WIDTH / 2;
+/* ------------------------------------------------------------- pixel art */
+
+const COLS = 88;
+const ROWS = 128;
+const CELL = 4; // CSS px per art pixel
+const STRING_COL = 43; // the hanging string's column
+
+const C = {
+  outline: '#1e1e1f',
+  chilli: '#387e24',
+  chilliLight: '#9ddf77',
+  stem: '#ce2727',
+  lemon: '#ffec72',
+  lemonShade: '#e1b922',
+  lemonLight: '#ffffff',
+  knot: '#58585a',
+  knotLight: '#6d6d6e',
+  knotDark: '#373a39',
+  knotSeam: '#1e1e1f',
+  string: '#8c8d90',
+  stringDark: '#58585a',
+} as const;
+
+type Grid = Map<number, string>;
+type Run = { x: number; y: number; w: number; fill: string };
+
+const key = (x: number, y: number) => y * COLS + x;
+
+/** Adds a 1-art-pixel black outline (4-neighbour) around every filled cell. */
+function withOutline(grid: Grid): Grid {
+  const out: Grid = new Map(grid);
+  grid.forEach((_, k) => {
+    const x = k % COLS;
+    const y = Math.floor(k / COLS);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+      if (!grid.has(key(nx, ny))) out.set(key(nx, ny), C.outline);
+    }
+  });
+  return out;
+}
+
+/** Merges each row's same-coloured neighbours into one rect. */
+function toRuns(grid: Grid): Run[] {
+  const runs: Run[] = [];
+  for (let y = 0; y < ROWS; y++) {
+    let x = 0;
+    while (x < COLS) {
+      const fill = grid.get(key(x, y));
+      if (!fill) {
+        x++;
+        continue;
+      }
+      let w = 1;
+      while (x + w < COLS && grid.get(key(x + w, y)) === fill) w++;
+      runs.push({ x, y, w, fill });
+      x += w;
+    }
+  }
+  return runs;
+}
+
+/**
+ * One chilli: a pod that tapers to a point at its tail, curves slightly,
+ * and ends in a green calyx and a dark-red stem. `dir` 1 = stem on the
+ * right, -1 = stem on the left.
+ */
+function addChilli(grid: Grid, x0: number, x1: number, yc: number, bend: number, dir: 1 | -1) {
+  const len = x1 - x0;
+  const maxH = 6;
+  const put = (lx: number, y: number, fill: string) => {
+    const x = dir === 1 ? lx : x0 + x1 - lx;
+    grid.set(key(x, y), fill);
+  };
+  for (let c = x0; c <= x1; c++) {
+    const t = (c - x0) / len;
+    let h = t < 0.45 ? maxH * Math.pow(t / 0.45, 0.8) : maxH;
+    if (c >= x1 - 1) h -= 1; // rounded shoulder at the stem end
+    const half = Math.max(1, Math.round(h));
+    const off = -Math.round(bend * Math.sin(Math.PI * t));
+    const top = yc - half + off;
+    const bottom = yc + half - 1 + off;
+    for (let y = top; y <= bottom; y++) {
+      const shine = (y === top && t > 0.08) || (y === top + 1 && t > 0.3 && t < 0.62);
+      put(c, y, shine ? C.chilliLight : C.chilli);
+    }
+  }
+  // Calyx: a slightly taller green cap, then the cut stem.
+  for (let y = yc - 4; y <= yc + 3; y++) put(x1 + 1, y, y === yc - 4 ? C.chilliLight : C.chilli);
+  for (let lx = x1 + 2; lx <= x1 + 5; lx++) {
+    put(lx, yc - 1, C.stem);
+    put(lx, yc, C.stem);
+  }
+}
+
+function buildCluster(): Run[] {
+  const chillies: Grid = new Map();
+  addChilli(chillies, 10, 74, 10, 1, 1);
+  addChilli(chillies, 8, 76, 25, -1, -1);
+  addChilli(chillies, 12, 74, 40, 1, 1);
+  addChilli(chillies, 9, 77, 55, 1, -1);
+  const art = withOutline(chillies);
+  // The string runs behind the chillies, down to the lemon.
+  for (let y = 0; y <= 64; y++) if (!art.has(key(STRING_COL, y))) art.set(key(STRING_COL, y), C.string);
+  return toRuns(art);
+}
+
+function buildLemon(): Run[] {
+  const lemon: Grid = new Map();
+  const cx = 44;
+  const cy = 84;
+  const rx = 22;
+  const ry = 20;
+  for (let y = cy - ry; y < cy + ry; y++) {
+    for (let x = cx - rx; x < cx + rx; x++) {
+      const nx = (x + 0.5 - cx) / rx;
+      const ny = (y + 0.5 - cy) / ry;
+      if (nx * nx + ny * ny > 1) continue;
+      const diag = (nx + ny) / Math.SQRT2; // light from the top-left
+      const hx = nx + 0.45;
+      const hy = ny + 0.5;
+      let fill: string = C.lemon;
+      if (diag > 0.42) fill = C.lemonShade;
+      else if (diag > 0.2 && (x + y) % 2 === 0) fill = C.lemonShade; // dithered terminator
+      if (hx * hx + hy * hy * 1.6 < 0.03) fill = C.lemonLight;
+      lemon.set(key(x, y), fill);
+    }
+  }
+  // Pores.
+  for (const [x, y] of [[34, 78], [50, 72], [41, 92], [52, 86], [30, 88], [45, 81]]) {
+    if (lemon.get(key(x, y)) === C.lemon) lemon.set(key(x, y), C.lemonShade);
+  }
+  // Nipple on the right.
+  for (const [x, y] of [[cx + rx, cy - 2], [cx + rx, cy - 1], [cx + rx + 1, cy - 2], [cx + rx + 1, cy - 1]]) {
+    lemon.set(key(x, y), C.lemonShade);
+  }
+  return toRuns(withOutline(lemon));
+}
+
+function buildKnot(): Run[] {
+  const knot: Grid = new Map();
+  const x0 = 38;
+  const x1 = 49;
+  const y0 = 105;
+  const y1 = 111;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      let fill: string = C.knot;
+      if (y === y0 || x === x0) fill = C.knotLight;
+      if (y === y1 || x === x1) fill = C.knotDark;
+      if (x === STRING_COL || x === STRING_COL + 1) fill = C.knotSeam;
+      knot.set(key(x, y), fill);
+    }
+  }
+  return toRuns(withOutline(knot));
+}
+
+function buildStrings(): Run[] {
+  const strings: Grid = new Map();
+  const tassel = (x0: number, length: number, phase: number, fill: string) => {
+    for (let i = 0; i < length; i++) {
+      const x = x0 + Math.round(1.4 * Math.sin(i * 0.45 + phase));
+      strings.set(key(x, 113 + i), fill);
+    }
+  };
+  tassel(40, 15, 0, C.string);
+  tassel(46, 15, 2, C.string);
+  tassel(36, 11, 4, C.stringDark);
+  return toRuns(strings);
+}
+
+const CLUSTER = buildCluster();
+const LEMON = buildLemon();
+const KNOT = buildKnot();
+const STRINGS = buildStrings();
+
+// Everything is drawn on one canvas, hanging from a pivot 14 art px above the
+// charm (the ceiling string). Rows are listed in canvas coordinates.
+const LEAD = 14; // art px of string between the pivot and the charm
+const PAD = 48; // art px of swing room on each side
+const CANVAS_COLS = COLS + PAD * 2;
+const CANVAS_ROWS = LEAD + ROWS;
+
+const ALL_RUNS: Run[] = (() => {
+  const lead: Run[] = Array.from({ length: LEAD }, (_, y) => ({ x: STRING_COL, y: y - LEAD, w: 1, fill: C.string }));
+  // Grouped by colour so each frame switches fillStyle as little as possible.
+  return [...lead, ...CLUSTER, ...LEMON, ...KNOT, ...STRINGS]
+    .map((r) => ({ ...r, y: r.y + LEAD }))
+    .sort((p, q) => (p.fill < q.fill ? -1 : p.fill > q.fill ? 1 : 0));
+})();
+
+/* ------------------------------------------------------------- component */
 
 export const NimbuMirchi: React.FC<NimbuMirchiProps> = ({
   maxRotation = 13,
@@ -74,15 +267,58 @@ export const NimbuMirchi: React.FC<NimbuMirchiProps> = ({
     mass: 1.6,
   });
 
-  // Pointer offset → visible motion.
-  const rotate = useTransform(springX, [-1, 1], [-maxRotation, maxRotation]);
-  const translateY = useTransform(springY, [-1, 1], [-5, 5]);
+  // Pointer offset → visible motion. The lift snaps to whole art pixels.
+  const translateY = useTransform(springY, (v) => Math.round(v * 5 / 2) * 2);
 
-  // Secondary motion: each layer swings a little less so the whole
-  // illustration never reads as a single rigid object.
-  const clusterRotation = useTransform(springX, [-1, 1], [-7, 7]);
-  const lemonRotation = useTransform(springX, [-1, 1], [-3, 3]);
-  const stringRotation = useTransform(springX, [-1, 1], [-5, 5]);
+  // Secondary motion: the bottom of the charm follows a softer, laggier
+  // spring than the top, so the layers never read as one rigid object.
+  const springLag = useSpring(springX, {
+    stiffness: stiffnessX * 0.6,
+    damping,
+    mass: 2.2,
+  });
+
+  // Pixel art is never rotated. The swing is drawn as a pixel-perfect shear
+  // instead: every art-pixel row shifts sideways by whole art pixels, by how
+  // far it hangs below the pivot times sin(angle) — the way a pendulum leans
+  // when drawn on a pixel grid.
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    let raf = 0;
+    const draw = () => {
+      raf = 0;
+      const top = (springX.get() * maxRotation * Math.PI) / 180;
+      const bottom = (springLag.get() * maxRotation * Math.PI) / 180;
+      const offsets = new Int16Array(CANVAS_ROWS);
+      for (let y = 0; y < CANVAS_ROWS; y++) {
+        const f = y / (CANVAS_ROWS - 1);
+        offsets[y] = Math.round(y * Math.sin(top + (bottom - top) * f));
+      }
+      ctx.clearRect(0, 0, CANVAS_COLS, CANVAS_ROWS);
+      let fill = '';
+      for (const r of ALL_RUNS) {
+        if (r.fill !== fill) {
+          fill = r.fill;
+          ctx.fillStyle = fill;
+        }
+        ctx.fillRect(PAD + r.x + offsets[r.y], r.y, r.w, 1);
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    draw();
+    const offA = springX.on('change', schedule);
+    const offB = springLag.on('change', schedule);
+    return () => {
+      offA();
+      offB();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [springX, springLag, maxRotation]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -127,233 +363,23 @@ export const NimbuMirchi: React.FC<NimbuMirchiProps> = ({
       )}
       {...props}
     >
-      {/* Thin ceiling line the charm hangs from. */}
-      <div className="absolute left-1/2 top-0 h-16 w-px -translate-x-1/2 bg-neutral-300 dark:bg-neutral-700" />
-
-      <motion.div
-        style={{ rotate, y: translateY }}
-        className="relative mt-14 w-[360px] max-w-full origin-top will-change-transform"
-      >
-        {/* Suspending string connecting the charm to the anchor. */}
-        <div className="absolute left-1/2 -top-14 h-14 w-px -translate-x-1/2 bg-neutral-400 dark:bg-neutral-600" />
-
-        <svg
-          viewBox={`0 0 ${VIEW_BOX_WIDTH} ${VIEW_BOX_HEIGHT}`}
-          className="block w-full h-auto overflow-visible"
-          aria-hidden="true"
-        >
-          <defs>
-            {/* Chillies: deep green body with a hand-painted glossy highlight. */}
-            <linearGradient id="nm-chilli-body" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3F8B2A" />
-              <stop offset="55%" stopColor="#2E6B1E" />
-              <stop offset="100%" stopColor="#234F18" />
-            </linearGradient>
-            <linearGradient id="nm-chilli-shine" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#9BD86A" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#9BD86A" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="nm-chilli-dark" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1E3F14" />
-              <stop offset="100%" stopColor="#0F2409" />
-            </linearGradient>
-
-            {/* Lemon: warm yellow with a soft 3D falloff. */}
-            <radialGradient id="nm-lemon-body" cx="40%" cy="35%" r="75%">
-              <stop offset="0%" stopColor="#FFE36B" />
-              <stop offset="60%" stopColor="#F2C72F" />
-              <stop offset="100%" stopColor="#C2901A" />
-            </radialGradient>
-            <radialGradient id="nm-lemon-shadow" cx="65%" cy="80%" r="55%">
-              <stop offset="0%" stopColor="#7A5A0E" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#7A5A0E" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="nm-lemon-highlight" cx="35%" cy="30%" r="22%">
-              <stop offset="0%" stopColor="#FFFBE0" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#FFFBE0" stopOpacity="0" />
-            </radialGradient>
-
-            {/* Knot: dark paper with a subtle vertical seam. */}
-            <linearGradient id="nm-knot-body" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3A3A3A" />
-              <stop offset="100%" stopColor="#161616" />
-            </linearGradient>
-          </defs>
-
-          {/* =====================================================
-              GREEN CHILLIES — stacked cluster
-              Each chilli is a soft organic blob with a stem cap
-              and a painted highlight band along its top edge.
-          ====================================================== */}
-          <motion.g style={{ rotate: clusterRotation, transformOrigin: `${ANCHOR_X}px 10px` }}>
-            <Chilli
-              bodyD="M50 30 C 80 14, 220 16, 305 50 C 318 56, 318 70, 305 76 C 220 100, 90 96, 56 80 C 42 70, 38 42, 50 30 Z"
-              shineD="M70 32 C 140 24, 230 26, 290 50"
-              stem={{ x: 305, y: 60 }}
-              rotate={-3}
-            />
-            <Chilli
-              bodyD="M30 92 C 90 78, 260 82, 320 110 C 332 118, 330 130, 316 138 C 240 158, 90 156, 44 142 C 28 134, 18 102, 30 92 Z"
-              shineD="M60 96 C 150 86, 250 88, 308 112"
-              stem={{ x: 320, y: 120 }}
-              rotate={2}
-            />
-            <Chilli
-              bodyD="M52 158 C 100 144, 250 146, 308 170 C 322 178, 320 192, 304 198 C 230 218, 90 216, 60 200 C 44 192, 40 168, 52 158 Z"
-              shineD="M70 162 C 160 152, 240 154, 296 174"
-              stem={{ x: 308, y: 180 }}
-              rotate={-2}
-            />
-            <Chilli
-              bodyD="M40 220 C 90 206, 260 208, 314 232 C 326 240, 322 254, 308 260 C 230 278, 100 276, 52 262 C 38 254, 28 230, 40 220 Z"
-              shineD="M64 224 C 160 214, 250 216, 302 236"
-              stem={{ x: 314, y: 240 }}
-              rotate={4}
-            />
-          </motion.g>
-
-          {/* =====================================================
-              LEMON — single big yellow body with painted highlight
-          ====================================================== */}
-          <motion.g
-            style={{ rotate: lemonRotation, transformOrigin: `${ANCHOR_X}px 340px` }}
-          >
-            <ellipse
-              cx={ANCHOR_X}
-              cy={340}
-              rx={92}
-              ry={86}
-              fill="url(#nm-lemon-body)"
-            />
-            {/* Inner shadow for soft volume. */}
-            <ellipse
-              cx={ANCHOR_X + 8}
-              cy={340 + 10}
-              rx={92}
-              ry={86}
-              fill="url(#nm-lemon-shadow)"
-            />
-            {/* Specular highlight blob. */}
-            <ellipse
-              cx={ANCHOR_X - 22}
-              cy={340 - 28}
-              rx={36}
-              ry={22}
-              fill="url(#nm-lemon-highlight)"
-            />
-            {/* Painted lemon nipple on the right. */}
-            <path
-              d="M254 332 q 6 -2 10 4 q -2 8 -10 6 z"
-              fill="#C28A12"
-              opacity="0.85"
-            />
-            {/* Pore texture — sparse, organic dots. */}
-            <circle cx={ANCHOR_X - 38} cy={340 - 8} r="1.6" fill="#E0A91A" opacity="0.55" />
-            <circle cx={ANCHOR_X + 28} cy={340 - 18} r="1.4" fill="#E0A91A" opacity="0.55" />
-            <circle cx={ANCHOR_X - 12} cy={340 + 30} r="1.6" fill="#E0A91A" opacity="0.5" />
-            <circle cx={ANCHOR_X + 36} cy={340 + 22} r="1.4" fill="#E0A91A" opacity="0.5" />
-            <circle cx={ANCHOR_X - 42} cy={340 + 16} r="1.2" fill="#E0A91A" opacity="0.45" />
-            <circle cx={ANCHOR_X + 4} cy={340 - 2} r="1.2" fill="#E0A91A" opacity="0.4" />
-          </motion.g>
-
-          {/* =====================================================
-              KNOT — small dark cap that holds the lemon
-          ====================================================== */}
-          <g>
-            <rect
-              x={ANCHOR_X - 28}
-              y={418}
-              width={56}
-              height={28}
-              rx={6}
-              fill="url(#nm-knot-body)"
-            />
-            <rect
-              x={ANCHOR_X - 1}
-              y={418}
-              width={2}
-              height={28}
-              fill="#0A0A0A"
-              opacity="0.7"
-            />
-            <rect
-              x={ANCHOR_X - 16}
-              y={418}
-              width={1}
-              height={28}
-              fill="#2A2A2A"
-              opacity="0.6"
-            />
-          </g>
-
-          {/* =====================================================
-              TRAILING STRINGS — three soft curves below the knot
-          ====================================================== */}
-          <motion.g
-            style={{ rotate: stringRotation, transformOrigin: `${ANCHOR_X}px 446px` }}
-          >
-            <path
-              d="M168 446 C 162 466, 174 482, 158 500 C 152 506, 156 514, 150 520"
-              stroke="#5A5A5A"
-              strokeWidth="1.4"
-              fill="none"
-              strokeLinecap="round"
-            />
-            <path
-              d="M180 446 C 188 466, 172 482, 188 500 C 196 508, 192 514, 200 520"
-              stroke="#777777"
-              strokeWidth="1.1"
-              fill="none"
-              strokeLinecap="round"
-            />
-            <path
-              d="M156 446 C 144 462, 156 478, 142 494"
-              stroke="#8C8C8C"
-              strokeWidth="1"
-              fill="none"
-              strokeLinecap="round"
-            />
-          </motion.g>
-        </svg>
-      </motion.div>
+      {/* Ceiling string + charm, hanging from the top-centre pivot. */}
+      <motion.canvas
+        ref={canvasRef}
+        width={CANVAS_COLS}
+        height={CANVAS_ROWS}
+        aria-hidden="true"
+        className="block shrink-0 will-change-transform"
+        style={{
+          y: translateY,
+          width: CANVAS_COLS * CELL,
+          height: CANVAS_ROWS * CELL,
+          imageRendering: 'pixelated',
+        }}
+      />
 
       {caption && <span className="sr-only">{caption}</span>}
     </div>
-  );
-};
-
-/**
- * A single painted chilli: organic body, dark stem cap on the right,
- * glossy highlight band along the top.
- *
- * Coordinates are pre-baked so the whole cluster feels hand-placed rather
- * than procedurally generated.
- */
-const Chilli: React.FC<{
-  bodyD: string;
-  shineD: string;
-  stem: { x: number; y: number };
-  rotate: number;
-}> = ({ bodyD, shineD, stem, rotate }) => {
-  return (
-    <g transform={`rotate(${rotate} ${ANCHOR_X} 60)`}>
-      {/* Body fill */}
-      <path d={bodyD} fill="url(#nm-chilli-body)" />
-      {/* Darker underside for volume */}
-      <path d={bodyD} fill="url(#nm-chilli-dark)" opacity="0.35" />
-      {/* Glossy highlight band running along the top edge */}
-      <path
-        d={shineD}
-        stroke="url(#nm-chilli-shine)"
-        strokeWidth="3.5"
-        fill="none"
-        strokeLinecap="round"
-        opacity="0.9"
-      />
-      {/* Stem cap — the dark tip where the chilli was cut from its branch */}
-      <ellipse cx={stem.x} cy={stem.y} rx="5" ry="3.4" fill="#1B3A11" />
-      <ellipse cx={stem.x - 1.5} cy={stem.y - 1} rx="2" ry="1.2" fill="#2E5A1F" opacity="0.8" />
-    </g>
   );
 };
 

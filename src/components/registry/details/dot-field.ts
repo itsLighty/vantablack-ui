@@ -15,11 +15,11 @@ const component: EasyComponentMeta = {
     "Zero Overhead"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dot-field",
-  "installPromptHash": "315365acb1ebe797fc6b233b22fcde1de252eba83845541d409f97fefac849f5",
+  "installPromptHash": "4ea2fb58bd86737219a17bea130cb5771d820ee336a1662962b98eccb9d64da4",
   "features": [
     "Hardware-accelerated HTML5 Canvas rendering",
     "Zero CPU overhead — renders once and updates only on resize",
-    "Clean linear gradient coloring with custom stops",
+    "Two colours blended with a 4×4 ordered (Bayer) pixel dither, square dots on the 2px grid",
     "Responsive ResizeObserver layout support"
   ],
   "props": [
@@ -27,7 +27,7 @@ const component: EasyComponentMeta = {
       "name": "dotRadius",
       "type": "number",
       "default": "1.5",
-      "description": "Radius of each individual dot (px)"
+      "description": "Dot size in px, snapped to the 2px grid (min 2)"
     },
     {
       "name": "dotSpacing",
@@ -38,14 +38,14 @@ const component: EasyComponentMeta = {
     {
       "name": "gradientFrom",
       "type": "string",
-      "default": "'rgba(56, 189, 248, 0.35)'",
-      "description": "Start gradient color"
+      "default": "'#58585a'",
+      "description": "Start colour (dithered towards gradientTo)"
     },
     {
       "name": "gradientTo",
       "type": "string",
-      "default": "'rgba(168, 85, 247, 0.25)'",
-      "description": "End gradient color"
+      "default": "'#373a39'",
+      "description": "End colour"
     },
     {
       "name": "className",
@@ -59,7 +59,7 @@ const component: EasyComponentMeta = {
     "Aria-hidden/pointer-events safe layer"
   ],
   "createdAt": "2026-08-08",
-  "usageCode": "import { DotField } from \"@/components/ui/dot-field\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative w-full h-[300px] overflow-hidden rounded-xl bg-[#0A0A0A]\">\n      <DotField\n        dotRadius={1.5}\n        dotSpacing={14}\n        gradientFrom=\"rgba(56, 189, 248, 0.35)\"\n        gradientTo=\"rgba(168, 85, 247, 0.25)\"\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { DotField } from \"@/components/ui/dot-field\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative w-full h-[300px] overflow-hidden rounded-none bg-mc-900\">\n      <DotField\n        dotRadius={1.5}\n        dotSpacing={14}\n        gradientFrom=\"rgba(0, 170, 170, 0.35)\"\n        gradientTo=\"rgba(85, 85, 255, 0.25)\"\n      />\n    </div>\n  );\n}",
   "dependencies": [],
   "files": [
     {

@@ -22,10 +22,14 @@ export const RevealCard: React.FC<RevealCardProps> = ({
 
   const rotateX = useSpring(0, { stiffness: 260, damping: 20 });
   const rotateY = useSpring(0, { stiffness: 260, damping: 20 });
-  const glareX = useMotionValue(50);
-  const glareY = useMotionValue(50);
+  // Glare position in px, snapped to the 2px GUI-pixel grid.
+  const glareX = useMotionValue(0);
+  const glareY = useMotionValue(0);
 
-  const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.4), transparent 60%)`;
+  // No radial glow in Minecraft: the glare is a hard-edged 32x32 GUI-px
+  // light block that follows the cursor (like a slot's hover highlight).
+  const glareLeft = useMotionTemplate`${glareX}px`;
+  const glareTop = useMotionTemplate`${glareY}px`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
@@ -42,8 +46,9 @@ export const RevealCard: React.FC<RevealCardProps> = ({
     rotateX.set(rotX);
     rotateY.set(rotY);
 
-    glareX.set((x / rect.width) * 100);
-    glareY.set((y / rect.height) * 100);
+    // Snap to the 2px Ore grid; -32 centres the 64px block, -12 skips the popup inset.
+    glareX.set(Math.round(x / 2) * 2 - 44);
+    glareY.set(Math.round(y / 2) * 2 - 44);
   };
 
   const handleMouseLeave = () => {
@@ -65,16 +70,17 @@ export const RevealCard: React.FC<RevealCardProps> = ({
           transformStyle: 'preserve-3d',
         }}
         className={cn(
-          'relative rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-6 transition-colors duration-200 hover:border-[#4A4A4A] overflow-hidden',
+          'mc-popup relative overflow-hidden p-2 text-base leading-5 text-mc-50',
           className
         )}
       >
         {/* Subtle dynamic glare overlay */}
         {isHovered && (
           <motion.div
-            className="pointer-events-none absolute -inset-px rounded-xl opacity-20"
+            className="pointer-events-none absolute size-16 bg-mc-50 opacity-[0.06]"
             style={{
-              background: glareBackground,
+              left: glareLeft,
+              top: glareTop,
             }}
           />
         )}
@@ -88,8 +94,9 @@ export const RevealCard: React.FC<RevealCardProps> = ({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 10 }}
             transition={{ duration: 0.2 }}
-            className="relative z-10 mt-4 pt-4 border-t border-[#1F1F1F]"
+            className="relative z-10 mt-4"
           >
+            <div className="mc-separator-top mb-4" aria-hidden="true" />
             {revealContent}
           </motion.div>
         )}

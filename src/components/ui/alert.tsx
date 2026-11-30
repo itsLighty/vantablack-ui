@@ -2,38 +2,68 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 export type AlertTone = "neutral" | "info" | "success" | "warning" | "danger";
 
-const tones: Record<AlertTone, { box: string; icon: string; Icon: LucideIcon }> = {
-  neutral: {
-    box: "border-neutral-200 bg-neutral-50/70 dark:border-neutral-800 dark:bg-neutral-900/60",
-    icon: "text-neutral-500 dark:text-neutral-400",
-    Icon: Info,
-  },
-  info: {
-    box: "border-sky-200 bg-sky-50/70 dark:border-sky-500/30 dark:bg-sky-500/12",
-    icon: "text-sky-600 dark:text-sky-400",
-    Icon: Info,
-  },
-  success: {
-    box: "border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/30 dark:bg-emerald-500/12",
-    icon: "text-emerald-600 dark:text-emerald-400",
-    Icon: CircleCheck,
-  },
-  warning: {
-    box: "border-amber-200 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-500/12",
-    icon: "text-amber-600 dark:text-amber-400",
-    Icon: TriangleAlert,
-  },
-  danger: {
-    box: "border-red-200 bg-red-50/70 dark:border-red-500/30 dark:bg-red-500/12",
-    icon: "text-red-600 dark:text-red-400",
-    Icon: CircleAlert,
-  },
+// Ore UI message strips (OreMessage, vibrant tone): flat Ore colour face, no
+// outline, 2u/3u padding. Ink comes from --msg-text: white on blue / green /
+// red / dark-gray, dark #1e1e20 on the light yellow.
+const tones: Record<AlertTone, { msg: string; ink: string; glyph: GlyphName }> = {
+  neutral: { msg: "#37373a", ink: "#ffffff", glyph: "info" },
+  info: { msg: "#2e6be5", ink: "#ffffff", glyph: "info" },
+  success: { msg: "#387e24", ink: "#ffffff", glyph: "check" },
+  warning: { msg: "#ccb312", ink: "#1e1e20", glyph: "bang" },
+  danger: { msg: "#ce2727", ink: "#ffffff", glyph: "cross" },
 };
+
+// 6×6-unit pixel glyphs (12px at --op = 2px), drawn on the 2px grid.
+type GlyphName = "info" | "check" | "bang" | "cross";
+const GLYPHS: Record<GlyphName, string> = {
+  info: "M2 0h2v1H2zM1 2h3v1H1zM2 3h2v2H2zM1 5h4v1H1z",
+  check: "M5 1h1v1H5zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM1 3h1v1H1zM0 2h1v1H0z",
+  bang: "M2 0h2v4H2zM2 5h2v1H2z",
+  cross:
+    "M0 0h1v1H0zM1 1h1v1H1zM2 2h2v2H2zM4 1h1v1H4zM5 0h1v1H5zM1 4h1v1H1zM0 5h1v1H0zM4 4h1v1H4zM5 5h1v1H5z",
+};
+
+// Ore close glyph: 7×7 units (14px) — 2×2 corner blocks, 1-unit diagonal
+// steps and a 1-unit centre, the same path as mc-cross-button, drawn in
+// currentColor so it follows the strip ink (#1e1e20 on yellow).
+const ORE_CROSS =
+  "M0 0h2v2H0zM5 0h2v2H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM4 4h1v1H4zM0 5h2v2H0zM5 5h2v2H5z";
+
+function OreCrossGlyph() {
+  return (
+    <svg
+      viewBox="0 0 7 7"
+      width={14}
+      height={14}
+      fill="currentColor"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className="block shrink-0"
+    >
+      <path d={ORE_CROSS} />
+    </svg>
+  );
+}
+
+function PixelGlyph({ name, className }: { name: GlyphName; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 6 6"
+      width={12}
+      height={12}
+      fill="currentColor"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={cn("block shrink-0", className)}
+    >
+      <path d={GLYPHS[name]} />
+    </svg>
+  );
+}
 
 export interface AlertProps extends Omit<React.ComponentProps<"div">, "title"> {
   tone?: AlertTone;
@@ -53,6 +83,7 @@ export function Alert({
   onDismiss,
   action,
   className,
+  style,
   children,
   ...props
 }: AlertProps) {
@@ -72,22 +103,39 @@ export function Alert({
         >
           <div
             role={tone === "danger" || tone === "warning" ? "alert" : "status"}
-            className={cn("flex items-start gap-3 rounded-xl border p-4 text-sm", t.box, className)}
+            data-tone={tone}
+            className={cn(
+              "mc-message flex w-full flex-wrap items-start gap-x-2 gap-y-2 text-left text-base sm:flex-nowrap",
+              className,
+            )}
+            style={{ "--msg": t.msg, "--msg-text": t.ink, ...style } as React.CSSProperties}
             {...props}
           >
             {icon !== false && (
-              <span className={cn("mt-0.5 shrink-0 [&>svg]:size-4", t.icon)}>{icon ?? <t.Icon />}</span>
+              // 16px icon slot, one text line (20px) tall, glyph centred on it
+              <span className="flex h-5 w-4 shrink-0 items-center justify-center [&>svg]:max-h-4 [&>svg]:max-w-4">
+                {icon ?? <PixelGlyph name={t.glyph} />}
+              </span>
             )}
-            <div className="min-w-0 flex-1">{children}</div>
-            {action && <div className="-my-1 shrink-0">{action}</div>}
+            <div className="min-w-0 flex-1 text-left">{children}</div>
+            {/* Trailing cluster (action + dismiss) is centred on the strip
+                from sm up; on phones the action drops to its own row. */}
+            {action && <div className="order-last basis-full shrink-0 self-center sm:order-none sm:basis-auto">{action}</div>}
             {dismissible && (
+              // Ore seamless button (14 units): no frame, hover face behind the
+              // glyph (dark on light strips, light on vibrant ones), focus ring
+              // in the strip ink; an invisible 8px skirt makes the hit area 44px.
               <button
                 type="button"
                 aria-label="Dismiss"
                 onClick={() => setVisible(false)}
-                className="-mr-1 -mt-1 grid size-7 shrink-0 place-items-center rounded-lg text-neutral-400 outline-none transition hover:bg-black/5 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400/50 active:scale-95 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-neutral-600/60"
+                className={cn(
+                  "relative -my-[4px] -mr-[4px] grid size-[28px] shrink-0 cursor-pointer place-items-center outline-none before:absolute before:-inset-[8px] before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-solid focus-visible:outline-current",
+                  action && "sm:self-center",
+                  t.ink === "#1e1e20" ? "hover:bg-[rgb(0_0_0/0.3)]" : "hover:bg-[rgb(255_255_255/0.1)]",
+                )}
               >
-                <X className="size-4" />
+                <OreCrossGlyph />
               </button>
             )}
           </div>
@@ -98,9 +146,9 @@ export function Alert({
 }
 
 export function AlertTitle({ className, ...props }: React.ComponentProps<"p">) {
-  return <p className={cn("font-medium text-neutral-900 dark:text-neutral-100", className)} {...props} />;
+  return <p data-alert-title="" className={cn("text-base font-normal text-current", className)} {...props} />;
 }
 
 export function AlertDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return <p className={cn("mt-0.5 text-neutral-600 dark:text-neutral-400", className)} {...props} />;
+  return <p className={cn("text-base text-current", className)} {...props} />;
 }

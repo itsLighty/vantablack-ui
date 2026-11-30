@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/small-floating-dock",
-  "installPromptHash": "e33c29fbbbee786a8bbf58851aa646e9425a7c0dc3229a49e2858ccedd95c508",
+  "installPromptHash": "d22ccfd0baa501a2c0e75bc90c83a37488a741dc53667fbe1f440af56423c12d",
   "features": [
     "Proximity-aware hover scale with elastic spring snap-back physics",
     "Supports 3 to 5 actions with numeric unread badges and contextual tooltips",

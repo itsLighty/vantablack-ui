@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -36,6 +36,8 @@ export interface OriginDropdownProps {
   className?: string;
   /** Placeholder trigger content if no trigger provided */
   placeholder?: string;
+  /** Title shown in the menu's Ore header strip (defaults to the placeholder) */
+  menuTitle?: string;
 }
 
 const sideTransform: Record<DropdownSide, { x: number; y: number }> = {
@@ -46,10 +48,10 @@ const sideTransform: Record<DropdownSide, { x: number; y: number }> = {
 };
 
 const sideStyles: Record<DropdownSide, string> = {
-  top: 'bottom-full left-0 mb-2',
-  bottom: 'top-full left-0 mt-2',
-  left: 'right-full top-0 mr-2',
-  right: 'left-full top-0 ml-2',
+  top: 'bottom-full left-0 mb-[8px]',
+  bottom: 'top-full left-0 mt-[8px]',
+  left: 'right-full top-0 mr-[8px]',
+  right: 'left-full top-0 ml-[8px]',
 };
 
 const sideOrigin: Record<DropdownSide, string> = {
@@ -61,9 +63,10 @@ const sideOrigin: Record<DropdownSide, string> = {
 
 /**
  * OriginDropdown — Origin-aware expansion rather than simply appearing.
- * The menu materializes from the chosen side with a slight scale (0.96 -> 1)
- * and an outward -> inward translation, so the perceived origin is the edge
- * of the trigger closest to the menu.
+ * The menu materializes from the chosen side with an outward -> inward
+ * translation, so the perceived origin is the edge of the trigger closest to
+ * the menu. (Minecraft edition: the popup sprite is never scaled; it slides in
+ * whole GUI pixels.)
  */
 export const OriginDropdown: React.FC<OriginDropdownProps> = ({
   trigger,
@@ -75,6 +78,7 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
   onOpenChange,
   className,
   placeholder = 'Open menu',
+  menuTitle,
 }) => {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isControlled = controlledOpen !== undefined;
@@ -109,54 +113,63 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
 
   return (
     <div ref={rootRef} className={cn('relative inline-block', className)}>
+      {/* Ore dropdown trigger: General (light stone) button, label left,
+          chevron right. */}
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-2 px-3.5 h-9 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] hover:border-[var(--border-hover)] transition-colors focus-ring cursor-pointer"
+        className={cn(
+          'mc-button mc-button-general inline-flex h-[52px] min-w-[200px] items-center justify-between gap-[12px] px-[16px] text-base leading-[20px] whitespace-nowrap',
+          open && 'mc-button-highlighted'
+        )}
       >
         {trigger ?? <span>{placeholder}</span>}
-        <motion.span
-          animate={{ rotate: open ? 180 : 0 }}
-          transition={motionTransitions.springSnappy}
-          className="text-[var(--text-secondary)]"
-        >
-          <ChevronDown className="w-3.5 h-3.5" />
-        </motion.span>
+        {/* Pixel art never rotates: the chevron swaps direction instead. */}
+        <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden>
+          {open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+        </span>
       </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
             role="menu"
+            aria-label={menuTitle ?? placeholder}
             initial={{
               opacity: 0,
-              scale: 0.96,
               x: offsetT.x,
               y: offsetT.y,
             }}
-            animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
             exit={{
               opacity: 0,
-              scale: 0.97,
-              x: offsetT.x * 0.4,
-              y: offsetT.y * 0.4,
+              x: offsetT.x / 2,
+              y: offsetT.y / 2,
             }}
             transition={motionTransitions.springSnappy}
             className={cn(
-              'absolute z-50 min-w-[200px] py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-elevated)]',
+              // Ore menu popup (OreDropdown): popup frame, centred title strip
+              // with the seamless close, then joined OreMenuButton rows.
+              'mc-popup-frame absolute z-50 w-max min-w-[260px] max-w-[calc(100vw-2rem)] shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]',
               sideStyles[side],
               sideOrigin[side]
             )}
           >
+            <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
+              <span className="min-w-0 flex-auto truncate text-center text-base leading-[20px]">{menuTitle ?? placeholder}</span>
+              <span className="inline-flex shrink-0 items-center gap-[8px]">
+                <button type="button" aria-label="Close menu" className="mc-cross-button" onClick={() => setOpen(false)} />
+              </span>
+            </div>
             {children ? (
-              children
+              <div className="p-[20px]">{children}</div>
             ) : (
-              <ul className="flex flex-col">
+              <div className="flex flex-col">
                 {items?.map((item) => (
-                  <li key={item.id}>
                     <button
+                      key={item.id}
                       type="button"
                       role="menuitem"
                       disabled={item.disabled}
@@ -166,27 +179,19 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
                         setOpen(false);
                       }}
                       className={cn(
-                        'w-full flex items-start gap-2.5 px-3 py-2 text-xs text-left transition-colors focus-ring cursor-pointer',
-                        item.disabled
-                          ? 'opacity-30 cursor-not-allowed'
-                          : item.destructive
-                            ? 'text-rose-400 hover:bg-[var(--surface-raised)]'
-                            : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+                        // OreMenuButton: 1u gutter + 1u frame around content (8px/10px, min 48px)
+                        'mc-menu-row relative flex min-h-[52px] w-full items-center gap-[12px] px-[14px] py-[12px] text-left text-base leading-[20px] whitespace-nowrap',
+                        item.destructive ? 'text-mc-red' : 'text-mc-50'
                       )}
                     >
-                      {item.icon && <span className="mt-0.5 text-[var(--text-secondary)]">{item.icon}</span>}
-                      <span className="flex flex-col">
-                        <span className="leading-tight font-medium">{item.label}</span>
-                        {item.description && (
-                          <span className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                            {item.description}
-                          </span>
-                        )}
+                      {item.icon && <span className="flex size-4 shrink-0 items-center justify-center [&>svg]:size-4">{item.icon}</span>}
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate">{item.label}</span>
+                        {item.description && <span className="truncate text-mc-300">{item.description}</span>}
                       </span>
                     </button>
-                  </li>
                 ))}
-              </ul>
+              </div>
             )}
           </motion.div>
         )}

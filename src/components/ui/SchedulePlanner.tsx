@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   MotionConfig,
@@ -11,13 +11,11 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarClock,
-  Check,
   CloudCheck,
   GripVertical,
   Plus,
   Timer,
   Trash2,
-  X,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
@@ -73,87 +71,27 @@ export interface SchedulePlannerProps extends Omit<HTMLMotionProps<'div'>, 'onCh
 
 /* ---------------- Color Tokens ---------------- */
 
-const TASK_COLORS: Record<
-  ScheduleTaskColor,
-  { label: string; event: string; swatch: string; dot: string }
-> = {
-  sky: {
-    label: 'Blue',
-    event:
-      'bg-gradient-to-b from-sky-200 to-sky-50 text-sky-950 ring-1 ring-inset ring-sky-300/60 dark:from-sky-400/30 dark:to-sky-400/10 dark:text-sky-50 dark:ring-sky-400/25',
-    swatch: 'bg-gradient-to-b from-sky-300 to-sky-100 dark:from-sky-400/70 dark:to-sky-400/25',
-    dot: 'bg-sky-500',
-  },
-  indigo: {
-    label: 'Indigo',
-    event:
-      'bg-gradient-to-b from-indigo-200 to-indigo-50 text-indigo-950 ring-1 ring-inset ring-indigo-300/60 dark:from-indigo-400/30 dark:to-indigo-400/10 dark:text-indigo-50 dark:ring-indigo-400/25',
-    swatch:
-      'bg-gradient-to-b from-indigo-300 to-indigo-100 dark:from-indigo-400/70 dark:to-indigo-400/25',
-    dot: 'bg-indigo-500',
-  },
-  violet: {
-    label: 'Violet',
-    event:
-      'bg-gradient-to-b from-violet-200 to-violet-50 text-violet-950 ring-1 ring-inset ring-violet-300/60 dark:from-violet-400/30 dark:to-violet-400/10 dark:text-violet-50 dark:ring-violet-400/25',
-    swatch:
-      'bg-gradient-to-b from-violet-300 to-violet-100 dark:from-violet-400/70 dark:to-violet-400/25',
-    dot: 'bg-violet-500',
-  },
-  pink: {
-    label: 'Pink',
-    event:
-      'bg-gradient-to-b from-pink-200 to-pink-50 text-pink-950 ring-1 ring-inset ring-pink-300/60 dark:from-pink-400/30 dark:to-pink-400/10 dark:text-pink-50 dark:ring-pink-400/25',
-    swatch: 'bg-gradient-to-b from-pink-300 to-pink-100 dark:from-pink-400/70 dark:to-pink-400/25',
-    dot: 'bg-pink-500',
-  },
-  rose: {
-    label: 'Red',
-    event:
-      'bg-gradient-to-b from-rose-200 to-rose-50 text-rose-950 ring-1 ring-inset ring-rose-300/60 dark:from-rose-400/30 dark:to-rose-400/10 dark:text-rose-50 dark:ring-rose-400/25',
-    swatch: 'bg-gradient-to-b from-rose-300 to-rose-100 dark:from-rose-400/70 dark:to-rose-400/25',
-    dot: 'bg-rose-500',
-  },
-  orange: {
-    label: 'Orange',
-    event:
-      'bg-gradient-to-b from-orange-200 to-orange-50 text-orange-950 ring-1 ring-inset ring-orange-300/60 dark:from-orange-400/30 dark:to-orange-400/10 dark:text-orange-50 dark:ring-orange-400/25',
-    swatch:
-      'bg-gradient-to-b from-orange-300 to-orange-100 dark:from-orange-400/70 dark:to-orange-400/25',
-    dot: 'bg-orange-500',
-  },
-  amber: {
-    label: 'Amber',
-    event:
-      'bg-gradient-to-b from-amber-200 to-amber-50 text-amber-950 ring-1 ring-inset ring-amber-300/60 dark:from-amber-400/30 dark:to-amber-400/10 dark:text-amber-50 dark:ring-amber-400/25',
-    swatch:
-      'bg-gradient-to-b from-amber-300 to-amber-100 dark:from-amber-400/70 dark:to-amber-400/25',
-    dot: 'bg-amber-500',
-  },
-  emerald: {
-    label: 'Green',
-    event:
-      'bg-gradient-to-b from-emerald-200 to-emerald-50 text-emerald-950 ring-1 ring-inset ring-emerald-300/60 dark:from-emerald-400/30 dark:to-emerald-400/10 dark:text-emerald-50 dark:ring-emerald-400/25',
-    swatch:
-      'bg-gradient-to-b from-emerald-300 to-emerald-100 dark:from-emerald-400/70 dark:to-emerald-400/25',
-    dot: 'bg-emerald-500',
-  },
-  teal: {
-    label: 'Teal',
-    event:
-      'bg-gradient-to-b from-teal-200 to-teal-50 text-teal-950 ring-1 ring-inset ring-teal-300/60 dark:from-teal-400/30 dark:to-teal-400/10 dark:text-teal-50 dark:ring-teal-400/25',
-    swatch: 'bg-gradient-to-b from-teal-300 to-teal-100 dark:from-teal-400/70 dark:to-teal-400/25',
-    dot: 'bg-teal-500',
-  },
-  slate: {
-    label: 'Gray',
-    event:
-      'bg-gradient-to-b from-slate-200 to-slate-50 text-slate-900 ring-1 ring-inset ring-slate-300/60 dark:from-slate-300/20 dark:to-slate-300/5 dark:text-slate-50 dark:ring-slate-300/20',
-    swatch:
-      'bg-gradient-to-b from-slate-300 to-slate-100 dark:from-slate-300/55 dark:to-slate-300/20',
-    dot: 'bg-slate-400',
-  },
+// Ore UI port: an event is a dark Ore face with a 1-unit status marker in one
+// of the Ore colours down its left edge; swatches and dots are flat blocks of it.
+const TASK_COLORS: Record<ScheduleTaskColor, { label: string; hex: string }> = {
+  sky: { label: 'Blue', hex: '#89afff' },
+  indigo: { label: 'Indigo', hex: '#2e6be5' },
+  violet: { label: 'Violet', hex: '#7345e5' },
+  pink: { label: 'Pink', hex: '#ad99e7' },
+  rose: { label: 'Red', hex: '#ff8a8a' },
+  orange: { label: 'Orange', hex: '#e1b922' },
+  amber: { label: 'Amber', hex: '#ffec72' },
+  emerald: { label: 'Green', hex: '#9ddf77' },
+  teal: { label: 'Teal', hex: '#2ccea6' },
+  slate: { label: 'Gray', hex: '#8c8d90' },
 };
+
+/** Event chip: dark Ore face, #1e1e1f outline, 1-unit coloured status marker. */
+const EVENT_CLASS = 'border-2 border-mc-900 bg-mc-700 text-mc-50';
+const markerStyle = (color: ScheduleTaskColor | undefined, done?: boolean): React.CSSProperties => ({
+  boxShadow: `inset 2px 0 0 ${TASK_COLORS[color ?? 'sky'].hex}`,
+  ...(done ? { backgroundColor: '#313233' } : null),
+});
 
 const COLOR_ORDER = Object.keys(TASK_COLORS) as ScheduleTaskColor[];
 
@@ -161,8 +99,12 @@ const COLOR_ORDER = Object.keys(TASK_COLORS) as ScheduleTaskColor[];
 
 const MINUTES_PER_DAY = 24 * 60;
 const SNAP_MINUTES = 15;
-const HOUR_PX = 56;
+// 64px hours give a 75-minute event room for a two-line title + its start time.
+const HOUR_PX = 64;
 const PX_PER_MIN = HOUR_PX / 60;
+// The week grid shows a fixed window of whole hours under the sticky day
+// header, so the viewport always ends on an hour line, never mid-event-text.
+const VISIBLE_HOURS = 9;
 const DRAG_THRESHOLD_PX = 4;
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -378,7 +320,6 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
   className,
   ...props
 }) => {
-  const tabLayoutId = useId();
   const [internalTasks, setInternalTasks] = useState<ScheduleTask[]>(defaultTasks);
   const tasks = controlledTasks ?? internalTasks;
 
@@ -466,94 +407,86 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={motionTransitions.springSnappy}
       className={cn(
-        'overflow-hidden rounded-2xl border border-neutral-200 bg-white text-neutral-900 shadow-sm dark:border-[#222222] dark:bg-[#0E0E0E] dark:text-[#F5F5F5]',
+        'mc-popup-frame overflow-hidden text-mc-50',
         className
       )}
       {...props}
     >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 px-5 py-4 dark:border-[#222222]">
-        <div className="mr-auto min-w-0">
-          <h2 className="text-[19px] font-semibold tracking-tight">{formatMonthYear(cursor)}</h2>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <p className="text-[13px] text-neutral-500 dark:text-[#8E8E8E]">{subtitle}</p>
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-4 p-5">
+        <div className="mr-auto min-w-[240px]">
+          <h2 className="text-2xl font-normal leading-8 text-mc-50">{formatMonthYear(cursor)}</h2>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="text-base leading-5 text-mc-300">{subtitle}</p>
             {syncLabel && (
-              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400">
-                <CloudCheck className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-2 text-base leading-5 text-mc-green">
+                <CloudCheck className="size-4 shrink-0" aria-hidden="true" />
                 {syncLabel}
               </span>
             )}
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={goToday}
-          className="h-9 cursor-pointer rounded-lg border border-neutral-200 bg-white px-3.5 text-[13px] font-medium text-neutral-800 shadow-xs transition hover:bg-neutral-50 active:scale-[0.97] dark:border-[#222222] dark:bg-[#161616] dark:text-[#F5F5F5] dark:hover:bg-[#1F1F1F]"
-        >
-          Today
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={goToday}
+            className="mc-button h-[52px] px-3 text-base"
+          >
+            Today
+          </button>
 
-        <div className="flex h-9 overflow-hidden rounded-lg border border-neutral-200 dark:border-[#222222]">
-          {([-1, 1] as const).map((dir) => (
-            <button
-              key={dir}
-              type="button"
-              onClick={() => step(dir)}
-              aria-label={dir < 0 ? `Previous ${view}` : `Next ${view}`}
-              className="flex w-9 cursor-pointer items-center justify-center bg-white text-neutral-500 transition first:border-r first:border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900 dark:bg-[#161616] dark:text-[#8E8E8E] dark:first:border-[#222222] dark:hover:bg-[#1F1F1F] dark:hover:text-[#F5F5F5]"
-            >
-              {dir < 0 ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
-            </button>
-          ))}
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Calendar view"
-          className="flex h-9 gap-0.5 rounded-lg bg-neutral-100 p-[3px] dark:bg-[#161616]"
-        >
-          {VIEWS.map((v) => {
-            const active = view === v.id;
-            return (
+          <div className="flex">
+            {([-1, 1] as const).map((dir) => (
               <button
-                key={v.id}
+                key={dir}
                 type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setView(v.id)}
-                className={cn(
-                  'relative cursor-pointer rounded-md px-3 text-[13px] font-medium transition-colors',
-                  active
-                    ? 'text-neutral-900 dark:text-[#F5F5F5]'
-                    : 'text-neutral-500 hover:text-neutral-900 dark:text-[#8E8E8E] dark:hover:text-[#F5F5F5]'
-                )}
+                onClick={() => step(dir)}
+                aria-label={dir < 0 ? `Previous ${view}` : `Next ${view}`}
+                className={cn('mc-button flex size-[52px] items-center justify-center', dir > 0 && '-ml-[2px]')}
               >
-                {active && (
-                  <motion.span
-                    layoutId={`schedule-view-tab-${tabLayoutId}`}
-                    transition={motionTransitions.springSnappy}
-                    className="absolute inset-0 rounded-md bg-white shadow-xs ring-1 ring-neutral-200/80 dark:bg-[#242424] dark:ring-[#333333]"
-                  />
-                )}
-                <span className="relative z-10">{v.label}</span>
+                {dir < 0 ? <ArrowLeft className="size-4" aria-hidden="true" /> : <ArrowRight className="size-4" aria-hidden="true" />}
               </button>
-            );
-          })}
-        </div>
+            ))}
+          </div>
 
-        <button
-          type="button"
-          onClick={() => setComposer({ date: selected, start: 9 * 60 })}
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 text-[13px] font-medium text-white shadow-sm transition hover:bg-teal-700 active:scale-[0.97]"
-        >
-          <Plus className="h-4 w-4" />
-          Add task
-        </button>
+          {/* One joined Day / Week / Month selector (Ore selectable buttons) */}
+          <div role="tablist" aria-label="Calendar view" className="flex">
+            {VIEWS.map((v, i) => {
+              const active = view === v.id;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setView(v.id)}
+                  className={cn(
+                    'mc-button mc-selectable min-w-[76px] px-3 text-base',
+                    i > 0 && '-ml-[2px]',
+                    active ? 'mc-button-current' : 'mc-button-general'
+                  )}
+                >
+                  {v.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setComposer({ date: selected, start: 9 * 60 })}
+            className="mc-button mc-button-colored inline-flex h-[52px] items-center gap-2 whitespace-nowrap px-3 text-base"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            Add task
+          </button>
+        </div>
       </div>
+      <div className="mc-separator-top" aria-hidden="true" />
 
       {/* Main Split: Calendar Grid + Agenda Sidebar */}
-      <div className="flex flex-col xl:flex-row">
+      <div className="flex flex-col 2xl:flex-row">
         <div className="flex min-w-0 flex-1 flex-col">
           {view === 'month' ? (
             <MonthGrid
@@ -583,7 +516,7 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
           )}
         </div>
 
-        <aside className="border-t border-neutral-200 xl:w-[316px] xl:shrink-0 xl:border-l xl:border-t-0 dark:border-[#222222]">
+        <aside className="border-t-2 border-mc-900 2xl:w-[360px] 2xl:shrink-0 2xl:border-l-2 2xl:border-t-0">
           <AgendaPanel
             date={selected}
             today={today}
@@ -657,18 +590,35 @@ const TimeGrid: React.FC<{
   onUpdateTask,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const colsRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [headerH, setHeaderH] = useState(46);
 
-  useEffect(() => {
-    const el = scrollRef.current;
+  // Track the sticky header height (day labels wrap on narrow columns).
+  useLayoutEffect(() => {
+    const el = headerRef.current;
     if (!el) return;
+    const read = () => setHeaderH(el.offsetHeight);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Open on the whole hour before the first event, placed right under the
+  // sticky header.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    const grid = colsRef.current;
+    if (!el || !grid) return;
     const starts = tasks
       .filter((t) => days.includes(t.date) && t.start !== null)
       .map((t) => t.start!);
-    const target = starts.length ? Math.min(...starts) - 90 : 8 * 60;
-    el.scrollTop = Math.max(0, target * PX_PER_MIN);
+    const target = starts.length ? Math.floor((Math.min(...starts) - 15) / 60) * 60 : 8 * 60;
+    const gridTop = grid.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+    el.scrollTop = Math.max(0, gridTop - (headerRef.current?.offsetHeight ?? 0) + Math.max(0, target) * PX_PER_MIN);
   }, [days[0], days.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const beginDrag = (e: React.PointerEvent, task: ScheduleTask, mode: DragState['mode']) => {
@@ -737,10 +687,17 @@ const TimeGrid: React.FC<{
   const hours = Array.from({ length: 24 }, (_, h) => h);
 
   return (
-    <div ref={scrollRef} className="max-h-[600px] overflow-y-auto">
+    <div
+      ref={scrollRef}
+      className="mc-list overflow-auto"
+      style={{ maxHeight: headerH + VISIBLE_HOURS * HOUR_PX }}
+    >
+      {/* Pixel type is wide: each day column keeps >= ~116px (room for a
+          two-line title and "-14:15"); narrower, the week scrolls sideways */}
+      <div className={cn(days.length > 1 && 'min-w-[880px]')}>
       {/* Day Headers */}
-      <div className="sticky top-0 z-20 flex border-b border-neutral-200 bg-white dark:border-[#222222] dark:bg-[#0E0E0E]">
-        <div className="w-16 shrink-0 border-r border-neutral-200 dark:border-[#222222]" />
+      <div ref={headerRef} className="sticky top-0 z-20 flex border-b-2 border-mc-900 bg-mc-750">
+        <div className="w-16 shrink-0 border-r-2 border-mc-900" />
         <div
           className="grid flex-1"
           style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
@@ -754,26 +711,22 @@ const TimeGrid: React.FC<{
                 type="button"
                 onClick={() => onSelectDate(d)}
                 className={cn(
-                  'flex cursor-pointer items-center gap-2 border-l border-neutral-200 px-3 py-3 text-left transition-colors first:border-l-0 dark:border-[#222222]',
-                  isSelected
-                    ? 'bg-teal-50/70 dark:bg-teal-950/25'
-                    : 'hover:bg-neutral-50 dark:hover:bg-[#141414]'
+                  'flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 border-l-2 border-mc-900 px-2 py-2 text-left first:border-l-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white',
+                  isSelected ? 'mc-selected' : 'hover:bg-white/[0.06]'
                 )}
               >
                 <span
                   className={cn(
-                    'text-[11px] font-medium tracking-[0.06em]',
-                    isToday ? 'text-teal-600 dark:text-teal-400' : 'text-neutral-400 dark:text-[#737373]'
+                    'text-base',
+                    isToday ? 'text-mc-yellow' : 'text-mc-300'
                   )}
                 >
                   {formatWeekdayShort(d)}
                 </span>
                 <span
                   className={cn(
-                    'text-[15px] font-semibold tabular-nums',
-                    isToday
-                      ? 'text-teal-700 dark:text-teal-300'
-                      : 'text-neutral-900 dark:text-[#F5F5F5]'
+                    'text-base',
+                    isToday ? 'text-mc-yellow' : 'text-mc-50'
                   )}
                 >
                   {dayOfMonth(d)}
@@ -785,8 +738,8 @@ const TimeGrid: React.FC<{
       </div>
 
       {/* ALL DAY Strip */}
-      <div className="flex border-b border-neutral-200 bg-neutral-50/60 dark:border-[#222222] dark:bg-[#121212]">
-        <div className="flex w-16 shrink-0 items-center justify-end border-r border-neutral-200 px-2 py-2 text-[10px] font-medium tracking-wider text-neutral-400 dark:border-[#222222] dark:text-[#737373]">
+      <div className="flex border-b-2 border-mc-900 bg-mc-800">
+        <div className="flex w-16 shrink-0 items-center justify-end border-r-2 border-mc-900 px-2 py-1 text-right text-base leading-5 text-mc-400">
           ALL DAY
         </div>
         <div
@@ -799,7 +752,7 @@ const TimeGrid: React.FC<{
               <div
                 key={d}
                 onClick={() => onCreateAt(d, null)}
-                className="min-h-[34px] cursor-pointer border-l border-neutral-200 p-1 first:border-l-0 dark:border-[#222222]"
+                className="min-h-10 cursor-pointer border-l-2 border-mc-900 p-1 first:border-l-0"
               >
                 {allDay.map((t) => (
                   <button
@@ -809,10 +762,11 @@ const TimeGrid: React.FC<{
                       e.stopPropagation();
                       onOpenTask(t);
                     }}
+                    style={markerStyle(t.color, t.done)}
                     className={cn(
-                      'mb-1 block w-full truncate rounded-md px-2 py-0.5 text-left text-[11px] font-medium',
-                      TASK_COLORS[t.color ?? 'sky'].event,
-                      t.done && 'opacity-60 line-through'
+                      'mb-1 block w-full truncate px-2 text-left text-base leading-5',
+                      EVENT_CLASS,
+                      t.done && 'text-mc-400 line-through'
                     )}
                   >
                     {t.title}
@@ -827,14 +781,15 @@ const TimeGrid: React.FC<{
       {/* Hourly Grid */}
       <div className="relative flex" style={{ height: 24 * HOUR_PX }}>
         {/* Time Gutter */}
-        <div className="w-16 shrink-0 border-r border-neutral-200 dark:border-[#222222]">
+        <div className="w-16 shrink-0 border-r-2 border-mc-900 bg-mc-800">
           {hours.map((h) => (
             <div
               key={h}
               style={{ height: HOUR_PX }}
-              className="relative pr-2 text-right text-[11px] tabular-nums text-neutral-400 dark:text-[#737373]"
+              className="pr-1 pt-[2px] text-right text-base leading-5 text-mc-300"
             >
-              <span className="-top-2 relative">{h === 0 ? '' : `${pad(h)}:00`}</span>
+              {/* label sits just under its hour line, so the sticky header never cuts it */}
+              {`${pad(h)}:00`}
             </div>
           ))}
         </div>
@@ -851,7 +806,7 @@ const TimeGrid: React.FC<{
               <div
                 key={h}
                 style={{ height: HOUR_PX }}
-                className="border-b border-neutral-100 dark:border-[#1B1B1B]"
+                className="border-b-2 border-mc-800"
               />
             ))}
           </div>
@@ -878,62 +833,79 @@ const TimeGrid: React.FC<{
                   onCreateAt(d, mins, 60);
                 }}
                 className={cn(
-                  'relative border-l border-neutral-200 first:border-l-0 dark:border-[#222222]',
-                  d === selectedDate && 'bg-teal-50/20 dark:bg-teal-950/10'
+                  'relative border-l-2 border-mc-900 first:border-l-0',
+                  d === selectedDate && 'bg-mc-700/30'
                 )}
               >
                 {placed.map(({ task, col, cols }) => {
-                  const style = TASK_COLORS[task.color ?? 'sky'];
                   const top = task.start! * PX_PER_MIN;
                   const height = Math.max(24, task.duration * PX_PER_MIN);
                   const widthPct = 100 / cols;
+                  // content room: box (-4 margin) minus 2-unit frame and 1-unit padding.
+                  // The toggle is the native 28px Ore checkbox: a 'start' event is
+                  // title (20/40) + toggle row (28) flush, the time bottom-aligned.
+                  const room = height - 12;
+                  const titleLines = room >= 68 ? 2 : 1;
+                  const timeMode: 'range' | 'start' | 'none' =
+                    room >= 84 ? 'range' : room >= 48 ? 'start' : 'none';
+                  const toggle = (
+                    <button
+                      type="button"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onUpdateTask(task.id, { done: !task.done });
+                      }}
+                      aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}
+                      className={cn(
+                        'mc-checkbox shrink-0 cursor-pointer',
+                        task.done
+                          ? 'mc-checkbox-checked'
+                          : 'opacity-0 focus-visible:opacity-100 group-hover:opacity-100'
+                      )}
+                    />
+                  );
                   return (
                     <div
                       key={task.id}
                       onPointerDown={(e) => beginDrag(e, task, 'move')}
+                      title={`${task.title}, ${formatRange(task.start!, task.duration)}`}
                       style={{
-                        top: top + 1,
-                        height: height - 2,
-                        left: `calc(${col * widthPct}% + 3px)`,
-                        width: `calc(${widthPct}% - 6px)`,
+                        top: top + 2,
+                        height: height - 4,
+                        left: `calc(${col * widthPct}% + 2px)`,
+                        width: `calc(${widthPct}% - 4px)`,
+                        ...markerStyle(task.color, task.done),
                       }}
                       className={cn(
-                        'group absolute z-10 flex cursor-grab flex-col overflow-hidden rounded-xl px-2.5 py-1.5 select-none active:cursor-grabbing',
-                        style.event,
-                        task.done && 'opacity-75'
+                        'group absolute z-10 flex cursor-grab flex-col overflow-hidden py-[2px] pl-[6px] pr-[2px] select-none active:cursor-grabbing',
+                        timeMode === 'range' && 'gap-1',
+                        EVENT_CLASS
                       )}
                     >
-                      <div className="flex items-start justify-between gap-1.5">
+                      {/* Title gets the full width; it wraps to two lines before it truncates */}
+                      <div className="flex items-start justify-between gap-1">
                         <span
                           className={cn(
-                            'truncate text-[12px] font-semibold leading-tight',
-                            task.done && 'line-through opacity-75'
+                            'min-w-0 break-words text-base leading-5',
+                            titleLines === 2 ? 'line-clamp-2' : 'truncate',
+                            task.done && 'text-mc-400 line-through'
                           )}
                         >
                           {task.title}
                         </span>
-                        <button
-                          type="button"
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onUpdateTask(task.id, { done: !task.done });
-                          }}
-                          aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}
-                          className={cn(
-                            'flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full transition',
-                            task.done
-                              ? 'bg-neutral-500/60 text-white dark:bg-white/25'
-                              : 'border border-current/30 opacity-0 group-hover:opacity-100'
-                          )}
-                        >
-                          {task.done && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
-                        </button>
+                        {timeMode === 'none' && room >= 28 && toggle}
                       </div>
-                      {height >= 38 && (
-                        <span className="mt-0.5 text-[11px] tabular-nums opacity-75">
-                          {formatRange(task.start!, task.duration)}
-                        </span>
+                      {timeMode !== 'none' && (
+                        <div className="flex items-end justify-between gap-1">
+                          <span className="flex min-w-0 flex-wrap text-base leading-5 text-mc-300">
+                            <span>{formatTime(task.start!)}</span>
+                            {timeMode === 'range' && (
+                              <span>-{formatTime((task.start! + task.duration) % MINUTES_PER_DAY)}</span>
+                            )}
+                          </span>
+                          {toggle}
+                        </div>
                       )}
                       {/* Resize handle */}
                       <div
@@ -947,6 +919,7 @@ const TimeGrid: React.FC<{
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );
@@ -975,18 +948,19 @@ const MonthGrid: React.FC<{
 }) => {
   const days = monthGridDays(cursor);
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="grid grid-cols-7 border-b border-neutral-200 dark:border-[#222222]">
+    <div className="flex flex-1 flex-col overflow-x-auto">
+      <div className="flex min-w-[640px] flex-1 flex-col">
+      <div className="grid grid-cols-7 border-b-2 border-mc-900 bg-mc-750">
         {days.slice(0, 7).map((d) => (
           <div
             key={d}
-            className="border-l border-neutral-200 px-3 py-2.5 text-[11px] font-medium tracking-[0.06em] text-neutral-400 first:border-l-0 dark:border-[#222222] dark:text-[#737373]"
+            className="truncate border-l-2 border-mc-900 px-2 py-3 text-base leading-5 text-mc-300 first:border-l-0"
           >
             {formatWeekdayShort(d)}
           </div>
         ))}
       </div>
-      <div className="grid flex-1 grid-cols-7 grid-rows-6">
+      <div className="mc-list grid flex-1 grid-cols-7 grid-rows-6">
         {days.map((d) => {
           const inMonth = sameMonth(d, cursor);
           const dayTasks = tasksOn(tasks, d);
@@ -996,9 +970,9 @@ const MonthGrid: React.FC<{
               onClick={() => onSelectDate(d)}
               onDoubleClick={() => onCreateAt(d, 9 * 60)}
               className={cn(
-                'min-h-[96px] cursor-pointer border-b border-l border-neutral-200 p-1.5 transition-colors first:border-l-0 dark:border-[#222222]',
-                !inMonth && 'bg-neutral-50/60 opacity-50 dark:bg-[#121212]',
-                d === selectedDate && 'bg-teal-50/50 dark:bg-teal-950/20'
+                'min-h-24 min-w-0 cursor-pointer border-b-2 border-l-2 border-mc-900 p-1 first:border-l-0',
+                !inMonth && 'bg-mc-900 opacity-50',
+                d === selectedDate && 'mc-selected'
               )}
             >
               <div className="mb-1 flex items-center justify-between">
@@ -1009,10 +983,10 @@ const MonthGrid: React.FC<{
                     onOpenDay(d);
                   }}
                   className={cn(
-                    'flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[12px] font-medium tabular-nums',
+                    'flex h-6 min-w-8 cursor-pointer items-center justify-center px-1 text-base leading-5',
                     d === today
-                      ? 'bg-teal-600 text-white'
-                      : 'text-neutral-700 hover:bg-neutral-200/70 dark:text-[#D4D4D4] dark:hover:bg-[#222222]'
+                      ? 'bg-[#387e24] text-mc-50'
+                      : 'text-mc-200 hover:bg-mc-600 hover:text-mc-50'
                   )}
                 >
                   {dayOfMonth(d)}
@@ -1027,17 +1001,18 @@ const MonthGrid: React.FC<{
                       e.stopPropagation();
                       onOpenTask(t);
                     }}
+                    style={markerStyle(t.color, t.done)}
                     className={cn(
-                      'block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium',
-                      TASK_COLORS[t.color ?? 'sky'].event,
-                      t.done && 'opacity-60 line-through'
+                      'block w-full truncate px-2 text-left text-base leading-5',
+                      EVENT_CLASS,
+                      t.done && 'text-mc-400 line-through'
                     )}
                   >
                     {t.title}
                   </button>
                 ))}
                 {dayTasks.length > 3 && (
-                  <p className="px-1 text-[10.5px] text-neutral-400">
+                  <p className="truncate px-1 text-base text-mc-300">
                     +{dayTasks.length - 3} more
                   </p>
                 )}
@@ -1046,14 +1021,13 @@ const MonthGrid: React.FC<{
           );
         })}
       </div>
+      </div>
     </div>
   );
 };
 
 /* ---------------- AgendaPanel & WeekInsights ---------------- */
 
-const STRIPES =
-  'repeating-linear-gradient(135deg, rgba(255,255,255,0.34) 0 2px, transparent 2px 7px)';
 
 const AgendaPanel: React.FC<{
   date: string;
@@ -1083,15 +1057,15 @@ const AgendaPanel: React.FC<{
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-[#222222]">
+      <div className="flex items-center justify-between gap-2 px-5 py-3">
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold tracking-tight">
+          <p className="truncate text-base leading-5 text-mc-50">
             {dayLabel}
-            <span className="font-normal text-neutral-500 dark:text-[#8E8E8E]">
+            <span className="text-mc-300">
               , {formatMonthDay(date)}
             </span>
           </p>
-          <p className="mt-0.5 text-[12px] text-neutral-500 dark:text-[#8E8E8E]">
+          <p className="mt-1 text-base leading-5 text-mc-300">
             {dayTasks.length === 0 ? 'Nothing planned' : `${dayTasks.length} planned · ${doneCount} done`}
           </p>
         </div>
@@ -1099,27 +1073,28 @@ const AgendaPanel: React.FC<{
           type="button"
           onClick={onAdd}
           aria-label="Add a task to this day"
-          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-500 transition hover:text-neutral-900 dark:border-[#222222] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:text-[#F5F5F5]"
+          className="mc-button flex size-11 shrink-0 items-center justify-center"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="size-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+      <div className="mc-separator-top" aria-hidden="true" />
+      <div className="mc-list min-h-0 flex-1 overflow-y-auto px-5 py-3">
         {dayTasks.length === 0 ? (
           <div className="flex flex-col items-center px-4 py-10 text-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-400 dark:border-[#222222] dark:bg-[#161616]">
-              <CalendarClock className="h-5 w-5" strokeWidth={1.6} />
+            <span className="mc-slot flex size-11 items-center justify-center text-mc-300">
+              <CalendarClock className="size-4" aria-hidden="true" />
             </span>
-            <p className="mt-3 text-[13px] font-medium">A free day</p>
-            <p className="mt-1 text-[12px] text-neutral-500 dark:text-[#8E8E8E]">
+            <p className="mt-3 text-base text-mc-50">A free day</p>
+            <p className="mt-1 text-base text-mc-300">
               Click the + button or any slot on the grid to schedule a task.
             </p>
           </div>
         ) : (
           <>
             {allDay.length > 0 && (
-              <ul className="mb-2 space-y-1.5">
+              <ul className="mb-2 space-y-2">
                 {allDay.map((t) => (
                   <li key={t.id}>
                     <AgendaRow task={t} onOpenTask={onOpenTask} onUpdateTask={onUpdateTask} />
@@ -1132,7 +1107,7 @@ const AgendaPanel: React.FC<{
                 axis="y"
                 values={timed.map((t) => t.id)}
                 onReorder={handleReorder}
-                className="space-y-1.5"
+                className="space-y-2"
               >
                 {timed.map((t) => (
                   <DraggableAgendaRow
@@ -1145,7 +1120,7 @@ const AgendaPanel: React.FC<{
               </Reorder.Group>
             </MotionConfig>
             {timed.length > 1 && (
-              <p className="mt-3 px-2 text-[11px] text-neutral-400 dark:text-[#737373]">
+              <p className="mt-3 text-base leading-5 text-mc-400">
                 Drag by the handle to reorder; tasks swap time slots.
               </p>
             )}
@@ -1170,7 +1145,7 @@ const DraggableAgendaRow: React.FC<{
       dragListener={false}
       dragControls={controls}
       className="relative"
-      whileDrag={{ scale: 1.02, boxShadow: '0 12px 28px -10px rgba(0,0,0,0.25)', zIndex: 10 }}
+      whileDrag={{ scale: 1.02, zIndex: 10 }}
       transition={motionTransitions.springSnappy}
     >
       <AgendaRow {...props} onGrab={(e) => controls.start(e)} />
@@ -1186,31 +1161,28 @@ const AgendaRow: React.FC<{
 }> = ({ task, onOpenTask, onUpdateTask, onGrab }) => {
   const color = TASK_COLORS[task.color ?? 'sky'];
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-2 py-2 dark:border-[#222222] dark:bg-[#141414]">
+    <div className="flex min-h-[52px] items-center gap-2 border-2 border-mc-900 bg-mc-800 px-1 py-1">
       {onGrab ? (
         <button
           type="button"
           onPointerDown={onGrab}
           aria-label={`Reorder ${task.title}`}
-          className="flex h-7 w-4 shrink-0 cursor-grab touch-none items-center justify-center text-neutral-400 hover:text-neutral-700 active:cursor-grabbing dark:text-[#666666] dark:hover:text-[#F5F5F5]"
+          className="flex h-11 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-mc-400 hover:text-mc-50 active:cursor-grabbing"
         >
-          <GripVertical className="h-4 w-4" />
+          <GripVertical className="size-4" aria-hidden="true" />
         </button>
       ) : (
-        <span className="w-4 shrink-0" />
+        <span className="w-6 shrink-0" />
       )}
       <button
         type="button"
         onClick={() => onUpdateTask(task.id, { done: !task.done })}
         aria-label={task.done ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
         className={cn(
-          'flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors',
-          task.done
-            ? 'bg-teal-600 text-white'
-            : 'border border-neutral-300 hover:border-teal-500 dark:border-[#444444]'
+          'mc-checkbox shrink-0 cursor-pointer',
+          task.done && 'mc-checkbox-checked'
         )}
       >
-        {task.done && <Check className="h-3 w-3" strokeWidth={3} />}
       </button>
       <button
         type="button"
@@ -1219,18 +1191,18 @@ const AgendaRow: React.FC<{
       >
         <p
           className={cn(
-            'truncate text-[13px] font-medium',
-            task.done && 'text-neutral-400 line-through dark:text-[#737373]'
+            'truncate text-base leading-5 text-mc-50',
+            task.done && 'text-mc-400 line-through'
           )}
         >
           {task.title}
         </p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-neutral-500 dark:text-[#8E8E8E]">
-          <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', color.dot)} />
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-base leading-5 text-mc-300">
+          <span className="size-2 shrink-0" style={{ backgroundColor: color.hex }} aria-hidden="true" />
           {task.start === null ? 'All day' : formatRange(task.start, task.duration)}
           {task.loggedMinutes ? (
-            <span className="inline-flex items-center gap-0.5 rounded bg-teal-500/10 px-1.5 py-px text-[10.5px] font-medium tabular-nums text-teal-600 dark:text-teal-400">
-              <Timer className="h-2.5 w-2.5" />
+            <span className="inline-flex items-center gap-1 text-base text-mc-aqua">
+              <Timer className="size-4" aria-hidden="true" />
               {formatDuration(task.loggedMinutes)}
             </span>
           ) : null}
@@ -1251,10 +1223,10 @@ const WeekOverview: React.FC<{
 
   const counts = useMemo(() => {
     const statuses = [
-      { id: 'todo', label: 'Not started', color: 'bg-sky-400', count: 0 },
-      { id: 'doing', label: 'In progress', color: 'bg-violet-400', count: 0 },
-      { id: 'late', label: 'Overdue', color: 'bg-amber-400', count: 0 },
-      { id: 'done', label: 'Completed', color: 'bg-emerald-500', count: 0 },
+      { id: 'todo', label: 'Not started', color: 'bg-mc-400', count: 0 },
+      { id: 'doing', label: 'In progress', color: 'bg-[#2e6be5]', count: 0 },
+      { id: 'late', label: 'Overdue', color: 'bg-mc-gold', count: 0 },
+      { id: 'done', label: 'Completed', color: 'bg-[#387e24]', count: 0 },
     ];
     for (const t of inWeek) {
       if (t.done) statuses[3].count++;
@@ -1266,20 +1238,21 @@ const WeekOverview: React.FC<{
   }, [inWeek, today]);
 
   return (
-    <div className="border-t border-neutral-200 p-3 dark:border-[#222222]">
-      <section className="rounded-xl border border-neutral-200 bg-white px-4 pb-2 pt-3.5 dark:border-[#222222] dark:bg-[#141414]">
-        <div className="flex items-baseline justify-between">
-          <p className="text-[11.5px] text-neutral-400 dark:text-[#737373]">Tasks overview</p>
-          <p className="text-[11px] tabular-nums text-neutral-400 dark:text-[#737373]">
+    <div className="border-t-2 border-mc-900 px-5 py-4">
+      <section>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <p className="text-base leading-5 text-mc-50">Tasks overview</p>
+          <p className="text-base leading-5 text-mc-300">
             {formatMonthDay(days[0])} –{' '}
             {sameMonth(days[0], days[6]) ? dayOfMonth(days[6]) : formatMonthDay(days[6])}
           </p>
         </div>
-        <h3 className="mt-0.5 text-[15px] font-semibold tracking-tight">Everything at a glance</h3>
+        <h3 className="mt-1 text-base font-normal leading-5 text-mc-300">Everything at a glance</h3>
 
-        <div className="mt-3 flex h-2.5 gap-[3px]">
+        {/* Ore progress construction: framed #48494a track, full-height flat segments */}
+        <div className="mc-progress mt-3 flex gap-[2px]">
           {inWeek.length === 0 ? (
-            <span className="h-full flex-1 rounded-full border border-neutral-200 bg-neutral-100 dark:border-[#222222] dark:bg-[#1D1D1D]" />
+            <span className="h-full flex-1" />
           ) : (
             counts
               .filter((c) => c.count > 0)
@@ -1287,28 +1260,28 @@ const WeekOverview: React.FC<{
                 <span
                   key={c.id}
                   className={cn(
-                    'h-full min-w-2.5 rounded-full transition-[flex-grow] duration-500 ease-out',
+                    'h-full min-w-2 transition-[flex-grow] duration-500 ease-out',
                     c.color
                   )}
-                  style={{ flexGrow: c.count, backgroundImage: STRIPES }}
+                  style={{ flexGrow: c.count }}
                 />
               ))
           )}
         </div>
 
-        <ul className="mt-2">
+        <ul className="mt-3">
           {counts.map((c, i) => (
             <li
               key={c.id}
               className={cn(
-                'flex h-8 items-center gap-2.5 text-[12.5px]',
-                i > 0 && 'border-t border-neutral-100 dark:border-[#222222]',
-                !c.count && 'opacity-55'
+                'flex h-10 items-center gap-2 text-base text-mc-50',
+                i > 0 && 'border-t-2 border-mc-800',
+                !c.count && 'text-mc-400'
               )}
             >
-              <span className={cn('h-2 w-2 rounded-full', c.color)} />
-              <span className="flex-1">{c.label}</span>
-              <span className="tabular-nums text-neutral-500 dark:text-[#8E8E8E]">
+              <span className={cn('size-2 shrink-0', c.color)} />
+              <span className="flex-1 truncate">{c.label}</span>
+              <span className="shrink-0 text-mc-300">
                 {c.count} {c.count === 1 ? 'task' : 'tasks'}
               </span>
             </li>
@@ -1353,7 +1326,7 @@ const TaskComposerModal: React.FC<{
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
     >
       <motion.form
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -1362,41 +1335,44 @@ const TaskComposerModal: React.FC<{
         transition={motionTransitions.springSnappy}
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
-        className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl dark:border-[#222222] dark:bg-[#121212]"
+        role="dialog"
+        aria-modal="true"
+        aria-label={draft.task ? 'Edit task' : 'Schedule task'}
+        className="mc-popup-frame w-full max-w-lg overflow-hidden text-mc-50"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-[15px] font-semibold">
+        {/* Ore popup header: title centred left of the seamless close */}
+        <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] py-[6px] pl-[14px] pr-[14px]">
+          <h3 className="min-w-0 flex-[1_0_0] truncate text-center text-base font-normal leading-5 text-mc-50">
             {draft.task ? 'Edit task' : 'Schedule task'}
           </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-[#1E1E1E]"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <span className="inline-flex shrink-0 items-center gap-[8px]">
+            <button type="button" onClick={onClose} aria-label="Close" className="mc-cross-button" />
+          </span>
         </div>
 
-        <div className="space-y-3.5">
-          <input
-            autoFocus
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Task title (e.g. System design)"
-            className="w-full rounded-lg border border-neutral-200 bg-transparent px-3 py-2 text-[13.5px] outline-none focus:border-teal-500 dark:border-[#2A2A2A]"
-          />
+        <div className="mc-popup-body space-y-5">
+          <label className="block text-base leading-5 text-mc-300">
+            Title
+            <input
+              autoFocus
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Task title (e.g. System design)"
+              className="mc-field mt-2 h-[46px] w-full px-3 text-base outline-none placeholder:text-mc-300"
+            />
+          </label>
 
-          <div className="grid grid-cols-3 gap-2">
-            <label className="text-[11.5px] text-neutral-500">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)]">
+            <label className="block text-base leading-5 text-mc-300">
               Date
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-[12.5px] text-neutral-900 dark:border-[#2A2A2A] dark:text-[#F5F5F5]"
+                className="mc-field mt-2 h-[46px] w-full min-w-0 px-3 text-base outline-none [color-scheme:dark]"
               />
             </label>
-            <label className="text-[11.5px] text-neutral-500">
+            <label className="block text-base leading-5 text-mc-300">
               Start
               <input
                 type="time"
@@ -1405,10 +1381,10 @@ const TaskComposerModal: React.FC<{
                   const [h, m] = e.target.value.split(':').map(Number);
                   setStart(h * 60 + m);
                 }}
-                className="mt-1 w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-[12.5px] text-neutral-900 dark:border-[#2A2A2A] dark:text-[#F5F5F5]"
+                className="mc-field mt-2 h-[46px] w-full min-w-0 px-3 text-base outline-none [color-scheme:dark]"
               />
             </label>
-            <label className="text-[11.5px] text-neutral-500">
+            <label className="block text-base leading-5 text-mc-300">
               Duration (m)
               <input
                 type="number"
@@ -1416,36 +1392,48 @@ const TaskComposerModal: React.FC<{
                 step={15}
                 value={duration}
                 onChange={(e) => setDuration(Math.max(15, Number(e.target.value)))}
-                className="mt-1 w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-[12.5px] text-neutral-900 dark:border-[#2A2A2A] dark:text-[#F5F5F5]"
+                className="mc-field mt-2 h-[46px] w-full min-w-0 px-3 text-base outline-none [color-scheme:dark]"
               />
             </label>
           </div>
 
-          <div className="flex items-center gap-2 pt-1">
-            {COLOR_ORDER.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setColor(c)}
-                aria-label={TASK_COLORS[c].label}
-                className={cn(
-                  'h-5 w-5 cursor-pointer rounded-full transition-transform',
-                  TASK_COLORS[c].swatch,
-                  color === c && 'scale-110 ring-2 ring-teal-500 ring-offset-2 dark:ring-offset-[#121212]'
-                )}
-              />
-            ))}
+          <div>
+            <p id="schedule-task-colour" className="text-base leading-5 text-mc-300">
+              Colour <span className="text-mc-50">{TASK_COLORS[color].label}</span>
+            </p>
+            {/* Ore selectable buttons, joined; the chosen colour is the current
+                (sunk green) button. White is keyboard focus only. */}
+            <div role="radiogroup" aria-labelledby="schedule-task-colour" className="mt-2 flex flex-wrap items-center pb-[2px] pl-[4px] pr-[2px] pt-[4px]">
+              {COLOR_ORDER.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={color === c}
+                  onClick={() => setColor(c)}
+                  aria-label={TASK_COLORS[c].label}
+                  title={TASK_COLORS[c].label}
+                  className={cn(
+                    'mc-button mc-selectable grid size-[54px] shrink-0 cursor-pointer place-items-center px-0 -ml-[2px] -mt-[2px]',
+                    color === c ? 'mc-button-current' : 'mc-button-general'
+                  )}
+                >
+                  <span className="block size-6 shadow-[0_0_0_2px_#1e1e1f]" style={{ backgroundColor: TASK_COLORS[c].hex }} />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
+        {/* Ore action strip: destructive left, Cancel stone, one green Save */}
+        <div className="mc-popup-actions flex flex-wrap items-center justify-between gap-2 p-2">
           {onDelete ? (
             <button
               type="button"
               onClick={onDelete}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+              className="mc-button mc-button-destructive inline-flex h-[52px] items-center gap-2 whitespace-nowrap px-3 text-base"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="size-4" aria-hidden="true" />
               Delete
             </button>
           ) : (
@@ -1455,13 +1443,13 @@ const TaskComposerModal: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] font-medium dark:border-[#2A2A2A]"
+              className="mc-button mc-button-general h-[52px] min-w-[120px] whitespace-nowrap px-3 text-base"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="cursor-pointer rounded-lg bg-teal-600 px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-teal-700"
+              className="mc-button mc-button-colored h-[52px] min-w-[120px] whitespace-nowrap px-3 text-base"
             >
               Save
             </button>

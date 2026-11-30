@@ -1,104 +1,75 @@
 import { motion } from 'framer-motion';
+import type { ReactNode } from 'react';
 import type { ComponentPreviewProps } from '../types';
 
 const fill = { duration: 0.35, ease: [0.32, 0.72, 0, 1] } as const;
 const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
+
+// Ore selectable tile; the current step's sunk green face slides between tiles.
+function Tile({ current, children, dim = false }: { current: boolean; children: ReactNode; dim?: boolean }) {
+  return (
+    <span className="relative flex size-11 shrink-0 flex-col bg-[#1e1e1f] p-[2px]">
+      <span className="flex-1 border-b-2 border-r-2 border-[#636562] bg-[#515453] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]" />
+      <span className="block h-1 shrink-0 bg-[#59595b]" />
+      {current && (
+        <motion.span
+          layoutId="stepper-preview-ring"
+          transition={spring}
+          className="absolute bottom-[2px] left-[2px] right-[2px] top-[6px] border-2 border-[#3c8527] bg-[#1c4a12]"
+        />
+      )}
+      <span
+        className={`absolute inset-x-0 grid place-items-center text-base leading-5 ${
+          current ? 'bottom-[2px] top-[6px]' : 'bottom-[6px] top-[2px]'
+        } ${dim ? 'text-mc-300' : 'text-mc-50'}`}
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
+
+const Track = ({ on }: { on: boolean }) => (
+  <div className="mc-progress mx-3 flex-1">
+    <motion.span
+      initial={false}
+      animate={{ scaleX: on ? 1 : 0 }}
+      transition={fill}
+      className="mc-progress-fill absolute! inset-0 block origin-left"
+    />
+  </div>
+);
 
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const currentStep = isHovered ? 1 : 0;
 
   return (
     <div className="h-52 flex flex-col items-center justify-center p-4 pointer-events-none select-none">
-      <div className="flex w-full max-w-[240px] items-center">
-        {/* Step 1 */}
-        <div className="flex items-center">
-          <span
-            className={`relative grid size-6 place-items-center rounded-full border text-[10px] font-medium transition-colors duration-300 ${
-              currentStep > 0
-                ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
-                : 'border-neutral-900 text-neutral-900 dark:border-white dark:text-white'
-            }`}
-          >
-            {currentStep === 0 && (
-              <motion.span
-                layoutId="stepper-preview-ring"
-                transition={spring}
-                className="absolute -inset-[4px] rounded-full border border-neutral-300 dark:border-neutral-700"
-              />
-            )}
-            {currentStep > 0 ? (
-              <svg
-                viewBox="0 0 24 24"
-                className="size-3"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={3}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <motion.path
-                  d="M5 12.5l4.5 4.5L19 7.5"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.3 }}
-                />
+      <div className="flex w-full max-w-[260px] items-center">
+        <Tile current={currentStep === 0}>
+          {currentStep > 0 ? (
+            <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid place-items-center text-mc-green">
+              <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" aria-hidden>
+                <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
               </svg>
-            ) : (
-              '1'
-            )}
-          </span>
-        </div>
-
-        {/* Connector 1 */}
-        <div className="relative mx-2 h-0.5 flex-1 overflow-hidden bg-neutral-200 dark:bg-neutral-800">
-          <motion.span
-            initial={false}
-            animate={{ scaleX: currentStep > 0 ? 1 : 0 }}
-            transition={fill}
-            className="absolute inset-0 origin-left bg-neutral-900 dark:bg-white"
-          />
-        </div>
-
-        {/* Step 2 */}
-        <div className="flex items-center">
-          <span
-            className={`relative grid size-6 place-items-center rounded-full border text-[10px] font-medium transition-colors duration-300 ${
-              currentStep === 1
-                ? 'border-neutral-900 text-neutral-900 dark:border-white dark:text-white'
-                : 'border-neutral-200 text-neutral-400 dark:border-neutral-800 dark:text-neutral-500'
-            }`}
-          >
-            {currentStep === 1 && (
-              <motion.span
-                layoutId="stepper-preview-ring"
-                transition={spring}
-                className="absolute -inset-[4px] rounded-full border border-neutral-300 dark:border-neutral-700"
-              />
-            )}
-            2
-          </span>
-        </div>
-
-        {/* Connector 2 */}
-        <div className="relative mx-2 h-0.5 flex-1 overflow-hidden bg-neutral-200 dark:bg-neutral-800">
-          <motion.span
-            initial={false}
-            animate={{ scaleX: 0 }}
-            className="absolute inset-0 origin-left bg-neutral-900 dark:bg-white"
-          />
-        </div>
-
-        {/* Step 3 */}
-        <div className="flex items-center">
-          <span className="grid size-6 place-items-center rounded-full border border-neutral-200 text-[10px] font-medium text-neutral-400 dark:border-neutral-800 dark:text-neutral-500">
-            3
-          </span>
-        </div>
+            </motion.span>
+          ) : (
+            '1'
+          )}
+        </Tile>
+        <Track on={currentStep > 0} />
+        <Tile current={currentStep === 1} dim={currentStep < 1}>
+          2
+        </Tile>
+        <Track on={false} />
+        <Tile current={false} dim>
+          3
+        </Tile>
       </div>
 
-      <div className="mt-4 flex w-full max-w-[240px] justify-between px-1 text-[9px] text-[var(--text-muted)]">
-        <span className={currentStep >= 0 ? 'text-[var(--text-primary)] font-medium' : ''}>Details</span>
-        <span className={currentStep >= 1 ? 'text-[var(--text-primary)] font-medium' : ''}>Review</span>
+      <div className="mt-4 flex w-full max-w-[260px] justify-between text-base leading-5 text-mc-300">
+        <span className="text-mc-50">Details</span>
+        <span className={currentStep === 1 ? 'text-mc-50' : ''}>Review</span>
         <span>Finish</span>
       </div>
     </div>

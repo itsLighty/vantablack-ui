@@ -69,15 +69,19 @@ describe('AirportMatrixClock', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(screen.getByLabelText('Chicago')).toBeInTheDocument();
-    expect(screen.getByText('4 / 5 CITIES')).toBeInTheDocument();
+    expect(screen.getByText('4/5 cities')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Country' }), { target: { value: 'Japan' } });
     expect(screen.getByRole('combobox', { name: 'City' })).toHaveValue('osaka');
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(screen.getByLabelText('Osaka')).toBeInTheDocument();
 
+    expect(screen.getByText('5/5 cities')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
+
     fireEvent.click(screen.getByRole('button', { name: 'Remove Osaka' }));
     expect(screen.queryByLabelText('Osaka')).not.toBeInTheDocument();
+    expect(screen.getByText('4/5 cities')).toBeInTheDocument();
   });
 
   it('keeps the catalog preview compact and unchanged on hover', () => {
@@ -85,8 +89,11 @@ describe('AirportMatrixClock', () => {
 
     expect(screen.getAllByRole('list')).toHaveLength(1);
     expect(screen.getByRole('list').querySelectorAll('li')).toHaveLength(3);
-    expect(screen.getByLabelText('Los Angeles')).toBeInTheDocument();
+    expect(screen.getByLabelText('Seattle')).toBeInTheDocument();
+    expect(screen.getByLabelText('London')).toBeInTheDocument();
     expect(screen.getByLabelText('Tokyo')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Remove / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument();
   });
 
   it('updates clock glyphs instantly without replacing their animation wrappers and clears the timer', () => {

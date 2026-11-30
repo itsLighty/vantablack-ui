@@ -1,61 +1,67 @@
 import { motion } from 'framer-motion';
-import { Check, RotateCw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, Timer } from 'lucide-react';
+import { cn } from '../../../../lib/utils';
 import type { ComponentPreviewProps } from '../types';
 import { motionTransitions } from '../../../../lib/motion-tokens';
 
+const FRAMES = ['O o o', 'o O o', 'o o O', 'o O o'];
+function Dots() {
+  const [f, setF] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setF((n) => (n + 1) % FRAMES.length), 300);
+    return () => window.clearInterval(id);
+  }, []);
+  return <>{FRAMES[f]}</>;
+}
+
 export default function AIAgentActivityPreview({ isHovered = false }: ComponentPreviewProps) {
   const steps = [
-    { title: 'Search documentation', status: 'success', duration: '1.2s' },
-    { title: 'Query component catalog', status: 'success', duration: '48ms' },
-    { title: 'Generate solution', status: 'running', duration: 'Active' },
+    { title: 'Search docs', status: 'success', duration: '1.2s' },
+    { title: 'Query catalog', status: 'success', duration: '48ms' },
+    { title: 'Generate', status: 'running', duration: 'Active' },
   ];
 
   return (
-    <div
-      style={{ fontFamily: "var(--font-sans, 'Geist', sans-serif)" }}
-      className="h-full flex items-center justify-center p-4 select-none w-full font-sans"
-    >
+    <div className="h-full flex items-center justify-center p-4 select-none w-full">
       <motion.div
-        animate={{
-          y: isHovered ? -2 : 0,
-          borderColor: isHovered ? 'var(--border-hover)' : 'var(--border)',
-        }}
+        animate={{ y: isHovered ? -2 : 0 }}
         transition={motionTransitions.springSnappy}
-        className="w-full max-w-[280px] rounded-xl border border-border/70 bg-surface/40 p-4 space-y-3 font-sans"
+        className="mc-popup-frame w-full max-w-[320px] text-base"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
-          <span className="text-xs font-medium text-foreground tracking-tight">Activity</span>
-          <span className="text-[11px] text-muted-foreground flex items-center gap-1.5 font-normal">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            3 steps
+        <div className="mc-popup-header flex min-h-[47px] items-center justify-between px-[14px]">
+          <span className="text-mc-50">Activity</span>
+          <span className="text-mc-green flex items-center gap-2">
+            <span className="size-2 bg-mc-green animate-pulse" />
+            Running
           </span>
         </div>
 
         {/* Timeline Steps */}
-        <div className="space-y-2.5 relative pt-1">
-          <div className="absolute left-[9px] top-3 bottom-3 w-px bg-border/40" />
+        <div className="space-y-2 relative px-3 py-3">
+          <div className="absolute left-[30px] top-6 bottom-6 w-1 bg-mc-600" />
           {steps.map((s, idx) => (
-            <div key={idx} className="flex items-center gap-3 text-xs relative z-10">
+            <div key={idx} className="flex items-center gap-3 relative z-10">
               <div
-                className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                  s.status === 'running'
-                    ? 'bg-surface border border-border ring-2 ring-emerald-500/20'
-                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                }`}
+                className={cn(
+                  'mc-slot size-9 flex items-center justify-center shrink-0'
+                )}
               >
                 {s.status === 'running' ? (
-                  <RotateCw className="w-2.5 h-2.5 animate-spin text-foreground" />
+                  <Timer className="size-6 text-mc-yellow" />
                 ) : (
-                  <Check className="w-2.5 h-2.5 stroke-[2.5]" />
+                  <Check className="size-6 text-mc-green" />
                 )}
               </div>
               <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
-                <span className="text-xs font-normal text-foreground/90 truncate">
+                <span
+                  className={cn('truncate', s.status === 'running' ? 'text-mc-yellow' : 'text-mc-50')}
+                >
                   {s.title}
                 </span>
-                <span className="text-[11px] text-muted-foreground tabular-nums shrink-0 font-normal">
-                  {s.duration}
+                <span className="text-mc-300 tabular-nums shrink-0 whitespace-pre">
+                  {s.status === 'running' && isHovered ? <Dots /> : s.duration}
                 </span>
               </div>
             </div>

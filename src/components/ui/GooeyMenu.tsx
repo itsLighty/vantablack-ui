@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useLayoutEffect, useId, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface GooeyMenuProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
@@ -19,7 +20,7 @@ export interface GooeyMenuProps extends Omit<React.HTMLAttributes<HTMLDivElement
   onOpenChange?: (open: boolean) => void;
   /** Callback fired when an option is selected */
   onSelect?: (option: string, index: number) => void;
-  /** Pixel width of the panel and the default pill (default: 306) */
+  /** Pixel width of the panel and the default trigger (default: 300) */
   width?: number;
   /** Non-interactive content for an optional custom trigger button */
   trigger?: React.ReactNode;
@@ -33,17 +34,25 @@ export interface GooeyMenuProps extends Omit<React.HTMLAttributes<HTMLDivElement
   align?: 'start' | 'center' | 'end';
   /** Additional classes for all options or individual actions */
   optionClassName?: string | ((option: string, index: number) => string | undefined);
+  /** Title in the popup's Ore header strip (default: 'Menu') */
+  menuTitle?: string;
   /** Additional container styling */
   className?: string;
 }
 
 const DEFAULT_OPTIONS = ['Home', 'About', 'Projects', 'Contact', 'Book a call', 'Follow us'];
 
-const W = 306;
-const PILL_H = 56;
-const GAP = 12;
-const ROW_H = 44;
-const PANEL_PAD = 10;
+// Ore geometry (1 unit = 2px): a 52px General dropdown trigger, the Ore popup
+// 4 units below it: 1-unit #1e1e1f frame, a 23-unit #585959 header strip, then
+// OreMenuButton rows (1u gutter + 1u frame around 24-unit content) flush to the
+// frame and overlapping by one unit.
+const W = 300;
+const PILL_H = 52;
+const GAP = 8;
+const FRAME = 2;
+const HEADER_H = 47;
+const ROW_H = 52;
+const ROW_PITCH = ROW_H - 2;
 
 const DROP_SPRING = { type: 'spring', stiffness: 240, damping: 17, mass: 1 } as const;
 const GROW_SPRING = { type: 'spring', stiffness: 210, damping: 22, mass: 1 } as const;
@@ -78,8 +87,12 @@ function measureTrigger(button: HTMLButtonElement): TriggerGeometry {
 }
 
 /**
- * GooeyMenu creates an ultra-smooth liquid dropdown menu using SVG metaball
- * color matrix filtering and spring physics.
+ * GooeyMenu: a dropdown whose panel springs out of its trigger.
+ * Ore UI edition: the trigger is the General (light stone) dropdown button
+ * with a chevron, the panel is the Ore popup holding Ore menu-button rows.
+ * The panel grows from the button's box to its full size with the original
+ * springs (width/height, so the frame stays pixel-crisp) — the liquid blur
+ * filter is gone, Ore has no blur.
  */
 export const GooeyMenu: React.FC<GooeyMenuProps> = ({
   options = DEFAULT_OPTIONS,
@@ -96,6 +109,7 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
   triggerStyle,
   align = 'start',
   optionClassName,
+  menuTitle = 'Menu',
   className,
   style,
   onKeyDown,
@@ -104,7 +118,6 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
   const hasCustomTrigger = trigger !== undefined;
   const reducedMotion = useReducedMotion();
   const id = useId().replace(/:/g, '');
-  const filterId = `easyui-goo-drop-${id}`;
   const listId = `easyui-goo-list-${id}`;
   const isControlledOpen = controlledOpen !== undefined;
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
@@ -222,23 +235,13 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
     triggerRef.current?.focus({ preventScroll: true });
   };
 
-  const panelHeight = options.length * ROW_H + PANEL_PAD * 2;
+  const panelHeight = FRAME * 2 + HEADER_H + (options.length ? options.length * ROW_PITCH + 2 : 0);
   const panelY = geometry.height + GAP;
   const panelX = align === 'center' ? (geometry.width - width) / 2
     : (align === 'end') !== geometry.rtl ? geometry.width - width : 0;
   const totalHeight = panelY + panelHeight + 24;
   const surfaceLeft = Math.min(0, panelX);
   const surfaceWidth = Math.max(geometry.width, panelX + width) - surfaceLeft;
-  const cornerNames = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'] as const;
-  const originCorners = Object.fromEntries(cornerNames.map((name, index) => {
-    const [x, y] = geometry.corners[index];
-    return [name, `${x}px ${y}px`];
-  }));
-  const collapsedCorners = Object.fromEntries(cornerNames.map((name, index) => {
-    const [x, y] = geometry.corners[index];
-    return [name, `${x * width / geometry.width}px ${y * panelHeight / geometry.height}px`];
-  }));
-  const expandedCorners = Object.fromEntries(cornerNames.map((name) => [name, '22px 22px']));
 
   return (
     <div
@@ -248,65 +251,26 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
       className={cn('relative inline-flex flex-col items-center select-none', className)}
       style={{ width: hasCustomTrigger ? 'fit-content' : width, ...style }}
     >
-      {/* SVG Gooey Metamorphic Matrix Filter */}
-      <svg width="0" height="0" className="absolute" aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0 }}>
-        <defs>
-          <filter id={filterId} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-            <feGaussianBlur in="SourceGraphic" stdDeviation={Math.min(10, Math.min(geometry.width, geometry.height) / 5)} result="blur" />
-            <feColorMatrix
-              in="blur"
-              mode="matrix"
-              values="1 0 0 0 0
-                      0 1 0 0 0
-                      0 0 1 0 0
-                      0 0 0 22 -14"
-              result="goo"
-            />
-            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-          </filter>
-        </defs>
-      </svg>
-
       <div className="relative" style={hasCustomTrigger ? undefined : { width, height: totalHeight }}>
-        {/* Gooey Surface Layer - Pure Solid Blobs for fast 60fps GPU rasterization */}
+        {/* Panel surface: the popup frame springs out of the trigger's box */}
         <div
           className="absolute top-0 pointer-events-none"
-          style={{
-            left: surfaceLeft,
-            width: surfaceWidth,
-            height: totalHeight,
-            filter: reducedMotion ? 'none' : `url(#${filterId})`,
-            transform: 'translateZ(0)',
-            isolation: 'isolate',
-          }}
+          style={{ left: surfaceLeft, width: surfaceWidth, height: totalHeight }}
         >
-          {/* Top Pill Solid Shape */}
-          <div
-            className="absolute top-0 bg-black dark:bg-[#0E0E0E]"
-            style={{ left: -surfaceLeft, width: geometry.width, height: geometry.height, ...originCorners }}
-          />
-
-          {/* Morphing Dropping Panel Solid Shape */}
           <motion.div
             data-testid="gooey-menu-surface"
-            className="absolute top-0 bg-black dark:bg-[#0E0E0E]"
-            style={{
-              left: -surfaceLeft,
-              width,
-              height: panelHeight,
-              transformOrigin: '0% 0%',
-              willChange: 'transform',
-            }}
+            className="absolute top-0 box-border border-2 border-[#1e1e1f] bg-[#373a39] shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]"
+            style={{ left: -surfaceLeft, willChange: 'transform' }}
             initial={false}
             animate={
               open
-                ? { x: panelX, y: panelY, scaleX: 1, scaleY: 1, ...expandedCorners }
-                : { x: 0, y: 0, scaleX: geometry.width / width, scaleY: geometry.height / panelHeight, ...collapsedCorners }
+                ? { x: panelX, y: panelY, width, height: panelHeight, opacity: 1 }
+                : { x: 0, y: 0, width: geometry.width, height: geometry.height, opacity: 0 }
             }
             transition={
               reducedMotion ? { duration: 0 } : open
-                ? { ...DROP_SPRING, scaleX: { ...GROW_SPRING, delay: 0.05 }, scaleY: { ...GROW_SPRING, delay: 0.05 } }
-                : SNAP_SPRING
+                ? { ...DROP_SPRING, width: { ...GROW_SPRING, delay: 0.05 }, height: { ...GROW_SPRING, delay: 0.05 }, opacity: { duration: 0.08 } }
+                : { ...SNAP_SPRING, opacity: { duration: 0.12, delay: 0.1 } }
             }
           />
         </div>
@@ -321,30 +285,50 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
           aria-label={triggerLabel ?? (hasCustomTrigger ? 'Toggle menu' : undefined)}
           data-testid="gooey-menu-trigger"
           onClick={() => setOpen((o) => !o)}
-          className={cn('cursor-pointer z-20 flex items-center justify-between bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]',
-            hasCustomTrigger ? 'relative' : 'absolute left-0 top-0 px-[22px]', triggerClassName)}
-          style={{ ...(hasCustomTrigger ? {} : { width, height: PILL_H, borderRadius: PILL_H / 2 }), ...triggerStyle }}
+          className={cn('z-20 flex cursor-pointer items-center justify-between',
+            hasCustomTrigger ? 'relative bg-transparent' : 'mc-button mc-button-general absolute left-0 top-0 gap-2 px-[16px]',
+            open && 'mc-button-highlighted', triggerClassName)}
+          style={{ ...(hasCustomTrigger ? {} : { width, height: PILL_H }), ...triggerStyle }}
         >
           {hasCustomTrigger ? trigger : <>
-          <span className="text-[15.5px] font-medium tracking-[0.1px] text-[#F4F4F4]">
+          <span className="truncate text-base leading-5">
             {selected}
           </span>
-          <motion.svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#cfcfcf"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            animate={{ rotate: open ? 180 : 0 }}
+          <motion.span
+            key={open ? 'up' : 'down'}
+            className="flex size-4 shrink-0 items-center justify-center"
+            initial={{ opacity: 0, y: open ? 2 : -2 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 20 }}
           >
-            <path d="m6 9 6 6 6-6" />
-          </motion.svg>
+            {open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+          </motion.span>
           </>}
         </button>
+
+        {/* Ore popup header strip: centred title + seamless close */}
+        <motion.div
+          aria-hidden={!open}
+          inert={!open}
+          className="mc-popup-header absolute z-20 flex items-center gap-[8px] px-[14px] text-base leading-5"
+          style={{ left: panelX + FRAME, top: panelY + FRAME, width: width - FRAME * 2, height: HEADER_H, pointerEvents: open ? 'auto' : 'none' }}
+          initial={false}
+          animate={open ? { opacity: 1 } : { opacity: 0 }}
+          transition={reducedMotion ? { duration: 0 } : open ? { duration: 0.12, delay: 0.1 } : { duration: 0.08 }}
+        >
+          <span className="min-w-0 flex-[1_0_0] truncate text-center">{menuTitle}</span>
+          <span className="inline-flex shrink-0 items-center gap-[8px]">
+            <button
+              type="button"
+              aria-label="Close menu"
+              className="mc-cross-button"
+              onClick={() => {
+                setOpen(false);
+                triggerRef.current?.focus({ preventScroll: true });
+              }}
+            />
+          </span>
+        </motion.div>
 
         {/* List of Options */}
             <motion.ul
@@ -358,7 +342,7 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
               aria-activedescendant={options.length ? `${listId}-opt-${activeIndex}` : undefined}
               data-testid="gooey-menu-options"
               className="absolute m-0 list-none p-0 z-20 outline-none"
-              style={{ left: panelX, top: panelY, width, paddingTop: PANEL_PAD, paddingBottom: PANEL_PAD, pointerEvents: open ? 'auto' : 'none' }}
+              style={{ left: panelX + FRAME, top: panelY + FRAME + HEADER_H, width: width - FRAME * 2, pointerEvents: open ? 'auto' : 'none' }}
               initial="closed"
               animate={open ? 'open' : 'closed'}
               variants={{
@@ -381,18 +365,20 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
                       open: { opacity: 1, y: 0, transition: reducedMotion ? { duration: 0 } : ROW_SPRING },
                       closed: { opacity: 0, y: reducedMotion ? 0 : -10, transition: reducedMotion ? { duration: 0 } : SNAP_SPRING },
                     }}
+                    data-active={isActive ? 'true' : undefined}
                     className={cn(
-                      'mx-[10px] flex cursor-pointer items-center justify-between rounded-[14px] px-[12px] text-[15.5px] transition-colors duration-150 ease-out select-none',
-                      isActive
-                        ? 'bg-[#232323] text-white'
-                        : 'text-[#DCDCDC] hover:text-white bg-transparent',
+                      // OreMenuButton row (#636365 gutter, 1-unit #999999 frame,
+                      // content 8px/10px); the keyboard/pointer cursor takes the
+                      // Ore hover face (#373a39) via data-active. White = focus only.
+                      'mc-menu-row relative flex select-none items-center justify-between gap-[12px] px-[14px] py-[12px] text-base leading-5',
                       typeof optionClassName === 'function' ? optionClassName(opt, i) : optionClassName
                     )}
-                    style={{ height: ROW_H }}
                   >
-                    <span>{opt}</span>
+                    <span className="truncate">{opt}</span>
                     {isCurrentSelected && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
+                      <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" shapeRendering="crispEdges" aria-hidden="true" className="shrink-0 text-mc-green">
+                        <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
+                      </svg>
                     )}
                   </motion.li>
                 );
@@ -404,4 +390,3 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
 };
 
 export default GooeyMenu;
-

@@ -23,11 +23,11 @@ export interface StickyPagesProps extends React.HTMLAttributes<HTMLDivElement> {
   topOffset?: number;
   /** Progressive pixel offset between stacked cards (e.g. 0 for full clean cover, 24 for visible deck header tabs). Default: 0 */
   stackOffset?: number;
-  /** Rounded top corners on pages as they stack over one another. Default: true */
+  /** Kept for API compatibility. Ore UI surfaces are always square, so this has no visual effect. Default: true */
   rounded?: boolean;
-  /** Elevated top drop shadow as each page covers the previous one. Default: true */
+  /** Kept for API compatibility. Ore popups cast no shadow; pages are separated by their 1-unit outline. Default: true */
   shadow?: boolean;
-  /** Subtle top highlight border. Default: true */
+  /** Ore popup outline (1 unit #1e1e1f). Default: true */
   border?: boolean;
   /** Container custom classes */
   className?: string;
@@ -65,7 +65,7 @@ interface StickyPageCardProps {
   topOffset: number;
   stackOffset: number;
   pageHeight: string;
-
+  border: boolean;
   children: React.ReactNode;
   className?: string;
   bg?: string;
@@ -76,9 +76,10 @@ const StickyPageCard: React.FC<StickyPageCardProps> = ({
   topOffset,
   stackOffset,
   pageHeight,
+  border,
   children,
   className,
-  bg = "bg-[#090A0F]",
+  bg = "bg-mc-750",
 }) => {
   const stickyTop = `${topOffset + index * stackOffset}px`;
 
@@ -94,8 +95,10 @@ const StickyPageCard: React.FC<StickyPageCardProps> = ({
     >
       <div
         className={cn(
-          "relative h-full w-full overflow-hidden transition-shadow",
+          "relative h-full w-full overflow-hidden",
           bg,
+          // Ore popup body: flat #373a39 inside a 1-unit #1e1e1f outline.
+          border && "border-2 border-mc-900",
           className
         )}
       >
@@ -120,6 +123,9 @@ export const StickyPages: React.FC<StickyPagesProps> = ({
   ...props
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Ore UI has no rounded corners or popup shadows; both are accepted but ignored.
+  void rounded;
+  void shadow;
 
   // Determine content items (either from children or pages prop)
   const childArray = React.Children.toArray(children);
@@ -142,6 +148,7 @@ export const StickyPages: React.FC<StickyPagesProps> = ({
             topOffset={topOffset}
             stackOffset={stackOffset}
             pageHeight={pageHeight}
+            border={border}
           >
             {child}
           </StickyPageCard>
@@ -157,6 +164,7 @@ export const StickyPages: React.FC<StickyPagesProps> = ({
             topOffset={topOffset}
             stackOffset={stackOffset}
             pageHeight={pageHeight}
+            border={border}
             className={page.className}
             bg={page.bg}
           >
@@ -178,24 +186,24 @@ const DefaultPageContent: React.FC<{
   total: number;
 }> = ({ page, index, total }) => {
   return (
-    <div className="flex flex-col items-center justify-center h-full px-6 sm:px-12 text-center max-w-4xl mx-auto">
+    <div className="flex flex-col items-center justify-center h-full px-4 sm:px-12 text-center max-w-4xl mx-auto">
       {page.badge && (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium text-sky-400 bg-sky-950/60 border border-sky-800/60 mb-6">
+        <span className="inline-flex min-h-7 items-center px-2 text-base text-mc-panel-text bg-[#d2d4d6] border-2 border-mc-900 mb-6">
           {page.badge}
         </span>
       )}
       {page.subtitle && (
-        <span className="text-xs uppercase font-mono tracking-widest text-slate-400 mb-2">
-          {page.subtitle} • 0{index + 1} / 0{total}
+        <span className="text-base text-mc-300 mb-2">
+          {page.subtitle} · {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
       )}
       {page.title && (
-        <h2 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-tight">
+        <h2 className="text-2xl font-normal text-mc-50">
           {page.title}
         </h2>
       )}
       {page.description && (
-        <p className="mt-4 text-base sm:text-lg text-slate-400 max-w-xl">
+        <p className="mt-4 text-base text-mc-300 max-w-xl">
           {page.description}
         </p>
       )}

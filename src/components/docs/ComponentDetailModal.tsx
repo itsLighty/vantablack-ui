@@ -133,7 +133,7 @@ const AvatarStackShowcase: React.FC = () => {
 
   return (
     <div className="py-8 flex flex-col items-center justify-center gap-6 w-full max-w-lg mx-auto">
-      <div className="p-6 sm:p-8 rounded-2xl bg-[#0E0E0E] border border-[#1F1F1F] flex items-center justify-center min-h-[140px] w-full shadow-inner">
+      <div className="p-6 sm:p-8 rounded-none bg-mc-900 border-2 border-mc-800 flex items-center justify-center min-h-[140px] w-full shadow-inner">
         <AvatarStack
           avatars={AVATAR_STACK_DEMO_ITEMS}
           size={size}
@@ -145,16 +145,16 @@ const AvatarStackShowcase: React.FC = () => {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
-        <div className="flex items-center gap-1 bg-[#141414] border border-[#222222] p-1 rounded-xl">
-          <span className="px-2 font-mono text-[10px] text-[#6B6B6B]">Size:</span>
+        <div className="flex items-center gap-1 bg-mc-900 border-2 border-mc-750 p-1 rounded-none">
+          <span className="px-2 font-mono text-[16px] text-mc-500">Size:</span>
           {(['sm', 'md', 'lg', 'xl'] as const).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setSize(s)}
               className={cn(
-                'px-2 py-0.5 rounded-lg font-medium transition-colors',
-                size === s ? 'bg-white text-black font-semibold' : 'text-[#A1A1A1] hover:text-white'
+                'px-2 py-0.5 rounded-none font-normal transition-colors',
+                size === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
               )}
             >
               {s.toUpperCase()}
@@ -162,16 +162,16 @@ const AvatarStackShowcase: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-1 bg-[#141414] border border-[#222222] p-1 rounded-xl">
-          <span className="px-2 font-mono text-[10px] text-[#6B6B6B]">Overlap:</span>
+        <div className="flex items-center gap-1 bg-mc-900 border-2 border-mc-750 p-1 rounded-none">
+          <span className="px-2 font-mono text-[16px] text-mc-500">Overlap:</span>
           {(['sm', 'md', 'lg'] as const).map((o) => (
             <button
               key={o}
               type="button"
               onClick={() => setOverlap(o)}
               className={cn(
-                'px-2 py-0.5 rounded-lg font-medium transition-colors',
-                overlap === o ? 'bg-white text-black font-semibold' : 'text-[#A1A1A1] hover:text-white'
+                'px-2 py-0.5 rounded-none font-normal transition-colors',
+                overlap === o ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
               )}
             >
               {o.toUpperCase()}
@@ -179,16 +179,16 @@ const AvatarStackShowcase: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-1 bg-[#141414] border border-[#222222] p-1 rounded-xl">
-          <span className="px-2 font-mono text-[10px] text-[#6B6B6B]">Max:</span>
+        <div className="flex items-center gap-1 bg-mc-900 border-2 border-mc-750 p-1 rounded-none">
+          <span className="px-2 font-mono text-[16px] text-mc-500">Max:</span>
           {[3, 4, 5, 6].map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMax(m)}
               className={cn(
-                'px-2 py-0.5 rounded text-xs font-mono transition-colors',
-                max === m ? 'bg-white text-black font-semibold' : 'text-[#A1A1A1] hover:text-white'
+                'px-2 py-0.5 rounded-none text-xs font-mono transition-colors',
+                max === m ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
               )}
             >
               {m}
@@ -201,20 +201,20 @@ const AvatarStackShowcase: React.FC = () => {
 };
 
 const GlyphMatrixShowcase: React.FC = () => {
-  const [color, setColor] = useState('#00FF66');
+  const [color, setColor] = useState('#9ddf77');
   const [speed, setSpeed] = useState(1.2);
   const [isPaused, setIsPaused] = useState(false);
 
   const colors = [
-    { name: 'Matrix Green', value: '#00FF66' },
-    { name: 'Cyber Cyan', value: '#00E5FF' },
-    { name: 'Neon Pink', value: '#FF007F' },
-    { name: 'Amber Gold', value: '#FFB000' },
+    { name: 'Matrix Green', value: '#9ddf77' },
+    { name: 'Cyber Cyan', value: '#89ffe1' },
+    { name: 'Neon Pink', value: '#ff8a8a' },
+    { name: 'Amber Gold', value: '#e1b922' },
   ];
 
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col gap-4">
-      <div className="relative h-[340px] sm:h-[400px] w-full overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#050505] shadow-2xl">
+      <div className="relative h-[340px] sm:h-[400px] w-full overflow-hidden rounded-none border-2 border-mc-800 bg-mc-950 shadow-2xl">
         <GlyphMatrix
           color={color}
           headColor="#FFFFFF"
@@ -227,24 +227,24 @@ const GlyphMatrixShowcase: React.FC = () => {
             <h3 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-mono">
               Wake up, Neo...
             </h3>
-            <p className="text-xs sm:text-sm mt-3 font-mono px-3 py-1 rounded-full bg-black/60 border border-white/10 backdrop-blur-xs text-white/80">
+            <p className="text-xs sm:text-sm mt-3 font-mono px-3 py-1 rounded-none bg-black/60 border-2 border-white/10 backdrop-blur-xs text-[#d0d1d5]">
               Interactive Canvas • Move cursor to scatter glyphs
             </p>
           </div>
         </GlyphMatrix>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-none bg-mc-900 border-2 border-mc-800">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#6B6B6B] font-mono">Color:</span>
+          <span className="text-xs text-mc-500 font-mono">Color:</span>
           {colors.map((c) => (
             <button
               key={c.value}
               type="button"
               onClick={() => setColor(c.value)}
               className={cn(
-                'w-5 h-5 rounded-full border-2 transition-transform',
-                color === c.value ? 'scale-110 border-white ring-2 ring-white/20' : 'border-transparent opacity-70 hover:opacity-100'
+                'w-5 h-5 rounded-none border-2 transition-transform',
+                color === c.value ? 'border-[#1e1e1f] shadow-[0_0_0_2px_#48494a,0_0_0_4px_#1e1e1f]' : 'border-transparent opacity-70 hover:opacity-100'
               )}
               style={{ backgroundColor: c.value }}
               title={c.name}
@@ -256,20 +256,20 @@ const GlyphMatrixShowcase: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsPaused(!isPaused)}
-            className="px-2.5 py-1 rounded-lg bg-[#141414] border border-[#222222] text-xs font-mono text-[#FAFAFA] hover:bg-[#1A1A1A] transition-colors"
+            className="px-2.5 py-1 rounded-none bg-mc-900 border-2 border-mc-750 text-xs font-mono text-mc-50 hover:bg-mc-800 transition-colors"
           >
             {isPaused ? '▶ Resume' : '⏸ Pause'}
           </button>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-[#6B6B6B] font-mono">Speed:</span>
+            <span className="text-xs text-mc-500 font-mono">Speed:</span>
             {[0.8, 1.2, 2.0].map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setSpeed(s)}
                 className={cn(
-                  'px-2 py-0.5 rounded text-xs font-mono transition-colors',
-                  speed === s ? 'bg-white text-black font-semibold' : 'text-[#A1A1A1] hover:text-white'
+                  'px-2 py-0.5 rounded-none text-xs font-mono transition-colors',
+                  speed === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
                 )}
               >
                 {s}x
@@ -296,11 +296,11 @@ const MorphingIconShowcase: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsCtaActive((prev) => !prev)}
-        className="px-5 py-2.5 rounded-full bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#3A3A3A] flex items-center gap-2.5 text-xs font-medium text-white transition-all duration-200 active:scale-95 shadow-xs cursor-pointer group"
+        className="px-5 py-2.5 rounded-none bg-mc-900 border-2 border-mc-800 hover:border-mc-700 flex items-center gap-2.5 text-xs font-normal text-white transition-all duration-200 active:scale-95 shadow-xs cursor-pointer group"
       >
         <MorphingIcon
           active={isCtaActive}
-          from={<Bookmark className="w-4 h-4 text-[#6B6B6B] group-hover:text-white transition-colors" />}
+          from={<Bookmark className="w-4 h-4 text-mc-500 group-hover:text-white transition-colors" />}
           to={<BookmarkCheck className="w-4 h-4 text-emerald-400" />}
           size={16}
         />
@@ -308,16 +308,16 @@ const MorphingIconShowcase: React.FC = () => {
       </button>
 
       {/* Minimal Floating Action Strip */}
-      <div className="flex items-center gap-1.5 p-2 rounded-2xl bg-[#0E0E0E]/90 border border-[#1F1F1F] backdrop-blur-md shadow-lg">
+      <div className="flex items-center gap-1.5 p-2 rounded-none bg-mc-900/90 border-2 border-mc-800 backdrop-blur-md shadow-lg">
         {/* Bookmark */}
         <button
           type="button"
           onClick={() => setActiveBookmark((prev) => !prev)}
           className={cn(
-            'p-3 rounded-xl transition-all duration-200 active:scale-90 cursor-pointer',
+            'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeBookmark
-              ? 'bg-[#141414] text-emerald-400 border border-[#222222] shadow-xs'
-              : 'text-[#6B6B6B] hover:text-white hover:bg-[#141414]/60 border border-transparent'
+              ? 'bg-mc-900 text-emerald-400 border-2 border-mc-750 shadow-xs'
+              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeBookmark ? 'Saved' : 'Bookmark'}
           aria-label="Toggle Bookmark"
@@ -335,10 +335,10 @@ const MorphingIconShowcase: React.FC = () => {
           type="button"
           onClick={() => setActiveAudio((prev) => !prev)}
           className={cn(
-            'p-3 rounded-xl transition-all duration-200 active:scale-90 cursor-pointer',
+            'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeAudio
-              ? 'bg-[#141414] text-rose-400 border border-[#222222] shadow-xs'
-              : 'text-[#6B6B6B] hover:text-white hover:bg-[#141414]/60 border border-transparent'
+              ? 'bg-mc-900 text-rose-400 border-2 border-mc-750 shadow-xs'
+              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeAudio ? 'Muted' : 'Sound On'}
           aria-label="Toggle Audio"
@@ -356,10 +356,10 @@ const MorphingIconShowcase: React.FC = () => {
           type="button"
           onClick={() => setActiveTheme((prev) => !prev)}
           className={cn(
-            'p-3 rounded-xl transition-all duration-200 active:scale-90 cursor-pointer',
+            'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeTheme
-              ? 'bg-[#141414] text-sky-400 border border-[#222222] shadow-xs'
-              : 'text-[#6B6B6B] hover:text-white hover:bg-[#141414]/60 border border-transparent'
+              ? 'bg-mc-900 text-sky-400 border-2 border-mc-750 shadow-xs'
+              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeTheme ? 'Dark Mode' : 'Light Mode'}
           aria-label="Toggle Theme"
@@ -377,10 +377,10 @@ const MorphingIconShowcase: React.FC = () => {
           type="button"
           onClick={() => setActiveMedia((prev) => !prev)}
           className={cn(
-            'p-3 rounded-xl transition-all duration-200 active:scale-90 cursor-pointer',
+            'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeMedia
-              ? 'bg-[#141414] text-emerald-400 border border-[#222222] shadow-xs'
-              : 'text-[#6B6B6B] hover:text-white hover:bg-[#141414]/60 border border-transparent'
+              ? 'bg-mc-900 text-emerald-400 border-2 border-mc-750 shadow-xs'
+              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeMedia ? 'Playing' : 'Paused'}
           aria-label="Toggle Playback"
@@ -398,10 +398,10 @@ const MorphingIconShowcase: React.FC = () => {
           type="button"
           onClick={() => setActiveLock((prev) => !prev)}
           className={cn(
-            'p-3 rounded-xl transition-all duration-200 active:scale-90 cursor-pointer',
+            'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeLock
-              ? 'bg-[#141414] text-amber-400 border border-[#222222] shadow-xs'
-              : 'text-[#6B6B6B] hover:text-white hover:bg-[#141414]/60 border border-transparent'
+              ? 'bg-mc-900 text-amber-400 border-2 border-mc-750 shadow-xs'
+              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeLock ? 'Unlocked' : 'Locked'}
           aria-label="Toggle Lock"
@@ -416,8 +416,8 @@ const MorphingIconShowcase: React.FC = () => {
       </div>
 
       {/* Minimal Status Hint */}
-      <span className="text-[11px] font-mono text-[#6B6B6B] flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+      <span className="text-[16px] font-mono text-mc-500 flex items-center gap-2">
+        <span className="w-1.5 h-1.5 rounded-none bg-emerald-400 animate-pulse" />
         Click any action to trigger spring rotation & morph
       </span>
     </div>
@@ -430,7 +430,7 @@ const SpeedWarpShowcase: React.FC = () => {
 
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col gap-4">
-      <div className="relative h-[340px] sm:h-[400px] w-full overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#050505] shadow-2xl">
+      <div className="relative h-[340px] sm:h-[400px] w-full overflow-hidden rounded-none border-2 border-mc-800 bg-mc-950 shadow-2xl">
         <SpeedWarp
           speed={speed}
           starCount={starCount}
@@ -440,23 +440,23 @@ const SpeedWarpShowcase: React.FC = () => {
           <h3 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
             Engage Warp Drive
           </h3>
-          <p className="text-xs sm:text-sm mt-3 font-mono px-3 py-1 rounded-full bg-black/60 border border-white/10 backdrop-blur-xs text-white/80">
+          <p className="text-xs sm:text-sm mt-3 font-mono px-3 py-1 rounded-none bg-black/60 border-2 border-white/10 backdrop-blur-xs text-[#d0d1d5]">
             3D Perspective Hyperspace Simulation • {starCount} Stars
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-none bg-mc-900 border-2 border-mc-800">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#6B6B6B] font-mono">Warp Speed:</span>
+          <span className="text-xs text-mc-500 font-mono">Warp Speed:</span>
           {[12, 28, 48, 70].map((s, idx) => (
             <button
               key={s}
               type="button"
               onClick={() => setSpeed(s)}
               className={cn(
-                'px-2.5 py-1 rounded-lg text-xs font-mono transition-colors',
-                speed === s ? 'bg-white text-black font-semibold' : 'text-[#A1A1A1] hover:text-white'
+                'px-2.5 py-1 rounded-none text-xs font-mono transition-colors',
+                speed === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
               )}
             >
               Warp {idx + 1}
@@ -465,15 +465,15 @@ const SpeedWarpShowcase: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#6B6B6B] font-mono">Star Density:</span>
+          <span className="text-xs text-mc-500 font-mono">Star Density:</span>
           {[300, 650, 1000].map((count) => (
             <button
               key={count}
               type="button"
               onClick={() => setStarCount(count)}
               className={cn(
-                'px-2 py-0.5 rounded text-xs font-mono transition-colors',
-                starCount === count ? 'bg-white text-black font-semibold' : 'text-[#A1A1A1] hover:text-white'
+                'px-2 py-0.5 rounded-none text-xs font-mono transition-colors',
+                starCount === count ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
               )}
             >
               {count}
@@ -544,33 +544,33 @@ const AnimatedNumberShowcase: React.FC = () => {
   return (
     <div className="py-6 w-full max-w-lg mx-auto space-y-4 select-none px-2">
       {/* Top Main Hero Metric */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-[#0E0E0E] border border-[#1F1F1F] text-center space-y-3 shadow-xs">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-[#6B6B6B]">Live Production ARR</span>
-        <div className="text-4xl sm:text-5xl font-bold font-mono tracking-tight text-[#FAFAFA] flex items-center justify-center">
+      <div className="p-6 sm:p-8 rounded-none bg-mc-900 border-2 border-mc-800 text-center space-y-3 shadow-xs">
+        <span className="text-[16px] font-mono uppercase tracking-wider text-mc-500">Live Production ARR</span>
+        <div className="text-4xl sm:text-5xl font-normal font-mono tracking-tight text-mc-50 flex items-center justify-center">
           <AnimatedNumber value={revenue} prefix="$" useGrouping />
         </div>
         <div className="flex items-center justify-center gap-2 text-xs font-mono text-emerald-400">
           <span>+</span>
           <AnimatedNumber value={growth} suffix="%" decimals={1} />
-          <span className="text-[#6B6B6B]">annualized expansion</span>
+          <span className="text-mc-500">annualized expansion</span>
         </div>
       </div>
 
       {/* Interactive Controls Bar */}
-      <div className="p-3.5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-3">
-        <div className="text-xs font-medium text-[#FAFAFA] flex items-center justify-between">
-          <span className="text-[11px] font-mono text-[#6B6B6B]">Live Playground</span>
+      <div className="p-3.5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-3">
+        <div className="text-xs font-normal text-mc-50 flex items-center justify-between">
+          <span className="text-[16px] font-mono text-mc-500">Live Playground</span>
           <button
             type="button"
             onClick={() => setIsLiveTicker(!isLiveTicker)}
             className={cn(
-              'px-2.5 py-1 rounded-md text-[10px] font-mono border transition-colors flex items-center gap-1.5 cursor-pointer',
+              'px-2.5 py-1 rounded-none text-[16px] font-mono border-2 transition-colors flex items-center gap-1.5 cursor-pointer',
               isLiveTicker
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                : 'bg-[#0E0E0E] border-[#1F1F1F] text-[#A1A1A1] hover:text-white'
+                : 'bg-mc-900 border-mc-800 text-mc-300 hover:text-white'
             )}
           >
-            <span className={cn('w-1.5 h-1.5 rounded-full', isLiveTicker ? 'bg-emerald-400 animate-pulse' : 'bg-[#6B6B6B]')} />
+            <span className={cn('w-1.5 h-1.5 rounded-none', isLiveTicker ? 'bg-emerald-400 animate-pulse' : 'bg-mc-500')} />
             {isLiveTicker ? 'Ticker Active' : 'Simulate Ticker'}
           </button>
         </div>
@@ -579,21 +579,21 @@ const AnimatedNumberShowcase: React.FC = () => {
           <button
             type="button"
             onClick={() => setRevenue((prev) => prev + 1000)}
-            className="px-3 py-1.5 rounded-lg bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-mono text-[#FAFAFA] transition-colors text-center cursor-pointer"
+            className="px-3 py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-50 transition-colors text-center cursor-pointer"
           >
             +$1,000
           </button>
           <button
             type="button"
             onClick={() => setRevenue((prev) => Math.max(100, prev - 500))}
-            className="px-3 py-1.5 rounded-lg bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-mono text-[#FAFAFA] transition-colors text-center cursor-pointer"
+            className="px-3 py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-50 transition-colors text-center cursor-pointer"
           >
             -$500
           </button>
           <button
             type="button"
             onClick={() => setRevenue(Math.floor(Math.random() * 88000) + 12000)}
-            className="px-3 py-1.5 rounded-lg bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-mono text-[#FAFAFA] transition-colors text-center cursor-pointer"
+            className="px-3 py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-50 transition-colors text-center cursor-pointer"
           >
             Randomize
           </button>
@@ -603,7 +603,7 @@ const AnimatedNumberShowcase: React.FC = () => {
               setRevenue(12450);
               setGrowth(24.5);
             }}
-            className="px-3 py-1.5 rounded-lg bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-mono text-[#6B6B6B] hover:text-white transition-colors text-center cursor-pointer"
+            className="px-3 py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-500 hover:text-white transition-colors text-center cursor-pointer"
           >
             Reset
           </button>
@@ -625,15 +625,15 @@ const ScrollProgressNavShowcase: React.FC = () => {
 
   return (
     <div className="w-full max-w-xl mx-auto space-y-4">
-      <div className="flex items-center justify-between px-1 text-xs text-[#6B6B6B] font-mono">
+      <div className="flex items-center justify-between px-1 text-xs text-mc-500 font-mono">
         <span>Simulated Scroll Viewport</span>
         <span>Scroll or click pills to test navigation</span>
       </div>
 
       {/* Simulated Scrollable Container */}
-      <div className="relative rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] overflow-hidden shadow-md">
+      <div className="relative rounded-none border-2 border-mc-800 bg-mc-900 overflow-hidden shadow-md">
         {/* Floating / Sticky Nav inside container */}
-        <div className="p-3 sticky top-0 z-30 bg-[#0E0E0E]/90 backdrop-blur-md border-b border-[#1F1F1F] flex justify-center">
+        <div className="p-3 sticky top-0 z-30 bg-mc-900/90 backdrop-blur-md border-b-2 border-mc-800 flex justify-center">
           <ScrollProgressNav
             mode="inline"
             sections={sections}
@@ -646,42 +646,42 @@ const ScrollProgressNavShowcase: React.FC = () => {
           ref={containerRef}
           className="h-[300px] overflow-y-auto p-5 space-y-6 scroll-smooth"
         >
-          <div id="sec-overview-modal" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">01 Overview</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">Edge First Motion Architecture</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
+          <div id="sec-overview-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
+            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">01 Overview</span>
+            <h4 className="text-sm font-normal text-mc-50">Edge First Motion Architecture</h4>
+            <p className="text-xs text-mc-300 leading-relaxed">
               EasyUI is engineered from the ground up for minimal latency, zero-jank spring physics, and Apple-grade micro interactions.
             </p>
           </div>
 
-          <div id="sec-architecture-modal" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">02 Architecture</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">Monochrome Slate Design Tokens</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
-              Strict grayscale elevation hierarchy using #050505 canvas, #0E0E0E surface, and calibrated 1px #1F1F1F borders.
+          <div id="sec-architecture-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
+            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">02 Architecture</span>
+            <h4 className="text-sm font-normal text-mc-50">Monochrome Slate Design Tokens</h4>
+            <p className="text-xs text-mc-300 leading-relaxed">
+              Strict grayscale elevation hierarchy using #050505 canvas, #1e1e1f surface, and calibrated 1px #373a39 borders.
             </p>
           </div>
 
-          <div id="sec-components-modal" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">03 Components</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">44 Production UI Elements</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
+          <div id="sec-components-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
+            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">03 Components</span>
+            <h4 className="text-sm font-normal text-mc-50">44 Production UI Elements</h4>
+            <p className="text-xs text-mc-300 leading-relaxed">
               Every component supports keyboard shortcuts, touch gestures, screen-reader semantics, and prefers-reduced-motion.
             </p>
           </div>
 
-          <div id="sec-telemetry-modal" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">04 Telemetry</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">Real-Time Event Streams</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
+          <div id="sec-telemetry-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
+            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">04 Telemetry</span>
+            <h4 className="text-sm font-normal text-mc-50">Real-Time Event Streams</h4>
+            <p className="text-xs text-mc-300 leading-relaxed">
               Sub-millisecond latency tracking and automated canary deployments across 32 regional edge nodes worldwide.
             </p>
           </div>
 
-          <div id="sec-pricing-modal" className="p-5 rounded-xl bg-[#141414] border border-[#1F1F1F] space-y-2">
-            <span className="text-[10px] font-mono text-white/50 uppercase">05 Pricing</span>
-            <h4 className="text-sm font-semibold text-[#FAFAFA]">Open Source & Free Forever</h4>
-            <p className="text-xs text-[#A1A1A1] leading-relaxed">
+          <div id="sec-pricing-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
+            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">05 Pricing</span>
+            <h4 className="text-sm font-normal text-mc-50">Open Source & Free Forever</h4>
+            <p className="text-xs text-mc-300 leading-relaxed">
               Install any component with the CLI. No subscriptions, no lock-in, 100% copy-pasteable TypeScript code.
             </p>
           </div>
@@ -715,14 +715,14 @@ const SelectionBasketShowcase: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full max-w-xl mx-auto min-h-[340px] pb-16 p-4 rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] flex flex-col justify-between select-none shadow-md">
+    <div className="relative w-full max-w-xl mx-auto min-h-[340px] pb-16 p-4 rounded-none border-2 border-mc-800 bg-mc-900 flex flex-col justify-between select-none shadow-md">
       <div className="space-y-3">
-        <div className="flex items-center justify-between px-1 text-xs text-[#6B6B6B] font-mono">
+        <div className="flex items-center justify-between px-1 text-xs text-mc-500 font-mono">
           <span>Select items to trigger bottom toolbar</span>
           <button
             type="button"
             onClick={handleSelectAll}
-            className="text-[11px] text-[#A1A1A1] hover:text-white transition-colors underline underline-offset-2 cursor-pointer"
+            className="text-[16px] text-mc-300 hover:text-white transition-colors underline underline-offset-2 cursor-pointer"
           >
             {selectedIds.length === items.length ? 'Deselect All' : 'Select All'}
           </button>
@@ -736,26 +736,26 @@ const SelectionBasketShowcase: React.FC = () => {
                 key={item.id}
                 onClick={() => toggleSelect(item.id)}
                 className={cn(
-                  'flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer',
+                  'flex items-center justify-between p-3 rounded-none border-2 transition-all cursor-pointer',
                   isChecked
-                    ? 'bg-[#141414] border-[#4A4A4A] text-white shadow-xs'
-                    : 'bg-[#0E0E0E] border-[#1F1F1F] text-[#A1A1A1] hover:bg-[#141414] hover:text-[#FAFAFA]'
+                    ? 'bg-mc-900 border-mc-600 text-white shadow-xs'
+                    : 'bg-mc-900 border-mc-800 text-mc-300 hover:bg-mc-900 hover:text-mc-50'
                 )}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={cn(
-                      'w-4 h-4 rounded border flex items-center justify-center transition-colors',
+                      'w-4 h-4 rounded-none border-2 flex items-center justify-center transition-colors',
                       isChecked
-                        ? 'bg-[#FAFAFA] border-[#FAFAFA] text-[#050505]'
-                        : 'border-[#1F1F1F] bg-[#141414]'
+                        ? 'bg-mc-50 border-mc-50 text-mc-950'
+                        : 'border-mc-800 bg-mc-900'
                     )}
                   >
                     {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                   </div>
                   <span className="text-xs font-mono">{item.name}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-mono text-[#6B6B6B]">
+                <div className="flex items-center gap-2 text-[16px] font-mono text-mc-500">
                   <span>{item.type}</span>
                   <span>·</span>
                   <span>{item.size}</span>
@@ -786,13 +786,13 @@ const SpotlightSearchShowcase: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="px-4 py-2.5 rounded-xl bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] text-xs font-mono text-[#FAFAFA] flex items-center gap-3 transition-colors hover:border-[#4A4A4A] shadow-md cursor-pointer"
+        className="px-4 py-2.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 text-xs font-mono text-mc-50 flex items-center gap-3 transition-colors hover:border-mc-600 shadow-md cursor-pointer"
       >
         <span>Press</span>
-        <kbd className="px-1.5 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] text-white">⌘K</kbd>
+        <kbd className="px-1.5 py-0.5 rounded-none bg-mc-900 border-2 border-mc-800 text-white">⌘K</kbd>
         <span>or click to open Spotlight Search</span>
       </button>
-      <p className="text-xs text-[#6B6B6B] font-mono">Keyboard-driven overlay with instant fuzzy filter and smooth spring highlight</p>
+      <p className="text-xs text-mc-500 font-mono">Keyboard-driven overlay with instant fuzzy filter and smooth spring highlight</p>
       <SpotlightSearch
         open={isOpen}
         onOpenChange={setIsOpen}
@@ -854,7 +854,7 @@ const DragToConfirmShowcase: React.FC = () => {
   return (
     <div className="w-full max-w-lg mx-auto py-6 sm:py-8 space-y-5">
       {/* Control Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-2xl bg-neutral-100/80 dark:bg-surface border border-neutral-200/80 dark:border-border text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-none bg-neutral-100/80 dark:bg-surface border-2 border-neutral-200/80 dark:border-border text-xs">
         {/* Archetype selector */}
         <div className="flex items-center gap-1 overflow-x-auto p-0.5 max-w-full">
           {(['delete', 'confirm', 'unlock', 'archive', 'submit'] as const).map((type) => (
@@ -867,9 +867,9 @@ const DragToConfirmShowcase: React.FC = () => {
                 setKey((k) => k + 1);
               }}
               className={cn(
-                'px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer capitalize text-[11px]',
+                'px-2.5 py-1 rounded-none font-normal transition-all cursor-pointer capitalize text-[16px]',
                 actionType === type
-                  ? 'bg-white dark:bg-surface-raised text-text-primary shadow-xs border border-neutral-200/80 dark:border-border'
+                  ? 'mc-selected text-mc-50'
                   : 'text-text-muted hover:text-text-primary'
               )}
             >
@@ -879,7 +879,7 @@ const DragToConfirmShowcase: React.FC = () => {
         </div>
 
         {/* Size selector */}
-        <div className="flex items-center gap-1 border-t sm:border-t-0 sm:border-l border-neutral-200/70 dark:border-border pt-1.5 sm:pt-0 sm:pl-2">
+        <div className="flex items-center gap-1 border-t-2 sm:border-t-0 sm:border-l-2 border-neutral-200/70 dark:border-border pt-1.5 sm:pt-0 sm:pl-2">
           {(['sm', 'md', 'lg'] as const).map((s) => (
             <button
               key={s}
@@ -889,9 +889,9 @@ const DragToConfirmShowcase: React.FC = () => {
                 setKey((k) => k + 1);
               }}
               className={cn(
-                'px-2 py-0.5 rounded-md font-mono transition-all cursor-pointer text-[10px] uppercase',
+                'px-2 py-0.5 rounded-none font-mono transition-all cursor-pointer text-[16px] uppercase',
                 size === s
-                  ? 'bg-text-primary text-background font-semibold shadow-xs'
+                  ? 'bg-text-primary text-background font-normal shadow-xs'
                   : 'text-text-muted hover:text-text-primary'
               )}
             >
@@ -902,7 +902,7 @@ const DragToConfirmShowcase: React.FC = () => {
       </div>
 
       {/* Main Drag Slider Interactive Card */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-neutral-200/80 dark:border-border bg-white dark:bg-[#121214] shadow-xs flex flex-col items-center justify-center gap-4 min-h-[160px] transition-colors">
+      <div className="p-6 sm:p-8 rounded-none border-2 border-neutral-200/80 dark:border-border bg-white dark:bg-mc-900 shadow-xs flex flex-col items-center justify-center gap-4 min-h-[160px] transition-colors">
         <div className="w-full max-w-sm flex justify-center">
           <DragToConfirm
             key={`${actionType}-${size}-${key}`}
@@ -921,7 +921,7 @@ const DragToConfirmShowcase: React.FC = () => {
 
         <div className="flex items-center gap-2 text-xs font-mono text-text-muted pt-1">
           {statusText ? (
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+            <span className="text-emerald-600 dark:text-emerald-400 font-normal">
               {statusText}
             </span>
           ) : (
@@ -1389,23 +1389,23 @@ func main() {
           <div className="py-12 flex flex-col items-center justify-center gap-4">
             <MagneticButton variant="primary" size="lg" strength={0.4}>
               <span>Magnetic Button</span>
-              <Sparkles className="w-4 h-4 text-[#ECECEC]" />
+              <Sparkles className="w-4 h-4 text-mc-100" />
             </MagneticButton>
-            <p className="text-xs text-[#6F6F6F]">Hover cursor around the button to test proximity pull</p>
+            <p className="text-xs text-[#6d6d6e]">Hover cursor around the button to test proximity pull</p>
           </div>
         );
       case 'spotlight-card':
         return (
           <div className="py-8 flex justify-center">
-            <SpotlightCard className="max-w-md w-full p-6 bg-[#0E0E0E] border border-[#1F1F1F]">
+            <SpotlightCard className="max-w-md w-full p-6 bg-mc-900 border-2 border-mc-800">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-2 h-2 rounded-full bg-white" />
-                <h4 className="text-sm font-semibold text-[#FAFAFA]">Spotlight Shader</h4>
+                <span className="w-2 h-2 rounded-none bg-white" />
+                <h4 className="text-sm font-normal text-mc-50">Spotlight Shader</h4>
               </div>
-              <p className="text-xs text-[#A1A1A1] leading-relaxed mb-4">
+              <p className="text-xs text-mc-300 leading-relaxed mb-4">
                 Pointer-aware radial illumination calculating Euclidean coordinates in real time.
               </p>
-              <div className="p-3 rounded-lg bg-[#141414] border border-[#1F1F1F] text-xs font-mono text-[#A1A1A1]">
+              <div className="p-3 rounded-none bg-mc-900 border-2 border-mc-800 text-xs font-mono text-mc-300">
                 Coordinates: Hardware Accelerated
               </div>
             </SpotlightCard>
@@ -1416,8 +1416,8 @@ func main() {
           <div className="py-8 flex flex-col items-center justify-center gap-4">
             <CursorFollower size={44}>
             </CursorFollower>
-            <div className="p-6 rounded-xl bg-surface border border-border text-center max-w-sm">
-              <h4 className="text-sm font-semibold text-text-primary mb-1">Cursor Follower Active</h4>
+            <div className="p-6 rounded-none bg-surface border-2 border-border text-center max-w-sm">
+              <h4 className="text-sm font-normal text-text-primary mb-1">Cursor Follower Active</h4>
               <p className="text-xs text-text-muted">Move your mouse across the modal to test spring tracking.</p>
             </div>
           </div>
@@ -1426,7 +1426,7 @@ func main() {
         return (
           <div className="py-12 flex flex-col items-center justify-center gap-4">
             <ExpandableSearch placeholder="Search components, tokens..." />
-            <p className="text-xs text-[#6B6B6B]">Click input or focus to test smooth width expansion</p>
+            <p className="text-xs text-mc-500">Click input or focus to test smooth width expansion</p>
           </div>
         );
       case 'animated-tabs':
@@ -1434,9 +1434,9 @@ func main() {
           <div className="py-8 flex flex-col items-center justify-center">
             <AnimatedTabs
               tabs={[
-                { id: 'tab1', label: 'Overview', content: <div className="text-xs text-[#A1A1A1] p-4 bg-[#141414] rounded-xl border border-[#1F1F1F]">Overview metrics & telemetry</div> },
-                { id: 'tab2', label: 'Integration', content: <div className="text-xs text-[#A1A1A1] p-4 bg-[#141414] rounded-xl border border-[#1F1F1F]">Next.js App Router setup</div> },
-                { id: 'tab3', label: 'Security', content: <div className="text-xs text-[#A1A1A1] p-4 bg-[#141414] rounded-xl border border-[#1F1F1F]">Zero external runtime network dependencies</div> },
+                { id: 'tab1', label: 'Overview', content: <div className="text-xs text-mc-300 p-4 bg-mc-900 rounded-none border-2 border-mc-800">Overview metrics & telemetry</div> },
+                { id: 'tab2', label: 'Integration', content: <div className="text-xs text-mc-300 p-4 bg-mc-900 rounded-none border-2 border-mc-800">Next.js App Router setup</div> },
+                { id: 'tab3', label: 'Security', content: <div className="text-xs text-mc-300 p-4 bg-mc-900 rounded-none border-2 border-mc-800">Zero external runtime network dependencies</div> },
               ]}
               defaultTab="tab1"
             />
@@ -1477,7 +1477,7 @@ func main() {
               ]}
               activeId="1"
             />
-            <p className="text-xs text-[#6B6B6B]">Hover icons to test continuous magnification curve</p>
+            <p className="text-xs text-mc-500">Hover icons to test continuous magnification curve</p>
           </div>
         );
       case 'reveal-card':
@@ -1485,15 +1485,15 @@ func main() {
           <div className="py-8 flex justify-center">
             <RevealCard
               revealContent={
-                <div className="text-xs text-[#FAFAFA] space-y-1">
+                <div className="text-xs text-mc-50 space-y-1">
                   <div>✓ Latency: 0.12ms</div>
                   <div>✓ Region: us-east-1</div>
                 </div>
               }
-              className="max-w-sm w-full p-6 bg-[#0E0E0E] border border-[#1F1F1F]"
+              className="max-w-sm w-full p-6 bg-mc-900 border-2 border-mc-800"
             >
-              <h4 className="text-sm font-semibold text-[#FAFAFA] mb-1">Interactive 3D Tilt</h4>
-              <p className="text-xs text-[#A1A1A1]">Hover cursor to rotate perspective and reveal telemetry.</p>
+              <h4 className="text-sm font-normal text-mc-50 mb-1">Interactive 3D Tilt</h4>
+              <p className="text-xs text-mc-300">Hover cursor to rotate perspective and reveal telemetry.</p>
             </RevealCard>
           </div>
         );
@@ -1525,30 +1525,30 @@ func main() {
               trigger={(open) => (
                 <button
                   onClick={open}
-                  className="px-5 py-2.5 rounded-xl bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-medium text-[#FAFAFA] transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-none bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-normal text-mc-50 transition-all cursor-pointer"
                 >
                   Open Morphing Dialog
                 </button>
               )}
             >
-              <div className="p-4 rounded-xl bg-[#141414] border border-[#1F1F1F] text-xs text-[#A1A1A1]">
+              <div className="p-4 rounded-none bg-mc-900 border-2 border-mc-800 text-xs text-mc-300">
                 Continuous layoutId expansion without jarring modal popping.
               </div>
             </MorphingDialog>
-            <p className="text-xs text-[#6B6B6B]">Click trigger to see smooth shared layout transition</p>
+            <p className="text-xs text-mc-500">Click trigger to see smooth shared layout transition</p>
           </div>
         );
       case 'command-menu':
         return (
           <div className="py-10 text-center">
-            <p className="text-xs text-[#A1A1A1] mb-3">Press <kbd className="px-1.5 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] font-mono text-white">⌘K</kbd> anywhere on the page to open.</p>
+            <p className="text-xs text-mc-300 mb-3">Press <kbd className="px-1.5 py-0.5 rounded-none bg-mc-900 border-2 border-mc-800 font-mono text-white">⌘K</kbd> anywhere on the page to open.</p>
           </div>
         );
       case 'glass-navbar':
         return (
           <div className="py-6 w-full space-y-4">
-            <div className="p-4 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] overflow-hidden">
-              <p className="text-[11px] font-mono text-[#6B6B6B] mb-3 uppercase tracking-wider">
+            <div className="p-4 rounded-none bg-mc-900 border-2 border-mc-800 overflow-hidden">
+              <p className="text-[16px] font-mono text-mc-500 mb-3 uppercase tracking-wider">
                 Interactive Glass Navbar Demo (Responsive & Spring Physics)
               </p>
               <div className="relative py-2">
@@ -1565,7 +1565,7 @@ func main() {
                     <button
                       type="button"
                       onClick={() => alert('CTA clicked!')}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#FAFAFA] text-[#050505] text-xs font-medium hover:bg-white transition-colors shadow-xs cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-none bg-mc-50 text-mc-950 text-xs font-normal hover:bg-white transition-colors shadow-xs cursor-pointer"
                     >
                       Deploy Now
                     </button>
@@ -1573,7 +1573,7 @@ func main() {
                 />
               </div>
             </div>
-            <p className="text-xs text-center text-[#6B6B6B]">
+            <p className="text-xs text-center text-mc-500">
               Hover items to test spotlight cursor pill. Resize screen or click hamburger on mobile to test spring drawer.
             </p>
           </div>
@@ -1581,8 +1581,8 @@ func main() {
       case 'button':
         return (
           <div className="py-6 w-full space-y-6 max-w-xl mx-auto">
-            <div className="p-5 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] space-y-4">
-              <div className="text-xs font-semibold text-[#FAFAFA]">Visual Variants</div>
+            <div className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-4">
+              <div className="text-xs font-normal text-mc-50">Visual Variants</div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <Button variant="primary">Primary</Button>
                 <Button variant="secondary">Secondary</Button>
@@ -1594,8 +1594,8 @@ func main() {
               </div>
             </div>
 
-            <div className="p-5 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] space-y-4">
-              <div className="text-xs font-semibold text-[#FAFAFA]">Sizes & Interactive Loading</div>
+            <div className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-4">
+              <div className="text-xs font-normal text-mc-50">Sizes & Interactive Loading</div>
               <div className="flex flex-wrap items-center gap-3">
                 <Button size="sm" variant="primary">Small (sm)</Button>
                 <Button size="md" variant="primary">Medium (md)</Button>
@@ -1617,7 +1617,7 @@ func main() {
                 </Button>
               </div>
             </div>
-            <p className="text-xs text-center text-[#6B6B6B]">
+            <p className="text-xs text-center text-mc-500">
               Click buttons to experience Framer Motion springSnappy tap feedback (0.97 scale).
             </p>
           </div>
@@ -1625,8 +1625,8 @@ func main() {
       case 'form':
         return (
           <div className="py-4 max-w-md mx-auto w-full">
-            <div className="p-6 rounded-2xl bg-[#0E0E0E] border border-[#1F1F1F] space-y-4">
-              <div className="text-sm font-semibold text-[#FAFAFA]">Interactive Form System</div>
+            <div className="p-6 rounded-none bg-mc-900 border-2 border-mc-800 space-y-4">
+              <div className="text-sm font-normal text-mc-50">Interactive Form System</div>
               <Form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1655,7 +1655,7 @@ func main() {
                   </FormControl>
                 </FormItem>
 
-                <div className="pt-1 space-y-3 border-t border-[#1F1F1F]">
+                <div className="pt-1 space-y-3 border-t-2 border-mc-800">
                   <Checkbox label="Enable Edge Caching" defaultChecked />
                   <Switch label="Automatic TLS Certificates" defaultChecked />
                 </div>
@@ -1747,9 +1747,9 @@ func main() {
         );
       case 'dot-field':
         return (
-          <div className="relative w-full h-[280px] rounded-xl overflow-hidden border border-[#1F1F1F] bg-[#0E0E0E]">
-            <DotField dotRadius={1.2} dotSpacing={20} gradientFrom="#818cf8" gradientTo="#c084fc" className="w-full h-80 rounded-2xl" />
-            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[#141414]/90 border border-[#1F1F1F] text-[11px] font-mono text-[#A1A1A1] backdrop-blur-sm pointer-events-none">
+          <div className="relative w-full h-[280px] rounded-none overflow-hidden border-2 border-mc-800 bg-mc-900">
+            <DotField dotRadius={1.2} dotSpacing={20} gradientFrom="#89afff" gradientTo="#ad99e7" className="w-full h-80 rounded-none" />
+            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-none bg-mc-900/90 border-2 border-mc-800 text-[16px] font-mono text-mc-300 backdrop-blur-sm pointer-events-none">
               Move cursor across canvas to test repulsion & glow
             </div>
           </div>
@@ -1823,7 +1823,7 @@ func main() {
               <MorphingButton status="success" successText="Saved ✓" />
               <MorphingButton status="error" errorText="Failed" variant="danger" />
             </div>
-            <p className="text-xs text-[#6B6B6B]">Maintains physical shape & size across asynchronous state morphs</p>
+            <p className="text-xs text-mc-500">Maintains physical shape & size across asynchronous state morphs</p>
           </div>
         );
       case 'drag-to-confirm':
@@ -1849,11 +1849,11 @@ func main() {
                 ],
               }}
             >
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141414] hover:bg-[#0E0E0E] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-mono text-[#FAFAFA] cursor-pointer transition-colors">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-50 cursor-pointer transition-colors">
                 Hover over: Payment #3948
               </span>
             </PeekCard>
-            <p className="text-xs text-[#6B6B6B]">Contextual preview card emerging smoothly from trigger element</p>
+            <p className="text-xs text-mc-500">Contextual preview card emerging smoothly from trigger element</p>
           </div>
         );
       case 'selection-basket':
@@ -1868,21 +1868,21 @@ func main() {
         return (
           <div className="py-12 flex flex-col items-center gap-4">
             <TextScrambleDecoder text="EASYUI.REGISTRY.SYNCED" trigger="manual" duration={1000} />
-            <p className="text-xs text-[#6B6B6B]">Replay the controlled decode sequence.</p>
+            <p className="text-xs text-mc-500">Replay the controlled decode sequence.</p>
           </div>
         );
       case 'orbital-loading-ring':
         return (
           <div className="py-12 flex flex-col items-center gap-4">
             <OrbitalLoadingRing size={96} variant="dense" label="Syncing registry" />
-            <p className="text-xs text-[#6B6B6B]">Layered orbital loading with reduced-motion fallback.</p>
+            <p className="text-xs text-mc-500">Layered orbital loading with reduced-motion fallback.</p>
           </div>
         );
       case 'gravity-particle-burst':
         return (
           <div className="py-12 flex flex-col items-center gap-4">
             <GravityParticleBurst>Commit release</GravityParticleBurst>
-            <p className="text-xs text-[#6B6B6B]">Click or tap to emit gravity-driven particles.</p>
+            <p className="text-xs text-mc-500">Click or tap to emit gravity-driven particles.</p>
           </div>
         );
       case 'rocket-party-popper':
@@ -1939,7 +1939,7 @@ func main() {
         return (
           <div className="py-8 w-full max-w-md mx-auto flex flex-col items-center justify-center gap-6">
             <ThinkingOrb size={84} speed={1} dark={true} state="working" />
-            <span className="text-[11px] font-mono text-[#A1A1A1] bg-[#141414] px-3 py-1 rounded-lg border border-[#222222]">
+            <span className="text-[16px] font-mono text-mc-300 bg-mc-900 px-3 py-1 rounded-none border-2 border-mc-750">
               state: working • 84px • canvas 60fps
             </span>
           </div>
@@ -2028,8 +2028,8 @@ func main() {
         );
       default:
         return (
-          <div className="py-12 text-center text-xs text-[#808080]">
-            <p className="font-mono text-[#D4D4D4] mb-1">{component.name}</p>
+          <div className="py-12 text-center text-xs text-[#8c8d90]">
+            <p className="font-mono text-mc-200 mb-1">{component.name}</p>
             <p>{component.tagline || 'Interactive preview ready for customization.'}</p>
           </div>
         );
@@ -2061,20 +2061,20 @@ func main() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.98, y: 6 }}
           transition={motionTransitions.springSnappy}
-          className="relative w-full max-w-5xl h-[680px] sm:h-[740px] max-h-[90vh] rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] shadow-[0_25px_70px_rgba(0,0,0,0.6)] flex flex-col z-10 overflow-hidden my-auto"
+          className="relative w-full max-w-5xl h-[680px] sm:h-[740px] max-h-[90vh] rounded-none border-2 border-mc-800 bg-mc-900 shadow-[0_4px_0_rgba(0,0,0,0.6)] flex flex-col z-10 overflow-hidden my-auto"
         >
           {/* Minimalist Header */}
-          <div className="px-5 sm:px-6 py-4 border-b border-[#1F1F1F] flex items-start justify-between gap-4 bg-[#0B0B0B] shrink-0">
+          <div className="px-5 sm:px-6 py-4 border-b-2 border-mc-800 flex items-start justify-between gap-4 bg-mc-900 shrink-0">
             <div className="min-w-0">
               {/* Breadcrumb */}
-              <div className="flex items-center gap-1.5 mb-1 text-[11px] font-mono text-[#6B6B6B]">
+              <div className="flex items-center gap-1.5 mb-1 text-[16px] font-mono text-mc-500">
                 <span>easyui</span>
                 <span>/</span>
-                <span className="text-[#A1A1A1] font-medium truncate">{component.id}</span>
+                <span className="text-mc-300 font-normal truncate">{component.id}</span>
               </div>
 
               {/* Component Title */}
-              <h2 className="text-lg sm:text-xl font-semibold text-[#FAFAFA] tracking-tight truncate">
+              <h2 className="text-lg sm:text-xl font-normal text-mc-50 tracking-tight truncate">
                 {component.name}
               </h2>
             </div>
@@ -2087,7 +2087,7 @@ func main() {
                   const compUrl = `${window.location.origin}/components/${component.id}`;
                   handleCopy(compUrl, 'compUrl');
                 }}
-                className="p-2 rounded-lg text-[#525252] hover:text-[#FAFAFA] hover:bg-[#141414] border border-transparent hover:border-[#1F1F1F] transition-colors cursor-pointer focus-ring"
+                className="p-2 rounded-none text-mc-600 hover:text-mc-50 hover:bg-mc-900 border-2 border-transparent hover:border-mc-800 transition-colors cursor-pointer focus-ring"
                 title="Copy component link"
                 aria-label="Copy component link"
               >
@@ -2101,7 +2101,7 @@ func main() {
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-lg text-[#525252] hover:text-[#FAFAFA] hover:bg-[#141414] border border-transparent hover:border-[#1F1F1F] transition-colors cursor-pointer focus-ring"
+                className="p-2 rounded-none text-mc-600 hover:text-mc-50 hover:bg-mc-900 border-2 border-transparent hover:border-mc-800 transition-colors cursor-pointer focus-ring"
                 title="Close preview (Esc)"
                 aria-label="Close dialog"
               >
@@ -2110,45 +2110,42 @@ func main() {
             </div>
           </div>
 
-          {/* Minimal Tab Bar */}
-          <div className="px-4 sm:px-6 bg-[#0B0B0B] border-b border-[#1F1F1F] flex items-center gap-1 overflow-x-auto scrollbar-none shrink-0">
-            {tabs.map((tab) => {
+          {/* Ore horizontal navbar: 54px tabs joined at one unit; the open tab
+              sinks into the #373a39 face with the white line, white text */}
+          <div className="px-4 sm:px-6 pt-2 mc-tab-header flex items-end overflow-x-auto scrollbar-none shrink-0">
+            {tabs.map((tab, i) => {
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'relative px-3 sm:px-3.5 py-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-                    isActive ? 'text-[#FAFAFA]' : 'text-[#6B6B6B] hover:text-[#A1A1A1]'
+                    'mc-tab relative flex h-[54px] shrink-0 items-center justify-center px-4 text-base text-mc-50 cursor-pointer whitespace-nowrap focus-visible:z-10',
+                    i > 0 && '-ml-[2px]',
+                    isActive && 'mc-tab-selected z-[1]'
                   )}
                 >
-                  <span>{tab.label}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId={`modal-active-tab-line-${component.id}`}
-                      className="absolute bottom-0 inset-x-0 h-[2px] bg-white rounded-full"
-                      transition={motionTransitions.springSnappy}
-                    />
-                  )}
+                  {tab.label}
                 </button>
               );
             })}
           </div>
 
           {/* Tab Body Viewport */}
-          <div className="p-5 sm:p-6 overflow-y-auto flex-1 text-xs space-y-6 bg-[#0E0E0E]">
+          <div className="p-5 sm:p-6 overflow-y-auto flex-1 text-xs space-y-6 bg-mc-900">
             {/* TAB 1: PREVIEW */}
             {activeTab === 'preview' && (
               <div className="space-y-5">
                 {/* Preview Stage */}
-                <div className="relative rounded-xl border border-[#1F1F1F] bg-[#050505] min-h-[300px] sm:min-h-[360px] flex items-center justify-center p-2.5 sm:p-8 overflow-hidden">
+                <div className="relative rounded-none border-2 border-mc-800 bg-mc-950 min-h-[300px] sm:min-h-[360px] flex items-center justify-center p-2.5 sm:p-8 overflow-hidden">
                   {/* Fullscreen Button */}
                   <button
                     type="button"
                     onClick={() => setIsFullscreenPreview(true)}
-                    className="absolute top-3 right-3 p-1.5 rounded-md text-[#525252] hover:text-white bg-[#141414]/80 hover:bg-[#171717] border border-[#1F1F1F] transition-colors cursor-pointer focus-ring"
+                    className="absolute top-3 right-3 p-1.5 rounded-none text-mc-600 hover:text-white bg-mc-900/80 hover:bg-mc-900 border-2 border-mc-800 transition-colors cursor-pointer focus-ring"
                     title="Fullscreen preview"
                     aria-label="Fullscreen preview"
                   >
@@ -2163,14 +2160,14 @@ func main() {
                 {/* Minimal Key Features List */}
                 {component.features && component.features.length > 0 && (
                   <div className="pt-1">
-                    <h3 className="text-xs font-semibold text-[#6B6B6B] uppercase tracking-wider mb-2.5">
+                    <h3 className="text-xs font-normal text-mc-500 uppercase tracking-wider mb-2.5">
                       Features
                     </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#A1A1A1]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-mc-300">
                       {component.features.map((feat, i) => (
                         <div key={i} className="flex items-start gap-2 py-0.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#6B6B6B] mt-1.5 shrink-0" />
-                          <span className="leading-relaxed text-[#FAFAFA]">{feat}</span>
+                          <span className="w-1.5 h-1.5 rounded-none bg-mc-500 mt-1.5 shrink-0" />
+                          <span className="leading-relaxed text-mc-50">{feat}</span>
                         </div>
                       ))}
                     </div>
@@ -2185,14 +2182,14 @@ func main() {
                 {/* Import Section */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#A1A1A1] font-medium">Import component</span>
+                    <span className="text-mc-300 font-normal">Import component</span>
                     <button
                       type="button"
                       onClick={() => {
                         const importStmt = `import { ${component.name.replace(/[\s-]+/g, '')} } from "@/components/ui/${component.id}";`;
                         handleCopy(importStmt, 'import');
                       }}
-                      className="flex items-center gap-1.5 text-[11px] text-[#525252] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                     >
                       {copiedCode === 'import' ? (
                         <Check className="w-3.5 h-3.5 text-white" />
@@ -2202,7 +2199,7 @@ func main() {
                       <span>{copiedCode === 'import' ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
-                  <pre className="p-3.5 rounded-xl border border-[#1F1F1F] bg-[#1A1A1A] font-mono text-xs text-[#FAFAFA] overflow-x-auto">
+                  <pre className="p-3.5 rounded-none border-2 border-mc-800 bg-mc-800 font-mono text-xs text-mc-50 overflow-x-auto">
                     <code>{`import { ${component.name.replace(/[\s-]+/g, '')} } from "@/components/ui/${component.id}";`}</code>
                   </pre>
                 </div>
@@ -2210,11 +2207,11 @@ func main() {
                 {/* Example Section */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#A1A1A1] font-medium">Example</span>
+                    <span className="text-mc-300 font-normal">Example</span>
                     <button
                       type="button"
                       onClick={() => handleCopy(component.usageCode, 'usage')}
-                      className="flex items-center gap-1.5 text-[11px] text-[#525252] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                     >
                       {copiedCode === 'usage' ? (
                         <Check className="w-3.5 h-3.5 text-white" />
@@ -2224,7 +2221,7 @@ func main() {
                       <span>{copiedCode === 'usage' ? 'Copied' : 'Copy Example'}</span>
                     </button>
                   </div>
-                  <pre className="p-4 rounded-xl border border-[#1F1F1F] bg-[#1A1A1A] font-mono text-xs text-[#A1A1A1] overflow-x-auto max-h-[380px] leading-relaxed scrollbar-thin">
+                  <pre className="p-4 rounded-none border-2 border-mc-800 bg-mc-800 font-mono text-xs text-mc-300 overflow-x-auto max-h-[380px] leading-relaxed scrollbar-thin">
                     <code>{component.usageCode}</code>
                   </pre>
                 </div>
@@ -2236,15 +2233,15 @@ func main() {
               <div className="space-y-5">
                 {/* CLI / Manual Toggle */}
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#141414] border border-[#1F1F1F]">
+                  <div className="flex items-center gap-1 p-0.5 rounded-none bg-mc-900 border-2 border-mc-800">
                     <button
                       type="button"
                       onClick={() => setInstallMode('cli')}
                       className={cn(
-                        'px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer',
+                        'px-3 py-1 text-xs font-normal rounded-none transition-colors cursor-pointer',
                         installMode === 'cli'
-                          ? 'bg-[#1F1F1F] text-white shadow-xs'
-                          : 'text-[#6B6B6B] hover:text-white'
+                          ? 'bg-mc-800 text-white shadow-xs'
+                          : 'text-mc-500 hover:text-white'
                       )}
                     >
                       CLI
@@ -2253,10 +2250,10 @@ func main() {
                       type="button"
                       onClick={() => setInstallMode('manual')}
                       className={cn(
-                        'px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer',
+                        'px-3 py-1 text-xs font-normal rounded-none transition-colors cursor-pointer',
                         installMode === 'manual'
-                          ? 'bg-[#1F1F1F] text-white shadow-xs'
-                          : 'text-[#6B6B6B] hover:text-white'
+                          ? 'bg-mc-800 text-white shadow-xs'
+                          : 'text-mc-500 hover:text-white'
                       )}
                     >
                       Manual
@@ -2264,17 +2261,17 @@ func main() {
                   </div>
 
                   {installMode === 'manual' && component.dependencies && component.dependencies.length > 0 && (
-                    <div className="flex items-center gap-1 text-[11px] font-mono">
+                    <div className="flex items-center gap-1 text-[16px] font-mono">
                       {(['pnpm', 'npm', 'yarn', 'bun'] as PkgManager[]).map((pm) => (
                         <button
                           key={pm}
                           type="button"
                           onClick={() => setPkgManager(pm)}
                           className={cn(
-                            'px-2 py-0.5 rounded transition-colors cursor-pointer',
+                            'px-2 py-0.5 rounded-none transition-colors cursor-pointer',
                             pkgManager === pm
-                              ? 'bg-[#1F1F1F] text-white'
-                              : 'text-[#6B6B6B] hover:text-[#A1A1A1]'
+                              ? 'bg-mc-800 text-white'
+                              : 'text-mc-500 hover:text-mc-300'
                           )}
                         >
                           {pm}
@@ -2287,15 +2284,15 @@ func main() {
                 {/* CLI Mode View */}
                 {installMode === 'cli' && (
                   <div className="space-y-4">
-                    <p className="text-xs text-[#A1A1A1]">
+                    <p className="text-xs text-mc-300">
                       Add the component directly to your project using the shadcn CLI:
                     </p>
-                    <div className="rounded-xl border border-[#1F1F1F] bg-[#1A1A1A] p-3.5 sm:p-4 flex items-center justify-between gap-3 font-mono text-xs text-[#FAFAFA]">
+                    <div className="rounded-none border-2 border-mc-800 bg-mc-800 p-3.5 sm:p-4 flex items-center justify-between gap-3 font-mono text-xs text-mc-50">
                       <span className="truncate">{component.cliCommand}</span>
                       <button
                         type="button"
                         onClick={() => handleCopy(component.cliCommand, 'cli')}
-                        className="p-1.5 rounded-md text-[#525252] hover:text-white bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] transition-colors cursor-pointer shrink-0"
+                        className="p-1.5 rounded-none text-mc-600 hover:text-white bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 transition-colors cursor-pointer shrink-0"
                         title="Copy CLI command"
                         aria-label="Copy CLI command"
                       >
@@ -2309,7 +2306,7 @@ func main() {
 
                     {/* Required Dependencies */}
                     <div className="pt-2">
-                      <h4 className="text-xs font-semibold text-[#6B6B6B] uppercase tracking-wider mb-2">
+                      <h4 className="text-xs font-normal text-mc-500 uppercase tracking-wider mb-2">
                         Dependencies
                       </h4>
                       {component.dependencies && component.dependencies.length > 0 ? (
@@ -2317,14 +2314,14 @@ func main() {
                           {component.dependencies.map((dep) => (
                             <code
                               key={dep}
-                              className="px-2.5 py-1 rounded-md bg-[#141414] border border-[#1F1F1F] font-mono text-[11px] text-[#FAFAFA]"
+                              className="px-2.5 py-1 rounded-none bg-mc-900 border-2 border-mc-800 font-mono text-[16px] text-mc-50"
                             >
                               {dep}
                             </code>
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-[#6B6B6B]">
+                        <p className="text-xs text-mc-500">
                           No external npm dependencies required (standard Tailwind CSS only).
                         </p>
                       )}
@@ -2339,11 +2336,11 @@ func main() {
                     {component.dependencies && component.dependencies.length > 0 && (
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-[#A1A1A1] font-medium">1. Install dependencies</span>
+                          <span className="text-mc-300 font-normal">1. Install dependencies</span>
                           <button
                             type="button"
                             onClick={() => handleCopy(getInstallDepCommand(), 'deps')}
-                            className="flex items-center gap-1.5 text-[11px] text-[#525252] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                           >
                             {copiedCode === 'deps' ? (
                               <Check className="w-3.5 h-3.5 text-white" />
@@ -2353,7 +2350,7 @@ func main() {
                             <span>{copiedCode === 'deps' ? 'Copied' : 'Copy'}</span>
                           </button>
                         </div>
-                        <pre className="p-3.5 rounded-xl border border-[#1F1F1F] bg-[#1A1A1A] font-mono text-xs text-[#FAFAFA] overflow-x-auto">
+                        <pre className="p-3.5 rounded-none border-2 border-mc-800 bg-mc-800 font-mono text-xs text-mc-50 overflow-x-auto">
                           <code>{getInstallDepCommand()}</code>
                         </pre>
                       </div>
@@ -2362,14 +2359,14 @@ func main() {
                     {/* Step 2: Component Code */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#A1A1A1] font-medium">
+                        <span className="text-mc-300 font-normal">
                           {component.dependencies && component.dependencies.length > 0 ? '2. ' : '1. '}
-                          Copy component code to <code className="font-mono text-[#FAFAFA]">components/ui/{component.id}.tsx</code>
+                          Copy component code to <code className="font-mono text-mc-50">components/ui/{component.id}.tsx</code>
                         </span>
                         <button
                           type="button"
                           onClick={() => handleCopy(effectiveSourceCode, 'source-manual')}
-                          className="flex items-center gap-1.5 text-[11px] text-[#525252] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                         >
                           {copiedCode === 'source-manual' ? (
                             <Check className="w-3.5 h-3.5 text-white" />
@@ -2379,7 +2376,7 @@ func main() {
                           <span>{copiedCode === 'source-manual' ? 'Copied' : 'Copy Source'}</span>
                         </button>
                       </div>
-                      <pre className="p-4 rounded-xl border border-[#1F1F1F] bg-[#1A1A1A] font-mono text-xs text-[#A1A1A1] overflow-x-auto max-h-[260px] leading-relaxed scrollbar-thin">
+                      <pre className="p-4 rounded-none border-2 border-mc-800 bg-mc-800 font-mono text-xs text-mc-300 overflow-x-auto max-h-[260px] leading-relaxed scrollbar-thin">
                         <code>{effectiveSourceCode}</code>
                       </pre>
                     </div>
@@ -2392,13 +2389,13 @@ func main() {
             {activeTab === 'source' && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-[#A1A1A1] text-[11px]">
+                  <span className="font-mono text-mc-300 text-[16px]">
                     components/ui/{component.id}.tsx
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(effectiveSourceCode, 'source')}
-                    className="flex items-center gap-1.5 text-[11px] text-[#525252] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                   >
                     {copiedCode === 'source' ? (
                       <Check className="w-3.5 h-3.5 text-white" />
@@ -2408,7 +2405,7 @@ func main() {
                     <span>{copiedCode === 'source' ? 'Copied' : 'Copy Source'}</span>
                   </button>
                 </div>
-                <pre className="p-4 rounded-xl border border-[#1F1F1F] bg-[#1A1A1A] font-mono text-xs text-[#A1A1A1] overflow-x-auto max-h-[420px] leading-relaxed scrollbar-thin">
+                <pre className="p-4 rounded-none border-2 border-mc-800 bg-mc-800 font-mono text-xs text-mc-300 overflow-x-auto max-h-[420px] leading-relaxed scrollbar-thin">
                   <code>{effectiveSourceCode}</code>
                 </pre>
               </div>
@@ -2417,24 +2414,24 @@ func main() {
             {/* TAB 5: PROPS API */}
             {activeTab === 'api' && (
               <div className="space-y-3">
-                <div className="rounded-xl border border-[#1F1F1F] overflow-hidden bg-[#0E0E0E]">
+                <div className="rounded-none border-2 border-mc-800 overflow-hidden bg-mc-900">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#0B0B0B] text-[#A1A1A1] border-b border-[#1F1F1F]">
+                      <thead className="bg-mc-900 text-mc-300 border-b-2 border-mc-800">
                         <tr>
-                          <th className="py-2.5 px-3.5 font-mono font-medium">Prop</th>
-                          <th className="py-2.5 px-3.5 font-mono font-medium">Type</th>
-                          <th className="py-2.5 px-3.5 font-mono font-medium">Default</th>
-                          <th className="py-2.5 px-3.5 font-medium">Description</th>
+                          <th className="py-2.5 px-3.5 font-mono font-normal">Prop</th>
+                          <th className="py-2.5 px-3.5 font-mono font-normal">Type</th>
+                          <th className="py-2.5 px-3.5 font-mono font-normal">Default</th>
+                          <th className="py-2.5 px-3.5 font-normal">Description</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1F1F1F]">
+                      <tbody className="divide-y-2 divide-mc-800">
                         {component.props.map((p, i) => (
-                          <tr key={i} className="hover:bg-[#141414] transition-colors">
-                            <td className="py-2.5 px-3.5 font-mono text-white font-medium">{p.name}</td>
-                            <td className="py-2.5 px-3.5 font-mono text-[#A1A1A1]">{p.type}</td>
-                            <td className="py-2.5 px-3.5 font-mono text-[#6B6B6B]">{p.default || '—'}</td>
-                            <td className="py-2.5 px-3.5 text-[#A1A1A1] leading-relaxed">{p.description}</td>
+                          <tr key={i} className="hover:bg-mc-900 transition-colors">
+                            <td className="py-2.5 px-3.5 font-mono text-white font-normal">{p.name}</td>
+                            <td className="py-2.5 px-3.5 font-mono text-mc-300">{p.type}</td>
+                            <td className="py-2.5 px-3.5 font-mono text-mc-500">{p.default || '—'}</td>
+                            <td className="py-2.5 px-3.5 text-mc-300 leading-relaxed">{p.description}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -2447,9 +2444,9 @@ func main() {
             {/* TAB 6: ACCESSIBILITY */}
             {activeTab === 'a11y' && (
               <div className="space-y-3">
-                <div className="rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] divide-y divide-[#1F1F1F]">
+                <div className="rounded-none border-2 border-mc-800 bg-mc-900 divide-y-2 divide-mc-800">
                   {component.accessibility.map((item, i) => (
-                    <div key={i} className="p-3.5 text-xs text-[#A1A1A1] flex items-start gap-3">
+                    <div key={i} className="p-3.5 text-xs text-mc-300 flex items-start gap-3">
                       <ShieldCheck className="w-4 h-4 text-white mt-0.5 shrink-0" />
                       <span className="leading-relaxed">{item}</span>
                     </div>
@@ -2460,13 +2457,13 @@ func main() {
           </div>
 
           {/* Minimal Footer */}
-          <div className="px-5 sm:px-6 py-3 bg-[#0B0B0B] border-t border-[#1F1F1F] flex items-center justify-between text-xs text-[#6B6B6B] shrink-0">
+          <div className="px-5 sm:px-6 py-3 bg-mc-900 border-t-2 border-mc-800 flex items-center justify-between text-xs text-mc-500 shrink-0">
             <span className="hidden sm:inline">EasyUI Component Documentation</span>
-            <span className="sm:hidden font-mono text-[11px]">easyui/{component.id}</span>
+            <span className="sm:hidden font-mono text-[16px]">easyui/{component.id}</span>
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1 rounded-md bg-[#141414] hover:bg-[#171717] text-[#FAFAFA] text-xs font-medium transition-colors cursor-pointer border border-[#1F1F1F]"
+              className="px-3 py-1 rounded-none bg-mc-900 hover:bg-mc-900 text-mc-50 text-xs font-normal transition-colors cursor-pointer border-2 border-mc-800"
             >
               Done
             </button>
@@ -2483,27 +2480,27 @@ func main() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-[100] bg-[#050505] bg-dot-subtle flex flex-col overflow-y-auto"
+              className="fixed inset-0 z-[100] bg-mc-950 bg-dot-subtle flex flex-col overflow-y-auto"
             >
               {/* Minimal Fullscreen Header Bar */}
-              <div className="sticky top-0 inset-x-0 z-[110] bg-[#050505]/90 border-b border-[#1F1F1F] backdrop-blur-md px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3 shrink-0">
+              <div className="sticky top-0 inset-x-0 z-[110] bg-mc-950/90 border-b-2 border-mc-800 backdrop-blur-md px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-                  <span className="text-xs sm:text-sm font-medium text-white truncate max-w-[160px] sm:max-w-none">
+                  <span className="w-1.5 h-1.5 rounded-none bg-white shrink-0" />
+                  <span className="text-xs sm:text-sm font-normal text-white truncate max-w-[160px] sm:max-w-none">
                     {component.name}
                   </span>
-                  <span className="text-[10px] font-mono text-[#6B6B6B] hidden sm:inline">Live Stage</span>
+                  <span className="text-[16px] font-mono text-mc-500 hidden sm:inline">Live Stage</span>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setIsFullscreenPreview(false)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] hover:border-[#4A4A4A] text-xs font-mono text-[#A1A1A1] hover:text-white transition-colors shrink-0 cursor-pointer"
+                  className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-300 hover:text-white transition-colors shrink-0 cursor-pointer"
                   title="Exit Fullscreen Preview (Esc)"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline text-xs font-sans">Exit</span>
-                  <kbd className="hidden sm:inline-flex text-[9px] font-mono px-1 py-0.2 rounded bg-[#141414] border border-[#1F1F1F] text-[#6B6B6B]">ESC</kbd>
+                  <kbd className="hidden sm:inline-flex text-[16px] font-mono px-1 py-0.2 rounded-none bg-mc-900 border-2 border-mc-800 text-mc-500">ESC</kbd>
                 </button>
               </div>
 

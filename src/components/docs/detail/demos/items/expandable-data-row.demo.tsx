@@ -13,7 +13,7 @@ export async function preload(): Promise<void> {
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
-        <div className="py-4 w-full max-w-2xl mx-auto">
+        <div className="mx-auto w-full max-w-4xl py-4">
           <ExpandableDataRow key={demoKey} allowMultiple={false} defaultExpandedIds={['usr_01']} />
         </div>
       );

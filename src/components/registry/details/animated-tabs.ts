@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Keyboard Friendly"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/animated-tabs",
-  "installPromptHash": "a035ee2f1dd84bb07292ddb800df729dedbedff42225cf11f6fa1e653c3fc010",
+  "installPromptHash": "90efa6517b3062c39bf16d31b3996dcd309557b0f2d5c21512d8ef8b64ae8758",
   "features": [
     "Shared layout active pill with spring easing",
     "Independent content animation cross-fade",

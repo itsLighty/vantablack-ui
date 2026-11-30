@@ -8,7 +8,7 @@ const meta: EasyUIComponentMeta = {
   badges: ['CSS Motion', 'Accessible', 'Lightweight'],
   createdAt: '2026-08-28',
   features: [
-    'Two coordinated orbital rhythms with a subtle center pulse',
+    'Two coordinated orbital rhythms with a subtle center pulse, drawn as Ore spinner arcs stepping cell by cell on the 2px grid',
     'Size, speed, and density variants',
     'No external runtime beyond React',
   ],

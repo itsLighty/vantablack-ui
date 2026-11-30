@@ -15,14 +15,14 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-blob",
-  "installPromptHash": "b1076b7d5aee123e6a36db8a9377b3f63d0ca32f9ae5490bf70f96357758b90b",
+  "installPromptHash": "4d8187949b43da5f7e164cf11ddbe83f1ba1484e25a62c2490316eab5c14984a",
   "features": [
     "Spring-physics anchor points with Catmull-Rom smoothing for a fluid, organic shape",
     "Smooth cursor-follow interaction with configurable strength and responsiveness",
     "Imperative per-frame path updates for smooth animation without unnecessary React re-renders",
     "Independently configurable SVG width and height",
     "Customizable point count, radius, variance, speed, stiffness, and damping",
-    "Configurable gradient start and end colors",
+    "Stepped Ore pixel art: Ore cells on the 2px grid with outline, bevel and stroke shading",
     "Automatically respects the prefers-reduced-motion accessibility preference",
     "Pointer-events disabled by default so the decorative blob never blocks foreground interactions"
   ],
@@ -96,8 +96,8 @@ const component: EasyComponentMeta = {
     {
       "name": "colors",
       "type": "[string, string]",
-      "default": "['#7C3AED', '#06B6D4']",
-      "description": "Two colors used for the blob gradient, from start to end"
+      "default": "['#2e6be5', '#89afff']",
+      "description": "Face colour and top/left bevel colour of the pixel blob (the bottom/right stroke is derived from the face)"
     },
     {
       "name": "className",
@@ -113,7 +113,7 @@ const component: EasyComponentMeta = {
     "Uses pointer-events-none so the decorative element never intercepts clicks, hover, or other pointer interactions"
   ],
   "createdAt": "2026-09-09T12:15:29.957Z",
-  "usageCode": "import { MorphingBlob } from \"@/components/ui/morphing-blob\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative h-96 w-full overflow-hidden rounded-2xl bg-[#0E0E0E]\">\n      <MorphingBlob\n        width={600}\n        height={400}\n        cursorFollow\n        cursorStrength={0.35}\n        cursorSmoothness={0.08}\n        colors={['#7C3AED', '#06B6D4']}\n        className=\"absolute -top-20 -left-20 opacity-70\"\n      />\n\n      <div className=\"relative z-10 p-8 text-white\">\n        Content sits above the blob.\n      </div>\n    </div>\n  );\n}",
+  "usageCode": "import { MorphingBlob } from \"@/components/ui/morphing-blob\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative h-96 w-full overflow-hidden rounded-none bg-mc-900\">\n      <MorphingBlob\n        width={600}\n        height={400}\n        cursorFollow\n        cursorStrength={0.35}\n        cursorSmoothness={0.08}\n        colors={['#2e6be5', '#89afff']}\n        className=\"absolute -top-20 -left-20\"\n      />\n\n      <div className=\"relative z-10 p-8 text-white\">\n        Content sits above the blob.\n      </div>\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

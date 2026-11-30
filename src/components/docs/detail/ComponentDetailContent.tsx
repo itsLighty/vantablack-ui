@@ -94,7 +94,7 @@ export const ComponentDetailContent: React.FC<ComponentDetailPageProps> = ({
   const detailProps = { ...navigationProps, activeTab, setActiveTab, loadedSourceCode, effectiveSourceCode, copiedCode, setCopiedCode, pkgManager, setPkgManager, installMode, setInstallMode, isFullscreenPreview, setIsFullscreenPreview, demoKey, previewMenuOpen, setPreviewMenuOpen, previewMenuRef, theme, relatedComponents, handleCopy, getInstallDepCommand, inlineDemos: INLINE_DEMO_COMPONENTS_WITH_TABS };
 
   return (
-    <div className="min-h-screen bg-background text-text-primary selection:bg-[#3B82F6]/25 selection:text-text-primary">
+    <div className="min-h-screen text-mc-50">
       {/* Documentation Container */}
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Top Navigation & Breadcrumb Bar with PanelLeft Icon */}
@@ -124,7 +124,7 @@ export const ComponentDetailContent: React.FC<ComponentDetailPageProps> = ({
               <TabNavigation {...detailProps} />
 
               {/* ========================================================================= */}
-              {/* TAB VIEW 1: PREVIEW (Interactive Surface Box in #F1F1F2 / #18181B)        */}
+              {/* TAB VIEW 1: PREVIEW (Interactive Surface Box in #ffffff / #1e1e1f)        */}
               {/* ========================================================================= */}
               <PreviewSection {...detailProps} />
 

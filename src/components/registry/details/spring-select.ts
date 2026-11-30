@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spring-select",
-  "installPromptHash": "f34dbae3da12248dd54cf00d705d9226ccef950fd80b1c8f0ad6d83d84669b4d",
+  "installPromptHash": "9ad004f9a9d25de70ac1050c9a999f4fd436f3af45768d288fb0ad5bc882e020",
   "features": [
     "Dropdown panel springs from the trigger with a subtle scale: 0.98 -> 1 overshoot",
     "Chevron rotates to 192° (slightly past 180°) and settles back via snappy spring",

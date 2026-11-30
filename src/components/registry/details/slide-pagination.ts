@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/slide-pagination",
-  "installPromptHash": "0540b8be80494016686c2d13b5e693a3aacb7e94449950debd7c72ab09a9e512",
+  "installPromptHash": "4e3263bccc46b36678a0e6986319bf543dad052b18b17b70ba66b431e0c7e442",
   "features": [
     "Active background uses framer-motion shared layoutId for visible travel between pages",
     "Snappy spring (springSnappy) drives the indicator for a precise, physical feel",
@@ -70,8 +70,7 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-09-03",
   "usageCode": "import { SlidePagination } from \"@/components/ui/slide-pagination\";\n\nexport function Demo() {\n  return (\n    <div className=\"flex items-center justify-center\">\n      <SlidePagination pageCount={12} defaultPage={5} siblingCount={1} />\n    </div>\n  );\n}",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {
@@ -88,6 +87,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/motion-tokens.ts",
       "type": "registry:lib",
       "target": "lib/motion-tokens.ts"
+    },
+    {
+      "path": "src/lib/mc.tsx",
+      "type": "registry:lib",
+      "target": "lib/mc.tsx"
     }
   ],
   "featured": true

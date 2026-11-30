@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/depth-corridor",
-  "installPromptHash": "fc4c0c32d19a27d3fa3d24ee754cd1eff0521bb3e108334e9e8fe01467c36382",
+  "installPromptHash": "0a2831dd7874b3a0cb3fae74e3f40a7fc5ea720460f5ce05971ae322ad08bce2",
   "features": [
     "True 3D perspective translation (translateZ) and multi-layered receding depth geometry",
     "Progressive depth-of-field focal blurring and subtle mouse tracking parallax",

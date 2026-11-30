@@ -14,8 +14,8 @@ export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
         <div className="py-6 w-full space-y-4">
-          <div className="p-4 rounded-xl bg-[#0E0E0E] border border-[#1F1F1F] overflow-hidden">
-            <div className="relative py-2">
+          <div className="mc-list overflow-hidden py-6">
+            <div className="relative">
               <GlassNavbar
                 key={demoKey}
                 variant="floating"
@@ -29,7 +29,7 @@ return (
                 cta={
                   <button
                     type="button"
-                    className="px-3.5 py-1.5 rounded-lg bg-[#FAFAFA] text-[#050505] text-xs font-medium hover:bg-white transition-colors cursor-pointer"
+                    className="mc-button mc-button-colored h-[52px] whitespace-nowrap px-4 text-base leading-5"
                   >
                     Deploy Now
                   </button>

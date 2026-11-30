@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ios-search-bar",
-  "installPromptHash": "9cbd421e63988be2fb832afa4272527cdd62763396dfe40b79bc858239ab5a22",
+  "installPromptHash": "8583e2d0dceeb34deda2058815b35c8db8f0f8d91e3dbcbe7b347a7256fa5467",
   "features": [
     "Smooth spring width expansion on input focus and auto-collapse on blur",
     "Conditional quick-clear button with spring scale entrance and exit",
@@ -73,8 +73,7 @@ const component: EasyComponentMeta = {
   "createdAt": "2026-08-24",
   "usageCode": "import { useState } from \"react\";\nimport { IOSSearchBar } from \"@/components/ui/ios-search-bar\";\n\nexport function Demo() {\n  const [query, setQuery] = useState(\"\");\n\n  return (\n    <IOSSearchBar\n      value={query}\n      onChange={setQuery}\n      placeholder=\"Search documentation...\"\n      onSubmit={(q) => console.log(\"Searching:\", q)}\n    />\n  );\n}",
   "dependencies": [
-    "framer-motion",
-    "lucide-react"
+    "framer-motion"
   ],
   "files": [
     {

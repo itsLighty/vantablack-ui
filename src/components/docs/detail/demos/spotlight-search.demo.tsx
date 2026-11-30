@@ -10,13 +10,11 @@ export const SpotlightSearchShowcase: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="px-4 py-2.5 rounded-xl bg-[#0E0E0E] hover:bg-[#141414] border border-[#1F1F1F] text-xs font-mono text-[#FAFAFA] flex items-center gap-3 transition-colors hover:border-[#4A4A4A] shadow-md cursor-pointer"
+        className="mc-button flex h-[52px] w-[300px] max-w-full items-center justify-center gap-2 px-[10px] text-base leading-5 whitespace-nowrap"
       >
-        <span>Press</span>
-        <kbd className="px-1.5 py-0.5 rounded bg-[#141414] border border-[#1F1F1F] text-white">⌘K</kbd>
-        <span>or click to open Spotlight Search</span>
+        <span className="truncate">Open Spotlight Search...</span>
       </button>
-      <p className="text-xs text-[#6B6B6B] font-mono">Keyboard-driven overlay with instant fuzzy filter and smooth spring highlight</p>
+      <p className="text-center text-base leading-5 text-mc-300">Keyboard-driven overlay with instant filter and spring highlight</p>
       <SpotlightSearch
         open={isOpen}
         onOpenChange={setIsOpen}

@@ -15,6 +15,7 @@ export default function ComponentDemo(props: DemoProps) {
 return (
         <div className="py-12 flex flex-col items-center justify-center w-full max-w-md mx-auto">
           <UnfoldAccordion
+            title="FAQ"
             items={[
               {
                 id: '1',

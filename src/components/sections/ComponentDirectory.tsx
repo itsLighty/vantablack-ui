@@ -4,6 +4,8 @@ import { CATALOG_INDEX } from '../registry/catalog-index';
 import { ArrowRight } from 'lucide-react';
 import { ComponentCard } from '../common/ComponentCard';
 import { getFeaturedComponents, isComponentNew } from '../../lib/components';
+import { mcButton, mcButtonGeneral } from '../layout/mc-chrome';
+import { cn } from '../../lib/utils';
 
 export interface ComponentDirectoryProps {
   onSelectComponent: (id: string) => void;
@@ -26,10 +28,10 @@ export const ComponentDirectory: React.FC<ComponentDirectoryProps> = ({
   const featuredComponents = useMemo(() => getFeaturedComponents(CATALOG_INDEX), []);
 
   return (
-    <section id="components-directory" className="pt-4 sm:pt-6 lg:pt-8 pb-16 sm:pb-20 lg:pb-24 bg-background">
+    <section id="components-directory" className="pt-4 sm:pt-6 lg:pt-8 pb-16 sm:pb-20 lg:pb-24">
       <Container size="xl">
         {/* Featured Components Grid — no pagination */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-[repeat(2,round(down,calc((100%_-_24px)/2),2px))] lg:grid-cols-[repeat(3,round(down,calc((100%_-_48px)/3),2px))] gap-4 sm:gap-6">
           {featuredComponents.map((comp) => (
             <ComponentCard
               key={comp.id}
@@ -42,17 +44,14 @@ export const ComponentDirectory: React.FC<ComponentDirectoryProps> = ({
 
         {/* View all components — text-led, centered */}
         {onNavigateAllComponents && (
-          <div className="mt-16 flex justify-center">
+          <div className="mt-12 flex justify-center">
             <button
               type="button"
               onClick={onNavigateAllComponents}
-              className="group inline-flex items-center gap-2 text-[13px] font-medium text-text-secondary hover:text-text-primary transition-colors focus-ring rounded cursor-pointer"
+              className={cn(mcButton, mcButtonGeneral, 'w-full max-w-[400px]')}
             >
-              <span className="relative">
-                View all components
-                <span className="absolute left-0 -bottom-0.5 h-px w-full origin-left scale-x-0 group-hover:scale-x-100 bg-text-secondary transition-transform duration-300" />
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-300" />
+              <span>View all components</span>
+              <ArrowRight className="size-6" />
             </button>
           </div>
         )}

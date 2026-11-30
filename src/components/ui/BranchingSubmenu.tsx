@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronRight, Layers } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -52,6 +52,7 @@ export const BranchingSubmenu: React.FC<BranchingSubmenuProps> = ({
   const [isKeyboardInteracting, setIsKeyboardInteracting] = useState(false);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const reducedMotion = useReducedMotion();
+  const pillId = `easyui-branching-active-${useId()}`;
   const active = items.find((item) => item.id === activeId) || items[0];
 
   useEffect(() => {
@@ -91,132 +92,122 @@ export const BranchingSubmenu: React.FC<BranchingSubmenuProps> = ({
     }
   };
 
+  // OreMenuButton hover face: #373a39 gutter + face inside the #999999 frame.
+  // White is keyboard focus only (mc-menu-row :focus-visible ring).
+  const activeFace = 'bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]';
+  // content: 16px icon slot, 12px gap, 8px/10px inside the 1u gutter + 1u frame, min 48px
+  const rowCls = 'mc-menu-row relative flex min-h-[52px] w-full items-center gap-[12px] px-[14px] py-[12px] text-left';
+
   return (
     <motion.div
       layout={!reducedMotion ? 'position' : false}
       transition={motionTransitions.springGentle}
-      className={cn(
-        'w-full max-w-xl rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] p-3 shadow-[0_12px_32px_rgba(0,0,0,0.35)] select-none',
-        className
-      )}
+      className={cn('grid w-full max-w-2xl grid-cols-1 items-start gap-[16px] select-none text-white sm:grid-cols-[256px_1fr]', className)}
       role="navigation"
       aria-label={label}
       onKeyDown={handleKeyDown}
       {...(props as any)}
     >
-      <div className="grid gap-3 grid-cols-[150px_1fr] sm:grid-cols-[180px_1fr] items-start">
-        {/* Left Navigation Master Menu */}
-        <div className="space-y-1">
-          {items.map((item, index) => {
-            const selected = item.id === active?.id;
-            return (
-              <button
-                key={item.id}
-                ref={(node) => {
-                  itemRefs.current[index] = node;
-                }}
-                type="button"
-                aria-expanded={selected && open}
-                onFocus={() => setFocusIndex(index)}
-                onMouseEnter={() => {
-                  setActiveId(item.id);
-                  setOpen(true);
-                }}
-                onClick={() => {
-                  setActiveId(item.id);
-                  setOpen(true);
-                }}
-                className={cn(
-                  'focus-ring relative flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-colors cursor-pointer',
-                  selected ? 'text-[#FAFAFA] font-medium' : 'text-[#A1A1A1] hover:text-[#FAFAFA]'
-                )}
-              >
-                {/* Smooth sliding selection pill indicator */}
-                {selected && !reducedMotion && (
-                  <motion.span
-                    layoutId="easyui-branching-active-pill"
-                    transition={motionTransitions.springMorph}
-                    className="absolute inset-0 rounded-xl bg-[#050505] border border-[#1F1F1F] shadow-sm"
-                  />
-                )}
-                {selected && reducedMotion && (
-                  <span className="absolute inset-0 rounded-xl bg-[#050505] border border-[#1F1F1F]" />
-                )}
-
-                <span className="relative z-10">
-                  <span className="block text-xs font-medium">{item.label}</span>
-                  {item.description && (
-                    <span className="mt-0.5 block text-[10px] text-[#6B6B6B]">{item.description}</span>
-                  )}
-                </span>
-                <ChevronRight
-                  className={cn(
-                    'relative z-10 h-3.5 w-3.5 transition-transform duration-200',
-                    selected ? 'text-white translate-x-0.5' : 'text-[#6B6B6B]'
-                  )}
-                />
-              </button>
-            );
-          })}
+      {/* Master list: Ore titled popup of joined menu rows (1-unit overlap). */}
+      <div className="mc-popup-frame flex flex-col">
+        <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px] text-base leading-5">
+          <span className="truncate text-center">{label}</span>
         </div>
+        {items.map((item, index) => {
+          const selected = item.id === active?.id;
+          return (
+            <button
+              key={item.id}
+              ref={(node) => {
+                itemRefs.current[index] = node;
+              }}
+              type="button"
+              aria-expanded={selected && open}
+              data-active={selected && reducedMotion ? 'true' : undefined}
+              onFocus={() => setFocusIndex(index)}
+              onMouseEnter={() => {
+                setActiveId(item.id);
+                setOpen(true);
+              }}
+              onClick={() => {
+                setActiveId(item.id);
+                setOpen(true);
+              }}
+              className={cn(rowCls, 'justify-between', selected && 'z-10')}
+            >
+              {/* Sliding selection: the Ore menu row's hover face glides between rows
+                  (reduced motion: the row's own data-active hover face) */}
+              {selected && !reducedMotion && (
+                <motion.span
+                  layoutId={pillId}
+                  transition={motionTransitions.springMorph}
+                  className={cn('absolute inset-0', activeFace)}
+                />
+              )}
 
-        {/* Right Fluid Morphing Submenu Container */}
-        <motion.div
-          layout={!reducedMotion}
-          transition={motionTransitions.springGentle}
-          className="relative overflow-hidden rounded-xl border border-[#171717] bg-[#050505] p-3.5"
-        >
-          <div className="absolute left-0 top-8 h-px w-6 bg-[#1F1F1F]" aria-hidden="true" />
-
-          <AnimatePresence mode="wait" initial={false}>
-            {open && active && (
-              <motion.div
-                key={active.id}
-                layout={!reducedMotion}
-                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
-                animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-                transition={motionTransitions.springGentle}
-                className="space-y-1.5"
-              >
-                <div className="mb-2.5 flex items-center gap-2 px-1 text-xs font-semibold text-[#FAFAFA]">
-                  <Layers className="h-3.5 w-3.5 text-[#525252]" />
-                  <span>{active.label}</span>
-                </div>
-
-                <div className="space-y-1">
-                  {(active.children || []).map((child, index) => (
-                    <motion.button
-                      key={child.id}
-                      type="button"
-                      initial={reducedMotion ? false : { opacity: 0, x: -6 }}
-                      animate={reducedMotion ? false : { opacity: 1, x: 0 }}
-                      transition={{
-                        duration: 0.22,
-                        delay: index * 0.035,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="focus-ring group relative flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-left transition-colors hover:border-[#1F1F1F] hover:bg-[#0E0E0E] cursor-pointer"
-                    >
-                      <span className="h-px w-3 bg-[#1F1F1F] group-hover:bg-[#52525B] transition-colors" aria-hidden="true" />
-                      <span className="min-w-0">
-                        <span className="block text-xs font-medium text-[#FAFAFA] group-hover:text-white transition-colors">
-                          {child.label}
-                        </span>
-                        {child.description && (
-                          <span className="block text-[10px] text-[#6B6B6B] group-hover:text-[#A1A1A1] transition-colors">
-                            {child.description}
-                          </span>
-                        )}
-                      </span>
-                    </motion.button>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+              <span className="relative z-10 min-w-0">
+                <span className="block text-base leading-5 text-white">{item.label}</span>
+                {item.description && <span className="block text-base leading-5 text-[#b1b2b5]">{item.description}</span>}
+              </span>
+              <ChevronRight className="relative z-10 size-4 shrink-0 text-white" />
+            </button>
+          );
+        })}
       </div>
+
+      {/* Child list: a second Ore titled popup (centred title + seamless close). */}
+      <motion.div
+        layout={!reducedMotion}
+        transition={motionTransitions.springGentle}
+        className={cn('relative overflow-hidden', open && active && 'mc-popup-frame')}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {open && active && (
+            <motion.div
+              key={active.id}
+              layout={!reducedMotion}
+              initial={{ opacity: 0, y: reducedMotion ? 0 : 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reducedMotion ? 0 : -6 }}
+              transition={motionTransitions.springGentle}
+              className="flex flex-col"
+            >
+              <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px] text-base leading-5">
+                <span className="flex min-w-0 flex-[1_0_0] items-center justify-center gap-2">
+                  <Layers className="size-4 shrink-0 text-white" />
+                  <span className="truncate">{active.label}</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-[8px]">
+                  <button
+                    type="button"
+                    aria-label={`Close ${active.label}`}
+                    className="mc-cross-button"
+                    onClick={() => setOpen(false)}
+                  />
+                </span>
+              </div>
+
+              {(active.children || []).map((child, index) => (
+                <motion.button
+                  key={child.id}
+                  type="button"
+                  initial={reducedMotion ? false : { opacity: 0, x: -6 }}
+                  animate={reducedMotion ? false : { opacity: 1, x: 0 }}
+                  transition={{
+                    duration: 0.22,
+                    delay: index * 0.035,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className={cn(rowCls, 'flex-col items-start justify-center gap-0')}
+                >
+                  <span className="block text-base leading-5 text-white">{child.label}</span>
+                  {child.description && <span className="block text-base leading-5 text-[#b1b2b5]">{child.description}</span>}
+                </motion.button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </motion.div>
   );
 };

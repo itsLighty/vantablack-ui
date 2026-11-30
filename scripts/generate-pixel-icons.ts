@@ -1,0 +1,228 @@
+/**
+ * Generates src/lib/pixel-icons.tsx: a drop-in replacement for every
+ * `lucide-react` icon this repo imports, drawn with pixelarticons (MIT).
+ *
+ * pixelarticons are drawn on a 24-unit grid in 2-unit blocks, so rendered
+ * 1 unit = 1 CSS px every art pixel is exactly 2px: Minecraft GUI scale 2.
+ * Vite aliases `lucide-react` to the generated module (see vite.config.ts),
+ * so component source keeps its normal lucide imports.
+ *
+ * Usage: npx tsx scripts/generate-pixel-icons.ts
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const SVG_DIR = path.join(ROOT, 'node_modules/pixelarticons/svg');
+
+/** lucide name → pixelarticons name, for names that differ. */
+const MAP: Record<string, string> = {
+  Activity: 'chart-line',
+  AlertCircle: 'square-alert',
+  CircleAlert: 'square-alert',
+  AlertTriangle: 'warning-diamond',
+  TriangleAlert: 'warning-diamond',
+  ArrowDownLeft: 'corner-left-down',
+  ArrowUpRight: 'external-link',
+  BookmarkCheck: 'bookmark',
+  Bot: 'robot',
+  CalendarDays: 'calendar',
+  CheckCheck: 'check-double',
+  CheckCircle2: 'checkbox-on',
+  CircleCheck: 'checkbox-on',
+  ChevronsUpDown: 'chevrons-vertical',
+  CircleUserRound: 'user',
+  UserRound: 'user',
+  CloudCheck: 'cloud',
+  Code2: 'code',
+  Command: 'terminal',
+  Droplets: 'heart',
+  Ellipsis: 'more-horizontal',
+  FileCode: 'file-text',
+  Focus: 'target',
+  FolderGit2: 'folder',
+  Grid: 'grid-3x3',
+  GripVertical: 'more-vertical',
+  HeartHandshake: 'heart',
+  HelpCircle: 'circle-question',
+  Info: 'circle-info',
+  Check: 'check',
+  Search: 'search',
+  Link: 'link',
+  Heart: 'heart',
+  Layers: 'copy',
+  Loader2: 'loader',
+  LogOut: 'logout',
+  Maximize2: 'expand',
+  PanelLeft: 'layout',
+  Paperclip: 'attachment',
+  RefreshCw: 'refresh',
+  Rocket: 'zap',
+  RotateCcw: 'undo',
+  RotateCw: 'redo',
+  Settings: 'settings-cog',
+  ShieldCheck: 'shield',
+  Trash2: 'trash',
+  TrendingDown: 'chart-column-decreasing',
+  Volume2: 'volume-2',
+  Workflow: 'git-branch',
+  CalendarClock: 'calendar',
+  ChevronsLeft: 'arrow-bar-left',
+  ChevronsRight: 'arrow-bar-right',
+  Film: 'video',
+  FolderInput: 'folder-plus',
+  LayoutGrid: 'grid-2x2-2',
+  List: 'bulletlist',
+  MessageSquare: 'message',
+  MoveDown: 'arrow-down',
+  MoveUp: 'arrow-up',
+  Share2: 'share',
+  Timer: 'clock',
+  Undo2: 'undo',
+};
+
+/** Icons the game itself has: drawn from its own GUI sprite (full colour, 2px per pixel). */
+// Ore UI icons are single-colour pixel glyphs that follow the text colour, so
+// no game sprites are mapped here any more (kept as an extension point).
+const SPRITES: Record<string, { src: string; w: number; h: number }> = {};
+
+/**
+ * Hand-drawn overrides on the 24-unit grid (1 unit = 1px, art pixel = 2px).
+ * X is the Ore 7×7 close glyph (2×2 corners, 1-unit diagonal steps, 1-unit
+ * centre), identical to mc-cross-button, so every ✕ in the library matches.
+ */
+const OVERRIDES: Record<string, string> = {
+  X: 'M5 5h4v4h-4zM15 5h4v4h-4zM5 15h4v4h-4zM15 15h4v4h-4zM9 9h2v2h-2zM13 9h2v2h-2zM11 11h2v2h-2zM9 13h2v2h-2zM13 13h2v2h-2z',
+};
+
+const kebab = (n: string) => n.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+
+// Collect every lucide name imported anywhere in src.
+const names = new Set<string>();
+const walk = (dir: string) => {
+  for (const f of fs.readdirSync(dir)) {
+    const p = path.join(dir, f);
+    if (fs.statSync(p).isDirectory()) walk(p);
+    else if (/\.(tsx?|jsx?)$/.test(f)) {
+      const src = fs.readFileSync(p, 'utf8');
+      for (const m of src.matchAll(/import\s*(?:type\s*)?\{([^}]+)\}\s*from\s*['"]lucide-react['"]/g)) {
+        for (const part of m[1].split(',')) {
+          const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim();
+          if (name && !/^(LucideIcon|LucideProps|IconNode)$/.test(name)) names.add(name);
+        }
+      }
+    }
+  }
+};
+walk(path.join(ROOT, 'src'));
+
+const entries: string[] = [];
+const missing: string[] = [];
+for (const name of [...names].sort()) {
+  const sprite = SPRITES[name];
+  if (sprite) {
+    entries.push(`export const ${name} = spriteIcon('${name}', '${sprite.src}', ${sprite.w}, ${sprite.h});`);
+    continue;
+  }
+  if (OVERRIDES[name]) {
+    entries.push(`export const ${name} = icon('${name}', ${JSON.stringify(OVERRIDES[name])});`);
+    continue;
+  }
+  const pa = MAP[name] ?? kebab(name);
+  const file = path.join(SVG_DIR, `${pa}.svg`);
+  if (!fs.existsSync(file)) {
+    missing.push(`${name} → ${pa}`);
+    continue;
+  }
+  const svg = fs.readFileSync(file, 'utf8');
+  const paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]);
+  entries.push(`export const ${name} = icon('${name}', ${JSON.stringify(paths.join(' '))});`);
+}
+if (missing.length) {
+  console.error('No pixelarticons match for:\n  ' + missing.join('\n  '));
+  process.exit(1);
+}
+
+const out = `// AUTO-GENERATED by scripts/generate-pixel-icons.ts — do not edit.
+// Pixel-art replacements for lucide-react icons (pixelarticons, MIT).
+// Vite aliases 'lucide-react' to this module; types still come from lucide.
+import { forwardRef } from 'react';
+import type { SVGProps } from 'react';
+
+export type PixelIconProps = SVGProps<SVGSVGElement> & {
+  size?: number | string;
+  strokeWidth?: number | string;
+  absoluteStrokeWidth?: boolean;
+  color?: string;
+};
+
+/**
+ * The outer <svg> keeps whatever box the component gives it (w-4, size=20 …),
+ * but draws the 24-unit icon at 1 unit = 1 CSS px, centred and allowed to
+ * overflow. Every art pixel is therefore exactly 2 CSS px at any box size.
+ */
+function icon(name: string, d: string) {
+  const Icon = forwardRef<SVGSVGElement, PixelIconProps>(function PixelIcon(
+    { size, strokeWidth: _sw, absoluteStrokeWidth: _asw, color, className, style, children: _c, ...rest },
+    ref,
+  ) {
+    const box = size ?? 24;
+    return (
+      <svg
+        ref={ref}
+        xmlns="http://www.w3.org/2000/svg"
+        width={box}
+        height={box}
+        fill={color ?? 'currentColor'}
+        overflow="visible"
+        aria-hidden={rest['aria-label'] ? undefined : true}
+        data-pixel-icon={name}
+        className={['mc-pixel-icon', className].filter(Boolean).join(' ')}
+        style={{ overflow: 'visible', ...style }}
+        {...rest}
+      >
+        <svg x="50%" y="50%" overflow="visible">
+          <path transform="translate(-12 -12)" d={d} />
+        </svg>
+      </svg>
+    );
+  });
+  Icon.displayName = name;
+  return Icon;
+}
+
+/** A game GUI sprite, drawn at GUI scale 2 (2 CSS px per sprite pixel), centred in the box. */
+export function spriteIcon(name: string, src: string, w: number, h: number) {
+  const Icon = forwardRef<SVGSVGElement, PixelIconProps>(function SpriteIcon(
+    { size, strokeWidth: _sw, absoluteStrokeWidth: _asw, color: _color, className, style, children: _c, ...rest },
+    ref,
+  ) {
+    const box = size ?? 24;
+    return (
+      <svg
+        ref={ref}
+        xmlns="http://www.w3.org/2000/svg"
+        width={box}
+        height={box}
+        overflow="visible"
+        aria-hidden={rest['aria-label'] ? undefined : true}
+        data-pixel-icon={name}
+        className={['mc-pixel-icon', className].filter(Boolean).join(' ')}
+        style={{ overflow: 'visible', ...style }}
+        {...rest}
+      >
+        <svg x="50%" y="50%" overflow="visible">
+          <image href={src} x={-w} y={-h} width={w * 2} height={h * 2} style={{ imageRendering: 'pixelated' }} />
+        </svg>
+      </svg>
+    );
+  });
+  Icon.displayName = name;
+  return Icon;
+}
+
+${entries.join('\n')}
+`;
+
+fs.writeFileSync(path.join(ROOT, 'src/lib/pixel-icons.tsx'), out);
+console.log(`wrote ${entries.length} pixel icons`);
