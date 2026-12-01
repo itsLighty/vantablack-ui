@@ -154,6 +154,46 @@ const INSTAGRAM_ROWS = [
   '............',
 ];
 
+/* Default avatar: an 8×8 blocky head (pixel-art placeholder), drawn at a whole
+   number of CSS px per art pixel so it stays crisp inside its Ore slot. */
+const AVATAR_ROWS = [
+  'HHHHHHHH',
+  'HHHHHHHH',
+  'HSSSSSSH',
+  'SSSSSSSS',
+  'SWESSEWS',
+  'SSSNNSSS',
+  'SSMMMMSS',
+  'SSSSSSSS',
+];
+const AVATAR_INK: Record<string, string> = {
+  H: '#45343d', // hair (plum ramp)
+  S: '#be9a6e', // skin
+  N: '#a5835a', // nose shade
+  W: '#fbf9de', // eye white
+  E: '#7345e5', // iris
+  M: '#6e5c66', // mouth
+};
+
+function PixelAvatar({ cell }: { cell: number }) {
+  const rects: React.ReactNode[] = [];
+  AVATAR_ROWS.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const c = row[x];
+      let w = 1;
+      while (row[x + w] === c) w++;
+      rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={w} height={1} fill={AVATAR_INK[c]} />);
+      x += w;
+    }
+  });
+  return (
+    <svg viewBox="0 0 8 8" width={8 * cell} height={8 * cell} aria-hidden="true" shapeRendering="crispEdges" className="block shrink-0">
+      {rects}
+    </svg>
+  );
+}
+
 const GithubPlatformIcon: React.FC<{ className?: string }> = ({ className }) => <PixelGlyph rows={GITHUB_ROWS} className={className} />;
 const XPlatformIcon: React.FC<{ className?: string }> = ({ className }) => <PixelGlyph rows={X_ROWS} className={className} />;
 const LinkedinPlatformIcon: React.FC<{ className?: string }> = ({ className }) => <PixelGlyph rows={LINKEDIN_ROWS} className={className} />;
@@ -318,10 +358,11 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
 
   // Ore UI: icon buttons are 44px dark Ore buttons with 2px-grid pixel glyphs;
   // the avatar sits in a sunken Ore tile; the island itself is an Ore toast
-  // (#1e1e1f surface, hard 2-unit offset shadow).
+  // (#120c10 surface, hard 2-unit offset shadow).
   const iconButton = 'mc-button grid size-[44px] shrink-0 place-items-center';
 
-  // Avatar component with layoutId for spatial continuity
+  // Avatar with layoutId for spatial continuity: a sunken Ore slot holding the
+  // photo, or the pixel-art head at 4px (44px slot) / 6px (60px slot) per art pixel.
   const renderAvatar = (sizeClass: string, isProfile = false) => {
     return (
       <motion.div
@@ -332,8 +373,8 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
         {avatar ? (
           <img src={avatar} alt={avatarAlt || name || 'Avatar'} className="h-full w-full object-cover [image-rendering:pixelated]" />
         ) : (
-          <div data-testid="dynamic-island-profile-icon" className="flex h-full w-full items-center justify-center text-[#ffffff]">
-            {isProfile ? <User className="size-6" aria-hidden="true" /> : <User className="size-6" aria-hidden="true" />}
+          <div data-testid="dynamic-island-profile-icon" className="flex h-full w-full items-center justify-center">
+            <PixelAvatar cell={isProfile ? 6 : 4} />
           </div>
         )}
       </motion.div>
@@ -345,7 +386,14 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
       <motion.div
         layout
         transition={springTransition}
-        className={cn('mc-toast relative z-30 inline-flex flex-col items-center justify-center overflow-hidden text-[#ffffff]', className)}
+        className={cn(
+          'relative z-30 inline-flex flex-col items-center justify-center overflow-hidden text-[#fbf9de]',
+          // The built-in profile card is a flush Ore popup (header strip, body,
+          // action strip) that keeps the toast's hard 2-unit drop shadow; every
+          // other state is the Ore toast pill.
+          currentState === 'profile' && !profileContent ? 'mc-popup-frame shadow-lg' : 'mc-toast',
+          className
+        )}
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {/* ============================================================= */}
@@ -383,14 +431,14 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={contentTransition}
-              className="flex max-w-[calc(100vw-5rem)] items-center gap-[8px]"
+              className="flex max-w-[calc(100vw-5rem)] flex-wrap items-center justify-end gap-[8px] sm:flex-nowrap"
             >
-              {renderAvatar('size-[44px]')}
-
-              {/* Greeting / Summary text */}
-              <div className="flex min-w-0 items-center px-[4px]">
-                {/* the greeting is the toast title (pixel face, mc-toast-title) */}
-                <span className="mc-toast-title max-w-[120px] truncate sm:max-w-[240px]">{effectiveGreeting}</span>
+              {/* Avatar + greeting (the toast title) share the first row. The
+                  greeting wraps instead of ending in "…"; on phones the
+                  actions drop to a second row so it keeps a readable width. */}
+              <div className="flex min-w-0 basis-full items-center gap-[8px] sm:basis-auto">
+                {renderAvatar('size-[44px]')}
+                <span className="mc-toast-title min-w-0 flex-1 break-words px-[4px] sm:max-w-[296px]">{effectiveGreeting}</span>
               </div>
 
               {children}
@@ -405,7 +453,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                   <ArrowUpRight className="size-6" />
                 </button>
 
-                <div aria-hidden className="h-[28px] w-[2px] bg-[#48494a]" />
+                <div aria-hidden className="h-[28px] w-[2px] bg-[#45343d]" />
 
                 <button type="button" onClick={() => handleStateChange('collapsed')} aria-label="Collapse dynamic island" title="Collapse" className={iconButton}>
                   <X className="size-6" />
@@ -424,64 +472,78 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={contentTransition}
-              className="flex w-full max-w-[min(400px,calc(100vw-5rem))] flex-col gap-[12px] p-[8px]"
+              className={cn('flex w-[400px] max-w-[calc(100vw-5rem)] flex-col', profileContent && 'p-[8px]')}
             >
               {profileContent || (
                 <>
-                  {/* Profile Header */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      {renderAvatar('size-[52px]', true)}
-                      <div className="flex min-w-0 flex-col gap-[2px]">
-                        {/* OreToast type: pixel title, Noto Sans 14px body copy */}
-                        <h4 className="mc-toast-title truncate">{name}</h4>
-                        {role && <p className="truncate [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-[#b1b2b5]">{role}</p>}
-                        {statusText && (
-                          <span
-                            className="mc-tag mc-tag-green mt-[4px] max-w-full min-w-0 self-start font-sans text-base"
-                            title={statusText}
-                          >
-                            <span className="truncate">{statusText}</span>
-                          </span>
-                        )}
+                  {/* Header strip: centred title + seamless close (back to summary) */}
+                  <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
+                    <span aria-hidden="true" className="w-[28px] shrink-0" />
+                    <span className="min-w-0 flex-[1_0_0] break-words text-center text-base leading-5 text-[#fbf9de]">Profile</span>
+                    <button
+                      type="button"
+                      onClick={() => handleStateChange('expanded')}
+                      aria-label="Back to summary"
+                      title="Back to summary"
+                      className="mc-cross-button"
+                    />
+                  </div>
+
+                  <div className="mc-popup-body flex flex-col gap-[12px]">
+                    {/* Identity: avatar slot · name / role */}
+                    <div className="flex min-w-0 items-center gap-[12px]">
+                      {renderAvatar('size-[60px]', true)}
+                      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+                        <h4 className="break-words text-base font-normal leading-5 text-[#fbf9de]">{name}</h4>
+                        {role && <p className="break-words text-base leading-5 text-[#dcd1bc]">{role}</p>}
                       </div>
                     </div>
 
-                    <button type="button" onClick={() => handleStateChange('expanded')} aria-label="Back to summary" title="Back to summary" className={iconButton}>
-                      <X className="size-6" />
-                    </button>
+                    {/* Status: Ore green tag with a pixel status dot */}
+                    {statusText && (
+                      <span className="mc-tag mc-tag-green max-w-full self-start text-base">
+                        <span aria-hidden="true" className="size-[8px] shrink-0 bg-[#1e1418]" />
+                        <span className="min-w-0 whitespace-normal break-words">{statusText}</span>
+                      </span>
+                    )}
+
+                    {description && <p className="text-base leading-5 text-[#dcd1bc]">{description}</p>}
+
+                    {/* Metadata: a sunken Ore well of label / value rows split by
+                        the subtle plum divider */}
+                    {metadata && metadata.length > 0 && (
+                      <dl className="mc-slot flex flex-col">
+                        {metadata.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className={cn(
+                              'flex min-w-0 flex-wrap items-start justify-between gap-x-[12px] px-[12px] py-[8px] text-base leading-5',
+                              idx > 0 && 'border-t-2 border-[#352730]'
+                            )}
+                          >
+                            <dt className="shrink-0 text-[#aba092]">{item.label}</dt>
+                            <dd className="ml-auto min-w-0 break-words text-right text-[#fbf9de]">{item.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
                   </div>
 
-                  {/* Profile Description */}
-                  {description && <p className="[font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-[#b1b2b5]">{description}</p>}
-
-                  {/* Optional metadata, as tooltip-style "Label: value" lines */}
-                  {metadata && metadata.length > 0 && (
-                    <div className="flex flex-col">
-                      {metadata.map((item, idx) => (
-                        <div key={idx} className="flex min-w-0 gap-2 text-[14px] leading-[18px]">
-                          <span className="shrink-0 text-[#b1b2b5]">{item.label}:</span>
-                          <span className="truncate text-[#ffffff]">{item.value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Profile Actions Footer */}
-                  <div className="flex items-center gap-[8px] border-t-2 border-[#373a39] pt-[12px]">
+                  {/* Action strip: gold primary + plum secondary (stacked on phones) */}
+                  <div className="mc-popup-actions flex flex-col gap-[8px] p-[8px] sm:flex-row">
                     <button
                       type="button"
                       onClick={() => handleStateChange('share')}
-                      className="mc-button mc-button-colored inline-flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 px-[10px] font-sans text-base whitespace-nowrap"
+                      className="mc-button mc-button-colored inline-flex h-[52px] min-w-0 flex-1 items-center justify-center gap-[8px] px-[10px] text-base leading-5 whitespace-nowrap"
                     >
-                      <span className="truncate">Share Profile</span>
+                      <span>Share Profile</span>
                       <ArrowUpRight className="size-6 shrink-0" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleStateChange('expanded')}
-                      className="mc-button mc-button-general inline-flex h-[52px] w-28 shrink-0 items-center justify-center gap-2 px-[10px] font-sans text-base whitespace-nowrap"
+                      className="mc-button mc-button-general inline-flex h-[52px] shrink-0 items-center justify-center gap-[8px] px-[16px] text-base leading-5 whitespace-nowrap"
                     >
                       <ArrowLeft className="size-6 shrink-0" />
                       <span>Back</span>
@@ -510,12 +572,12 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
                     <ArrowLeft className="size-6" />
                   </button>
 
-                  <div aria-hidden className="h-[28px] w-[2px] shrink-0 bg-[#48494a]" />
+                  <div aria-hidden className="h-[28px] w-[2px] shrink-0 bg-[#45343d]" />
 
                   {/* Social icons row */}
                   <div className="no-scrollbar flex items-center gap-[8px] overflow-x-auto p-[2px]">
                     {normalizedSocials.length === 0 ? (
-                      <span className="px-2 text-[14px] leading-[18px] text-[#b1b2b5]">No links configured</span>
+                      <span className="px-[8px] text-base leading-5 text-[#dcd1bc]">No links configured</span>
                     ) : (
                       normalizedSocials.map((item, idx) => (
                         <a

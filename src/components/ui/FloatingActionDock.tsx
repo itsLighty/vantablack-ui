@@ -19,30 +19,32 @@ export interface FloatingActionDockProps {
 }
 
 // Ore UI edition: the dock is an Ore popup strip holding selectable icon tiles
-// (ore-ui-react OreSelectableIconButton): #515453 face, 1-unit light bevel,
-// #636562 stroke, 2-unit #59595b ledge. The active tile is sunk two units into
-// its ledge with the dark-green #1c4a12 face and a 1-unit #3c8527 border.
+// (ore-ui-react OreSelectableIconButton): #45343d face, 1-unit light bevel,
+// #58464f stroke, 2-unit #4d3b45 ledge. The active tile is sunk two units into
+// its ledge with the deep gold #c9a463 face, a 1-unit #e1be7b border and a
+// dark #1e1418 glyph.
 // Hovering lifts the tiles near the pointer in whole Ore units (no scaling of
 // the pixel art).
 const OP = 2; // one Ore unit
 const TILE = 52;
 
 const tileVars: React.CSSProperties = {
-  ['--ore-v-bg' as string]: '#515453',
-  ['--ore-v-bg-h' as string]: '#585959',
-  ['--ore-v-bg-p' as string]: '#444545',
-  ['--ore-v-st' as string]: '#636562',
-  ['--ore-v-st-h' as string]: '#636562',
-  ['--ore-v-sh' as string]: '#59595b',
+  ['--ore-v-bg' as string]: '#45343d',
+  ['--ore-v-bg-h' as string]: '#4d3b45',
+  ['--ore-v-bg-p' as string]: '#392a32',
+  ['--ore-v-st' as string]: '#58464f',
+  ['--ore-v-st-h' as string]: '#58464f',
+  ['--ore-v-sh' as string]: '#4d3b45',
 };
 const activeVars: React.CSSProperties = {
-  ['--ore-v-bg' as string]: '#1c4a12',
-  ['--ore-v-bg-h' as string]: '#1c4a12',
-  ['--ore-v-bg-p' as string]: '#1c4a12',
-  ['--ore-v-st' as string]: '#3c8527',
-  ['--ore-v-st-h' as string]: '#3c8527',
-  ['--ore-v-lt' as string]: '#3c8527',
-  ['--ore-v-lt-h' as string]: '#3c8527',
+  ['--ore-v-bg' as string]: '#c9a463',
+  ['--ore-v-bg-h' as string]: '#c9a463',
+  ['--ore-v-bg-p' as string]: '#c9a463',
+  ['--ore-v-st' as string]: '#e1be7b',
+  ['--ore-v-st-h' as string]: '#e1be7b',
+  ['--ore-v-lt' as string]: '#e1be7b',
+  ['--ore-v-lt-h' as string]: '#e1be7b',
+  ['--ore-v-tx' as string]: '#1e1418', // dark glyph on gold
   ['--ore-v-p' as string]: `${2 * OP}px`,
   ['--ore-v-s' as string]: '0px',
 };
@@ -85,7 +87,7 @@ function DockIcon({
       >
         <span className="flex size-6 items-center justify-center [&>svg]:size-6">{item.icon}</span>
         {item.badge && (
-          <span aria-hidden="true" className="absolute right-[6px] top-[6px] size-[6px] bg-[#ffffff] shadow-[0_0_0_2px_#1e1e1f]" />
+          <span aria-hidden="true" className="absolute right-[6px] top-[6px] size-[6px] bg-[#fbf9de] shadow-[0_0_0_2px_#120c10]" />
         )}
       </button>
     </motion.div>

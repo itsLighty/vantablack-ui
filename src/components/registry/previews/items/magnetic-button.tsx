@@ -13,7 +13,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
             >
               <MagneticButton variant="primary" size="sm">
                 <span>Magnetic</span>
-                <Sparkles className="size-6 shrink-0 text-mc-50" />
+                <Sparkles className="size-6 shrink-0" />
               </MagneticButton>
             </motion.div>
           </div>

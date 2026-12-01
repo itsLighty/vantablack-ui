@@ -4,6 +4,7 @@ import React, { useState, useMemo, useRef, useId, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Minus, Activity, Copy, Check } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
+import { copyMessage, useAnnounce } from '../../lib/use-announce';
 import { motionTransitions } from '../../lib/motion-tokens';
 
 export type MetricTrend = 'up' | 'down' | 'neutral';
@@ -47,6 +48,7 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
   const [selectedTimeRange, setSelectedTimeRange] = useState<string>(defaultTimeRange);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { announce, region } = useAnnounce();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const plotRef = useRef<HTMLDivElement | null>(null);
   const hudId = useId();
@@ -134,9 +136,11 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
     setHoverIndex(closestIdx);
   };
 
-  const handleCopyStat = (e: React.MouseEvent, val: string, id: string) => {
+  const handleCopyStat = async (e: React.MouseEvent, val: string, id: string, label: string) => {
     e.stopPropagation();
-    copyToClipboard(val);
+    const ok = await copyToClipboard(val);
+    announce(copyMessage(ok, `${label} ${val.trim()}`));
+    if (!ok) return;
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -178,13 +182,14 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
       role="region"
       aria-label="Developer telemetry and metrics HUD"
       className={cn(
-        // Ore popup: #585959 header strip, #373a39 body with 20px padding.
+        // Ore popup: #4d3b45 header strip, #2a1d24 body with 20px padding.
         'mc-popup-frame w-full text-mc-50 overflow-hidden',
         className
       )}
       style={style}
       {...props}
     >
+      {region}
       {/* HUD Header Strip (Ore 47px): Title + Status; the range picker sits in the body */}
       <div className="mc-popup-header flex min-h-[47px] items-center px-[14px] py-[6px]">
         <div className="flex min-w-0 items-center gap-3">
@@ -195,7 +200,7 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
       </div>
 
       <div className="mc-popup-body">
-        {/* Time Range Selector: Ore selectable group — stone options joined at one unit; current = sunk green + white line */}
+        {/* Time Range Selector: Ore selectable group — stone options joined at one unit; current = sunk gold + ivory line */}
       <div className="mb-4 flex items-center self-start" role="tablist" aria-label="Time range">
         {timeRanges.map((range, i) => {
           const isSelected = selectedTimeRange === range;
@@ -239,13 +244,13 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
                 <span className="text-base text-mc-300 truncate">{m.label}</span>
                 <button
                   type="button"
-                  onClick={(e) => handleCopyStat(e, `${m.value} ${m.unit || ''}`, m.id)}
-                  className="size-11 -m-[10px] shrink-0 flex items-center justify-center text-mc-300 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+                  onClick={(e) => handleCopyStat(e, `${m.value} ${m.unit || ''}`, m.id, m.label)}
+                  className="size-11 -m-[10px] shrink-0 flex items-center justify-center text-mc-300 hover:text-mc-50 hover:bg-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
                   title="Copy value"
                   aria-label={`Copy ${m.label}`}
                 >
                   {copiedId === m.id ? (
-                    <Check className="size-6 text-white" />
+                    <Check className="size-6 text-mc-50" />
                   ) : (
                     <Copy className="size-6" />
                   )}
@@ -323,7 +328,7 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
 
               <g clipPath={`url(#reveal-${hudId})`}>
                 {/* Area Under Curve */}
-                {areaD && <path d={areaD} fill="#48494a" />}
+                {areaD && <path d={areaD} fill="#392a32" />}
                 {/* Line */}
                 {pathD && <path d={pathD} fill="#89afff" />}
               </g>
@@ -336,11 +341,11 @@ export const MetricHUD: React.FC<MetricHUDProps> = ({
                     y1="0"
                     x2={hoveredPoint.x + 0.5}
                     y2={gh}
-                    stroke="#ffffff"
+                    stroke="#fbf9de"
                     strokeWidth="1"
                     strokeDasharray="2 2"
                   />
-                  <rect x={hoveredPoint.x - 2} y={hoveredPoint.y - 2} width={5} height={5} fill="#1e1e1f" />
+                  <rect x={hoveredPoint.x - 2} y={hoveredPoint.y - 2} width={5} height={5} fill="#120c10" />
                   <rect x={hoveredPoint.x - 1} y={hoveredPoint.y - 1} width={3} height={3} fill="#89afff" />
                 </g>
               )}

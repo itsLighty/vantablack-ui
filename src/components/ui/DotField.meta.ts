@@ -16,8 +16,8 @@ const meta: EasyUIComponentMeta = {
   props: [
     { name: 'dotRadius', type: 'number', default: '1.5', description: 'Dot size in px, snapped to the 2px grid (min 2)' },
     { name: 'dotSpacing', type: 'number', default: '14', description: 'Spacing between adjacent dots in the grid (px)' },
-    { name: 'gradientFrom', type: 'string', default: "'#58585a'", description: 'Start colour (dithered towards gradientTo)' },
-    { name: 'gradientTo', type: 'string', default: "'#373a39'", description: 'End colour' },
+    { name: 'gradientFrom', type: 'string', default: "'#4d3b45'", description: 'Start colour (dithered towards gradientTo)' },
+    { name: 'gradientTo', type: 'string', default: "'#2a1d24'", description: 'End colour' },
     { name: 'className', type: 'string', default: "''", description: 'Optional container CSS class' },
   ],
   accessibility: [
@@ -32,8 +32,8 @@ export function Demo() {
       <DotField
         dotRadius={1.5}
         dotSpacing={14}
-        gradientFrom="rgba(0, 170, 170, 0.35)"
-        gradientTo="rgba(85, 85, 255, 0.25)"
+        gradientFrom="rgba(225, 190, 123, 0.35)"
+        gradientTo="rgba(190, 154, 110, 0.25)"
       />
     </div>
   );

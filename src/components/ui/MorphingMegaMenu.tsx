@@ -25,9 +25,9 @@ const GAP = 12; // space between nav and panel
 const ARROW = 18; // arrow width: 9 Ore units (1 unit = 2px)
 const FRAME = 24; // popup sprite frame, 6 GUI px on each side
 const CLOSE_DELAY = 120;
-// Ore list rows: #424444 hover face; white 1-unit ring for keyboard focus only.
+// Ore list rows: #392a32 hover face; white 1-unit ring for keyboard focus only.
 const HOVER =
-  "group hover:bg-[#424444] focus-visible:shadow-[inset_0_0_0_2px_#ffffff]";
+  "group hover:bg-[#392a32] focus-visible:shadow-[inset_0_0_0_2px_#fbf9de]";
 
 export type MegaMenuItem = {
   id: string;
@@ -131,7 +131,7 @@ export const DEFAULT_MEGA_MENU_ITEMS: MegaMenuItem[] = [
           <MenuLink icon="code" title="SDKs" desc="Libraries for every stack" />
           <MenuLink icon="terminal" title="CLI" desc="Ship from your terminal" />
         </div>
-        <div className="m-[6px] sm:ml-0 flex w-auto sm:w-[240px] flex-col justify-end bg-[#313233] p-[12px] shadow-[inset_0_4px_0_#242425,0_0_0_2px_#1e1e1f]">
+        <div className="m-[6px] sm:ml-0 flex w-auto sm:w-[240px] flex-col justify-end bg-[#1a1216] p-[12px] shadow-[inset_0_4px_0_#171014,0_0_0_2px_#120c10]">
           <span className="text-base leading-[20px] text-mc-50">
             Changelog
           </span>
@@ -312,13 +312,13 @@ export function MorphingMegaMenu({
       }}
     >
       <nav aria-label="Main" className="flex w-full overflow-x-auto no-scrollbar p-[2px]">
-        {/* Ore navbar: #313233 rail in a 1-unit outline; items take the Ore
+        {/* Ore navbar: #1a1216 rail in a 1-unit outline; items take the Ore
             nav hover (white 6%), the open trigger is the selected item
-            (#48494a, #2b2c2c top / #5a5b5c bottom rule). White = focus only. */}
-        <ul className="mx-auto flex min-w-max items-stretch bg-[#313233] p-[2px] shadow-[0_0_0_2px_#1e1e1f]">
+            (#392a32, #1d1419 top / #4d3b45 bottom rule). White = focus only. */}
+        <ul className="mx-auto flex min-w-max items-stretch bg-[#1a1216] p-[2px] shadow-[0_0_0_2px_#120c10]">
           {items.map((item, i) => {
             const active = open && index === i;
-            const cls = `flex h-[48px] items-center px-[10px] sm:px-[16px] text-base leading-[20px] text-mc-50 whitespace-nowrap cursor-pointer outline-none focus-visible:shadow-[inset_0_0_0_2px_#ffffff] ${
+            const cls = `flex h-[48px] items-center px-[10px] sm:px-[16px] text-base leading-[20px] text-mc-50 whitespace-nowrap cursor-pointer outline-none focus-visible:shadow-[inset_0_0_0_2px_#fbf9de] ${
               active ? "mc-selected" : "hover:bg-white/[0.06]"
             }`;
 
@@ -458,8 +458,8 @@ export function MorphingMegaMenu({
         animate={{ opacity: open ? 1 : 0 }}
         transition={{ duration: open ? 0.18 : 0.12, ease: EASE_OUT }}
       >
-        <path fill="#1e1e1f" d="M4 0h1v1H4zM3 1h1v1H3zm2 0h1v1H5zM2 2h1v1H2zm4 0h1v1H6zM0 3h2v1H0zm7 0h2v1H7z" />
-        <path fill="#373a39" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2z" />
+        <path fill="#120c10" d="M4 0h1v1H4zM3 1h1v1H3zm2 0h1v1H5zM2 2h1v1H2zm4 0h1v1H6zM0 3h2v1H0zm7 0h2v1H7z" />
+        <path fill="#2a1d24" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2z" />
       </motion.svg>
     </div>
   );

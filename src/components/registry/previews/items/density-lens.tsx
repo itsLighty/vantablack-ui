@@ -8,11 +8,11 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   return (
     <div className="relative flex h-52 items-center justify-center overflow-hidden p-4">
       <div className="pointer-events-none relative w-full max-w-[232px] mc-popup-frame mc-popup-body text-center">
-        <span className="text-base text-[#b1b2b5]">Normal Res</span>
+        <span className="text-base text-[#dcd1bc]">Normal Res</span>
         <motion.div
           animate={{ x: hovered ? [0, 30, -30, 0] : 0 }}
           transition={{ duration: 3, repeat: hovered ? Infinity : 0 }}
-          className="absolute top-1/2 left-1/2 -mt-10 -ml-10 grid size-20 place-items-center border-2 border-[#ffffff] bg-[#1e1e1f] text-2xl text-[#ffffff] shadow-[0_0_0_2px_#1e1e1f]"
+          className="absolute top-1/2 left-1/2 -mt-10 -ml-10 grid size-20 place-items-center border-2 border-[#fbf9de] bg-[#120c10] text-2xl text-[#fbf9de] shadow-[0_0_0_2px_#120c10]"
         >
           2x
         </motion.div>

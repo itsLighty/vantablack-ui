@@ -12,8 +12,8 @@ export interface ExpandableSearchProps {
   className?: string;
 }
 
-// Ore UI searchbox: a sunken #313233 textbox (1-unit #1e1e1f frame, 2-unit
-// #242425 top shadow, white ring on focus) with a #b1b2b5 leading magnifier,
+// Ore UI searchbox: a sunken #1a1216 textbox (1-unit #7a6872 edge, 2-unit
+// #171014 top shadow, ivory ring on focus) with a #dcd1bc leading magnifier,
 // 8-unit icon gap and 3u/6u padding.
 export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
   placeholder = 'Search components, props...',
@@ -57,7 +57,7 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
           onFocus={() => setIsExpanded(true)}
           onBlur={() => !value && setIsExpanded(false)}
           placeholder={isExpanded ? placeholder : 'Quick search...'}
-          className="h-full w-full min-w-0 bg-transparent text-base leading-5 text-[#ffffff] caret-[#ffffff] placeholder:text-mc-300 focus:outline-none"
+          className="h-full w-full min-w-0 bg-transparent text-base leading-5 text-[#fbf9de] caret-[#fbf9de] placeholder:text-mc-300 focus:outline-none"
         />
         <AnimatePresence>
           {value ? (
@@ -67,7 +67,7 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
                 handleClose();
               }}
               aria-label="Clear search"
-              className="-mr-[6px] flex size-11 shrink-0 cursor-pointer items-center justify-center text-mc-300 hover:bg-[rgb(255_255_255/0.14)] hover:text-mc-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+              className="-mr-[6px] flex size-11 shrink-0 cursor-pointer items-center justify-center text-mc-300 hover:bg-[rgb(255_255_255/0.14)] hover:text-mc-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
             >
               <X className="size-6" />
             </button>

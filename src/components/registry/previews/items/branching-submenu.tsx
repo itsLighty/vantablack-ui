@@ -7,8 +7,8 @@ const BRANCHES = [
   { id: 'build', label: 'Build', children: ['Registry sync', 'Type check', 'SEO audit'] },
   { id: 'review', label: 'Review', children: ['Motion pass', 'Accessibility'] },
 ];
-// Ore menu row hover face: #373a39 inside the #999999 frame (white = focus only)
-const ACTIVE = 'bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]';
+// Ore menu row hover face: #2a1d24 inside the #b8ad9c frame (white = focus only)
+const ACTIVE = 'bg-[#2a1d24] shadow-[inset_0_0_0_2px_#2a1d24,inset_0_0_0_4px_#b8ad9c]';
 
 // A native-size miniature: two Ore titled popups of joined menu rows.
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {

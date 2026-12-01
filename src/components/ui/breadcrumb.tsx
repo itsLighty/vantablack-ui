@@ -55,21 +55,21 @@ export function Breadcrumb({
   });
 
   const sep = (
-    <span aria-hidden className="flex w-6 items-center justify-center text-[#8c8d90] [&>svg]:size-4">
+    <span aria-hidden className="flex w-6 items-center justify-center text-[#aba092] [&>svg]:size-4">
       {separator === "slash" ? <span className="text-base leading-[18px]">/</span> : <ChevronRight />}
     </span>
   );
 
   const linkBase =
-    // Ore row hover face (#424444) glides between crumbs; white = focus only.
-    "relative flex h-11 items-center gap-2 px-3 text-base leading-5 whitespace-nowrap outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff]";
+    // Ore row hover face (#392a32) glides between crumbs; white = focus only.
+    "relative flex h-11 items-center gap-2 px-3 text-base leading-5 whitespace-nowrap outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#fbf9de]";
 
   return (
     <nav aria-label="Breadcrumb" className={className} {...props}>
       <ol
         ref={listRef}
         onMouseLeave={() => setHover(null)}
-        className="flex flex-wrap items-center gap-x-0 gap-y-1 text-[#b1b2b5]"
+        className="flex flex-wrap items-center gap-x-0 gap-y-1 text-[#dcd1bc]"
       >
         {entries.map((entry, n) => {
           const first = n === 0;
@@ -113,7 +113,7 @@ export function Breadcrumb({
               {isLast || !item.href ? (
                 <span
                   aria-current={isLast ? "page" : undefined}
-                  className={cn(linkBase, isLast && "text-white")}
+                  className={cn(linkBase, isLast && "text-mc-50")}
                 >
                   {body}
                 </span>
@@ -124,13 +124,13 @@ export function Breadcrumb({
                   onMouseEnter={() => setHover(entry)}
                   onFocus={() => setHover(entry)}
                   onBlur={() => setHover(null)}
-                  className={cn(linkBase, "text-[#b1b2b5] hover:text-white focus-visible:text-white")}
+                  className={cn(linkBase, "text-[#dcd1bc] hover:text-mc-50 focus-visible:text-mc-50")}
                 >
                   {hover === entry && (
                     <motion.span
                       layoutId={`${uid}-hover`}
                       transition={spring}
-                      className="absolute inset-0 bg-[#424444]"
+                      className="absolute inset-0 bg-[#392a32]"
                     />
                   )}
                   {body}

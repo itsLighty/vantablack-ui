@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useId, useCallback } from "react";
 import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "../../lib/utils";
+import { useMotionHold } from "../../lib/motion-hold";
 
 export interface ShootingStarsProps
   extends Omit<HTMLMotionProps<"div">, "children" | "ref"> {
@@ -10,7 +11,7 @@ export interface ShootingStarsProps
   className?: string;
   /** Foreground content rendered above the starry sky */
   children?: React.ReactNode;
-  /** Deep space background color or CSS gradient. Default: "#1e1e1f" */
+  /** Deep space background color or CSS gradient. Default: "#120c10" */
   background?: string;
   /** Number of ambient background stars. Default: 120 */
   starCount?: number;
@@ -24,7 +25,7 @@ export interface ShootingStarsProps
   twinkleSpeed?: number;
   /** Primary trail color of shooting stars. Default: "#2ccea6" */
   trailColor?: string;
-  /** Glowing meteor head burst color. Default: "#FFFFFF" */
+  /** Glowing meteor head burst color. Default: "#fbf9de" */
   headColor?: string;
   /** Average spawn interval for shooting stars in milliseconds. Default: 2000 */
   interval?: number;
@@ -100,14 +101,14 @@ interface Meteor {
 export const ShootingStars: React.FC<ShootingStarsProps> = ({
   className,
   children,
-  background = "#1e1e1f",
+  background = "#120c10",
   starCount = 120,
-  starColors = ["#FFFFFF", "#e3e3e5", "#89ffe1", "#ffec72"],
+  starColors = ["#fbf9de", "#f3eed5", "#89ffe1", "#ebcd92"],
   minStarSize = 0.6,
   maxStarSize = 2.2,
   twinkleSpeed = 1,
   trailColor = "#2ccea6",
-  headColor = "#FFFFFF",
+  headColor = "#fbf9de",
   interval = 2200,
   speed = [12, 22],
   trailLength = [90, 180],
@@ -130,18 +131,10 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
   const rafId = useRef<number | null>(null);
   const lastSpawnRef = useRef<number>(0);
   const [isReady, setIsReady] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  // Live reduced motion, or a host page's data-motion-paused on <html>:
+  // draw one still starfield (no meteors, no twinkle) and stop the loop.
+  const reducedMotion = useMotionHold();
   const autoId = useId().replace(/[^a-zA-Z0-9-_]/g, "");
-
-  // Check prefers-reduced-motion
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(media.matches);
-    const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, []);
 
   // Trajectory angle variance
   const baseAngle = angle;
@@ -198,8 +191,8 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
       const maxLife = Math.max(12, Math.ceil(burnDistance / Math.max(1, meteorSpeed)));
 
       // Subtle color variation in meteors (white-hot core with cyan, electric blue, or gold sheath)
-      const sheathColors = [trailColor, "#89ffe1", "#89ffe1", "#89ffe1", "#ffec72"];
-      const chosenSheath = isFireball ? "#ffec72" : sheathColors[Math.floor(Math.random() * sheathColors.length)];
+      const sheathColors = [trailColor, "#89ffe1", "#89ffe1", "#89ffe1", "#ebcd92"];
+      const chosenSheath = isFireball ? "#ebcd92" : sheathColors[Math.floor(Math.random() * sheathColors.length)];
 
       meteorsRef.current.push({
         x: startX,
@@ -296,6 +289,8 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
         const { width: nw, height: nh } = entry.contentRect;
         if (nw > 0 && nh > 0) {
           initCanvas(nw, nh);
+          // Stopped (paused / held / off-screen): repaint the still frame.
+          if (!rafId.current) render(performance.now());
         }
       }
     });
@@ -459,7 +454,7 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
           // Fireball momentary sky flash: one flat yellow wash, no glow
           if (meteor.isFireball && flareBoost > 0.18) {
             ctx.globalAlpha = 0.05;
-            ctx.fillStyle = "#ffec72";
+            ctx.fillStyle = "#ebcd92";
             ctx.fillRect(0, 0, width, height);
           }
 
@@ -485,7 +480,7 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
 
           // Head: a white block, plus a trail-coloured cross for fireballs
           ctx.globalAlpha = stepAlpha(alpha);
-          ctx.fillStyle = "#FFFFFF";
+          ctx.fillStyle = "#fbf9de";
           block(meteor.x, meteor.y, thick + GP);
           if (meteor.isFireball) {
             ctx.fillStyle = meteor.trailColor;
@@ -507,7 +502,7 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
               vx: -meteor.dirX * (0.8 + Math.random() * 1.5) + (Math.random() - 0.5) * 0.5,
               vy: -meteor.dirY * (0.8 + Math.random() * 1.5) + (Math.random() - 0.5) * 0.5,
               size: 0.6 + Math.random() * 1.2,
-              color: Math.random() < 0.4 ? "#FFFFFF" : meteor.trailColor,
+              color: Math.random() < 0.4 ? "#fbf9de" : meteor.trailColor,
               alpha: 0.85,
               life: 0,
               maxLife: 15 + Math.random() * 20,

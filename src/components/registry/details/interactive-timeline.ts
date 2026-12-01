@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Spring Physics"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/interactive-timeline",
-  "installPromptHash": "05713c5b30daa5cad701c5f13972e69eec702fd16b6a6fef5eb1337943e11f08",
+  "installPromptHash": "667a306f29afbe40087e6bdc4516d641db63c56d89481ccdde7dc8ddc46c79d5",
   "features": [
     "Animated continuous progress line with spring physics",
     "Interactive status nodes (completed, in-progress, pending, failed) with breathing aura",
@@ -77,6 +77,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/use-announce.tsx",
+      "type": "registry:lib",
+      "target": "lib/use-announce.tsx"
     },
     {
       "path": "src/lib/motion-tokens.ts",

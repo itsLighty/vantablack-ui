@@ -151,7 +151,7 @@ function PickerShell({
 
   return (
     <div ref={rootRef} className={cn("relative inline-block w-64 max-w-full", className)}>
-      {/* Ore dropdown trigger: General (stone) button, pixel calendar glyph, chevron */}
+      {/* Ore dropdown trigger: General (raised plum) button, pixel calendar glyph, chevron */}
       <button
         ref={triggerRef}
         type="button"
@@ -168,7 +168,7 @@ function PickerShell({
         <span
           className={cn(
             "min-w-0 flex-1 truncate",
-            !disabled && (text ? "text-[#1e1e20]" : "text-[#48494a]")
+            !disabled && (text ? "text-mc-50" : "text-mc-400")
           )}
         >
           {text ?? placeholder}
@@ -184,7 +184,7 @@ function PickerShell({
             aria-labelledby={titleId}
             {...popoverMotion(side, align)}
             className={cn(
-              // Ore popup: #373a39 body, 1-unit #1e1e1f outline, docked header strip.
+              // Ore popup: #2a1d24 body, 1-unit #120c10 outline, docked header strip.
               "absolute z-50 w-max max-w-[calc(100vw-2rem)] mc-popup-frame",
               side === "top" ? "bottom-full mb-3" : "top-full mt-3",
               align === "end" ? "right-0" : "left-0"

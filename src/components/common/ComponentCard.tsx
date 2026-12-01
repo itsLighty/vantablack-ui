@@ -23,19 +23,29 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({
 }) => {
   const showNew = isNew !== undefined ? isNew : isComponentNew(component);
   const [copied, setCopied] = useState(false);
+  // Clipboard result for the card's polite status region (4.1.3).
+  const [copyMessage, setCopyMessage] = useState('');
   const [isHovered, setIsHovered] = useState(false);
 
-  const handleCopyCLI = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const copied = await copyToClipboard(component.cliCommand);
-    if (!copied) return;
+  const handleCopyCLI = async () => {
+    const ok = await copyToClipboard(component.cliCommand);
+    if (!ok) {
+      setCopyMessage(`Could not copy the CLI command for ${component.name}`);
+      setTimeout(() => setCopyMessage(''), 4000);
+      return;
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopyMessage(`Copied CLI command for ${component.name}`);
+    setTimeout(() => {
+      setCopied(false);
+      setCopyMessage('');
+    }, 2000);
     trackTracwellEvent('component_install_command_copied', {
       component_id: component.id,
     });
   };
 
+  // Native link activation (Enter, click); a plain left click stays in-app.
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
       e.preventDefault();
@@ -43,33 +53,23 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLAnchorElement>) => {
-    if (e.key === ' ' || e.key === 'Spacebar') {
-      e.preventDefault();
-      onSelect(component.id);
-    }
-  };
-
   return (
-    <a
-      href={`/components/${component.id}`}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
+    <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsHovered(true)}
-      onBlur={() => setIsHovered(false)}
       className={cn(
-        // Ore card: #313233 rail around a calm #262627 stage, a 44px title row
-        // under it; hover lifts the rail face, focus draws the white ring.
-        'group flex flex-col p-2 cursor-pointer hover:bg-mc-700 focus-visible:outline-2 focus-visible:outline-mc-50 focus-visible:outline-offset-0',
+        // Ore card: #1a1216 rail around a calm #22171d stage, a 44px title row
+        // under it; hover lifts the rail face, focus on the title link draws
+        // the white ring around the whole card.
+        'group flex flex-col p-2 cursor-pointer hover:bg-mc-700',
         mcRail,
         className
       )}
     >
       {/* Inset Live Preview Box — backdrop follows the global theme. */}
       <div className={cn(mcStage, 'overflow-hidden min-h-[260px] sm:min-h-[300px] flex flex-col justify-center')}>
-        {/* Subtle Copy CLI Button (Reveals on card hover) — minimal, ghost-like */}
+        {/* Copy CLI: a sibling of the detail link (never nested in it), above
+            the link's stretched hit area. Reveals on card hover or focus. */}
         <div className="absolute top-2 right-2 z-10 flex items-center gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
           <button
             type="button"
@@ -86,23 +86,41 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({
           </button>
         </div>
 
-        {/* Scalable Registry-Driven Preview Renderer */}
-        <ComponentPreviewRenderer component={component} isHovered={isHovered} />
+        {/* Scalable Registry-Driven Preview Renderer. The thumbnail is an
+            illustration: inert, so none of its demo controls can take focus
+            or swallow keys meant for the card. */}
+        <div inert className="contents">
+          <ComponentPreviewRenderer component={component} isHovered={isHovered} />
+        </div>
       </div>
 
-      {/* Title row: name + NEW tag, arrow brightens on hover */}
+      {/* Title row: name + NEW tag, arrow brightens on hover. The name is the
+          detail link; its ::after stretches over the whole card so the card
+          stays one click target. Long names wrap (1.4.10). */}
       <div className="flex min-h-11 items-center justify-between gap-3 px-2 pt-2">
         <div className="flex items-center gap-2 min-w-0">
-          <h3 className="text-base font-normal text-mc-50 truncate">
-            {component.name}
+          <h3 className="min-w-0 text-base font-normal text-mc-50 [overflow-wrap:anywhere]">
+            <a
+              href={`/components/${component.id}`}
+              onClick={handleClick}
+              onFocus={() => setIsHovered(true)}
+              onBlur={() => setIsHovered(false)}
+              className="outline-none after:absolute after:-inset-[2px] after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-solid focus-visible:after:outline-mc-50"
+            >
+              {component.name}
+            </a>
           </h3>
           {showNew && <NewBadge size="xs" />}
         </div>
         <ArrowUpRight
-          className="size-6 text-mc-400 shrink-0 group-hover:text-mc-50 group-focus-visible:text-mc-50"
+          aria-hidden="true"
+          className="size-6 text-mc-400 shrink-0 group-hover:text-mc-50 group-has-[a:focus-visible]:text-mc-50"
           strokeWidth={2}
         />
       </div>
-    </a>
+
+      {/* Clipboard result, announced politely; always mounted. */}
+      <span role="status" className="sr-only">{copyMessage}</span>
+    </div>
   );
 };

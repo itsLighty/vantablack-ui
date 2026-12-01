@@ -14,7 +14,7 @@ const component: EasyComponentMeta = {
     "Floating UI"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/split-button",
-  "installPromptHash": "98194de69d3b802070ddf2e5db9d66962603b6ceaf0380389b6cc38e9809be63",
+  "installPromptHash": "6b3a9c83ed9e86c3b0df9433216aee0979dfaae26038458be40cc4403ceff1db",
   "features": [
     "Primary action and chevron trigger share a single rounded pill silhouette",
     "Chevron rotates with a snappy spring on open/close",

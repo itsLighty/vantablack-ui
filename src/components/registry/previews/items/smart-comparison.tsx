@@ -9,8 +9,8 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
       <motion.div
         animate={{ y: hovered ? -2 : 0 }}
         className={cn(
-          'w-full max-w-[280px] bg-[#313233] pointer-events-none',
-          hovered ? 'shadow-[0_0_0_2px_#ffffff]' : 'shadow-[0_0_0_2px_#1e1e1f]'
+          'w-full max-w-[280px] bg-[#1a1216] pointer-events-none',
+          hovered ? 'shadow-[0_0_0_2px_#fbf9de]' : 'shadow-[0_0_0_2px_#120c10]'
         )}
       >
         <div className="mc-popup-header flex items-center justify-between gap-2 h-10 min-h-0 px-[14px]">
@@ -26,7 +26,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
               <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
             </svg>
           </div>
-          <div className="flex items-center justify-between gap-2 h-10 px-3 border-t-2 border-[#2a2b2c]">
+          <div className="flex items-center justify-between gap-2 h-10 px-3 border-t-2 border-[#1d1419]">
             <span className="truncate">Nodes</span>
             <span className="text-mc-50">250</span>
           </div>

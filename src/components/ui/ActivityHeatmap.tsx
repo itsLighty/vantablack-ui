@@ -10,6 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useMotionHold } from "../../lib/motion-hold";
 import {
   Tooltip,
   clamp,
@@ -63,11 +64,11 @@ const dayFmt = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "shor
 const monthFmt = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const LEVEL_MIX = [0, 30, 55, 80, 100];
-// Empty cell = Ore sunken slot surface (#313233), visible on the #373a39 popup.
-const EMPTY = "#313233";
-const DEFAULT_COLOR = "#9ddf77";
-// Default ramp: one Ore accent (green), stepped from the fill to the pastel.
-const GREEN_RAMP = [EMPTY, "#2b5420", "#387e24", "#5c9e3f", "#9ddf77"];
+// Empty cell = Ore sunken slot surface (#1a1216), visible on the #2a1d24 popup.
+const EMPTY = "#1a1216";
+const DEFAULT_COLOR = "#e1be7b";
+// Default ramp: one sequential plum -> gold scale (no green mixed in).
+const GREEN_RAMP = [EMPTY, "#6e5c66", "#be9a6e", "#e1be7b", "#ebcd92"];
 
 interface HeatCell {
   c: number;
@@ -92,7 +93,8 @@ export function ActivityHeatmap({
   className = "",
 }: ActivityHeatmapProps) {
   const reduce = useReducedMotion();
-  const anim = animated && !reduce;
+  const hold = useMotionHold();
+  const anim = animated && !reduce && !hold;
   const [rootRef, width] = useElementWidth<HTMLDivElement>(720);
   const [active, setActive] = useState<{ c: number; r: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -217,7 +219,7 @@ export function ActivityHeatmap({
   const summary = hours
     ? `${fullFmt.format(total)} ${unit} per week`
     : `${fullFmt.format(total)} ${unit} in the last ${cols >= 52 ? "year" : cols >= 8 ? `${Math.round(cols / 4.345)} months` : `${cols} weeks`}`;
-  // Opaque, stepped shades of the colour over the empty-cell slot (#313233).
+  // Opaque, stepped shades of the colour over the empty-cell slot (#1a1216).
   const lvlColor = (l: number) =>
     l === 0
       ? EMPTY
@@ -255,7 +257,7 @@ export function ActivityHeatmap({
           tabIndex={0}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
-          className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mc-50"
+          className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-mc-50"
         >
           {topLabels.map((l) => (
             <text key={l.c} x={gx(l.c)} y={16} className="fill-mc-300 text-base">

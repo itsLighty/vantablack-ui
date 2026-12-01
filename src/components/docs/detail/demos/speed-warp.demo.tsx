@@ -26,7 +26,7 @@ export const SpeedWarpShowcase: React.FC = () => {
         </div>
       </div>
 
-      {/* Ore segmented groups (current = sunk green), labels above */}
+      {/* Ore segmented groups (current = sunk gold), labels above */}
       <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-2">
           <span className="text-base leading-5 text-mc-300">Warp speed</span>

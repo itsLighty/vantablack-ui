@@ -46,16 +46,16 @@ export function Demo() {
         <ParticleDeleteContainer
           key={item.id}
           onDelete={() => handleDelete(item.id)}
-          className="p-4 rounded-none bg-mc-900 border-2 border-mc-750 flex items-center justify-between"
+          className="p-4 rounded-none bg-mc-750 border-2 border-mc-600 flex items-center justify-between"
         >
           {({ isDeleting, handleDelete: triggerDelete }) => (
             <>
-              <span className="text-sm font-medium text-white">{item.name}</span>
+              <span className="text-sm font-medium text-mc-50">{item.name}</span>
               <button
                 type="button"
                 onClick={triggerDelete}
                 disabled={isDeleting}
-                className="p-2 rounded-none bg-mc-900 hover:bg-rose-950/40 text-mc-400 hover:text-rose-400 border-2 border-mc-750 transition-colors"
+                className="p-2 rounded-none bg-mc-800 hover:bg-mc-700 text-mc-400 hover:text-mc-red border-2 border-mc-600 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>

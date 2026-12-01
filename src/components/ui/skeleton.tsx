@@ -11,16 +11,16 @@ export interface SkeletonProps extends React.ComponentProps<"div"> {}
 const SWEEP_STEPS = 16;
 const steppedEase = (t: number) => Math.round(t * SWEEP_STEPS) / SWEEP_STEPS;
 
-/** A sunken Ore well (#242425, 1-unit #1e1e1f top shadow) with a slow stepped light sweep. Size it with className. */
+/** An Ore placeholder block (#45343d, 1-unit #120c10 top shadow) with a slow stepped ivory sweep. Reads on #2a1d24 cards and the #22171d page. Size it with className. */
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
       aria-hidden
-      className={cn("relative overflow-hidden bg-mc-850 shadow-[inset_0_2px_0_#1e1e1f]", className)}
+      className={cn("relative overflow-hidden bg-mc-600 shadow-[inset_0_2px_0_#120c10]", className)}
       {...props}
     >
       <motion.span
-        className="absolute inset-y-0 left-0 w-1/3 bg-mc-50/10"
+        className="absolute inset-y-0 left-0 w-1/3 bg-mc-50/15"
         initial={{ x: "-100%" }}
         animate={{ x: "300%" }}
         transition={{ duration: 1.6, ease: steppedEase, repeat: Infinity, repeatDelay: 0.2 }}

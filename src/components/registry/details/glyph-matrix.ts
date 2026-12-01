@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glyph-matrix",
-  "installPromptHash": "bcfdde2fc606a0f2e6c1a1bf0e315710e7d7a3746ffe08c7e0d01a7abf61a890",
+  "installPromptHash": "86f2258a024b110f918626873b0f4f202dfc40cdc4b68f736a72150cf3696f7c",
   "features": [
     "GPU-friendly HTML5 Canvas implementation running at silky 60fps",
     "Phosphor decay trails rendered via progressive alpha blending",
@@ -33,19 +33,19 @@ const component: EasyComponentMeta = {
     {
       "name": "color",
       "type": "string",
-      "default": "'#9ddf77'",
+      "default": "'#e1be7b'",
       "description": "Primary rain stream color"
     },
     {
       "name": "headColor",
       "type": "string",
-      "default": "'#FFFFFF'",
+      "default": "'#fbf9de'",
       "description": "Color of the leading head glyph in each column"
     },
     {
       "name": "backgroundColor",
       "type": "string",
-      "default": "'#1e1e1f'",
+      "default": "'#120c10'",
       "description": "Background color used for trail fading"
     },
     {
@@ -97,7 +97,7 @@ const component: EasyComponentMeta = {
     "Children layered on top retain full keyboard access and standard browser focus"
   ],
   "createdAt": "2026-09-16",
-  "usageCode": "<GlyphMatrix\n  className=\"h-[500px] w-full rounded-none\"\n  color=\"#9ddf77\"\n  headColor=\"#FFFFFF\"\n  speed={1.2}\n  interactive\n>\n  <div className=\"text-center\">\n    <h2 className=\"text-3xl font-bold text-white tracking-tight\">Wake up, Neo...</h2>\n    <p className=\"text-emerald-400/80 text-sm mt-2 font-mono\">The Matrix has you.</p>\n  </div>\n</GlyphMatrix>",
+  "usageCode": "<GlyphMatrix\n  className=\"h-[500px] w-full rounded-none\"\n  color=\"#e1be7b\"\n  headColor=\"#fbf9de\"\n  speed={1.2}\n  interactive\n>\n  <div className=\"text-center\">\n    <h2 className=\"text-3xl font-bold text-mc-50 tracking-tight\">Wake up, Neo...</h2>\n    <p className=\"text-mc-300 text-sm mt-2 font-mono\">The Matrix has you.</p>\n  </div>\n</GlyphMatrix>",
   "dependencies": [],
   "files": [
     {
@@ -109,6 +109,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

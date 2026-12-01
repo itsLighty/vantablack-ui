@@ -16,7 +16,7 @@ import { cn } from '../../lib/utils';
  * with physical inertia as the pointer moves across it.
  *
  * Ore UI edition: the charm is a pixel sprite (one art pixel = 4px, on the
- * 2px grid) in the flat Ore palette with a 1-pixel #1e1e1f outline. It never
+ * 2px grid) in the flat Ore palette with a 1-pixel #120c10 outline. It never
  * rotates: it swings upright as a pendulum bob on a stepped cord, so every
  * pixel stays square and axis-aligned.
  *
@@ -180,7 +180,7 @@ export const EvilEye: React.FC<EvilEyeProps> = ({
       // bail: a 5×4 loop (light top/left, shaded right)
       for (let y = 0; y < 4; y++) {
         for (let x = -2; x <= 2; x++) {
-          if (y === 0 || Math.abs(x) === 2) put(cx + x, bailTop + y, y === 0 || x === -2 ? '#d0d1d5' : '#8c8d90');
+          if (y === 0 || Math.abs(x) === 2) put(cx + x, bailTop + y, y === 0 || x === -2 ? '#ebe3cb' : '#aba092');
         }
       }
 
@@ -188,10 +188,10 @@ export const EvilEye: React.FC<EvilEyeProps> = ({
       const capTop = bailTop + 4;
       for (let y = 0; y < 5; y++) {
         for (let x = -5; x <= 5; x++) {
-          let c = '#d0d1d5';
-          if (y === 0 || y === 4 || x === -5 || x === 5) c = '#1e1e1f';
-          else if (y === 1 || x === -4) c = '#e3e3e5';
-          else if (y === 3 || x === 4) c = '#8c8d90';
+          let c = '#ebe3cb';
+          if (y === 0 || y === 4 || x === -5 || x === 5) c = '#120c10';
+          else if (y === 1 || x === -4) c = '#f3eed5';
+          else if (y === 3 || x === 4) c = '#aba092';
           put(cx + x, capTop + y, c);
         }
       }
@@ -204,22 +204,22 @@ export const EvilEye: React.FC<EvilEyeProps> = ({
           const lit = x + y < -2; // the top-left half catches the light
           const shade = x + y > 2;
           let c: string;
-          if (d > DISC_R - 0.5) c = '#1e1e1f'; // outline
+          if (d > DISC_R - 0.5) c = '#120c10'; // outline
           else if (d > DISC_R - 1.5) c = lit ? '#89afff' : shade ? '#1d4fb8' : '#2e6be5'; // rim bevel
           else if (d > 19.5) c = '#2e6be5'; // blue ring
-          else if (d > 18.5) c = '#1e1e1f';
-          else if (d > 12.5) c = shade && d > 17.5 ? '#d0d1d5' : '#ffffff'; // white ring
-          else if (d > 11.5) c = '#1e1e1f';
+          else if (d > 18.5) c = '#120c10';
+          else if (d > 12.5) c = shade && d > 17.5 ? '#ebe3cb' : '#fbf9de'; // white ring
+          else if (d > 11.5) c = '#120c10';
           else if (d > 6.5) c = lit && d > 10.5 ? '#89ffe1' : '#2ccea6'; // turquoise iris
-          else c = '#1e1e1f'; // pupil
+          else c = '#120c10'; // pupil
           put(cx + x, cy + y, c);
         }
       }
       // pupil glint and a sheen on the white ring
-      put(cx - 3, cy - 4, '#ffffff');
-      put(cx - 2, cy - 4, '#ffffff');
-      put(cx - 3, cy - 3, '#ffffff');
-      put(cx - 12, cy - 11, '#ffffff');
+      put(cx - 3, cy - 4, '#fbf9de');
+      put(cx - 2, cy - 4, '#fbf9de');
+      put(cx - 3, cy - 3, '#fbf9de');
+      put(cx - 12, cy - 11, '#fbf9de');
     };
 
     const resize = () => {

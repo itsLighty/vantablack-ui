@@ -3,20 +3,23 @@ import type { ComponentPreviewProps } from '../types';
 
 const steppedEase = (t: number) => Math.round(t * 16) / 16;
 
-function Bar({ className }: { className: string }) {
+function Bar({ className, paused = false }: { className: string; paused?: boolean }) {
   return (
-    <div className={`relative overflow-hidden bg-mc-850 shadow-[inset_0_2px_0_#1e1e1f] ${className}`}>
-      <motion.span
-        className="absolute inset-y-0 left-0 w-1/3 bg-mc-50/10"
-        initial={{ x: '-100%' }}
-        animate={{ x: '300%' }}
-        transition={{ duration: 1.5, repeat: Infinity, ease: steppedEase }}
-      />
+    <div className={`relative overflow-hidden bg-mc-600 shadow-[inset_0_2px_0_#120c10] ${className}`}>
+      {/* Paused: a static placeholder bar, no travelling shimmer. */}
+      {!paused && (
+        <motion.span
+          className="absolute inset-y-0 left-0 w-1/3 bg-mc-50/15"
+          initial={{ x: '-100%' }}
+          animate={{ x: '300%' }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: steppedEase }}
+        />
+      )}
     </div>
   );
 }
 
-export default function Preview({ isHovered = false }: ComponentPreviewProps) {
+export default function Preview({ isHovered = false, motionPaused = false }: ComponentPreviewProps) {
   // on hover, reveal the actual card
   const showContent = isHovered;
 
@@ -33,10 +36,10 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
               transition={{ duration: 0.15 }}
               className="flex items-center gap-3"
             >
-              <Bar className="size-10 shrink-0" />
+              <Bar className="size-10 shrink-0" paused={motionPaused} />
               <div className="flex-1 space-y-2">
-                <Bar className="h-4 w-3/4" />
-                <Bar className="h-4 w-1/2" />
+                <Bar className="h-4 w-3/4" paused={motionPaused} />
+                <Bar className="h-4 w-1/2" paused={motionPaused} />
               </div>
             </motion.div>
           ) : (

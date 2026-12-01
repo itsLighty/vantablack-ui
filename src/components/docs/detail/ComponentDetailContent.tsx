@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useComponentMeta } from '../../registry/component-details';
 import { useDetailUiState, useSidebarComponents } from './hooks';
@@ -19,6 +19,16 @@ import type { ComponentDetailPageProps, MainTab } from './types';
 
 const INLINE_DEMO_COMPONENTS_WITH_TABS: InlineDemoComponents = { ...INLINE_DEMO_COMPONENTS, AnimatedTabs };
 
+/** What each copy control copies, for the clipboard announcement. */
+const COPY_SUBJECTS: Record<string, string> = {
+  cli: 'CLI command',
+  'cli-top': 'CLI command',
+  deps: 'Install command',
+  import: 'Import statement',
+  usage: 'Example code',
+  source: 'Source code',
+};
+
 export const ComponentDetailContent: React.FC<ComponentDetailPageProps> = ({
   componentId,
   onSelectComponent,
@@ -37,6 +47,23 @@ export const ComponentDetailContent: React.FC<ComponentDetailPageProps> = ({
 
   const { filteredComponents, relatedComponents } = useSidebarComponents(sidebarFilter, component);
 
+  // One polite status region for every detail copy control (Copy CLI in the
+  // header and in the options menu, install, import, example and source).
+  // It lives here, outside the controls, so the result is still announced
+  // after the options menu has closed (4.1.3).
+  const [copyStatus, setCopyStatus] = useState('');
+  const copyStatusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(copyStatusTimer.current), []);
+  const announceCopy = (message: string) => {
+    clearTimeout(copyStatusTimer.current);
+    // Clear first so the same message twice in a row is announced again.
+    setCopyStatus('');
+    copyStatusTimer.current = setTimeout(() => {
+      setCopyStatus(message);
+      copyStatusTimer.current = setTimeout(() => setCopyStatus(''), 4000);
+    }, 50);
+  };
+
   // Guard: if the component doesn't exist (e.g., stale link), show a fallback.
   // This should not occur in normal operation since routing validates the ID first.
   if (!component) {
@@ -49,7 +76,12 @@ export const ComponentDetailContent: React.FC<ComponentDetailPageProps> = ({
 
   const handleCopy = async (text: string, label: string) => {
     const copied = await copyToClipboard(text);
-    if (!copied) return;
+    const subject = COPY_SUBJECTS[label] ?? 'Text';
+    if (!copied) {
+      announceCopy(`Could not copy ${subject.toLowerCase()} to the clipboard`);
+      return;
+    }
+    announceCopy(`${subject} copied to clipboard`);
     setCopiedCode(label);
     setTimeout(() => setCopiedCode(null), 2000);
     trackTracwellEvent('component_code_copied', {
@@ -95,6 +127,11 @@ export const ComponentDetailContent: React.FC<ComponentDetailPageProps> = ({
 
   return (
     <div className="min-h-screen text-mc-50">
+      {/* Clipboard result for every detail copy control, always mounted */}
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {copyStatus}
+      </div>
+
       {/* Documentation Container */}
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Top Navigation & Breadcrumb Bar with PanelLeft Icon */}
@@ -124,7 +161,7 @@ export const ComponentDetailContent: React.FC<ComponentDetailPageProps> = ({
               <TabNavigation {...detailProps} />
 
               {/* ========================================================================= */}
-              {/* TAB VIEW 1: PREVIEW (Interactive Surface Box in #ffffff / #1e1e1f)        */}
+              {/* TAB VIEW 1: PREVIEW (Interactive Surface Box in #fbf9de / #120c10)        */}
               {/* ========================================================================= */}
               <PreviewSection {...detailProps} />
 

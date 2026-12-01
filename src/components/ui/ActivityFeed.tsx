@@ -238,7 +238,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
             aria-pressed={isLiveStreaming}
             className={cn(
               'mc-button h-[52px] px-[10px] inline-flex items-center justify-center gap-2 text-base whitespace-nowrap',
-              // toggled on = Ore current choice (green, sunk)
+              // toggled on = Ore current choice (gold, sunk)
               isLiveStreaming && 'mc-button-current'
             )}
           >
@@ -261,7 +261,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                 onClick={() => setSelectedType(cat.id)}
                 className={cn(
                   'mc-tab relative h-[54px] px-3 inline-flex shrink-0 items-center gap-2 text-base text-mc-50 whitespace-nowrap cursor-pointer focus-visible:z-10',
-                  // joined at one unit; selected = sunk #373a39 face + white line, white text
+                  // joined at one unit; selected = sunk #2a1d24 face + white line, white text
                   catIndex > 0 && '-ml-[2px]',
                   selectedType === cat.id && 'mc-tab-selected z-[1]'
                 )}
@@ -399,7 +399,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                         transition={motionTransitions.springGentle}
                         className="overflow-hidden"
                       >
-                        <div className="mt-3 pt-2 border-t-2 border-[#1e1e1f]">
+                        <div className="mt-3 pt-2 border-t-2 border-[#120c10]">
                           <div className="flex items-center justify-between gap-2 mb-2 text-base text-mc-200">
                             <span className="truncate">Payload Snapshot (JSON)</span>
                             <button

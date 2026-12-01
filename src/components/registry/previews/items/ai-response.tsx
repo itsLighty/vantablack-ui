@@ -3,7 +3,7 @@ import { Sparkles, Copy, ExternalLink } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 import { motionTransitions } from '../../../../lib/motion-tokens';
 
-export default function AIResponsePreview({ isHovered = false }: ComponentPreviewProps) {
+export default function AIResponsePreview({ isHovered = false, motionPaused = false }: ComponentPreviewProps) {
   return (
     <div className="h-full flex items-center justify-center p-4 select-none w-full">
       <motion.div
@@ -19,7 +19,7 @@ export default function AIResponsePreview({ isHovered = false }: ComponentPrevie
             <span className="text-mc-200 truncate">v2.0</span>
           </div>
           <span className="text-mc-green flex items-center gap-2 shrink-0">
-            <span className="size-2 bg-mc-green animate-pulse" />
+            <span className={`size-2 bg-mc-green${motionPaused ? '' : ' animate-pulse'}`} />
             Streaming
           </span>
         </div>

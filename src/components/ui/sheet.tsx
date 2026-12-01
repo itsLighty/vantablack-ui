@@ -248,7 +248,7 @@ export function SheetContent({
         <div key="sheet" className="fixed inset-0 z-50">
           <motion.div
             aria-hidden
-            className="absolute inset-0 bg-black/50"
+            className="absolute inset-0 bg-mc-950/50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -263,7 +263,7 @@ export function SheetContent({
             aria-describedby={hasDesc ? descId : undefined}
             tabIndex={-1}
             className={cn(
-              // Ore popup: #373a39 body in a #1e1e1f outline; SheetHeader is the
+              // Ore popup: #2a1d24 body in a #120c10 outline; SheetHeader is the
               // header strip and SheetFooter the action strip.
               "mc-popup-frame absolute flex flex-col overflow-hidden text-mc-50 outline-none",
               cfg.pos,

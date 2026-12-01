@@ -7,6 +7,7 @@ import React, {
   useRef,
 } from 'react';
 import { cn } from '../../lib/utils';
+import { useMotionHold } from '../../lib/motion-hold';
 
 // ---------------------------------------------------------------------------
 // Matrix Character Set (Minecraft edition): the runes and hex the game's own
@@ -29,9 +30,9 @@ export interface GlyphMatrixProps
   fontSize?: number;
   /** Primary rain/trail stream color. Default: '#9ddf77' (Matrix Green) */
   color?: string;
-  /** Color of the leading head glyph in each column. Default: '#FFFFFF' */
+  /** Color of the leading head glyph in each column. Default: '#fbf9de' */
   headColor?: string;
-  /** Background color for canvas trail fading. Default: '#1e1e1f' */
+  /** Background color for canvas trail fading. Default: '#120c10' */
   backgroundColor?: string;
   /** Character pool string for glyph generation. */
   charset?: string;
@@ -88,9 +89,9 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
   function GlyphMatrix(
     {
       fontSize = 16,
-      color = '#9ddf77',
-      headColor = '#FFFFFF',
-      backgroundColor = '#1e1e1f',
+      color = '#e1be7b',
+      headColor = '#fbf9de',
+      backgroundColor = '#120c10',
       charset = DEFAULT_CHARSET,
       speed = 1,
       fadeRate = 0.06,
@@ -115,6 +116,9 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
     });
     const isPausedRef = useRef(paused);
     const isVisibleRef = useRef(true);
+    // Live reduced motion, or a host page's data-motion-paused on <html>:
+    // show the static glyph matrix instead of the falling streams.
+    const holdStill = useMotionHold();
 
     useEffect(() => {
       isPausedRef.current = paused;
@@ -143,9 +147,9 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
       const ctx = canvas.getContext('2d', { alpha: true });
       if (!ctx) return;
 
-      const reduceMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const reduceMotion = holdStill;
+      // Repaints the static matrix after a resize clears the canvas.
+      let paintStill: (() => void) | null = null;
 
       let width = 0;
       let height = 0;
@@ -192,6 +196,7 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
         ctx.fillRect(0, 0, width, height);
 
         initStreams();
+        paintStill?.();
       };
 
       resize();
@@ -246,18 +251,21 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
 
       // Reduced motion: draw static elegant glyph matrix
       if (reduceMotion) {
-        ctx.fillStyle = backgroundColor;
-        ctx.fillRect(0, 0, width, height);
-        ctx.font = `${fontSize}px Minecraft, monospace`;
-        const numRows = Math.floor(height / fontSize);
-        for (let c = 0; c < columns; c++) {
-          for (let r = 0; r < numRows; r++) {
-            if (Math.random() > 0.4) continue;
-            const alpha = [0.15, 0.3, 0.5][Math.floor(Math.random() * 3)];
-            ctx.fillStyle = hexToRgba(color, alpha);
-            ctx.fillText(randomChar(), c * fontSize, r * fontSize);
+        paintStill = () => {
+          ctx.fillStyle = backgroundColor;
+          ctx.fillRect(0, 0, width, height);
+          ctx.font = `${fontSize}px Minecraft, monospace`;
+          const numRows = Math.floor(height / fontSize);
+          for (let c = 0; c < columns; c++) {
+            for (let r = 0; r < numRows; r++) {
+              if (Math.random() > 0.4) continue;
+              const alpha = [0.15, 0.3, 0.5][Math.floor(Math.random() * 3)];
+              ctx.fillStyle = hexToRgba(color, alpha);
+              ctx.fillText(randomChar(), c * fontSize, r * fontSize);
+            }
           }
-        }
+        };
+        paintStill();
         return () => {
           resizeObserver?.disconnect();
           intersectionObserver?.disconnect();
@@ -331,7 +339,7 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
               // no shadow or glow).
               ctx.fillStyle = backgroundColor;
               ctx.fillRect(x, yPos, fontSize, fontSize);
-              ctx.fillStyle = isNearPointer ? '#FFFFFF' : headColor;
+              ctx.fillStyle = isNearPointer ? '#fbf9de' : headColor;
               ctx.fillText(char, x, yPos);
             } else {
               // Trail characters: opacity decays in 4 hard steps
@@ -385,6 +393,7 @@ export const GlyphMatrix = forwardRef<GlyphMatrixHandle, GlyphMatrixProps>(
       fadeRate,
       interactive,
       paused,
+      holdStill,
     ]);
 
     return (

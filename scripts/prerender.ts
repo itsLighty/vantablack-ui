@@ -9,7 +9,6 @@ import { ThemeProvider } from '../src/lib/theme/useTheme';
 import {
   App,
   type AppProps,
-  SpotlightSearch,
   AllComponentsPage,
   DocsPage,
   ComponentDetailPage,
@@ -181,7 +180,6 @@ export async function prerenderAllRoutes(): Promise<void> {
   console.log('Preloading route components and component demos for static HTML prerender...');
   const componentDetailsPromise = Promise.all(CATALOG_INDEX.map(({ id }) => preloadComponentMeta(id)));
   await Promise.all([
-    SpotlightSearch.preload(),
     AllComponentsPage.preload(),
     DocsPage.preload(),
     ComponentDetailPage.preload(),

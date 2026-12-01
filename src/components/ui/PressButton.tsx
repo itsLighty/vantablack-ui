@@ -22,7 +22,7 @@ export interface PressButtonProps
   children?: React.ReactNode;
 }
 
-// Ore button colour sets: primary = the one green CTA, secondary = light stone
+// Ore button colour sets: primary = the one gold CTA, secondary = light stone
 // (general), outline = default dark Ore face, ghost = seamless (no frame, hover
 // face only).
 const variantStyles: Record<PressButtonVariant, string> = {
@@ -30,7 +30,7 @@ const variantStyles: Record<PressButtonVariant, string> = {
   secondary: 'mc-button mc-button-general',
   outline: 'mc-button',
   ghost:
-    'min-h-[44px] bg-transparent text-mc-50 hover:bg-[rgb(255_255_255/0.14)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-mc-50 disabled:text-[#8c8d90]',
+    'min-h-[44px] bg-transparent text-mc-50 hover:bg-[rgb(255_255_255/0.14)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-mc-50 disabled:text-[#aba092]',
 };
 
 // Ore sizes: sm = 44px small preset, md/lg = 52px standard; icon = 52×52.

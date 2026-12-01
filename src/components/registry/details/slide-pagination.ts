@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/slide-pagination",
-  "installPromptHash": "4e3263bccc46b36678a0e6986319bf543dad052b18b17b70ba66b431e0c7e442",
+  "installPromptHash": "4cca782617f104fbcf023d53714ae6271b83638768ff602f0e2e6a6be6ab160b",
   "features": [
     "Active background uses framer-motion shared layoutId for visible travel between pages",
     "Snappy spring (springSnappy) drives the indicator for a precise, physical feel",

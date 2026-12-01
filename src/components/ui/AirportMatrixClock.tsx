@@ -4,6 +4,7 @@ import { memo, useEffect, useId, useMemo, useState, type PointerEvent } from 're
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { useMotionHold } from '../../lib/motion-hold';
 
 export type AirportMatrixCountry =
   | 'India'
@@ -66,6 +67,12 @@ export interface AirportMatrixClockProps {
   /** Called when a viewer changes the selected city list. */
   onCitiesChange?: (cities: AirportMatrixCityId[]) => void;
   className?: string;
+  /**
+   * Stop the automatic updates and show a labelled snapshot. Also automatic
+   * under prefers-reduced-motion or when the page sets data-motion-paused on
+   * <html> (WCAG 2.2.2 Pause, Stop, Hide).
+   */
+  paused?: boolean;
 }
 
 const DEFAULT_CITIES: AirportMatrixCityId[] = ['los-angeles', 'london', 'tokyo'];
@@ -157,12 +164,12 @@ const MatrixGlyph = memo(function MatrixGlyph({ char }: { char: string }) {
       <svg aria-hidden="true" focusable="false" viewBox="0 0 5 7" width={10} height={14} shapeRendering="crispEdges" className="block sm:hidden">
         <path d={SOLID_PATHS[char] ?? SOLID_PATHS[' ']} fill="currentColor" />
       </svg>
-      {/* desktop: 24×32px split-flap tile (2px units): #313233 face, 1-unit
-          light top edge, 1-unit #1e1e1f flap seam behind a solid 4px-cell glyph */}
+      {/* desktop: 24×32px split-flap tile (2px units): #1a1216 face, 1-unit
+          light top edge, 1-unit #120c10 flap seam behind a solid 4px-cell glyph */}
       <svg aria-hidden="true" focusable="false" viewBox="0 0 12 16" width={24} height={32} shapeRendering="crispEdges" className="hidden sm:block">
-        <rect x={0} y={0} width={12} height={16} fill="#313233" />
-        <rect x={0} y={0} width={12} height={1} fill="#48494a" />
-        <rect x={0} y={8} width={12} height={1} fill="#1e1e1f" />
+        <rect x={0} y={0} width={12} height={16} fill="#1a1216" />
+        <rect x={0} y={0} width={12} height={1} fill="#392a32" />
+        <rect x={0} y={8} width={12} height={1} fill="#120c10" />
         <path d={TILE_PATHS[char] ?? ''} fill="currentColor" />
       </svg>
     </>
@@ -288,8 +295,10 @@ export function AirportMatrixClock({
   showControls,
   onCitiesChange,
   className = '',
+  paused = false,
 }: AirportMatrixClockProps) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const hold = useMotionHold(paused);
+  const reduceMotion = (useReducedMotion() ?? false) || hold;
   const [now, setNow] = useState(() => Date.now());
   const [internalCities, setInternalCities] = useState(() => resolveCities(cities));
   const [selectedCountry, setSelectedCountry] = useState<AirportMatrixCountry>('United States');
@@ -331,10 +340,13 @@ export function AirportMatrixClock({
   };
 
   useEffect(() => {
+    // Held: keep the snapshot. Resuming jumps straight to the current time.
+    if (hold) return;
+    setNow(Date.now());
     const interval = Number.isFinite(updateInterval) && updateInterval > 0 ? updateInterval : 1000;
     const timer = window.setInterval(() => setNow(Date.now()), interval);
     return () => window.clearInterval(timer);
-  }, [updateInterval]);
+  }, [updateInterval, hold]);
 
   const rows = useMemo(() => selectedCities.map((id) => {
     const city = AIRPORT_MATRIX_CITIES[id];
@@ -343,17 +355,18 @@ export function AirportMatrixClock({
 
   return (
     <section
-      aria-label={`World times: ${rows.map((row) => `${row.time.accessible} ${row.name}`).join(', ')}`}
+      aria-label={`${hold ? 'Snapshot, paused. ' : ''}World times: ${rows.map((row) => `${row.time.accessible} ${row.name}`).join(', ')}`}
       className={`mc-popup-frame relative w-full max-w-3xl overflow-hidden text-mc-50 ${className}`}
     >
       <div>
         {/* Ore popup header strip, centred title */}
-        <header className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px]">
+        <header className="mc-popup-header flex min-h-[47px] flex-wrap items-center justify-center gap-x-2 px-[14px]">
           <p className="text-base text-mc-50">World Clock</p>
+          {hold && <p className="text-base text-mc-300">Snapshot, paused</p>}
         </header>
         <div className="px-5 pt-5 pb-5">
         {/* LED board in an Ore sunken well */}
-        <ul className="mc-slot m-0 list-none p-0" style={{ background: '#1e1e1f' }}>
+        <ul className="mc-slot m-0 list-none p-0" style={{ background: '#120c10' }}>
           {rows.map((row, rowIndex) => (
             <AirportMatrixClockRow key={row.id} row={row} rowIndex={rowIndex} rowCount={rows.length} showCountry={showCountry} showControls={controlsVisible} reduceMotion={reduceMotion} onRemove={handleRemoveCity} />
           ))}
@@ -379,11 +392,11 @@ export function AirportMatrixClock({
                     const firstInCountry = (Object.keys(AIRPORT_MATRIX_CITIES) as AirportMatrixCityId[]).find((id) => AIRPORT_MATRIX_CITIES[id].country === country) ?? 'new-york';
                     setSelectedCity(firstAvailable ?? firstInCountry);
                   }}
-                  className="h-full w-full min-w-0 appearance-none truncate bg-transparent pl-3 pr-9 text-base text-[#1e1e20] outline-none cursor-pointer"
+                  className="h-full w-full min-w-0 appearance-none truncate bg-transparent pl-3 pr-9 text-base text-mc-50 outline-none cursor-pointer"
                 >
                   {SUPPORTED_COUNTRIES.map((country) => <option key={country} value={country} className="bg-mc-950 text-mc-50">{country}</option>)}
                 </select>
-                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 top-[calc(50%-1px)] size-6 -translate-y-1/2 text-[#1e1e20]" />
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 top-[calc(50%-1px)] size-6 -translate-y-1/2 text-mc-50" />
               </div>
               <label className="sr-only" htmlFor={citySelectId}>City</label>
               <div className="mc-button mc-button-general relative h-[52px] min-w-0 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-solid has-[select:focus-visible]:outline-mc-50">
@@ -392,11 +405,11 @@ export function AirportMatrixClock({
                   aria-label="City"
                   value={selectedCity}
                   onChange={(event) => setSelectedCity(event.target.value as AirportMatrixCityId)}
-                  className="h-full w-full min-w-0 appearance-none truncate bg-transparent pl-3 pr-9 text-base text-[#1e1e20] outline-none cursor-pointer"
+                  className="h-full w-full min-w-0 appearance-none truncate bg-transparent pl-3 pr-9 text-base text-mc-50 outline-none cursor-pointer"
                 >
                   {countryCityIds.map((id) => <option key={id} value={id} className="bg-mc-950 text-mc-50">{AIRPORT_MATRIX_CITIES[id].name}</option>)}
                 </select>
-                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 top-[calc(50%-1px)] size-6 -translate-y-1/2 text-[#1e1e20]" />
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 top-[calc(50%-1px)] size-6 -translate-y-1/2 text-mc-50" />
               </div>
               <button
                 type="button"

@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/package-box",
-  "installPromptHash": "d88b9e0ffdae7b26d8cd5c1347d99a3c009431f87368a4731df518e6c572b012",
+  "installPromptHash": "ba470178ef291534f0a9fdb2c02cb647561bda2ebadaf1193c6a1bf06d4a02c1",
   "features": [
     "Pure CSS 3D cardboard box geometry with authentic grain texture and lighting gradients",
     "Choreographed master timeline: seam tape cut, sequential flap folding, and smooth paper rise",
@@ -129,7 +129,7 @@ const component: EasyComponentMeta = {
     "Respects prefers-reduced-motion by skipping animation durations and instant state resolution"
   ],
   "createdAt": "2026-10-15",
-  "usageCode": "import { PackageBox } from \"@/components/ui/package-box\";\n\nexport function Demo() {\n  return (\n    <PackageBox\n      colors={{ box: \"#ff8a8a\", tape: \"#d0d1d5\" }}\n      slip={{\n        title: \"Thank you, Ana.\",\n        subtitle: \"Your order is packed and on its way.\",\n        recipient: \"Ana Rivera\",\n        items: [\n          { name: \"Oak desk lamp\", qty: 1, price: \"$89.00\" },\n          { name: \"Linen pouch\", qty: 2, price: \"$36.00\" },\n        ],\n        total: \"$125.00\",\n        stamp: \"Packed\",\n      }}\n    />\n  );\n}",
+  "usageCode": "import { PackageBox } from \"@/components/ui/package-box\";\n\nexport function Demo() {\n  return (\n    <PackageBox\n      colors={{ box: \"#e1be7b\", tape: \"#ebe3cb\" }}\n      slip={{\n        title: \"Thank you, Ana.\",\n        subtitle: \"Your order is packed and on its way.\",\n        recipient: \"Ana Rivera\",\n        items: [\n          { name: \"Oak desk lamp\", qty: 1, price: \"$89.00\" },\n          { name: \"Linen pouch\", qty: 2, price: \"$36.00\" },\n        ],\n        total: \"$125.00\",\n        stamp: \"Packed\",\n      }}\n    />\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

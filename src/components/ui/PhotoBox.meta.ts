@@ -8,7 +8,7 @@ const meta: EasyUIComponentMeta = {
   badges: ['Polaroid', 'Stationery', 'Glassmorphism', 'Motion', 'Interactive'],
   createdAt: '2026-10-14',
   features: [
-    'Translucent frosted glass cover with realistic backdrop-blur and warm gradient sheen',
+    'Pixel-art cover with hard-edged Ore shading over the stacked prints',
     'Sliding paper box drawer physics with spring-tuned easing and offset lip reveal',
     'Tri-slot polaroid fanning layout that expands on hover, tap, or focus',
     'Click-to-zoom polaroid inspection view with high-res framing and title captions',

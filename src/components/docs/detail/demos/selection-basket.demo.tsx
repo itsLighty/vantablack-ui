@@ -57,7 +57,7 @@ export const SelectionBasketShowcase: React.FC = () => {
                   }
                 }}
                 className={cn(
-                  'flex min-h-[52px] cursor-pointer items-center justify-between gap-3 px-3 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white',
+                  'flex min-h-[52px] cursor-pointer items-center justify-between gap-3 px-3 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-mc-50',
                   isChecked ? 'bg-mc-700' : 'hover:bg-mc-700/50'
                 )}
               >

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/settle-modal",
-  "installPromptHash": "53514841c2f02f71c5f43413a49747cd6065da6a7d9e77e045dad3de2dc7f14a",
+  "installPromptHash": "dd86aba16b1f2d18481e269ace7216c69323223988510a0bca6f213fa2b71d04",
   "features": [
     "Panel animates scale 0.94 -> 1.02 -> 1.0 with ease-soft curve for a tactile \"settle\"",
     "Inner content has its own layered scale-up (0.98 -> 1.0) for a nested feel",

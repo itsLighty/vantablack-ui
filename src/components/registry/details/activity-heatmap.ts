@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/activity-heatmap",
-  "installPromptHash": "3ed9794ced2458dfe6881169db568efddccf20a51df141389a1cfa8bb646f23d",
+  "installPromptHash": "2dba9d40cfe58002aaf89bbcff6c18f4c0673d5c46b5f0e666f9f998a333cc5a",
   "features": [
     "Calendar mode renders one cell per day in a GitHub-style contribution grid",
     "Hours mode renders a 7 × 24 weekday-by-hour matrix with crosshair bands",
@@ -71,7 +71,7 @@ const component: EasyComponentMeta = {
     {
       "name": "color",
       "type": "string",
-      "default": "\"#2ccea6\"",
+      "default": "\"#e1be7b\"",
       "description": "Base color mixed into the activity levels"
     },
     {
@@ -113,7 +113,7 @@ const component: EasyComponentMeta = {
     "Reduced-motion users skip the staggered cell entrance animation"
   ],
   "createdAt": "2026-10-23",
-  "usageCode": "import { ActivityHeatmap } from \"@/components/ui/activity-heatmap\";\n\nconst data = [\n  { date: \"2026-10-18\", value: 3 },\n  { date: \"2026-10-19\", value: 9 },\n  { date: \"2026-10-20\", value: 5 },\n  { date: \"2026-10-21\", value: 12 },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-3xl rounded-none bg-white p-5 dark:bg-neutral-950\">\n      <ActivityHeatmap data={data} weekStart={1} unit=\"contributions\" />\n    </div>\n  );\n}",
+  "usageCode": "import { ActivityHeatmap } from \"@/components/ui/activity-heatmap\";\n\nconst data = [\n  { date: \"2026-10-18\", value: 3 },\n  { date: \"2026-10-19\", value: 9 },\n  { date: \"2026-10-20\", value: 5 },\n  { date: \"2026-10-21\", value: 12 },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-3xl rounded-none border-2 border-mc-600 bg-mc-750 p-5\">\n      <ActivityHeatmap data={data} weekStart={1} unit=\"contributions\" />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],
@@ -122,6 +122,11 @@ const component: EasyComponentMeta = {
       "path": "src/components/ui/ActivityHeatmap.tsx",
       "type": "registry:ui",
       "target": "components/ui/activity-heatmap.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     },
     {
       "path": "src/lib/chart-primitives.tsx",

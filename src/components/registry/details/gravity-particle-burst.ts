@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/gravity-particle-burst",
-  "installPromptHash": "4decad59c56407c78807769ea5c6476d36865bc82a9ec9d3571091107d05d3d8",
+  "installPromptHash": "bee22e76d72d5023bff75e407e8ba607c6786b80a06321998f65666e7fc911c9",
   "features": [
     "Particles inherit a shared origin from the pointer location",
     "Canvas rendering keeps the effect performant without many DOM nodes",
@@ -60,6 +60,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

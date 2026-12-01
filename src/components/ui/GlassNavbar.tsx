@@ -40,7 +40,7 @@ export interface GlassNavbarProps {
   onItemSelect?: (item: NavItem) => void;
 }
 
-/** Ore hnav badge: borderless #d2d4d6 box with #1e1e20 text, for badges inside tabs. */
+/** Ore hnav badge: borderless #ebe3cb box with #1e1418 text, for badges inside tabs. */
 const badgeClass = 'mc-tab-badge';
 
 export const GlassNavbar: React.FC<GlassNavbarProps> = ({
@@ -134,14 +134,14 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
       )}
       role="banner"
     >
-      {/* Ore UI: floating = an Ore popup bar (#373a39, #1e1e1f outline);
+      {/* Ore UI: floating = an Ore popup bar (#2a1d24, #120c10 outline);
           full-width = a screen header strip closed by an Ore divider. Ore has
           no blur: "glass" lays a translucent black over the page instead. */}
       <div
         className={cn(
           'relative mx-auto',
           isFloating ? 'mc-popup max-w-5xl !border-[8px] px-2' : 'w-full px-4 py-2 sm:px-8',
-          !isFloating && (glass ? 'bg-[rgb(0_0_0/0.3)]' : 'bg-[#313233]')
+          !isFloating && (glass ? 'bg-[rgb(10_7_9/0.3)]' : 'bg-[#1a1216]')
         )}
       >
         <nav
@@ -159,8 +159,9 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
 
           {/* Desktop Navigation: an Ore horizontal navbar. Each item is a 54px
               mc-tab joined to its neighbour at one unit (-2px); the current
-              item sinks into the #373a39 mc-tab-selected face with the white
-              line. White text throughout; hover is the tab's own #444545 face. */}
+              item sinks into the #2a1d24 mc-tab-selected face with a gold label
+              and gold indicator. Ivory text elsewhere; hover is the tab's own
+              #392a32 face. */}
           <div className="hidden md:flex items-end pl-[2px]">
             {items.map((item) => {
               const currentId = item.id || item.label;
@@ -247,9 +248,10 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
                       target={item.external ? '_blank' : undefined}
                       rel={item.external ? 'noopener noreferrer' : undefined}
                       onClick={(e) => handleLinkClick(e, item)}
+                      aria-current={isCurrent ? 'page' : undefined}
                       className={cn(
-                        'flex h-11 cursor-pointer items-center justify-between px-4 text-base leading-5 no-underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white',
-                        isCurrent ? 'mc-selected text-mc-50' : 'text-mc-300 hover:bg-[#444545] hover:text-mc-50'
+                        'flex h-11 cursor-pointer items-center justify-between px-4 text-base leading-5 no-underline outline-none',
+                        isCurrent ? 'mc-selected-nav' : 'text-mc-300 hover:bg-[#392a32] hover:text-mc-50 focus-visible:shadow-[inset_0_0_0_2px_#fbf9de]'
                       )}
                     >
                       <div className="flex items-center gap-2">

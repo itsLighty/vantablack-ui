@@ -21,7 +21,8 @@ const meta: EasyUIComponentMeta = {
   ],
   accessibility: [
     'Uses tablist and tab roles with aria-selected and aria-expanded state',
-    'Supports ArrowLeft/ArrowRight for main tabs and ArrowUp/ArrowDown for sub-items',
+    'Roving tabindex: ArrowLeft/ArrowRight (and Home/End) select a main tab and move focus to it; ArrowUp/ArrowDown on a tab step the sub-item',
+    'Submenu choices are menuitemradio with aria-checked; arrows move focus between them, Enter/Space checks one, Escape closes the submenu and returns focus to its tab',
     'Reduced motion swaps the moving shared pill for an immediate selected background',
   ],
   usageCode: `import { PillNavigation } from "@/components/ui/pill-navigation";

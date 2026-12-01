@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/butterfly",
-  "installPromptHash": "7883f4d025dcab798d25f0ac93e37ca75921d5793c72af43d3956532ada237db",
+  "installPromptHash": "6d00e2d3eca1dc2e8b6c9f59e6396c1ae2968e23a4a3a7b3682310b4e20724a3",
   "features": [
     "Vector line-art and live-rasterized ASCII wings computed from the same Catmull-Rom wing geometry",
     "Natural flight state machine alternating between flapping bursts, open glides, and slow perches",
@@ -107,6 +107,11 @@ const component: EasyComponentMeta = {
       "path": "src/components/ui/Butterfly.tsx",
       "type": "registry:ui",
       "target": "components/ui/butterfly.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

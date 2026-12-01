@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import type { DemoProps } from '../../demo-types';
+import { Pause, Play } from 'lucide-react';
 import { Meteors } from '../../../../ui/Meteors';
+import { useMotionPaused } from '../../../../../lib/motion-pause';
 
 export const meta = { id: 'meteors', aliases: ['meteor-shower', 'meteor-card'] } as const;
 
@@ -9,13 +11,13 @@ export async function preload(): Promise<void> {
 }
 
 const PRESETS = [
-  { label: 'Monochrome', head: '#e3e3e5', trail: '#6d6d6e' },
+  { label: 'Monochrome', head: '#f3eed5', trail: '#6e5c66' },
   { label: 'Blue', head: '#89afff', trail: '#2e6be5' },
   { label: 'Aqua', head: '#89ffe1', trail: '#2ccea6' },
-  { label: 'Gold', head: '#ffec72', trail: '#e1b922' },
+  { label: 'Gold', head: '#ebcd92', trail: '#d9a441' },
 ];
 
-// Ore slider: label + value ABOVE a raised track (green fill, stone handle).
+// Ore slider: label + value ABOVE a raised track (gold fill, stone handle).
 function CountSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const min = 10;
   const max = 40;
@@ -28,7 +30,7 @@ function CountSlider({ value, onChange }: { value: number; onChange: (v: number)
       </span>
       <span className="group relative flex h-11 items-center">
         <span className="mc-ore-slider w-full" style={{ '--fill': fill } as React.CSSProperties}>
-          <span aria-hidden="true" className="mc-ore-slider-handle group-has-[input:focus-visible]:outline-2 group-has-[input:focus-visible]:outline-solid group-has-[input:focus-visible]:outline-white" />
+          <span aria-hidden="true" className="mc-ore-slider-handle group-has-[input:focus-visible]:outline-2 group-has-[input:focus-visible]:outline-solid group-has-[input:focus-visible]:outline-mc-50" />
         </span>
         <input
           type="range"
@@ -61,13 +63,15 @@ function PalettePicker({ index, onChange }: { index: number; onChange: (i: numbe
             aria-checked={i === index}
             aria-label={p.label}
             onClick={() => onChange(i)}
-            // sunken slot holding the head/trail chips; the current slot turns green
-            className={`mc-slot mc-slot-hover flex size-11 flex-col p-[4px] cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white ${
-              i === index ? '!bg-[#387e24] !shadow-[inset_0_2px_0_#1d4d13]' : ''
+            // sunken slot holding the head/trail chips; the current slot turns gold
+            className={`mc-slot mc-slot-hover flex size-11 flex-col p-[4px] cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 ${
+              i === index ? '!bg-[#e1be7b] !shadow-[inset_0_2px_0_#8a6a36]' : ''
             }`}
           >
-            <span className="flex-1" style={{ backgroundColor: p.head }} />
-            <span className="h-3" style={{ backgroundColor: p.trail }} />
+            <span className="flex flex-1 flex-col border-2 border-mc-900">
+              <span className="flex-1" style={{ backgroundColor: p.head }} />
+              <span className="h-3" style={{ backgroundColor: p.trail }} />
+            </span>
           </button>
         ))}
       </div>
@@ -79,6 +83,12 @@ export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
   const [count, setCount] = useState(25);
   const [presetIndex, setPresetIndex] = useState(0);
+  // WCAG 2.2.2: the showers and the pulsing dot run indefinitely, so one
+  // action button stops (and restarts) all three
+  const [localPaused, setPaused] = useState(false);
+  // The site-wide Pause animations setting (or reduced motion) also holds them.
+  const motionPaused = useMotionPaused();
+  const paused = localPaused || motionPaused;
   const preset = PRESETS[presetIndex];
 
   return (
@@ -86,14 +96,23 @@ export default function ComponentDemo(props: DemoProps) {
       <div className="flex flex-wrap items-end justify-center gap-x-8 gap-y-4">
         <PalettePicker index={presetIndex} onChange={setPresetIndex} />
         <CountSlider value={count} onChange={setCount} />
+        {/* an action button: its label names the next action, no aria-pressed */}
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          className="mc-button mc-button-general flex h-[52px] min-w-[112px] items-center justify-center gap-2 whitespace-nowrap px-[10px] text-base leading-5"
+        >
+          {paused ? <Play className="size-6" /> : <Pause className="size-6" />}
+          {paused ? 'Resume' : 'Pause'}
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="mc-popup relative overflow-hidden p-2 min-h-[240px] flex flex-col justify-between select-none">
-          <Meteors number={count} color={preset.head} trailColor={preset.trail} angle={215} tailLength={64} />
+          <Meteors number={count} color={preset.head} trailColor={preset.trail} angle={215} tailLength={64} paused={paused} />
           <div className="relative z-10 flex items-center justify-between">
             <span className="text-base text-mc-300">Meteors Stream</span>
-            <span className="size-[6px] bg-mc-green animate-pulse" aria-hidden="true" />
+            <span className={`size-[6px] bg-mc-green ${paused ? '' : 'motion-safe:animate-pulse'}`} aria-hidden="true" />
           </div>
           <div className="relative z-10 mt-6">
             <h3 className="text-2xl font-normal text-mc-50">Meteor Stream Engine</h3>
@@ -104,7 +123,7 @@ export default function ComponentDemo(props: DemoProps) {
         </div>
 
         <div className="mc-popup relative overflow-hidden p-2 min-h-[240px] flex flex-col justify-between select-none">
-          <Meteors number={Math.round(count * 0.7)} color={preset.head} trailColor={preset.trail} angle={215} tailLength={44} />
+          <Meteors number={Math.round(count * 0.7)} color={preset.head} trailColor={preset.trail} angle={215} tailLength={44} paused={paused} />
           <div className="relative z-10">
             <span className="text-base text-mc-300">Card Micro-Motion</span>
             <h4 className="text-base font-normal text-mc-50 mt-1">Zero Layout Cost</h4>
@@ -115,7 +134,7 @@ export default function ComponentDemo(props: DemoProps) {
           <div className="relative z-10 pt-4">
             <button
               type="button"
-              className="mc-button mc-button-colored h-[52px] px-[10px] text-base leading-5 text-mc-50 whitespace-nowrap"
+              className="mc-button mc-button-colored h-[52px] px-[10px] text-base leading-5 text-mc-on-brand whitespace-nowrap"
             >
               Explore Component
             </button>

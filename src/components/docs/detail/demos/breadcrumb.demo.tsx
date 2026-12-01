@@ -15,9 +15,9 @@ export const BreadcrumbDemo: React.FC = () => {
 
   return (
     <div className="flex flex-col items-center justify-center gap-6 p-4 w-full max-w-xl">
-      {/* Ore selectable buttons: one joined group, the current choice sunk + green. */}
+      {/* Ore selectable buttons: one joined group, the current choice sunk + gold. */}
       <div className="flex flex-col items-center gap-2">
-        <span id="bc-sep-label" className="text-base text-[#b1b2b5]">Separator</span>
+        <span id="bc-sep-label" className="text-base text-[#dcd1bc]">Separator</span>
         <div role="radiogroup" aria-labelledby="bc-sep-label" className="flex">
           {(['chevron', 'slash'] as const).map((v, i) => (
             <button

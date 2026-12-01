@@ -10,6 +10,7 @@ import React, {
   useState,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { copyMessage, useAnnounce } from "../../lib/use-announce";
 import {
   AlertTriangle,
   ArrowUp,
@@ -159,18 +160,25 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function useCopy() {
+/** Copy + visual state + a polite announcement of the result (4.1.3). */
+function useCopy(what: string) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const { announce, region } = useAnnounce();
   useEffect(() => () => clearTimeout(timer.current), []);
-  const copy = useCallback(async (text: string) => {
-    if (await copyText(text)) {
-      setCopied(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1800);
-    }
-  }, []);
-  return { copied, copy };
+  const copy = useCallback(
+    async (text: string) => {
+      const ok = await copyText(text);
+      announce(copyMessage(ok, what));
+      if (ok) {
+        setCopied(true);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setCopied(false), 1800);
+      }
+    },
+    [announce, what],
+  );
+  return { copied, copy, region };
 }
 
 /* ---------------------------------- Icons ---------------------------------- */
@@ -211,7 +219,7 @@ const muted = "text-mc-300";
 const focus = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50";
 // Ore seamless icon button: no frame, faint face on hover, white ring on focus.
 const iconBtn = `grid size-11 shrink-0 cursor-pointer place-items-center text-mc-50 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 ${focus}`;
-// Pressed feedback = Ore navbar selected (#48494a face, dark/light rules, no
+// Pressed feedback = Ore navbar selected (#392a32 face, dark/light rules, no
 // white: white is keyboard focus only).
 const PRESSED = "mc-selected";
 
@@ -357,7 +365,7 @@ function renderInline(text: string): React.ReactNode[] {
     const k = m.index;
     if (t.startsWith("`")) {
       nodes.push(
-        <code key={k} className="bg-[#1e1e1f] px-[4px] font-mono text-base text-mc-50">
+        <code key={k} className="bg-[#120c10] px-[4px] font-mono text-base text-mc-50">
           {t.slice(1, -1)}
         </code>,
       );
@@ -402,10 +410,11 @@ export interface CodeBlockProps {
 }
 
 export const CodeBlock: React.FC<CodeBlockProps> = ({ language = "text", code, filename, className }) => {
-  const { copied, copy } = useCopy();
+  const { copied, copy, region } = useCopy(`${filename || language} code`);
   return (
     <figure className={cx("mc-field overflow-hidden", className)}>
-      <figcaption className="flex h-11 items-center justify-between gap-2 border-b-2 border-[#1e1e1f] pl-4">
+      {region}
+      <figcaption className="flex h-11 items-center justify-between gap-2 border-b-2 border-[#120c10] pl-4">
         <span className={`truncate font-mono text-base ${muted}`}>{filename || language}</span>
         <button
           type="button"
@@ -420,7 +429,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language = "text", code, f
       <pre
         tabIndex={0}
         aria-label={`${filename || language} code`}
-        className="overflow-x-auto px-4 py-4 font-mono text-base leading-[20px] text-mc-50 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-mc-50"
+        className="overflow-x-auto px-4 py-4 font-mono text-base leading-[20px] text-mc-50 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-mc-50"
       >
         <code>{code}</code>
       </pre>
@@ -448,8 +457,8 @@ function Orb({ active, accent }: { active: boolean; accent?: string }) {
   const base = accent ?? "#2ccea6";
   const fill: Record<string, string> = {
     a: base,
-    b: accent ? `color-mix(in srgb, ${accent} 50%, #ffffff)` : "#89ffe1",
-    c: "#ffffff",
+    b: accent ? `color-mix(in srgb, ${accent} 50%, #fbf9de)` : "#89ffe1",
+    c: "#fbf9de",
   };
   return (
     <motion.svg
@@ -495,15 +504,15 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
   const busy = status === "streaming" || status === "generating";
 
   return (
-    // Ore popup header strip (#585959) docked to the top of the card
+    // Ore popup header strip (#4d3b45) docked to the top of the card
     <header className={cx("mc-popup-header flex min-h-[47px] items-center justify-between gap-4 px-[14px] py-[6px]", className)}>
       <div className="flex min-w-0 items-center gap-3">
         {icon ?? <Orb active={busy} accent={accentColor} />}
         <span className="shrink-0 text-base text-mc-50">{title}</span>
-        {badge && <span className="truncate text-base text-[#b1b2b5]">{badge}</span>}
+        {badge && <span className="truncate text-base text-[#dcd1bc]">{badge}</span>}
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 text-base text-[#b1b2b5]" role="status" aria-live="polite">
+      <div className="flex shrink-0 items-center gap-3 text-base text-[#dcd1bc]" role="status" aria-live="polite">
         {status === "streaming" && (
           <span className="flex items-center gap-2 text-mc-green">
             <span className="size-2 animate-pulse bg-mc-green" aria-hidden />
@@ -551,7 +560,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
     return (
       <div className="px-5 py-6">
       {/* Ore danger message strip */}
-      <div role="alert" className="mc-message flex items-start gap-3 p-[6px] leading-[24px]" style={{ "--msg": "#ce2727" } as React.CSSProperties}>
+      <div role="alert" className="mc-message flex items-start gap-3 p-[6px] leading-[24px]" style={{ "--msg": "#c93636" } as React.CSSProperties}>
         <Ico d={PATHS.alert} className="size-6 shrink-0 text-mc-50" />
         <div className="min-w-0 flex-1 text-base">
           <p className="text-mc-50">Couldn’t finish this response</p>
@@ -639,7 +648,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
               <div className="mc-slot overflow-x-auto">
                 <table className="w-full min-w-[320px] border-collapse text-left text-base">
                   <thead>
-                    <tr className="border-b-2 border-[#1e1e1f] text-base text-mc-300">
+                    <tr className="border-b-2 border-[#120c10] text-base text-mc-300">
                       {b.headers.map((h, j) => (
                         <th key={j} scope="col" className="px-3 py-2 font-normal">{renderInline(h)}</th>
                       ))}
@@ -697,7 +706,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
       >
         {open ? <ChevronUp className="size-6" aria-hidden /> : <ChevronDown className="size-6" aria-hidden />}
         {title}
-        <span className="tabular-nums text-[#b1b2b5]">({sources.length})</span>
+        <span className="tabular-nums text-[#dcd1bc]">({sources.length})</span>
       </button>
 
       <AnimatePresence initial={false}>
@@ -714,13 +723,13 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
               const host = href ? hostOf(href) : "";
               const inner = (
                 <>
-                  <span className="w-6 shrink-0 text-right text-base tabular-nums text-[#b1b2b5]">{i + 1}</span>
+                  <span className="w-6 shrink-0 text-right text-base tabular-nums text-[#dcd1bc]">{i + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
                       <span className="truncate text-base text-mc-50 group-hover:underline">{s.title}</span>
-                      {host && <span className="shrink-0 text-base text-[#b1b2b5]">{host}</span>}
+                      {host && <span className="shrink-0 text-base text-[#dcd1bc]">{host}</span>}
                     </span>
-                    {s.snippet && <span className="mt-[2px] block truncate text-base text-[#b1b2b5]">{s.snippet}</span>}
+                    {s.snippet && <span className="mt-[2px] block truncate text-base text-[#dcd1bc]">{s.snippet}</span>}
                   </span>
                   {href && isExternal(href) && <Ico d={PATHS.external} className="size-6 shrink-0 text-mc-300" />}
                 </>
@@ -777,7 +786,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
   return (
     // A second docked strip under the header (the tools section header); the
     // tool list opens below it as a sunken well, flush to the card edges.
-    <div className={cx("border-b-2 border-[#1e1e1f]", className)}>
+    <div className={cx("border-b-2 border-[#120c10]", className)}>
       <button
         type="button"
         aria-expanded={open}
@@ -785,12 +794,12 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
           setOpen((v) => !v);
           onToggleDetails?.();
         }}
-        className={`flex min-h-12 w-full cursor-pointer items-center gap-3 whitespace-nowrap bg-[#48494a] px-5 text-left text-base text-mc-50 shadow-[inset_0_2px_0_rgb(255_255_255/0.1)] hover:bg-[#58585a] ${focus} focus-visible:-outline-offset-2`}
+        className={`flex min-h-12 w-full cursor-pointer items-center gap-3 whitespace-nowrap bg-[#392a32] px-5 text-left text-base text-mc-50 shadow-[inset_0_2px_0_rgb(255_255_255/0.1)] hover:bg-[#4d3b45] ${focus} focus-visible:-outline-offset-2`}
       >
         <Ico d={PATHS.tool} className="size-6 shrink-0" />
         <span className="flex-1 truncate">Used {toolCount} {toolCount === 1 ? "tool" : "tools"}</span>
         {tools.length > 0 && (
-          <span className="hidden shrink-0 tabular-nums text-[#b1b2b5] sm:inline">
+          <span className="hidden shrink-0 tabular-nums text-[#dcd1bc] sm:inline">
             {tools.filter((t) => (t.status ?? "success") === "success").length}/{tools.length} done
           </span>
         )}
@@ -804,7 +813,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={SPRING}
-            className="overflow-hidden border-t-2 border-[#1e1e1f] bg-[#313233] shadow-[inset_0_4px_0_#242425]"
+            className="overflow-hidden border-t-2 border-[#120c10] bg-[#1a1216] shadow-[inset_0_4px_0_#171014]"
           >
             {tools.map((t, i) => (
               <li
@@ -820,7 +829,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
                   <span className="truncate font-mono text-mc-50">{t.name}</span>
                   <span className="sr-only">{t.status ?? "success"}</span>
                 </span>
-                {t.duration && <span className="shrink-0 tabular-nums text-[#b1b2b5]">{t.duration}</span>}
+                {t.duration && <span className="shrink-0 tabular-nums text-[#dcd1bc]">{t.duration}</span>}
               </li>
             ))}
           </motion.ul>
@@ -855,7 +864,7 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
         </button>
       )}
 
-      <span className="mx-1 h-6 w-[2px] bg-[#1e1e1f]" aria-hidden />
+      <span className="mx-1 h-6 w-[2px] bg-[#120c10]" aria-hidden />
 
       <button
         type="button"
@@ -911,7 +920,7 @@ export const AIResponse: React.FC<AIResponseProps> = ({
   className,
   children,
 }) => {
-  const { copied, copy } = useCopy();
+  const { copied, copy, region } = useCopy("response");
   const [feedback, setFeedback] = useState<"like" | "dislike" | null>(null);
 
   const value: AIResponseContextValue = {
@@ -932,6 +941,7 @@ export const AIResponse: React.FC<AIResponseProps> = ({
 
   return (
     <AIResponseContext.Provider value={value}>
+      {region}
       <article
         aria-label="AI response"
         aria-busy={status === "streaming" || status === "generating"}

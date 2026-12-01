@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Responsive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/bookshelf",
-  "installPromptHash": "3d73bb68013b96f4310957a29d7c95b5023324d1a2cfeab603bb7b5a84da0a17",
+  "installPromptHash": "7e824fbb4077c90fd952153c6cd9c3f468f4f4f15f5d6796f9864869e10ab1ec",
   "features": [
     "CSS 3D book covers with generated typography or optional cover images",
     "Hover and keyboard focus previews a book; activation opens its cover and details",
@@ -75,7 +75,7 @@ const component: EasyComponentMeta = {
     "Reduced-motion preferences disable animated transitions."
   ],
   "createdAt": "2026-11-25",
-  "usageCode": "import Bookshelf, { type BookItem } from \"@/components/ui/Bookshelf\";\n\nconst books: BookItem[] = [\n  { id: \"gatsby\", title: \"The Great Gatsby\", author: \"F. Scott Fitzgerald\", color: \"#58585a\" },\n];\n\nexport function Demo() {\n  return <Bookshelf books={books} />;\n}",
+  "usageCode": "import Bookshelf, { type BookItem } from \"@/components/ui/Bookshelf\";\n\nconst books: BookItem[] = [\n  { id: \"gatsby\", title: \"The Great Gatsby\", author: \"F. Scott Fitzgerald\", color: \"#4d3b45\" },\n];\n\nexport function Demo() {\n  return <Bookshelf books={books} />;\n}",
   "dependencies": [
     "framer-motion"
   ],

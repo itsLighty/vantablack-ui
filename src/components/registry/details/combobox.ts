@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/combobox",
-  "installPromptHash": "7fe4a2d286df85311975fc71818f97fb5fc79afbdfe46c565ad36cd68421fe19",
+  "installPromptHash": "c94891f2fcc45dbf2594728e509ae7d7f1baf961a6dec91adfc5d3fd385191de",
   "features": [
     "Single measured highlight glides to the active row and survives scrolling",
     "Fuzzy-free substring search across labels, descriptions, and keywords with match underline",

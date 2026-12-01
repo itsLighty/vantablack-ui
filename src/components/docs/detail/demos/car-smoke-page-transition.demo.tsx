@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { DEMO_COMPONENTS } from '../demo-registry';
 const { CarSmokePageTransition } = DEMO_COMPONENTS;
 
-/** Ore selectable buttons: one joined group (outlines fused), current choice sunk + green. */
+/** Ore selectable buttons: one joined group (outlines fused), current choice sunk + gold. */
 function Segmented<T extends string>({
   label,
   value,
@@ -18,7 +18,7 @@ function Segmented<T extends string>({
   const id = `cs-${label.toLowerCase()}`;
   return (
     <div className="flex flex-col items-center gap-2">
-      <span id={id} className="text-base text-[#b1b2b5]">
+      <span id={id} className="text-base text-[#dcd1bc]">
         {label}
       </span>
       <div role="radiogroup" aria-labelledby={id} className="flex">
@@ -52,7 +52,7 @@ export const CarSmokePageTransitionShowcase: React.FC = () => {
 
   return (
     <div className="py-12 sm:py-16 flex flex-col items-center justify-center gap-8 w-full select-none px-4">
-      {/* Central Interactive Trigger: the one green CTA */}
+      {/* Central Interactive Trigger: the one gold CTA */}
       <div className="flex flex-col items-center gap-3">
         <CarSmokePageTransition
           direction={direction}
@@ -70,7 +70,7 @@ export const CarSmokePageTransitionShowcase: React.FC = () => {
           </button>
         </CarSmokePageTransition>
 
-        <span className="text-base text-center text-[#b1b2b5]" aria-live="polite">
+        <span className="text-base text-center text-[#dcd1bc]" aria-live="polite">
           {status ? (
             <span className="text-[#9ddf77]">{status}</span>
           ) : (

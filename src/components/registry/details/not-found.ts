@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/not-found",
-  "installPromptHash": "6c1fdf86b6768dea48d532ca8869e94266f68d79b4e22a2d6dfe1652e0dccd29",
+  "installPromptHash": "12d93d7540598910f282b78acb10fe29a70d9235e82aa17cadfd0f2217db1147",
   "features": [
     "Pure floating spring-physics entities for each character with custom mass and damping",
     "Continuous pointer proximity repulsion without React state re-renders (zero-jank 60fps)",
@@ -98,6 +98,11 @@ const component: EasyComponentMeta = {
       "path": "src/components/ui/NotFound.tsx",
       "type": "registry:ui",
       "target": "components/ui/not-found.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ],
   "featured": true

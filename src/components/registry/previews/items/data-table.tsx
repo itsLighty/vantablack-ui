@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 import { motionTransitions } from '../../../../lib/motion-tokens';
 
-/* Compact catalog-card rendering of <DataTable /> in Ore UI: a #373a39 popup
-   body with a #585959 header strip, a selected (Ore navbar #48494a) row,
+/* Compact catalog-card rendering of <DataTable /> in Ore UI: a #2a1d24 popup
+   body with a #4d3b45 header strip, a selected (Ore navbar #392a32) row,
    grey stepped trend lines with one accent, and a footer action strip. */
 
 const ROWS = [
@@ -27,7 +27,7 @@ function MiniTrend({ data, up }: { data: number[]; up: boolean }) {
   const end = pts[pts.length - 1];
   return (
     <svg viewBox="0 0 36 16" width={36} height={16} fill="none" shapeRendering="crispEdges" aria-hidden>
-      <path d={d} stroke="#b1b2b5" strokeWidth="2" strokeLinecap="square" />
+      <path d={d} stroke="#dcd1bc" strokeWidth="2" strokeLinecap="square" />
       <rect x={end[0] - 1} y={end[1] - 1} width={4} height={4} fill={up ? '#9ddf77' : '#ff8a8a'} />
     </svg>
   );
@@ -42,10 +42,10 @@ export default function DataTablePreview({ isHovered = false }: ComponentPreview
         className="w-full max-w-[310px] mc-popup-frame text-base"
       >
         {/* header strip */}
-        <div className="mc-popup-header grid h-[30px] min-h-0 items-center gap-x-2 px-2 text-[#e3e3e5]" style={{ gridTemplateColumns: COLS }}>
+        <div className="mc-popup-header grid h-[30px] min-h-0 items-center gap-x-2 px-2 text-[#f3eed5]" style={{ gridTemplateColumns: COLS }}>
           <span className="truncate">Product</span>
           <span />
-          <span className="text-right text-[#ffffff]">Change</span>
+          <span className="text-right text-[#fbf9de]">Change</span>
         </div>
 
         {/* rows */}
@@ -71,7 +71,7 @@ export default function DataTablePreview({ isHovered = false }: ComponentPreview
 
         {/* footer action strip */}
         <div className="mc-popup-actions flex items-center justify-between gap-2 px-2 py-[4px]">
-          <span className="truncate text-[#e3e3e5]">3 of 24</span>
+          <span className="truncate text-[#f3eed5]">3 of 24</span>
           <span className="mc-button mc-button-general inline-flex h-[44px] shrink-0 items-center px-[10px] whitespace-nowrap">
             Show more
           </span>

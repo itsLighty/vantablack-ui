@@ -25,6 +25,7 @@ import {
   useElementWidth,
 } from "../../lib/chart-primitives";
 import { pctText } from "../../lib/dashboard-chart-utils";
+import { useMotionHold } from "../../lib/motion-hold";
 
 /* -------------------------------------------------------------------------- */
 /*  StatCard / StatGrid                                                       */
@@ -53,6 +54,11 @@ export interface StatCardProps {
   color?: string;
   animated?: boolean;
   className?: string;
+  /**
+   * Hold still: no count-up and no blinking latest point. Also automatic under
+   * prefers-reduced-motion or when the page sets data-motion-paused on <html>.
+   */
+  paused?: boolean;
 }
 
 export function StatCard({
@@ -66,11 +72,13 @@ export function StatCard({
   period = "vs previous period",
   format = defaultFormat,
   // neutral Ore grey by default; pass one Ore accent when the card needs one
-  color = "#d0d1d5",
+  color = "#ebe3cb",
   animated = true,
   className = "",
+  paused = false,
 }: StatCardProps) {
-  const reduce = useReducedMotion();
+  const hold = useMotionHold(paused);
+  const reduce = useReducedMotion() || hold;
   const anim = animated && !reduce;
   const uid = useId().replace(/:/g, "");
   const [boxRef, width] = useElementWidth<HTMLDivElement>(220);
@@ -271,8 +279,8 @@ export function StatCard({
             </g>
             {/* scrubber */}
             <motion.g initial={false} animate={{ opacity: active === null ? 0 : 1 }} transition={{ duration: 0.12 }}>
-              <motion.line y1={0} y2={H} x1={curLineX} x2={curLineX} stroke="#b1b2b5" strokeWidth={2} strokeDasharray="2 2" />
-              <motion.rect x={curRectX} y={curRectY} width={8} height={8} fill={color} stroke="#ffffff" strokeWidth={2} />
+              <motion.line y1={0} y2={H} x1={curLineX} x2={curLineX} stroke="#dcd1bc" strokeWidth={2} strokeDasharray="2 2" />
+              <motion.rect x={curRectX} y={curRectY} width={8} height={8} fill={color} stroke="#fbf9de" strokeWidth={2} />
             </motion.g>
           </svg>
         )}

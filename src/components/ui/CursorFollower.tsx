@@ -41,7 +41,7 @@ const even = (v: number) => Math.round(v / 2) * 2;
 /**
  * Ore pixel crosshair: a 15×15-unit plus drawn on the 2px grid with an
  * inverting blend (always readable on light or dark). While the pointer moves,
- * a small Ore progress bar (#48494a track, #6d6d6e frame, green fill) fills in
+ * a small Ore progress bar (#392a32 track, #6e5c66 frame, gold fill) fills in
  * underneath it, in hard steps.
  */
 const Crosshair: React.FC<{ moving: boolean }> = ({ moving }) => (
@@ -53,16 +53,16 @@ const Crosshair: React.FC<{ moving: boolean }> = ({ moving }) => (
       height={30}
       shapeRendering="crispEdges"
       className="absolute left-px top-px mix-blend-difference"
-      fill="#ffffff"
+      fill="#fbf9de"
     >
       <rect x={7} y={0} width={1} height={15} />
       <rect x={0} y={7} width={7} height={1} />
       <rect x={8} y={7} width={7} height={1} />
     </svg>
     {moving && (
-      <div className="absolute left-0 top-[36px] h-2 w-8 border-2 border-[#6d6d6e] border-r-black/50 border-b-black/50 bg-[#48494a]">
+      <div className="absolute left-0 top-[36px] h-2 w-8 border-2 border-[#6e5c66] border-r-black/50 border-b-black/50 bg-[#392a32]">
         <motion.div
-          className="h-full bg-[#387e24]"
+          className="h-full bg-[#e1be7b]"
           initial={{ width: 0 }}
           animate={{ width: 28 }}
           transition={{ duration: 0.3, ease: (t: number) => Math.round(t * 14) / 14 }}

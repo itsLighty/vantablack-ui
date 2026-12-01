@@ -21,7 +21,7 @@ export default function ComponentDemo(props: DemoProps) {
           >
             Open Command Palette
           </button>
-          <p className="text-base text-[#b1b2b5]">
+          <p className="text-base text-[#dcd1bc]">
             Arrow keys to move, Enter to select, Esc to close.
           </p>
           <CommandMenu isOpen={open} onClose={() => setOpen(false)} />

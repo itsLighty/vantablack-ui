@@ -26,13 +26,13 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'color',
       type: 'string',
-      default: "'#b1b2b5'",
+      default: "'#dcd1bc'",
       description: 'Luminous head color and halo glow tint',
     },
     {
       name: 'trailColor',
       type: 'string',
-      default: "'#8c8d90'",
+      default: "'#aba092'",
       description: 'Base color of the gradient fading tail',
     },
     {
@@ -72,6 +72,12 @@ const meta: EasyUIComponentMeta = {
       description: 'Maximum animation duration in seconds',
     },
     {
+      name: 'paused',
+      type: 'boolean',
+      default: 'false',
+      description: 'Freezes the shower on its current frame and stops its animation loop; set it from a visible Pause/Resume control (WCAG 2.2.2)',
+    },
+    {
       name: 'className',
       type: 'string',
       description: 'Additional CSS classes for container positioning',
@@ -84,18 +90,19 @@ const meta: EasyUIComponentMeta = {
   ],
   accessibility: [
     'Meteor container is marked with aria-hidden="true" and pointer-events-none',
-    'prefers-reduced-motion automatically hides and freezes meteor animations',
+    'prefers-reduced-motion automatically hides and freezes meteor animations (followed live while mounted)',
+    'The paused prop stops the animation loop; pair it with a keyboard-reachable Pause/Resume button, as in the demo, so the motion can be stopped',
   ],
   usageCode: `import { Meteors } from "@/components/ui/meteors";
 
 export function MeteorCardDemo() {
   return (
-    <div className="relative w-full max-w-sm rounded-none overflow-hidden bg-slate-900 border-2 border-slate-800 p-8 shadow-2xl">
-      <Meteors number={25} color="#2ccea6" trailColor="#2ccea6" />
+    <div className="relative w-full max-w-sm rounded-none overflow-hidden bg-mc-750 border-2 border-mc-600 p-8">
+      <Meteors number={25} color="#e1be7b" trailColor="#e1be7b" />
       <div className="relative z-10">
-        <span className="text-xs font-mono uppercase text-sky-400">Card Meteors</span>
-        <h3 className="text-xl font-bold text-white mt-2">Space Exploration</h3>
-        <p className="text-sm text-slate-400 mt-2">
+        <span className="text-xs font-mono uppercase text-mc-gold">Card Meteors</span>
+        <h3 className="text-xl font-bold text-mc-50 mt-2">Space Exploration</h3>
+        <p className="text-sm text-mc-300 mt-2">
           Streams of glowing meteors darting across dark surfaces with gradient tails.
         </p>
       </div>

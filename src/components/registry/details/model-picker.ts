@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Framer Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/model-picker",
-  "installPromptHash": "cef473cad0868008a4b1f73848bd3d6390bdadd0830dcccfd0e904252fa6bd74",
+  "installPromptHash": "40fdec31d2c75b51b5d5c2b513cd5469d0376a9165c3a9f677a1b0169e6bbef0",
   "features": [
     "Desktop popover and mobile bottom sheet layouts",
     "Provider grouping, model search, tags, and capability indicators",

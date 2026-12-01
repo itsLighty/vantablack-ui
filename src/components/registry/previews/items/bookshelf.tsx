@@ -3,14 +3,14 @@ import type { ComponentPreviewProps } from '../types';
 
 // A native-size pixel shelf (no fractional scaling, so the GUI pixels stay crisp).
 const books = [
-  { id: 'gatsby', title: 'Gatsby', color: '#58585a', ink: '#ffffff', w: 28, h: 132 },
-  { id: 'pride', title: 'Pride', color: '#e3e3e5', ink: '#1e1e20', w: 36, h: 124 },
-  { id: 'moby', title: 'Moby', color: '#2e6be5', ink: '#ffffff', w: 44, h: 140 },
-  { id: 'franken', title: 'Shelley', color: '#ce2727', ink: '#ffffff', w: 30, h: 128 },
-  { id: 'walden', title: 'Walden', color: '#8c8d90', ink: '#ffffff', w: 32, h: 134 },
+  { id: 'gatsby', title: 'Gatsby', color: '#4d3b45', ink: '#fbf9de', w: 28, h: 132 },
+  { id: 'pride', title: 'Pride', color: '#f3eed5', ink: '#1e1418', w: 36, h: 124 },
+  { id: 'moby', title: 'Moby', color: '#2e6be5', ink: '#fbf9de', w: 44, h: 140 },
+  { id: 'franken', title: 'Shelley', color: '#c93636', ink: '#fbf9de', w: 30, h: 128 },
+  { id: 'walden', title: 'Walden', color: '#aba092', ink: '#1e1418', w: 32, h: 134 },
 ];
 
-const bevel = 'inset 0 0 0 2px #1e1e1f, inset 4px 4px 0 0 rgba(255,255,255,0.2), inset 0 -6px 0 0 rgba(0,0,0,0.3)';
+const bevel = 'inset 0 0 0 2px #120c10, inset 4px 4px 0 0 rgba(255,255,255,0.2), inset 0 -6px 0 0 rgba(0,0,0,0.3)';
 
 export default function BookshelfPreview({ isHovered = false }: ComponentPreviewProps) {
   return (
@@ -28,7 +28,7 @@ export default function BookshelfPreview({ isHovered = false }: ComponentPreview
               <span className="block h-1" style={{ width: 12, background: b.ink, opacity: 0.5 }} />
               <span
                 className="text-base leading-[18px] whitespace-nowrap overflow-hidden max-h-[70%]"
-                style={{ writingMode: 'vertical-rl', textShadow: b.ink === '#ffffff' ? undefined : 'none' }}
+                style={{ writingMode: 'vertical-rl', textShadow: b.ink === '#fbf9de' ? undefined : 'none' }}
               >
                 {b.title}
               </span>
@@ -36,7 +36,7 @@ export default function BookshelfPreview({ isHovered = false }: ComponentPreview
             </motion.div>
           ))}
         </div>
-        <div className="h-[16px] w-[240px] border-2 border-[#1e1e1f] bg-[#6d6d6e] shadow-[inset_0_2px_0_0_rgba(255,255,255,0.2),inset_0_-4px_0_0_#48494a]" />
+        <div className="h-[16px] w-[240px] border-2 border-[#120c10] bg-[#6e5c66] shadow-[inset_0_2px_0_0_rgba(255,255,255,0.2),inset_0_-4px_0_0_#392a32]" />
       </div>
     </div>
   );

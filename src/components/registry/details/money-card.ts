@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/money-card",
-  "installPromptHash": "9572c9cf1d1c21a1c1a8598ebd707eeb25ecd2fc7fa9ef49d1deb9b7426fb762",
+  "installPromptHash": "afb3a00f7bdc5bcd52417484b3c9eb68608c87c49b453970ce377352cc7dd843",
   "features": [
     "Animated balance counter utilizing MotionValue and custom formatters for fluid number interpolation",
     "Interactive send and receive sheets with built-in keypad, contact selector, note input, and error handling",

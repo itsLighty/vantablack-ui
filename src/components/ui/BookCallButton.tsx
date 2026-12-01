@@ -5,10 +5,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 /**
- * A premium "Book a call" pill with a green expanding capsule.
+ * A premium "Book a call" pill with a gold expanding capsule.
  *
  * Interaction model:
- *   idle  → 36% green capsule on the left with a dotted arrow + label
+ *   idle  → 36% gold capsule on the left with a dotted arrow + label
  *   hover → capsule expands to full width, label slides out, a phone
  *           icon with ringing lines fades in centered
  *
@@ -36,19 +36,21 @@ export interface BookCallButtonProps
 /**
  * Ore geometry. The root is a standard 52px Ore button (dark face, 2px outline,
  * 4px extrusion). The capsule is an Ore "colored" face that lives inside the
- * outline: at rest a square green block docked on the left, on hover it grows
+ * outline: at rest a square gold block docked on the left, on hover it grows
  * across the whole face. While pressed it sinks with the button face.
  */
 const OUTLINE = 2;
 const LEDGE = 4; // Ore 2-unit extrusion under the face
-const CAPSULE_REST = 48; // square green block at rest, px
+const CAPSULE_REST = 48; // square gold block at rest, px
 
-/** Ore colored (green CTA) set. */
-const FACE = '#387e24';
-const STROKE = '#50913d';
-const LEDGE_COLOR = '#1d4d13';
+/** Ore colored (gold CTA) set. */
+const FACE = '#e1be7b';
+const STROKE = '#f0d9a6';
+const LEDGE_COLOR = '#8a6a36';
 const LIGHT = 'rgb(255 255 255 / 0.2)';
-const FOREGROUND = '#ffffff';
+const FOREGROUND = '#fbf9de';
+/** Ink for glyphs drawn on the gold face. */
+const ON_GOLD = '#1e1418';
 
 /** Renders a pixel-art bitmap ('X' = filled) as crisp squares on a GUI-pixel grid. */
 const PixelArt: React.FC<{ rows: string[]; px: number }> = ({ rows, px }) => {
@@ -99,7 +101,7 @@ const CONTENT_SPRING = {
  * generic shape.
  */
 const DottedArrow: React.FC = () => (
-  // 8×7 pixel arrow with a dotted tail (16px), white on the green block.
+  // 8×7 pixel arrow with a dotted tail (16px), dark ink on the gold block.
   <PixelArt
     px={2}
     rows={[
@@ -143,7 +145,7 @@ const PhoneIcon: React.FC = () => (
 );
 
 /**
- * The expanding green capsule + content layers. Lives inside
+ * The expanding gold capsule + content layers. Lives inside
  * the pill so it can take the full pill rect as its reference
  * for animation.
  */
@@ -162,7 +164,7 @@ const BookCallPillLayers: React.FC<{
     <>
       {/* Layer 0 — the pill body is a dark Ore button (mc-button on the root). */}
 
-      {/* Layer 1 — the green Ore face. It grows to the right from its left
+      {/* Layer 1 — the gold Ore face. It grows to the right from its left
           edge; layered backgrounds draw the Ore bevel (light top/left,
           lighter stroke right/bottom) and the dark-green extrusion. */}
       <motion.div
@@ -188,7 +190,7 @@ const BookCallPillLayers: React.FC<{
             FACE,
           ].join(', '),
           // the seam to the dark face: one Ore outline unit
-          boxShadow: hovered ? 'none' : `${OUTLINE}px 0 0 0 #1e1e1f`,
+          boxShadow: hovered ? 'none' : `${OUTLINE}px 0 0 0 #120c10`,
         }}
       />
 
@@ -208,11 +210,11 @@ const BookCallPillLayers: React.FC<{
       >
         <div
           className="flex h-full items-center justify-center shrink-0"
-          style={{ width: CAPSULE_REST, marginLeft: OUTLINE }}
+          style={{ width: CAPSULE_REST, marginLeft: OUTLINE, color: ON_GOLD }}
         >
           <DottedArrow />
         </div>
-        {/* label centred in the dark face to the right of the green block */}
+        {/* label centred in the dark face to the right of the gold block */}
         <span className="min-w-0 flex-1 truncate whitespace-nowrap px-[10px] text-center text-base leading-5">
           {label}
         </span>
@@ -230,7 +232,7 @@ const BookCallPillLayers: React.FC<{
         }}
         transition={contentTransition}
         className="absolute inset-x-0 z-[3] flex items-center justify-center"
-        style={{ top: pressed ? OUTLINE + LEDGE : OUTLINE, bottom: pressed ? OUTLINE : OUTLINE + LEDGE, color: FOREGROUND, pointerEvents: 'none' }}
+        style={{ top: pressed ? OUTLINE + LEDGE : OUTLINE, bottom: pressed ? OUTLINE : OUTLINE + LEDGE, color: ON_GOLD, pointerEvents: 'none' }}
       >
         <PhoneIcon />
       </motion.div>
@@ -259,7 +261,7 @@ export const BookCallButton: React.FC<BookCallButtonProps> = ({
   const [pressed, setPressed] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  // The dark Ore face shows hover/press itself (mc-button); the green face
+  // The dark Ore face shows hover/press itself (mc-button); the gold face
   // tracks the press so both sink together.
 
   // The shared motion props for both <a> and <button> variants.

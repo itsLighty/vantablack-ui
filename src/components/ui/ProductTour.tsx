@@ -446,8 +446,8 @@ export function ProductTour({
                 <motion.rect x={sx} y={sy} width={safeW} height={safeH} rx={safeR} fill="white" />
               </mask>
             </defs>
-            <rect width="100%" height="100%" fill="black" fillOpacity={0.5} mask={`url(#${uid}-mask)`} />
-            {/* 1-unit Ore green outline drawn inside the cutout marks the
+            <rect width="100%" height="100%" fill="#0a0709" fillOpacity={0.5} mask={`url(#${uid}-mask)`} />
+            {/* 1-unit Ore gold outline drawn inside the cutout marks the
                 current target (white is reserved for keyboard focus) */}
             <motion.rect
               x={sx}
@@ -456,7 +456,7 @@ export function ProductTour({
               height={safeH}
               rx={safeR}
               fill="none"
-              stroke="#387e24"
+              stroke="#e1be7b"
               strokeWidth={4}
               mask={`url(#${uid}-inner)`}
             />
@@ -480,13 +480,13 @@ export function ProductTour({
           >
             {/* Ore popup header strip: step counter + seamless Skip */}
             <div className="mc-popup-header flex h-[47px] items-center justify-between gap-[8px] pl-[14px] pr-[14px] tabular-nums">
-              <span className="text-[#e3e3e5]">
+              <span className="text-[#f3eed5]">
                 {index + 1} of {steps.length}
               </span>
               <button
                 type="button"
                 onClick={() => onClose("skip")}
-                className="inline-flex h-[44px] items-center px-[12px] text-base leading-[20px] text-mc-50 outline-none hover:bg-[rgb(255_255_255/0.1)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-mc-50 [-webkit-tap-highlight-color:transparent]"
+                className="inline-flex h-[44px] items-center px-[12px] text-base leading-[20px] text-mc-50 outline-none hover:bg-[rgb(255_255_255/0.1)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-mc-50 [-webkit-tap-highlight-color:transparent]"
               >
                 Skip
               </button>
@@ -508,7 +508,7 @@ export function ProductTour({
                   className="px-[16px] pb-[8px] pt-[16px]"
                 >
                   <h2 className="text-base leading-[20px] font-normal text-mc-50">{step.title}</h2>
-                  <div className="mt-[4px] text-base leading-[20px] text-[#b1b2b5]">{step.body}</div>
+                  <div className="mt-[4px] text-base leading-[20px] text-[#dcd1bc]">{step.body}</div>
                 </motion.div>
               </AnimatePresence>
             </motion.div>
@@ -522,12 +522,12 @@ export function ProductTour({
                     aria-label={`Go to step ${i + 1}`}
                     aria-current={i === index}
                     onClick={() => go(i)}
-                    className="group px-[2px] py-2 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:shadow-[inset_0_0_0_2px_#ffffff] max-sm:px-1 max-sm:py-3"
+                    className="group px-[2px] py-2 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:shadow-[inset_0_0_0_2px_#fbf9de] max-sm:px-1 max-sm:py-3"
                   >
-                    {/* current step = Ore green pip; white is focus only */}
+                    {/* current step = gold pip; ivory is focus only */}
                     <span
                       className={`block h-2 ${
-                        i === index ? "w-4 bg-[#9ddf77]" : "w-2 bg-[#8c8d90] group-hover:bg-[#b1b2b5]"
+                        i === index ? "w-4 bg-[#e1be7b]" : "w-2 bg-[#aba092] group-hover:bg-[#dcd1bc]"
                       }`}
                     />
                   </button>
@@ -570,7 +570,7 @@ export function ProductTourDemo() {
   return (
     <div className="min-h-dvh bg-mc-900 p-4 sm:p-6 text-base leading-[20px] text-mc-50">
       <header className="mx-auto flex max-w-4xl items-center gap-2">
-        <div data-tour="search" className="mc-field flex h-[52px] flex-1 min-w-0 items-center gap-[8px] px-[12px] pt-[4px] text-[#b1b2b5]">
+        <div data-tour="search" className="mc-field flex h-[52px] flex-1 min-w-0 items-center gap-[8px] px-[12px] pt-[4px] text-[#dcd1bc]">
           <Search className="size-6 shrink-0" />
           <span className="hidden sm:inline">Search…</span>
         </div>
@@ -586,7 +586,7 @@ export function ProductTourDemo() {
         <div data-tour="stats" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {["Revenue", "Active users", "Churn"].map((l, i) => (
             <div key={l} className={card}>
-              <p className="text-[#b1b2b5]">{l}</p>
+              <p className="text-[#dcd1bc]">{l}</p>
               <p className="mt-1 text-2xl leading-[36px] tabular-nums">{["$48.2k", "2,841", "1.9%"][i]}</p>
             </div>
           ))}
@@ -594,7 +594,7 @@ export function ProductTourDemo() {
         <div className="h-[70svh]" />
         <div data-tour="activity" className={`${card} h-40`}>
           <p>Activity</p>
-          <p className="mt-[4px] text-[#b1b2b5]">Nothing yet — your team’s updates will show up here.</p>
+          <p className="mt-[4px] text-[#dcd1bc]">Nothing yet — your team’s updates will show up here.</p>
         </div>
         <div className="h-24" />
       </main>

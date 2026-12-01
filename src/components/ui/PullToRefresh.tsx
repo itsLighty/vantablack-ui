@@ -289,7 +289,7 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
                 {integerPart}
               </span>
               {decimalPart && (
-                <span className="text-2xl leading-[36px] font-normal text-[#8c8d90]">
+                <span className="text-2xl leading-[36px] font-normal text-[#aba092]">
                   .{decimalPart}
                 </span>
               )}
@@ -310,7 +310,7 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
               {displayChange}
             </motion.span>
           </AnimatePresence>
-          <span className="text-[#b1b2b5]">
+          <span className="text-[#dcd1bc]">
             {displayContext}
           </span>
         </div>
@@ -343,7 +343,7 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
 
           {/* Smooth Bezier Stroke Path.
               Direction-aware: stroke is red when the value is trending down
-              (`#ff8a8a`), otherwise the calm monochrome `#e3e3e5`. */}
+              (`#ff8a8a`), otherwise the calm monochrome `#f3eed5`. */}
           {pathD && (
             <motion.path
               key={`path-${activeRange}-${displayMain}`}
@@ -371,7 +371,7 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
               y1="0"
               x2={activePoint.x}
               y2="110"
-              stroke="#8c8d90"
+              stroke="#aba092"
               strokeWidth="2"
               strokeDasharray="4 4"
               vectorEffect="non-scaling-stroke"
@@ -406,7 +406,7 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
                 width="8"
                 height="8"
                 fill={trendStroke}
-                stroke="#1e1e1f"
+                stroke="#120c10"
                 strokeWidth="2"
                 vectorEffect="non-scaling-stroke"
                 initial={prefersReducedMotion ? false : { opacity: 0 }}
@@ -435,14 +435,14 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
               tabIndex={0}
               onClick={() => handleRangeSelect(range)}
               // Ore selectable button group (outlines fused): every option is
-              // 27 units tall; the current one is the sunk green face itself.
+              // 27 units tall; the current one is the sunk gold face itself.
               className={cn(
                 'mc-button mc-selectable relative flex min-w-0 flex-1 items-center justify-center px-[10px] text-base leading-[20px] font-normal select-none cursor-pointer',
                 i > 0 && '-ml-[2px]',
                 isSelected ? 'mc-button-current z-[1]' : 'mc-button-general'
               )}
             >
-              <span className={isSelected ? 'text-white' : 'text-[#1e1e20]'}>{range}</span>
+              <span className={isSelected ? 'text-[#1e1418]' : 'text-mc-50'}>{range}</span>
             </button>
           );
         })}
@@ -455,7 +455,7 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
       {showMetrics && (
         <div className="flex flex-col pt-[4px]">
           <div className="flex min-h-[28px] items-center justify-between gap-[8px]">
-            <span className="text-[#b1b2b5]">
+            <span className="text-[#dcd1bc]">
               24h High
             </span>
             <span className="text-mc-50">
@@ -463,7 +463,7 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
             </span>
           </div>
           <div className="flex min-h-[28px] items-center justify-between gap-[8px]">
-            <span className="text-[#b1b2b5]">
+            <span className="text-[#dcd1bc]">
               24h Low
             </span>
             <span className="text-mc-50">
@@ -471,7 +471,7 @@ export const FinancialStatsCard: React.FC<FinancialStatsCardProps> = ({
             </span>
           </div>
           <div className="flex min-h-[28px] items-center justify-between gap-[8px]">
-            <span className="text-[#b1b2b5]">
+            <span className="text-[#dcd1bc]">
               Volume
             </span>
             <span className="text-mc-50">
@@ -579,7 +579,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
         await new Promise((resolve) => setTimeout(resolve, 1100));
         // Fluctuate prices realistically. The sign of the change drives the
         // chart's semantic coloring — red (`#ff8a8a`) on a downtick, monochrome
-        // (`#e3e3e5`) on an uptick — matching EasyUI's directional convention.
+        // (`#f3eed5`) on an uptick — matching EasyUI's directional convention.
         setDemoValues((prev) => {
           const deltaMultiplier = Math.random() * 0.035 - 0.018;
           const base1D = prev['1D'].value * (1 + deltaMultiplier);
@@ -767,7 +767,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
           }}
           className="absolute -top-14 left-0 right-0 h-12 flex items-center justify-center pointer-events-none z-20"
         >
-          {/* OreToast: one-line Noto Sans 14px message (inherited from
+          {/* Ore toast: one-line 16px pixel message (inherited from
               mc-toast) after a 16px leading slot */}
           <div className="mc-toast flex h-12 items-center gap-[8px] px-[4px] text-mc-50">
             <AnimatePresence mode="wait">
@@ -787,8 +787,8 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
                 </motion.div>
               ) : (
                 <div key="progress" className="flex items-center gap-[8px]">
-                  {status === 'ready' ? <ArrowUp className="size-4 text-mc-50" /> : <ArrowDown className="size-4 text-[#b1b2b5]" />}
-                  {/* Ore progress bar: #48494a track, #6d6d6e frame, green fill */}
+                  {status === 'ready' ? <ArrowUp className="size-4 text-mc-50" /> : <ArrowDown className="size-4 text-[#dcd1bc]" />}
+                  {/* Ore progress bar: #392a32 track, #6e5c66 frame, gold fill */}
                   <span className="mc-progress block w-[32px]">
                     <span className="mc-progress-fill block" style={{ width: barFill }} />
                   </span>

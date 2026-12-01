@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-blob",
-  "installPromptHash": "4d8187949b43da5f7e164cf11ddbe83f1ba1484e25a62c2490316eab5c14984a",
+  "installPromptHash": "b100cc66f3b6d3870a12865c5213c7b6f172a4435526ccf15b12c5c0a089be81",
   "features": [
     "Spring-physics anchor points with Catmull-Rom smoothing for a fluid, organic shape",
     "Smooth cursor-follow interaction with configurable strength and responsiveness",
@@ -96,7 +96,7 @@ const component: EasyComponentMeta = {
     {
       "name": "colors",
       "type": "[string, string]",
-      "default": "['#2e6be5', '#89afff']",
+      "default": "['#e1be7b', '#ebcd92']",
       "description": "Face colour and top/left bevel colour of the pixel blob (the bottom/right stroke is derived from the face)"
     },
     {
@@ -113,7 +113,7 @@ const component: EasyComponentMeta = {
     "Uses pointer-events-none so the decorative element never intercepts clicks, hover, or other pointer interactions"
   ],
   "createdAt": "2026-09-09T12:15:29.957Z",
-  "usageCode": "import { MorphingBlob } from \"@/components/ui/morphing-blob\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative h-96 w-full overflow-hidden rounded-none bg-mc-900\">\n      <MorphingBlob\n        width={600}\n        height={400}\n        cursorFollow\n        cursorStrength={0.35}\n        cursorSmoothness={0.08}\n        colors={['#2e6be5', '#89afff']}\n        className=\"absolute -top-20 -left-20\"\n      />\n\n      <div className=\"relative z-10 p-8 text-white\">\n        Content sits above the blob.\n      </div>\n    </div>\n  );\n}",
+  "usageCode": "import { MorphingBlob } from \"@/components/ui/morphing-blob\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative h-96 w-full overflow-hidden rounded-none bg-mc-900\">\n      <MorphingBlob\n        width={600}\n        height={400}\n        cursorFollow\n        cursorStrength={0.35}\n        cursorSmoothness={0.08}\n        colors={['#e1be7b', '#ebcd92']}\n        className=\"absolute -top-20 -left-20\"\n      />\n\n      <div className=\"relative z-10 p-8 text-mc-50\">\n        Content sits above the blob.\n      </div>\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],
@@ -127,6 +127,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

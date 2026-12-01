@@ -25,7 +25,7 @@ import {
 /*                                                                             */
 /*  One file · pure CSS 3D + framer-motion · no images · no other deps.        */
 /*  <PackageBox />                                                             */
-/*  <PackageBox colors={{ box: "#d0d1d5" }} slip={{ title: "Hi, Sam." }} />    */
+/*  <PackageBox colors={{ box: "#ebe3cb" }} slip={{ title: "Hi, Sam." }} />    */
 /*  <PackageBox>{/* anything you want printed on the paper *\/}</PackageBox>     */
 /* -------------------------------------------------------------------------- */
 
@@ -142,23 +142,25 @@ const TEXELS: [number, number, number][] = [
 ];
 const texture = () => {
   const px = TEXELS.map(
-    ([x, y, t]) => `<rect x='${x}' y='${y}' width='1' height='1' fill='${t > 0 ? "white" : "black"}' fill-opacity='${t > 0 ? 0.12 : 0.14}'/>`,
+    ([x, y, t]) => `<rect x='${x}' y='${y}' width='1' height='1' fill='${t > 0 ? "white" : "%230a0709"}' fill-opacity='${t > 0 ? 0.12 : 0.14}'/>`,
   ).join("");
-  const rim = "<path d='M0 0h16v1H0zM0 15h16v1H0zM0 1h1v14H0zM15 1h1v14h-1z' fill='black' fill-opacity='0.22'/>";
+  const rim = "<path d='M0 0h16v1H0zM0 15h16v1H0zM0 1h1v14H0zM15 1h1v14h-1z' fill='%230a0709' fill-opacity='0.22'/>";
   return `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' preserveAspectRatio='none' shape-rendering='crispEdges'>${px}${rim}</svg>") 0 0 / 100% 100% no-repeat`;
 };
 
 const mix = (a: string, b: string, pct: number) => `color-mix(in srgb, ${a}, ${b} ${pct}%)`;
 const BOX = "var(--box)";
+// Shade toward the palette's deepest well (mc-950), never pure black.
+const DEEP = "#0a0709";
 
 // Minecraft block shading: top 100%, the two visible sides 80% / 60%.
 const FACE = {
-  left: `${texture()}, ${mix(BOX, "black", 20)}`,
-  right: `${texture()}, ${mix(BOX, "black", 40)}`,
+  left: `${texture()}, ${mix(BOX, DEEP, 20)}`,
+  right: `${texture()}, ${mix(BOX, DEEP, 40)}`,
   top: `${texture()}, ${BOX}`,
-  inside: mix(BOX, "black", 60),
-  underside: mix(BOX, "black", 50),
-  floor: mix(BOX, "black", 75),
+  inside: mix(BOX, DEEP, 60),
+  underside: mix(BOX, DEEP, 50),
+  floor: mix(BOX, DEEP, 75),
 };
 
 const fill: CSSProperties = {
@@ -181,7 +183,7 @@ function Sticker() {
           className="w-[46%]"
           style={{
             background:
-              "repeating-linear-gradient(90deg,#373a39 0 2px,transparent 2px 4px,#373a39 4px 8px,transparent 8px 10px)",
+              "repeating-linear-gradient(90deg,#2a1d24 0 2px,transparent 2px 4px,#2a1d24 4px 8px,transparent 8px 10px)",
           }}
         />
         <div className="flex flex-1 flex-col justify-between py-[3%]">
@@ -197,7 +199,7 @@ function Sticker() {
 }
 
 function Symbols() {
-  const ink = mix(BOX, "black", 55);
+  const ink = mix(BOX, DEEP, 55);
   // Handling marks drawn on a pixel grid (1 unit = 1 texel).
   return (
     <svg viewBox="0 0 32 20" className="h-full w-full" aria-hidden shapeRendering="crispEdges" style={{ color: ink }}>
@@ -422,6 +424,9 @@ export function PackageBox({
     paperPose(r as number, s as number)
   );
   const tapeH = useTransform(cut, [0, 1], [TAPE_W / 2, TAPE_W / 2 - 0.9]);
+  // While the box is still sealed the sheet is fully enclosed and never seen;
+  // hide it then so its text is not picked up behind the cardboard faces.
+  const paperVisibility = useTransform(t, (v) => (v > 0.02 ? "visible" : "hidden"));
 
   /* ---------------------------- Responsive scaling --------------------------- */
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -460,18 +465,18 @@ export function PackageBox({
 
   /* ---------------------------------- Theme --------------------------------- */
   const theme = {
-    "--box": colors?.box ?? "#b87919",
-    "--tape": colors?.tape ?? "#d0d1d5",
-    "--paper": colors?.paper ?? "#ffffff",
-    "--ink": colors?.ink ?? "#1e1e20",
-    "--accent": colors?.accent ?? "#ce2727",
+    "--box": colors?.box ?? "#8f5f1c",
+    "--tape": colors?.tape ?? "#ebe3cb",
+    "--paper": colors?.paper ?? "#fbf9de",
+    "--ink": colors?.ink ?? "#1e1418",
+    "--accent": colors?.accent ?? "#c93636",
   } as CSSProperties;
 
   // Flat tape strip with a darker 2px edge on each side.
   const tapeStyle: CSSProperties = {
     background: "var(--tape)",
     boxShadow:
-      "inset 2px 0 0 color-mix(in srgb, var(--tape), black 22%), inset -2px 0 0 color-mix(in srgb, var(--tape), black 22%)",
+      "inset 2px 0 0 color-mix(in srgb, var(--tape), #0a0709 22%), inset -2px 0 0 color-mix(in srgb, var(--tape), #0a0709 22%)",
   };
 
   const slipData = { ...DEFAULT_SLIP, ...slip };
@@ -526,7 +531,7 @@ export function PackageBox({
                       width: S + 24,
                       height: S + 24,
                       transform: `rotateX(90deg) translateZ(${-H2 - 2}px)`,
-                      background: "rgba(0, 0, 0, 0.4)",
+                      background: "rgb(10 7 9 / 0.4)",
                     }}
                   />
 
@@ -591,6 +596,7 @@ export function PackageBox({
                       width: PAPER_W,
                       height: PAPER_H,
                       transform: paperTransform,
+                      visibility: paperVisibility,
                       backfaceVisibility: "hidden",
                       WebkitBackfaceVisibility: "hidden",
                       color: "var(--ink)",
@@ -598,7 +604,7 @@ export function PackageBox({
                       pointerEvents: isOpen ? "auto" : "none",
                       // Flat sheet with the GUI's light bevel (no drop shadow).
                       background: "var(--paper)",
-                      boxShadow: "inset 2px 2px 0 rgba(255,255,255,0.5), inset -2px -2px 0 rgba(0,0,0,0.18)",
+                      boxShadow: "inset 2px 2px 0 rgba(255,255,255,0.5), inset -2px -2px 0 rgb(10 7 9 / 0.18)",
                     }}
                   >
                     {children ?? <Slip data={slipData} />}
@@ -644,7 +650,7 @@ function TapeTail({ cut, style }: { cut: ReturnType<typeof useMotionValue<number
       }}
     >
       <motion.span
-        style={{ position: "absolute", left: "calc(50% - 1px)", top: 0, bottom: 0, width: 2, background: "rgba(0, 0, 0, 0.45)", opacity: cut }}
+        style={{ position: "absolute", left: "calc(50% - 1px)", top: 0, bottom: 0, width: 2, background: "rgb(10 7 9 / 0.45)", opacity: cut }}
       />
     </div>
   );

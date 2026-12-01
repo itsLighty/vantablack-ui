@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Minimal"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pill-navigation",
-  "installPromptHash": "55e642f5b5a24b25f9e3fe1d592782efc8c2af8c46e43251d4f19d4b142089ae",
+  "installPromptHash": "217994b2f9b273dc86e9869e0dce8191cf3b764da5461f119be196ef4d45796c",
   "features": [
     "Single shared indicator preserves spatial continuity",
     "Interactive nested submenu with fluid spring entrance and layout morphing",
@@ -50,7 +50,8 @@ const component: EasyComponentMeta = {
   ],
   "accessibility": [
     "Uses tablist and tab roles with aria-selected and aria-expanded state",
-    "Supports ArrowLeft/ArrowRight for main tabs and ArrowUp/ArrowDown for sub-items",
+    "Roving tabindex: ArrowLeft/ArrowRight (and Home/End) select a main tab and move focus to it; ArrowUp/ArrowDown on a tab step the sub-item",
+    "Submenu choices are menuitemradio with aria-checked; arrows move focus between them, Enter/Space checks one, Escape closes the submenu and returns focus to its tab",
     "Reduced motion swaps the moving shared pill for an immediate selected background"
   ],
   "createdAt": "2026-08-28",

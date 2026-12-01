@@ -24,13 +24,13 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
             initial={false}
             animate={{ y: activeIndex * ROW }}
             transition={SPRING}
-            className="mc-selected absolute inset-x-0 top-0 h-10"
+            className="mc-selected-nav absolute inset-x-0 top-0 h-10"
           />
           {items.map(({ id, label, Icon, badge }, i) => (
             <div
               key={id}
               className={`relative flex h-10 items-center gap-2 px-2 text-base ${
-                i === activeIndex ? 'text-mc-50' : 'text-mc-200'
+                i === activeIndex ? 'text-[#e1be7b]' : 'text-mc-200'
               }`}
             >
               <Icon className="size-4 shrink-0" />

@@ -55,10 +55,10 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     setIsHovered(true);
   };
 
-  // Ore colour sets: primary = green CTA, secondary = light stone,
+  // Ore colour sets: primary = gold CTA, secondary = light stone,
   // outline / ghost = the dark default Ore button.
   const variantStyles = {
-    primary: 'mc-button mc-button-colored text-mc-50',
+    primary: 'mc-button mc-button-colored text-mc-on-brand',
     secondary: 'mc-button mc-button-general',
     outline: 'mc-button text-mc-50',
     ghost: 'mc-button text-mc-50',

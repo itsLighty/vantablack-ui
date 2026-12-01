@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-agent-activity",
-  "installPromptHash": "88a72984a3b09655588c48d6f428c70e7baeff2e2b96e8b911076b91c1bb5eb2",
+  "installPromptHash": "c4bba808fb334630cfa67835ad1aed378640005057e41fcbef104832a2e0e6b3",
   "features": [
     "Real-time execution timeline supporting thinking, searching, reading, tool execution, API calls, and code running",
     "Interactive status indicators for pending, running (with active spinner), completed, error, and cancelled states",
@@ -89,6 +89,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/mc.tsx",
       "type": "registry:lib",
       "target": "lib/mc.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

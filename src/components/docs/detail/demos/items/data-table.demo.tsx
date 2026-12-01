@@ -88,7 +88,7 @@ const COLUMNS: DataTableColumn<Product>[] = [
     cell: (r) => (
       <span className="flex min-w-0 flex-col">
         <span className="truncate">{r.name}</span>
-        <span className="truncate text-base text-[#b1b2b5]">{r.category}</span>
+        <span className="truncate text-base text-[#dcd1bc]">{r.category}</span>
       </span>
     ),
   },

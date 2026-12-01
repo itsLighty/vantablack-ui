@@ -86,7 +86,7 @@ const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).jo
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
 // neutral Ore greys: one accent per view, so provider marks stay monochrome
-const MARKS = ["#48494a", "#58585a", "#6d6d6e"];
+const MARKS = ["#392a32", "#4d3b45", "#6e5c66"];
 const markColor = (s: string) => {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
@@ -158,7 +158,7 @@ function Mark({ model, size = 16 }: { model: AIModel; size?: number }) {
         background: model.icon ? "transparent" : c,
       }}
     >
-      {model.icon ?? <span className="text-white">{(model.provider ?? model.name).slice(0, 1).toUpperCase()}</span>}
+      {model.icon ?? <span className="text-mc-50">{(model.provider ?? model.name).slice(0, 1).toUpperCase()}</span>}
     </span>
   );
 }
@@ -229,7 +229,7 @@ function Panel(p: PanelProps) {
                   p.setQuery("");
                   p.searchRef.current?.focus();
                 }}
-                className="mc-cross-button absolute right-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+                className="mc-cross-button absolute right-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
               >
               </button>
             )}
@@ -280,7 +280,7 @@ function Panel(p: PanelProps) {
                         <motion.span
                           layoutId="mp-highlight"
                           aria-hidden
-                          className="absolute inset-0 bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]"
+                          className="absolute inset-0 bg-[#2a1d24] shadow-[inset_0_0_0_2px_#2a1d24,inset_0_0_0_4px_#aba092]"
                           transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.3, bounce: 0.08 }}
                         />
                       )}
@@ -328,7 +328,7 @@ function Panel(p: PanelProps) {
                             {m.disabledReason ?? "Locked"}
                           </span>
                         ) : (
-                          <svg viewBox="0 0 7 7" width={14} height={14} className="text-mc-green" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
+                          <svg viewBox="0 0 7 7" width={14} height={14} className="text-mc-gold" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
                             <motion.path
                               d={CHECK7}
                               initial={false}
@@ -679,7 +679,7 @@ export function ModelPicker({
                       type="button"
                       aria-label="Close"
                       onClick={() => close()}
-                      className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+                      className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
                     />
                   </span>
                 </div>
@@ -698,7 +698,7 @@ export function ModelPicker({
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
               >
-                <div className="absolute inset-0 bg-black/50" onClick={() => close()} aria-hidden />
+                <div className="absolute inset-0 bg-mc-950/50" onClick={() => close()} aria-hidden />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
                   <motion.div
                     ref={popRef}
@@ -731,7 +731,7 @@ export function ModelPicker({
                             aria-label="Close"
                             onPointerDown={(e) => e.stopPropagation()}
                             onClick={() => close()}
-                            className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+                            className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
                           />
                         </span>
                       </div>

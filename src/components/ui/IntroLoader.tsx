@@ -152,7 +152,7 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
           // Ore loading bar.
           fullScreen
             ? 'fixed inset-0 z-[100] bg-mc-900'
-            : 'relative w-full h-80 sm:h-96 bg-mc-900 shadow-[0_0_0_2px_#6d6d6e]',
+            : 'relative w-full h-80 sm:h-96 bg-mc-900 shadow-[0_0_0_2px_#6e5c66]',
           className
         )}
         {...(props as any)}
@@ -223,10 +223,10 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
                 <button
                   type="button"
                   onClick={replay}
-                  className="mc-button mc-button-colored inline-flex h-[52px] min-w-52 items-center justify-center gap-2 px-[10px] text-base leading-5 text-mc-50"
+                  className="mc-button mc-button-colored inline-flex h-[52px] min-w-52 items-center justify-center gap-2 px-[10px] text-base leading-5 text-mc-on-brand"
                   aria-label="Replay intro animation"
                 >
-                  <RotateCw className="size-6 text-mc-50" />
+                  <RotateCw className="size-6" />
                   <span>Replay Intro</span>
                 </button>
               </motion.div>
@@ -234,7 +234,7 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
           </AnimatePresence>
         </div>
 
-        {/* OreProgressBar: #48494a track in a 1-unit #6d6d6e frame, green fill
+        {/* OreProgressBar: #392a32 track in a 1-unit #6e5c66 frame, green fill
             laid over it (no white frame: white is keyboard focus only). */}
         {showProgress && !done && (
           <div className="absolute bottom-8 inset-x-8 sm:inset-x-1/4 pointer-events-none">

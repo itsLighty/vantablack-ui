@@ -9,7 +9,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
     <div className="h-52 flex items-center justify-center p-3">
       <div
         className="mc-field w-full max-w-[300px] px-5 py-5 flex flex-col items-center justify-center text-center pointer-events-none"
-        style={hovered ? { outline: '2px solid #ffffff', outlineOffset: 0 } : undefined}
+        style={hovered ? { outline: '2px solid #fbf9de', outlineOffset: 0 } : undefined}
       >
         <motion.div
           animate={{ y: hovered ? -4 : 0 }}

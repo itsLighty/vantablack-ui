@@ -9,8 +9,8 @@ export default function Preview({ isHovered = false, isInViewport = true }: Comp
         minSize={0.6}
         maxSize={2.0}
         particleDensity={isHovered ? 110 : 75}
-        particleColor="#e3e3e5"
-        particleColors={['#FFFFFF', '#e3e3e5', '#d0d1d5', '#b1b2b5', '#8c8d90']}
+        particleColor="#f3eed5"
+        particleColors={['#fbf9de', '#f3eed5', '#ebe3cb', '#dcd1bc', '#aba092']}
         particleShape="mixed"
         cursorMode="repulse"
         paused={!isInViewport}

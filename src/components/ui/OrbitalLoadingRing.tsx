@@ -1,23 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAnimationFrame, useReducedMotion } from 'framer-motion';
 import { cn } from '../../lib/utils';
+import { useMotionHold } from '../../lib/motion-hold';
 
 export interface OrbitalLoadingRingProps extends React.HTMLAttributes<HTMLDivElement> {
   size?: number;
   speed?: number;
   variant?: 'default' | 'dense' | 'minimal';
   label?: string;
+  /**
+   * Hold the first frame. It also holds under prefers-reduced-motion or when
+   * the page sets `data-motion-paused` on <html>.
+   */
+  paused?: boolean;
 }
 
 /* Ore UI edition: a scaled-up OreSpinner. Every mark is a whole 2px cell in
    ONE crisp-edged SVG (no translated sprites, so nothing can land on a
    sub-pixel and blur):
-   - two stepped 1-cell rings on the 2px grid (outer dashed #48494a, inner
-     solid #6d6d6e);
+   - two stepped 1-cell rings on the 2px grid (outer dashed #392a32, inner
+     solid #6e5c66);
    - on each ring an Ore-spinner arc (a quarter of the ring's cells) that
      steps one cell at a time — outer clockwise and linear, inner
      counter-clockwise and eased per turn;
-   - a 6×6-cell core that blinks white / #b1b2b5 in hard steps.
+   - a 6×6-cell core that blinks white / #dcd1bc in hard steps.
    `dense` adds a second, opposite arc on both rings; `minimal` keeps only the
    outer ring and the core. Reduced motion holds the first frame. */
 
@@ -63,11 +69,14 @@ export const OrbitalLoadingRing: React.FC<OrbitalLoadingRingProps> = ({
   speed = 1,
   variant = 'default',
   label = 'Loading',
+  paused = false,
   className,
   style,
   ...props
 }) => {
-  const reduce = useReducedMotion();
+  const systemReduce = useReducedMotion();
+  const hold = useMotionHold(paused);
+  const reduce = Boolean(systemReduce) || hold;
   const safeSpeed = speed > 0 ? speed : 1;
   const durationOuter = 2400 / safeSpeed;
   const durationInner = 1600 / safeSpeed;
@@ -129,8 +138,8 @@ export const OrbitalLoadingRing: React.FC<OrbitalLoadingRingProps> = ({
     >
       <style>{`
         @keyframes easyui-orbit-core-blink {
-          0%, 49.99% { fill: #ffffff; }
-          50%, 100% { fill: #b1b2b5; }
+          0%, 49.99% { fill: #fbf9de; }
+          50%, 100% { fill: #dcd1bc; }
         }
         @media (prefers-reduced-motion: reduce) {
           .easyui-orbit-core-pulse { animation: none !important; }
@@ -147,14 +156,14 @@ export const OrbitalLoadingRing: React.FC<OrbitalLoadingRingProps> = ({
         aria-hidden="true"
       >
         {/* Stepped tracks */}
-        {rects(outerTrack, '#48494a', 'ot')}
-        {variant !== 'minimal' && rects(inner, '#6d6d6e', 'it')}
+        {rects(outerTrack, '#392a32', 'ot')}
+        {variant !== 'minimal' && rects(inner, '#6e5c66', 'it')}
 
         {/* Ore-spinner arcs: one ring cell per step */}
-        {variant === 'dense' && rects(pick(outer, outerArc2), '#8c8d90', 'o2')}
-        {rects(pick(outer, outerArc), '#ffffff', 'oa')}
-        {variant === 'dense' && rects(pick(inner, innerArc2), '#8c8d90', 'i2')}
-        {variant !== 'minimal' && rects(pick(inner, innerArc), '#d0d1d5', 'ia')}
+        {variant === 'dense' && rects(pick(outer, outerArc2), '#aba092', 'o2')}
+        {rects(pick(outer, outerArc), '#fbf9de', 'oa')}
+        {variant === 'dense' && rects(pick(inner, innerArc2), '#aba092', 'i2')}
+        {variant !== 'minimal' && rects(pick(inner, innerArc), '#ebe3cb', 'ia')}
 
         {/* Blinking core */}
         <rect
@@ -163,8 +172,8 @@ export const OrbitalLoadingRing: React.FC<OrbitalLoadingRingProps> = ({
           y={corePos}
           width={core}
           height={core}
-          fill="#ffffff"
-          style={{ animation: `easyui-orbit-core-blink ${durationCore} steps(1, end) infinite` }}
+          fill="#fbf9de"
+          style={reduce ? undefined : { animation: `easyui-orbit-core-blink ${durationCore} steps(1, end) infinite` }}
         />
       </svg>
     </div>

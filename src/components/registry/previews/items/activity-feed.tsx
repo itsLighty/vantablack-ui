@@ -3,8 +3,8 @@ import { Rocket, Zap } from 'lucide-react';
 import { cn } from '../../../../lib/utils';
 import type { ComponentPreviewProps } from '../types';
 
-export default function Preview({ isHovered = false }: ComponentPreviewProps) {
-  const hovered = isHovered;
+export default function Preview({ isHovered = false, motionPaused = false }: ComponentPreviewProps) {
+  const hovered = isHovered && !motionPaused;
   return (
     <div className="h-52 flex items-center justify-center p-3">
       <div className="mc-popup w-full max-w-[340px] p-1 pointer-events-none">

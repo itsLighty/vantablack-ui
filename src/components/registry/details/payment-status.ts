@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "SVG Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/payment-status",
-  "installPromptHash": "606cb62957156d01e2416ca556e0b9fb9da4631e39593c562d82710cbcd3c33b",
+  "installPromptHash": "89b1b1e03b0e229c446b5680e1e2f0aca0701a80cdde83c0f685bdc52cced1dd",
   "features": [
     "5 clear lifecycle states: Processing, Verifying, Success, Failed, and Refunded",
     "Self-drawing SVG stroke checkmark animation upon payment confirmation",
@@ -114,6 +114,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/use-announce.tsx",
+      "type": "registry:lib",
+      "target": "lib/use-announce.tsx"
     },
     {
       "path": "src/lib/motion-tokens.ts",

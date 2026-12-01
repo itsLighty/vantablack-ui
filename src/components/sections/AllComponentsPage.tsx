@@ -13,7 +13,8 @@ import {
   ITEMS_PER_PAGE,
 } from '../../lib/components';
 import { cn } from '../../lib/utils';
-import { mcButton, mcButtonCta, mcButtonGeneral, mcLink, mcRail, mcSearchField } from '../layout/mc-chrome';
+import { MotionPauseToggle } from '../../lib/motion-pause';
+import { mcButton, mcButtonCta, mcButtonGeneral, mcEyebrow, mcLink, mcRail, mcSearchField } from '../layout/mc-chrome';
 
 export interface AllComponentsPageProps {
   currentPage: number;
@@ -154,7 +155,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
         {/* Section header — eyebrow + headline + short directory introduction */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <div>
-            <span className="text-base text-mc-300">
+            <span className={mcEyebrow}>
               Directory
             </span>
             <h1 className="mt-3 text-2xl font-normal text-mc-50">
@@ -169,6 +170,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
           {/* Search Bar — simplified */}
           <div className="flex flex-col items-start md:items-end gap-3 w-full md:w-auto">
             <InspirationNote />
+            <MotionPauseToggle />
             <div className="relative w-full md:w-72">
               <Search className="z-10 size-6 text-mc-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -183,7 +185,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
           </div>
         </div>
 
-        {/* Category filter: Ore horizontal navbar, 54px tabs joined at one unit; the current one sinks into #373a39 */}
+        {/* Category filter: Ore horizontal navbar, 54px tabs joined at one unit; the current one sinks into #2a1d24 */}
         <div className="relative mb-8 sm:mb-10">
           <div className="flex items-end overflow-x-auto scrollbar-none p-[2px]">
             {categories.map((cat, i) => (
@@ -202,6 +204,16 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
             ))}
           </div>
         </div>
+
+        {/* Filter result, announced politely (4.1.3): always mounted, so the
+            count or the empty message is read when the filters change. */}
+        <p role="status" className="sr-only">
+          {filteredComponents.length === 0
+            ? selectedCategory === 'Recent'
+              ? 'No recent components available.'
+              : 'No components found matching your search.'
+            : `${filteredComponents.length} ${filteredComponents.length === 1 ? 'component' : 'components'} found.`}
+        </p>
 
         {/* Components Grid */}
         {filteredComponents.length === 0 ? (

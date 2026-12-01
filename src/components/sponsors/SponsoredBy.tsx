@@ -45,7 +45,7 @@ export const SponsoredBy: React.FC<SponsoredByProps> = ({ onNavigateSponsors }) 
   };
 
   return (
-    <section aria-labelledby="sponsored-by-label" className="pb-8 sm:pb-10">
+    <section aria-labelledby="sponsored-by-label" className="bg-mc-900 pb-8 sm:pb-10 border-b-2 border-mc-divider">
       <Container size="lg">
         <motion.div
           initial={shouldReduceMotion ? false : 'hidden'}

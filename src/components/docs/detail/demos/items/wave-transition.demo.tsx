@@ -42,7 +42,7 @@ export default function ComponentDemo(props: DemoProps) {
   return (
     <div className="flex w-full justify-center px-4 py-5">
       {/* Ore popup: header strip, body (the wave fills it), action strip. */}
-      <div className="flex w-full max-w-[344px] flex-col bg-mc-750 shadow-[0_0_0_2px_#1e1e1f]">
+      <div className="flex w-full max-w-[344px] flex-col bg-mc-750 shadow-[0_0_0_2px_#120c10]">
         <header className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px] text-base">
           {paid ? 'Payment Complete' : 'Confirm Purchase'}
         </header>
@@ -59,7 +59,7 @@ export default function ComponentDemo(props: DemoProps) {
             </div>
           )}
           type="center"
-          palette="green"
+          palette={["#be9a6e", "#e1be7b", "#ebcd92"]}
           source={confirmRef}
           duration={1.5}
           className="min-h-[352px] w-full bg-mc-750"

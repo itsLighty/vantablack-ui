@@ -22,7 +22,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'threads', type: 'ChatConversationThread[]', default: 'undefined', description: 'Optional list of historical conversations displayed in the sidebar' },
     { name: 'activeThreadId', type: 'string', default: 'undefined', description: 'ID of the currently selected conversation thread' },
     { name: 'onSelectThread', type: '(threadId: string) => void', default: 'undefined', description: 'Callback fired when a user selects a thread from the history sidebar' },
-    { name: 'onNewChat', type: '() => void', default: 'undefined', description: 'Callback fired when the user clicks the New Conversation button' },
+    { name: 'onNewChat', type: '() => void', default: 'undefined', description: 'Callback fired when the user clicks the New chat button' },
     { name: 'onClearChat', type: '() => void', default: 'undefined', description: 'Callback fired when the user clicks the clear chat history button' },
     { name: 'className', type: 'string', default: 'undefined', description: 'Custom Tailwind class names for styling overrides' },
   ],

@@ -100,7 +100,7 @@ export interface CarSmokePageTransitionProps
 const ART = 2;
 
 /** The car's palette (Minecraft colours only); every rasterised pixel snaps to one of these. */
-const CAR_INKS = ['#1e1e1f', '#1e1e1f', '#373a39', '#58585a', '#b1b2b5', '#e3e3e5', '#ffffff', '#ce2727', '#ff8a8a', '#e1b922', '#ffec72'];
+const CAR_INKS = ['#120c10', '#120c10', '#2a1d24', '#4d3b45', '#dcd1bc', '#f3eed5', '#fbf9de', '#c93636', '#ff8a8a', '#d9a441', '#ebcd92'];
 const CAR_RGB = CAR_INKS.map((c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
 
 const CAR_BODY =
@@ -152,38 +152,38 @@ function drawPixelCar(ctx: CanvasRenderingContext2D, m: DOMMatrix, minLw: number
   set(m);
   // body: bright upper paint, dark lower paint, hard black outline
   fill(CAR_BODY, '#ff8a8a');
-  fill(CAR_LOWER, '#ce2727');
-  stroke(CAR_HIGHLIGHT, '#ffffff', 1);
-  stroke(CAR_BODY, '#1e1e1f', 1.4);
+  fill(CAR_LOWER, '#c93636');
+  stroke(CAR_HIGHLIGHT, '#fbf9de', 1);
+  stroke(CAR_BODY, '#120c10', 1.4);
   // canopy
-  fill(CAR_ROOF, '#1e1e1f');
-  fill(CAR_GLASS_SHINE, '#58585a');
-  stroke(CAR_ROOF, '#1e1e1f', 1);
-  stroke('M 170 23 L 164 49', '#1e1e1f', 2.2);
-  fill(CAR_MIRROR, '#ce2727');
-  stroke(CAR_MIRROR, '#1e1e1f', 0.8);
+  fill(CAR_ROOF, '#120c10');
+  fill(CAR_GLASS_SHINE, '#4d3b45');
+  stroke(CAR_ROOF, '#120c10', 1);
+  stroke('M 170 23 L 164 49', '#120c10', 2.2);
+  fill(CAR_MIRROR, '#c93636');
+  stroke(CAR_MIRROR, '#120c10', 0.8);
   // intake, door cut
-  fill(CAR_INTAKE, '#1e1e1f');
-  stroke('M 167 48 L 160 75', '#1e1e1f', 1);
+  fill(CAR_INTAKE, '#120c10');
+  stroke('M 167 48 L 160 75', '#120c10', 1);
   // lights
-  fill(CAR_HEADLIGHT, '#1e1e1f');
-  stroke(CAR_DRL, '#ffffff', 2.3);
+  fill(CAR_HEADLIGHT, '#120c10');
+  stroke(CAR_DRL, '#fbf9de', 2.3);
   stroke(CAR_TAIL, '#ff8a8a', 3);
-  circle(31, 60, 2.6, '#ffffff');
+  circle(31, 60, 2.6, '#fbf9de');
   // splitter / diffuser
-  stroke(CAR_SPLITTER, '#1e1e1f', 5);
+  stroke(CAR_SPLITTER, '#120c10', 5);
   // exhaust flare
-  circle(16, 79, 2, '#e1b922');
-  circle(13, 79, 1.2, '#ffec72');
+  circle(16, 79, 2, '#d9a441');
+  circle(13, 79, 1.2, '#ebcd92');
 
   // wheels: tyre, rim, disc, caliper, spokes, hub — the spin happens inside the pixel grid
   const wheel = (cx: number, steer: number) => {
     set(m.translate(cx, 82).rotate(steer).rotate(wheelDeg).translate(-cx, -82));
-    circle(cx, 82, 19, '#1e1e1f');
-    circle(cx, 82, 17, '#1e1e1f');
-    circle(cx, 82, 11.3, '#b1b2b5');
-    circle(cx, 82, 8.7, '#373a39');
-    ctx.fillStyle = '#e1b922';
+    circle(cx, 82, 19, '#120c10');
+    circle(cx, 82, 17, '#120c10');
+    circle(cx, 82, 11.3, '#dcd1bc');
+    circle(cx, 82, 8.7, '#2a1d24');
+    ctx.fillStyle = '#d9a441';
     ctx.beginPath();
     ctx.moveTo(cx - 7, 76);
     ctx.arc(cx, 82, 8, -2.4, -1.65);
@@ -191,7 +191,7 @@ function drawPixelCar(ctx: CanvasRenderingContext2D, m: DOMMatrix, minLw: number
     ctx.arc(cx, 82, 4, -1.65, -2.4, true);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#e3e3e5';
+    ctx.strokeStyle = '#f3eed5';
     ctx.lineWidth = Math.max(minLw, 1.15);
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI;
@@ -200,7 +200,7 @@ function drawPixelCar(ctx: CanvasRenderingContext2D, m: DOMMatrix, minLw: number
       ctx.lineTo(cx + Math.sin(a) * 9, 82 + Math.cos(a) * 9);
       ctx.stroke();
     }
-    circle(cx, 82, 2.8, '#e1b922');
+    circle(cx, 82, 2.8, '#d9a441');
   };
   wheel(81, 0);
   wheel(269, steerDeg);
@@ -389,7 +389,7 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
         continue;
       }
       const w = Math.max(2, px(s.width));
-      ctx.fillStyle = '#1e1e1f';
+      ctx.fillStyle = '#120c10';
       ctx.globalAlpha = stepAlpha(s.opacity * (isDark ? 0.9 : 0.7));
       const steps = Math.max(1, Math.ceil(Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / ART));
       for (let k = 0; k <= steps; k++) {
@@ -457,7 +457,7 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
         continue;
       }
 
-      ctx.fillStyle = isDark ? '#ffffff' : '#ff8a8a';
+      ctx.fillStyle = isDark ? '#fbf9de' : '#ff8a8a';
       const h = Math.max(1, px(l.width));
       const seg = l.length / 3;
       for (let k = 0; k < 3; k++) {
@@ -471,7 +471,7 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
     ctx.globalAlpha = 1;
 
     // 7. Draw Smoke — square particles that grow and grey out in steps
-    const smokeInks = isDark ? ['#ffffff', '#d0d1d5', '#8c8d90'] : ['#58585a', '#8c8d90', '#b1b2b5'];
+    const smokeInks = isDark ? ['#fbf9de', '#ebe3cb', '#aba092'] : ['#4d3b45', '#aba092', '#dcd1bc'];
     for (let i = smokeRef.current.length - 1; i >= 0; i--) {
       const p = smokeRef.current[i];
       p.x += p.vx;
@@ -807,7 +807,7 @@ export const CarSmokePageTransition: React.FC<CarSmokePageTransitionProps> = ({
           <motion.div
             className="absolute inset-0 pointer-events-none"
             style={{
-              backgroundColor: isDark ? '#1e1e1f' : '#ffffff',
+              backgroundColor: isDark ? '#120c10' : '#fbf9de',
               opacity: transitionOpacity,
             }}
           />

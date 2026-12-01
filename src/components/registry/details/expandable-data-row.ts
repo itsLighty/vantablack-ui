@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Responsive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/expandable-data-row",
-  "installPromptHash": "22102ca9fe6939b94d99bf9e987c0dda8944ba7cc0e21babe9556b21221aa8d2",
+  "installPromptHash": "9677753cc49045779be2a2fd5c92549eaef52aebe60b68bfd428222afaeb96eb",
   "features": [
     "Soft accordion expansion unfolding details directly beneath rows without modals",
     "Single or multi-row simultaneous expansion modes",
@@ -76,6 +76,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/use-announce.tsx",
+      "type": "registry:lib",
+      "target": "lib/use-announce.tsx"
     },
     {
       "path": "src/lib/motion-tokens.ts",

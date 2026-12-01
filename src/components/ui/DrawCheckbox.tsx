@@ -17,9 +17,9 @@ const pixelSteps = (n: number) => (t: number) => Math.min(1, Math.floor(t * n + 
 
 /**
  * DrawCheckbox — Ore UI port. The box is the Ore checkbox (mc-checkbox,
- * 14×14 units); the checked face (green + pixel tick) "draws itself" by
+ * 14×14 units); the checked face (gold + pixel tick) "draws itself" by
  * revealing left-to-right one unit column at a time. Indeterminate reveals the
- * Ore indeterminate face (green + centred white bar) the same way. No scale
+ * Ore indeterminate face (gold + centred white bar) the same way. No scale
  * pops (pixel art never scales fractionally).
  */
 export const DrawCheckbox = forwardRef<HTMLInputElement, DrawCheckboxProps>(
@@ -87,7 +87,7 @@ export const DrawCheckbox = forwardRef<HTMLInputElement, DrawCheckboxProps>(
           />
 
           {/* Box: Ore checkbox (mc-checkbox). Disabled = the Ore disabled box:
-              #58585a frame, flat #b1b2b6 face, grey check / bar. */}
+              #4d3b45 frame, flat #dcd1bc face, grey check / bar. */}
           <div
             onClick={() => {
               if (disabled) return;
@@ -95,7 +95,7 @@ export const DrawCheckbox = forwardRef<HTMLInputElement, DrawCheckboxProps>(
             }}
             aria-hidden
             data-disabled={disabled ? '' : undefined}
-            className="mc-checkbox group relative cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-white data-disabled:cursor-not-allowed"
+            className="mc-checkbox group relative cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-mc-50 data-disabled:cursor-not-allowed"
           >
             {/* Checked face: the Ore checked box, drawn in column by column */}
             {currentChecked && !indeterminate && (
@@ -105,7 +105,7 @@ export const DrawCheckbox = forwardRef<HTMLInputElement, DrawCheckboxProps>(
                 className={cn(
                   'mc-checkbox mc-checkbox-checked pointer-events-none absolute! -inset-[2px]',
                   // Ore checked hover: pressed face, lighter strokes
-                  !disabled && 'group-hover:[--_cbf:#1c4a12] group-hover:[--_cbs:#6b935f] group-hover:[--_cbl:rgb(255_255_255/0.4)]'
+                  !disabled && 'group-hover:[--_cbf:#c9a463] group-hover:[--_cbs:#f5e3bb] group-hover:[--_cbl:rgb(255_255_255/0.4)]'
                 )}
                 initial={{ clipPath: 'inset(0 100% 0 0)' }}
                 animate={{ clipPath: 'inset(0 0% 0 0)' }}
@@ -120,7 +120,7 @@ export const DrawCheckbox = forwardRef<HTMLInputElement, DrawCheckboxProps>(
                 data-disabled={disabled ? '' : undefined}
                 className={cn(
                   'mc-checkbox mc-checkbox-indeterminate pointer-events-none absolute! -inset-[2px]',
-                  !disabled && 'group-hover:[--_cbf:#1c4a12] group-hover:[--_cbs:#6b935f] group-hover:[--_cbl:rgb(255_255_255/0.4)]'
+                  !disabled && 'group-hover:[--_cbf:#c9a463] group-hover:[--_cbs:#f5e3bb] group-hover:[--_cbl:rgb(255_255_255/0.4)]'
                 )}
                 initial={{ clipPath: 'inset(0 100% 0 0)' }}
                 animate={{ clipPath: 'inset(0 0% 0 0)' }}
@@ -135,8 +135,8 @@ export const DrawCheckbox = forwardRef<HTMLInputElement, DrawCheckboxProps>(
             htmlFor={inputId}
             className={cn('min-w-0 cursor-pointer text-left', description && 'pt-[4px]', disabled && 'cursor-not-allowed')}
           >
-            {label && <div className={cn('text-base', disabled ? 'text-[#8c8d90]' : 'text-[#ffffff]')}>{label}</div>}
-            {description && <div className="text-base text-[#b1b2b5]">{description}</div>}
+            {label && <div className={cn('text-base', disabled ? 'text-[#aba092]' : 'text-[#fbf9de]')}>{label}</div>}
+            {description && <div className="text-base text-[#dcd1bc]">{description}</div>}
           </label>
         )}
       </div>

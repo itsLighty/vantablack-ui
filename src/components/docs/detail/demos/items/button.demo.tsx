@@ -17,7 +17,7 @@ return (
           {/* Ore popup: header strip + 20px body */}
           <div className="mc-popup-frame">
             <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] text-base">Visual Variants</div>
-            {/* One green CTA; the rest are dark, stone and meaning colours. */}
+            {/* One gold CTA; the rest are dark, stone and meaning colours. */}
             <div className="mc-popup-body flex flex-wrap items-center gap-2">
               <Button variant="primary">Primary</Button>
               <Button variant="secondary">Secondary</Button>

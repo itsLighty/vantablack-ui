@@ -9,6 +9,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import { cn } from '../../lib/utils';
+import { useMotionHold } from '../../lib/motion-hold';
 
 /**
  * A single tile floating in the circular orbit.
@@ -33,6 +34,11 @@ export interface CircularOrbitProps extends React.HTMLAttributes<HTMLElement> {
   radius?: number;
   /** Pause the orbit when the pointer is over the gallery. */
   pauseOnHover?: boolean;
+  /**
+   * Hold the orbit still. It also holds under prefers-reduced-motion or when
+   * the page sets `data-motion-paused` on <html>.
+   */
+  paused?: boolean;
   className?: string;
   containerClassName?: string;
   titleClassName?: string;
@@ -77,11 +83,13 @@ export const CircularOrbit: React.FC<CircularOrbitProps> = ({
   speed = 0.00022,
   radius = 270,
   pauseOnHover = true,
+  paused = false,
   className,
   containerClassName,
   titleClassName,
   ...props
 }) => {
+  const hold = useMotionHold(paused);
   const rotation = useMotionValue(0);
   const targetSpeed = useMotionValue(speed);
   // Smoothly interpolated speed so pause / resume never snaps.
@@ -119,8 +127,8 @@ export const CircularOrbit: React.FC<CircularOrbitProps> = ({
 
   useAnimationFrame((_time, delta) => {
     // No-op when reduced motion is preferred — the gallery simply
-    // rests at its current position.
-    if (reducedMotion) return;
+    // rests at its current position. The same when held (paused).
+    if (reducedMotion || hold) return;
 
     // Ease currentSpeed toward the target so hover-pause is smooth.
     const next = currentSpeed.get() + (targetSpeed.get() - currentSpeed.get()) * 0.08;
@@ -183,7 +191,7 @@ export const CircularOrbit: React.FC<CircularOrbitProps> = ({
               // Ore display title (Minecraft Ten at 48/64px), white, no shadow
               'whitespace-nowrap',
               'text-5xl sm:text-6xl',
-              'text-white',
+              'text-mc-50',
               titleClassName
             )}
           >
@@ -249,11 +257,11 @@ const OrbitItemCard: React.FC<{
         marginTop: offset,
       }}
     >
-      {/* each tile is an Ore frame: 1-unit #1e1e1f outline, dark face with a
+      {/* each tile is an Ore frame: 1-unit #120c10 outline, dark face with a
           light top/left bevel, the picture muted toward the monochrome palette */}
       <div
         className={cn(
-          'relative h-full w-full overflow-hidden border-2 border-[#1e1e1f] bg-[#48494a] p-[2px] shadow-[inset_2px_2px_0_0_rgb(255_255_255/0.2)]',
+          'relative h-full w-full overflow-hidden border-2 border-[#120c10] bg-[#392a32] p-[2px] shadow-[inset_2px_2px_0_0_rgb(255_255_255/0.2)]',
           item.className
         )}
       >

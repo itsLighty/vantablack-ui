@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/directional-tooltip",
-  "installPromptHash": "2b5d9695de64d7b3b6aacd7bed73407226da9c86e0b6d94e601823f014be9c3b",
+  "installPromptHash": "59965ee215a1b5d3491e3eea686992ca43594754eb1d5baba46bd447793db767",
   "features": [
     "Entry motion originates from the chosen side (top/right/bottom/left)",
     "Snappy spring (springSnappy) settles the tooltip into place",

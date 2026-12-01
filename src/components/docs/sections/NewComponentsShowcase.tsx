@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { OreSpinner } from '../../../lib/mc';
+import { useMotionPaused } from '../../../lib/motion-pause';
 
 // Import our new components
 import {
@@ -224,7 +225,7 @@ const OreSlider: React.FC<{
           />
           <span
             aria-hidden="true"
-            className="mc-ore-slider-handle pointer-events-none peer-hover:bg-[#b1b2b6] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-white"
+            className="mc-ore-slider-handle pointer-events-none peer-hover:bg-[#dcd1bc] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-mc-50"
             // The handle (29px) fills the 29px wrapper top to bottom; the 13px
             // track is centred in it (top 8px), as in OreSlider.
             style={{ top: 0, left: `calc(${p} * (100% - 29px))`, translate: '0 0' }}
@@ -262,8 +263,8 @@ const OreSwatches: React.FC<{
               title={o.label}
               onClick={() => onChange(o.value)}
               className={cn(
-                'mc-slot size-11 shrink-0 cursor-pointer p-[6px] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline',
-                on && '!bg-[#387e24] !shadow-[inset_0_2px_0_#1d4d13]'
+                'mc-slot size-11 shrink-0 cursor-pointer p-[6px] focus-visible:outline-2 focus-visible:outline-mc-50 focus-visible:outline',
+                on && '!bg-[#e1be7b] !shadow-[inset_0_2px_0_#8a6a36]'
               )}
             >
               <span aria-hidden="true" className="block size-full" style={{ backgroundColor: o.value }} />
@@ -683,9 +684,9 @@ export const AdvancedDataTableLiveShowcase: React.FC = () => {
         >
           <Check className="mt-[2px] size-4 shrink-0 text-mc-green" aria-hidden="true" />
           <div className="min-w-0">
-            {/* OreToast: pixel-font title, Noto Sans 14px body */}
-            <p className="mc-toast-title truncate">Table Updated</p>
-            <p className="mt-1 truncate [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">{actionMessage}</p>
+            {/* Ore toast: 16px pixel title and secondary body, wrapping */}
+            <p className="mc-toast-title break-words">Table Updated</p>
+            <p className="mt-1 break-words text-base leading-5 text-mc-300">{actionMessage}</p>
           </div>
         </div>
       )}
@@ -908,6 +909,12 @@ const INITIAL_ACTIVITIES: AgentActivityItemData[] = [
 export const AIAgentActivityLiveShowcase: React.FC = () => {
   const [activities, setActivities] = useState<AgentActivityItemData[]>(INITIAL_ACTIVITIES);
   const [isRunning, setIsRunning] = useState(true);
+  // WCAG 2.2.2: while animations are paused the trace holds its current step.
+  const motionPaused = useMotionPaused();
+  const pausedRef = useRef(motionPaused);
+  pausedRef.current = motionPaused;
+  const traceTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  useEffect(() => () => clearInterval(traceTimer.current), []);
 
   const handleRestart = () => {
     setIsRunning(true);
@@ -919,7 +926,9 @@ export const AIAgentActivityLiveShowcase: React.FC = () => {
     );
 
     let step = 0;
+    clearInterval(traceTimer.current);
     const timer = setInterval(() => {
+      if (pausedRef.current) return; // hold the trace on its current step
       step++;
       if (step <= INITIAL_ACTIVITIES.length) {
         setActivities((prev) =>
@@ -937,6 +946,7 @@ export const AIAgentActivityLiveShowcase: React.FC = () => {
         clearInterval(timer);
       }
     }, 900);
+    traceTimer.current = timer;
   };
 
   return (
@@ -947,7 +957,7 @@ export const AIAgentActivityLiveShowcase: React.FC = () => {
           <span className="text-mc-300">Status:</span>
           {isRunning ? (
             <>
-              <OreSpinner cell={2} className="text-mc-yellow" />
+              <OreSpinner cell={2} paused={motionPaused} className="text-mc-yellow" />
               <span className="text-mc-yellow">Running trace</span>
             </>
           ) : (
@@ -969,6 +979,7 @@ export const AIAgentActivityLiveShowcase: React.FC = () => {
       <AIAgentActivity
         activities={activities}
         isRunning={isRunning}
+        paused={motionPaused}
         defaultExpandedIds={['act-1', 'act-4']}
       />
     </div>
@@ -1135,18 +1146,18 @@ export const CrossComponentLiveShowcase: React.FC = () => {
 // =============================================================================
 
 export const DotShaderLiveShowcase: React.FC = () => {
-  const [accentColor, setAccentColor] = useState('#ffffff');
+  const [accentColor, setAccentColor] = useState('#fbf9de');
   const [spacing, setSpacing] = useState(20);
   const [cursorRadius, setCursorRadius] = useState(160);
   const dotSize = 1.5;
   const distortionStrength = 0.4;
 
   const colorPresets = [
-    { label: 'White', value: '#ffffff' },
-    { label: 'Gray', value: '#b1b2b5' },
+    { label: 'White', value: '#fbf9de' },
+    { label: 'Gray', value: '#dcd1bc' },
     { label: 'Aqua', value: '#89ffe1' },
     { label: 'Turquoise', value: '#2ccea6' },
-    { label: 'Gold', value: '#e1b922' },
+    { label: 'Gold', value: '#d9a441' },
   ];
 
   return (
@@ -1266,8 +1277,8 @@ export const GlitchTextLiveShowcase: React.FC = () => {
             variant={variant}
             trigger={trigger}
             intensity={intensity}
-            color1="#FFFFFF"
-            color2="#8c8d90"
+            color1="#fbf9de"
+            color2="#aba092"
             className="text-2xl sm:text-5xl text-mc-50 break-all"
           />
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-base text-mc-300">
@@ -1303,14 +1314,14 @@ export const GlitchTextLiveShowcase: React.FC = () => {
 
 export const MeteorsLiveShowcase: React.FC = () => {
   const [meteorCount, setMeteorCount] = useState(25);
-  const [colorPreset, setColorPreset] = useState('#e3e3e5');
+  const [colorPreset, setColorPreset] = useState('#f3eed5');
   const angle = 215;
 
   const presets = [
-    { label: 'Light', head: '#e3e3e5', trail: '#6d6d6e' },
-    { label: 'Gray', head: '#b1b2b5', trail: '#6d6d6e' },
+    { label: 'Light', head: '#f3eed5', trail: '#6e5c66' },
+    { label: 'Gray', head: '#dcd1bc', trail: '#6e5c66' },
     { label: 'Turquoise', head: '#2ccea6', trail: '#2ccea6' },
-    { label: 'Gold', head: '#e1b922', trail: '#e1b922' },
+    { label: 'Gold', head: '#d9a441', trail: '#d9a441' },
   ];
 
   const currentPreset = presets.find((p) => p.head === colorPreset) || presets[0];
@@ -1562,12 +1573,12 @@ export const ScrollVelocityTextLiveShowcase: React.FC = () => {
 export const ShootingStarsLiveShowcase: React.FC = () => {
   const [starCount, setStarCount] = useState(120);
   const interval = 1600;
-  const [trailColor, setTrailColor] = useState('#e3e3e5');
+  const [trailColor, setTrailColor] = useState('#f3eed5');
   const [parallax, setParallax] = useState(true);
 
   const palettes = [
-    { label: 'White', color: '#e3e3e5' },
-    { label: 'Light Gray', color: '#b1b2b5' },
+    { label: 'Ivory', color: '#f3eed5' },
+    { label: 'Parchment', color: '#dcd1bc' },
     { label: 'Turquoise', color: '#2ccea6' },
     { label: 'Purple', color: '#ad99e7' },
   ];
@@ -1599,9 +1610,9 @@ export const ShootingStarsLiveShowcase: React.FC = () => {
           background="transparent"
           starCount={starCount}
           interval={interval}
-          starColors={['#FFFFFF', '#e3e3e5', '#d0d1d5', '#b1b2b5']}
+          starColors={['#fbf9de', '#f3eed5', '#ebe3cb', '#dcd1bc']}
           trailColor={trailColor}
-          headColor="#FFFFFF"
+          headColor="#fbf9de"
           nebula={false}
           parallax={parallax}
           clickToSpawn={true}
@@ -1658,14 +1669,14 @@ export const SparklesCoreLiveShowcase: React.FC = () => {
       {/* Live Sparkles Canvas Box */}
       <div className="relative w-full h-[340px] sm:h-[380px] rounded-none overflow-hidden border-2 border-mc-700 bg-mc-900 flex items-center justify-center select-none">
         <SparklesCore
-          background="#1e1e1f"
+          background="#120c10"
           minSize={0.6}
           maxSize={2.4}
           particleDensity={density}
           particleShape={shape}
           cursorMode={cursorMode}
           twinkleSpeed={twinkleSpeed}
-          particleColors={['#FFFFFF', '#e3e3e5', '#d0d1d5', '#b1b2b5', '#8c8d90']}
+          particleColors={['#fbf9de', '#f3eed5', '#ebe3cb', '#dcd1bc', '#aba092']}
           className="w-full h-full"
         >
           <div className="relative z-10 flex flex-col items-center justify-center h-full px-4 sm:px-6 text-center pointer-events-none max-w-lg mx-auto">
@@ -1695,7 +1706,7 @@ export const StickyPagesLiveShowcase: React.FC = () => {
       {/* Overview Info Header */}
       <div className="p-2.5 sm:p-3 rounded-none bg-mc-800 border-2 border-mc-700 text-base flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-mc-300 text-base">
-          <Layers className="w-4 h-4 text-white shrink-0" />
+          <Layers className="w-4 h-4 text-mc-50 shrink-0" />
           <span>Pure Static CSS Stacking · Native browser scrolling with physical shadows</span>
         </div>
         <span className="text-base text-mc-400 self-end sm:self-auto">position: sticky</span>
@@ -1732,7 +1743,7 @@ export const StickyPagesLiveShowcase: React.FC = () => {
           {/* Stacking Page 2 */}
           <div className="sticky top-4 z-20 rounded-none bg-mc-750 border-2 border-mc-700 p-5 sm:p-8 min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-base text-mc-50 px-2.5 py-1 rounded-none bg-[#313233] border-2 border-mc-700">
+              <span className="text-base text-mc-50 px-2.5 py-1 rounded-none bg-[#1a1216] border-2 border-mc-700">
                 02. DESIGN SYSTEM
               </span>
               <span className="text-base text-mc-400">Visual Tokens</span>
@@ -1746,7 +1757,7 @@ export const StickyPagesLiveShowcase: React.FC = () => {
           </div>
 
           {/* Stacking Page 3 */}
-          <div className="sticky top-8 z-30 rounded-none bg-[#313233] border-2 border-mc-700 p-5 sm:p-8 min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
+          <div className="sticky top-8 z-30 rounded-none bg-[#1a1216] border-2 border-mc-700 p-5 sm:p-8 min-h-[260px] sm:min-h-[300px] flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-base text-mc-50 px-2.5 py-1 rounded-none bg-mc-700 border-2 border-mc-600">
                 03. PRODUCTION READY

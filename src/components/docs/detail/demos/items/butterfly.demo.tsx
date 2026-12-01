@@ -15,7 +15,7 @@ export default function ComponentDemo(props: DemoProps) {
     <div key={demoKey} className="flex w-full flex-col items-center justify-center gap-8 px-4 py-6">
       <div className="w-full max-w-[380px]">
         <Butterfly />
-        <p className="mt-3 text-center text-base text-[#b1b2b5]">
+        <p className="mt-3 text-center text-base text-[#dcd1bc]">
           Split medium · Hover or tap to startle
         </p>
       </div>
@@ -30,7 +30,7 @@ export default function ComponentDemo(props: DemoProps) {
         ).map(([variant, label]) => (
           <figure key={variant} className="m-0 flex flex-col items-center">
             <Butterfly variant={variant} behavior="flap" size={230} />
-            <figcaption className="mt-2 text-center text-base text-[#b1b2b5]">
+            <figcaption className="mt-2 text-center text-base text-[#dcd1bc]">
               {label}
             </figcaption>
           </figure>

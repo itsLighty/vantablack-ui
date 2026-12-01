@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { RefreshCw } from "lucide-react";
 import { OreSpinner } from "../../lib/mc";
+import { useMotionHold } from "../../lib/motion-hold";
 
 /* -------------------------------------------------------------------------- */
 /*  AIImageReveal — the "image is being generated" moment.                     */
@@ -81,7 +82,7 @@ export function createParticleField(opts: {
   const cols = Math.ceil(W / cell);
   const rows = Math.ceil(H / cell);
   const n = cols * rows;
-  const palette = (colors.length ? colors : ["#8c8d90"]).map(hexRgb);
+  const palette = (colors.length ? colors : ["#aba092"]).map(hexRgb);
 
   const px = new Float32Array(n), py = new Float32Array(n);
   const sx = new Float32Array(n), sy = new Float32Array(n);
@@ -275,6 +276,12 @@ export interface AIImageRevealProps extends Omit<HTMLAttributes<HTMLElement>, "c
   crossOrigin?: "anonymous" | "use-credentials" | "";
   onReveal?: () => void;
   onImageError?: () => void;
+  /**
+   * Hold still: no particle loop, no pulse, the finished image appears
+   * without a reveal. Also automatic under prefers-reduced-motion or when the
+   * page sets data-motion-paused on <html>.
+   */
+  paused?: boolean;
 }
 
 type Phase = "idle" | "gather" | "refine" | "done" | "error";
@@ -285,9 +292,9 @@ const isDark = () => {
   if (el.classList.contains("light")) return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 };
-// Ore: neutral greys + one accent (turquoise pastel) for the waiting cloud.
-const DARK_COLORS = ["#ffffff", "#d0d1d5", "#b1b2b5", "#8c8d90", "#6d6d6e", "#89ffe1", "#89ffe1"];
-const LIGHT_COLORS = ["#313233", "#48494a", "#6d6d6e", "#8c8d90", "#2ccea6", "#2ccea6"];
+// Ore: neutral greys + one accent (brand gold) for the waiting cloud.
+const DARK_COLORS = ["#fbf9de", "#ebe3cb", "#dcd1bc", "#aba092", "#6e5c66", "#e1be7b", "#e1be7b"];
+const LIGHT_COLORS = ["#1a1216", "#392a32", "#6e5c66", "#aba092", "#be9a6e", "#be9a6e"];
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const REFINE_AT = 0.9; // the image starts resolving when the particles are 90% landed
 
@@ -305,12 +312,14 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
     crossOrigin = "anonymous",
     onReveal,
     onImageError,
+    paused = false,
     className = "",
     ...rest
   },
   ref,
 ) {
-  const reduce = useReducedMotion();
+  const hold = useMotionHold(paused);
+  const reduce = useReducedMotion() || hold;
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -504,23 +513,23 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
   /* ----------------------- refine → done, onReveal ----------------------- */
   useEffect(() => {
     if (phase !== "refine") return;
-    const ms = (reduce ? 0.35 : duration * 0.4) * 1000;
+    const ms = hold ? 0 : (reduce ? 0.35 : duration * 0.4) * 1000;
     const id = window.setTimeout(() => {
       setPhase("done");
       cb.current.onReveal?.();
     }, ms);
     return () => clearTimeout(id);
-  }, [phase, duration, reduce]);
+  }, [phase, duration, reduce, hold]);
 
   /* ------------------------------- render ------------------------------- */
   const shown = phase === "refine" || phase === "done";
-  const refineMs = reduce ? 0.35 : duration * 0.4;
+  const refineMs = hold ? 0 : reduce ? 0.35 : duration * 0.4;
 
   return (
     <figure {...rest} className={`m-0 w-full ${className}`} aria-busy={phase === "idle" || phase === "gather"}>
       <div
         ref={boxRef}
-        // Ore sunken well: #1e1e1f frame, #313233 surface, 2-unit top shadow
+        // Ore sunken well: #120c10 frame, #1a1216 surface, 2-unit top shadow
         className="mc-slot relative w-full overflow-hidden"
         style={{ aspectRatio: String(aspectRatio) }}
       >
@@ -556,7 +565,7 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
 
         {/* reduced-motion + loading fallback: a calm pulse instead of particles */}
         {reduce && !shown && phase !== "error" && (
-          <div aria-hidden className="absolute inset-0 animate-pulse bg-mc-800" />
+          <div aria-hidden className={`absolute inset-0 bg-mc-800 ${hold ? "" : "animate-pulse"}`} />
         )}
 
         {/* status pill */}
@@ -564,13 +573,13 @@ export const AIImageReveal = forwardRef<AIImageRevealHandle, AIImageRevealProps>
           {(phase === "idle" || phase === "gather") && (
             <motion.div
               key="status"
-              className="absolute bottom-3 left-3 inline-flex h-8 items-center gap-[8px] px-[10px] bg-[#313233] shadow-[0_0_0_2px_#1e1e1f] text-base text-mc-50"
+              className="absolute bottom-3 left-3 inline-flex h-8 items-center gap-[8px] px-[10px] bg-[#1a1216] shadow-[0_0_0_2px_#120c10] text-base text-mc-50"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4, transition: { duration: 0.2 } }}
               transition={{ duration: 0.3, ease: EASE_OUT }}
             >
-              <OreSpinner cell={2} />
+              <OreSpinner cell={2} paused={hold} />
               <span>{generatingLabel}</span>
             </motion.div>
           )}
@@ -619,7 +628,8 @@ const SAMPLES: { prompt: string; src: string }[] = [
   },
 ];
 
-export function AIImageRevealDemo() {
+export function AIImageRevealDemo({ paused = false }: { paused?: boolean } = {}) {
+  const hold = useMotionHold(paused);
   const [i, setI] = useState(0);
   const [src, setSrc] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -630,18 +640,32 @@ export function AIImageRevealDemo() {
     if (busy) return;
     const next = (i + (src ? 1 : 0)) % SAMPLES.length;
     setI(next);
+    if (hold) {
+      // Motion held: no automatic wait-and-reveal, show the finished still.
+      setSrc(SAMPLES[next].src);
+      setBusy(false);
+      return;
+    }
     setSrc(null); // back to the particle cloud…
     setBusy(true);
     timer.current = setTimeout(() => {
       setSrc(SAMPLES[next].src); // …until the "API" answers
       setBusy(false);
     }, 2400);
-  }, [busy, i, src]);
+  }, [busy, i, src, hold]);
 
   useEffect(() => {
     generate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Paused mid-wait: stop the timer and land on the finished image.
+  useEffect(() => {
+    if (!hold || !busy) return;
+    clearTimeout(timer.current);
+    setSrc(SAMPLES[i].src);
+    setBusy(false);
+  }, [hold, busy, i]);
 
   return (
     <div className="flex min-h-[420px] w-full flex-col items-center justify-center gap-4 bg-transparent px-4 py-10">
@@ -654,7 +678,7 @@ export function AIImageRevealDemo() {
         disabled={busy}
         aria-label={busy ? "Generating image" : "Generate another image"}
         title={busy ? "Generating image" : "Generate another image"}
-        // the one CTA: Ore green button, icon + label
+        // the one CTA: gold button, icon + label
         className="mc-button mc-button-colored inline-flex h-[52px] items-center justify-center gap-2 px-[10px] text-base"
       >
         <RefreshCw aria-hidden="true" className="size-6" />

@@ -14,10 +14,10 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
             className="mc-selected flex items-center justify-between gap-2 px-2 py-2"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <span className="size-3 shrink-0 border-2 border-mc-900 bg-[#387e24]" />
+              <span className="size-3 shrink-0 border-2 border-mc-900 bg-[#e1be7b]" />
               <span className="truncate text-base text-mc-50">Head v3</span>
             </div>
-            <span className="shrink-0 mc-tag mc-tag-green text-base">Current</span>
+            <span className="shrink-0 mc-tag mc-tag-gold text-base">Current</span>
           </motion.div>
           <div className="flex items-center justify-between gap-2 px-2">
             <div className="flex min-w-0 items-center gap-2">

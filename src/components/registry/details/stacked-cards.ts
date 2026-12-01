@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Sticky"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stacked-cards",
-  "installPromptHash": "95601ee63f5931427260b09909e98aadc2a6ee82c2675c5c08c7fb1c124f2038",
+  "installPromptHash": "af9e1f63e8e5b75d671a1cb75207be888e8c8f5ec05b52b9d19f3e51788e37e7",
   "features": [
     "Naturally aligned column layout in the initial view",
     "Scroll-driven sticky stacking where cards stack one above another on scroll",

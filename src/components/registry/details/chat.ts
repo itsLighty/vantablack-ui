@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/chat",
-  "installPromptHash": "6ddde1885616982d15e8c13b700a2b5e3d1bb1ad43ec206527e2a8c33184a7ae",
+  "installPromptHash": "d9c9c0b4cc4bd8fb3330adc1739cca1d03031c87de144cfdcb9ec345754176ca",
   "features": [
     "Complete conversational layout with optional historical threads sidebar and responsive mobile drawer",
     "Rich message components supporting user, assistant, and system roles with timestamps and avatars",
@@ -66,7 +66,7 @@ const component: EasyComponentMeta = {
       "name": "onNewChat",
       "type": "() => void",
       "default": "undefined",
-      "description": "Callback fired when the user clicks the New Conversation button"
+      "description": "Callback fired when the user clicks the New chat button"
     },
     {
       "name": "onClearChat",
@@ -105,9 +105,19 @@ const component: EasyComponentMeta = {
       "target": "lib/utils.ts"
     },
     {
+      "path": "src/lib/use-announce.tsx",
+      "type": "registry:lib",
+      "target": "lib/use-announce.tsx"
+    },
+    {
       "path": "src/lib/mc.tsx",
       "type": "registry:lib",
       "target": "lib/mc.tsx"
+    },
+    {
+      "path": "src/lib/hooks/useFocusTrap.ts",
+      "type": "registry:lib",
+      "target": "lib/hooks/useFocusTrap.ts"
     }
   ]
 };

@@ -52,19 +52,19 @@ const meta: EasyUIComponentMeta = {
     {
       name: "color1",
       type: "string",
-      default: "'#ce2727'",
+      default: "'#c93636'",
       description: "First band colour (Ore red)",
     },
     {
       name: "color2",
       type: "string",
-      default: "'#e1b922'",
+      default: "'#d9a441'",
       description: "Second band colour (Ore gold)",
     },
     {
       name: "color3",
       type: "string",
-      default: "'#387e24'",
+      default: "'#e1be7b'",
       description: "Third band colour (Ore green)",
     },
     {

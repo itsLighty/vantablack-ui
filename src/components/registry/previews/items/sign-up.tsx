@@ -14,7 +14,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
               <motion.div
                 key={i}
                 initial={false}
-                animate={{ backgroundColor: i < (hovered ? 4 : 2) ? (hovered ? '#387e24' : '#e1b922') : 'rgba(0,0,0,0)' }}
+                animate={{ backgroundColor: i < (hovered ? 4 : 2) ? (hovered ? '#9ddf77' : '#d9a441') : 'rgba(217,164,65,0)' }}
                 className="h-full flex-1"
               />
             ))}

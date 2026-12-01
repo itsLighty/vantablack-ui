@@ -33,8 +33,8 @@ export function Demo() {
       <DotField
         dotRadius={1.5}
         dotSpacing={14}
-        gradientFrom="rgba(0, 170, 170, 0.35)"
-        gradientTo="rgba(85, 85, 255, 0.25)"
+        gradientFrom="rgba(225, 190, 123, 0.35)"
+        gradientTo="rgba(190, 154, 110, 0.25)"
       />
     </div>
   );
@@ -44,8 +44,8 @@ export function Demo() {
 Declared props:
 - `dotRadius` (number); default: 1.5 — Dot size in px, snapped to the 2px grid (min 2)
 - `dotSpacing` (number); default: 14 — Spacing between adjacent dots in the grid (px)
-- `gradientFrom` (string); default: '#58585a' — Start colour (dithered towards gradientTo)
-- `gradientTo` (string); default: '#373a39' — End colour
+- `gradientFrom` (string); default: '#4d3b45' — Start colour (dithered towards gradientTo)
+- `gradientTo` (string); default: '#2a1d24' — End colour
 - `className` (string); default: '' — Optional container CSS class
 
 ## Unverified items

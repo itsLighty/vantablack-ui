@@ -39,12 +39,12 @@ export interface DependencyTraceProps {
 /* Ore UI port
    - Nodes are Ore selectable icon tiles (dark Ore button, 27×27 units) holding
      a 2px-grid pixel icon, with a 30px dark Ore tag label under them. The
-     active node is the current (green, sunk) tile; its label turns to the
-     pastel green tag.
+     active node is the current (gold, sunk) tile; its label turns to the
+     light gold tag.
    - Wires are rasterised onto the 2px grid (Bresenham), dashed grey when idle
-     and solid Ore green when traced. The graph is laid out in a 400×280 design
+     and solid brand gold when traced. The graph is laid out in a 400×280 design
      space and mapped to real pixels so every pixel stays square and text 16px.
-   - Surface = Ore popup body (#373a39) with a #585959 action strip as status bar. */
+   - Surface = Ore popup body (#2a1d24) with a #4d3b45 action strip as status bar. */
 
 const VIEW_W = 400;
 const VIEW_H = 280;
@@ -209,7 +209,7 @@ export const DependencyTrace: React.FC<DependencyTraceProps> = ({
                 {/* Main wire */}
                 <motion.path
                   d={pixelWire(fx, fy, mx, my, tx, ty, !isConnected)}
-                  fill={isConnected ? '#9ddf77' : '#8c8d90'}
+                  fill={isConnected ? '#e1be7b' : '#aba092'}
                   animate={{
                     opacity: isDimmed ? 0.25 : 1,
                   }}
@@ -257,7 +257,7 @@ export const DependencyTrace: React.FC<DependencyTraceProps> = ({
                 <Icon className="size-6" />
               </motion.button>
 
-              {/* Node label: Ore tag (30px), dark when idle, pastel green
+              {/* Node label: Ore tag (30px), dark when idle, light gold
                   when traced. Centred by flex (no -50% transform) so the
                   pixel text stays on whole pixels. */}
               <div
@@ -267,7 +267,7 @@ export const DependencyTrace: React.FC<DependencyTraceProps> = ({
                 <motion.span
                   className={cn(
                     'mc-tag block max-w-full overflow-hidden text-ellipsis text-base whitespace-nowrap',
-                    isCurrentActive ? 'mc-tag-green' : 'mc-tag-dark'
+                    isCurrentActive ? 'mc-tag-gold' : 'mc-tag-dark'
                   )}
                   animate={{ opacity: isDimmed ? 0.35 : 1 }}
                 >
@@ -280,8 +280,8 @@ export const DependencyTrace: React.FC<DependencyTraceProps> = ({
       </div>
 
       {/* Status bar */}
-      <div className="mc-popup-actions pointer-events-none flex min-h-[44px] items-center justify-between gap-3 px-[12px] text-base text-[#e3e3e5]">
-        <span className={cn('min-w-0 truncate', activeId && 'text-[#ffffff]')}>
+      <div className="mc-popup-actions pointer-events-none flex min-h-[44px] items-center justify-between gap-3 px-[12px] text-base text-[#f3eed5]">
+        <span className={cn('min-w-0 truncate', activeId && 'text-[#fbf9de]')}>
           {activeId ? `Selected: ${activeId}` : 'Hover node to trace dependencies'}
         </span>
         <span className="shrink-0">

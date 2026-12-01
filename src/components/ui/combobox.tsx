@@ -206,7 +206,7 @@ export function Combobox({
           <motion.div
             {...popoverMotion(side, align)}
             className={cn(
-              // Ore menu popup: #1e1e1f frame, header strip, menu rows
+              // Ore menu popup: #120c10 frame, header strip, menu rows
               "absolute z-50 w-full min-w-[256px] overflow-hidden mc-popup-frame shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]",
               side === "top" ? "bottom-full mb-2" : "top-full mt-2",
               align === "end" ? "right-0" : "left-0"
@@ -337,7 +337,7 @@ function Panel({
       {/* Ore searchbox */}
       <div className="p-[10px]">
         <div className="mc-field flex h-[46px] items-center gap-3 px-3">
-          <PixelGlyph rows={SEARCH_GLYPH} className="shrink-0 text-[#b1b2b5]" />
+          <PixelGlyph rows={SEARCH_GLYPH} className="shrink-0 text-[#dcd1bc]" />
           <input
             ref={inputRef}
             value={query}
@@ -353,7 +353,7 @@ function Panel({
             aria-controls={id}
             aria-autocomplete="list"
             aria-activedescendant={items[active] ? `${id}-${active}` : undefined}
-            className="h-full w-full min-w-0 bg-transparent text-base leading-5 text-white outline-none placeholder:text-[#b1b2b5]"
+            className="h-full w-full min-w-0 bg-transparent text-base leading-5 text-mc-50 outline-none placeholder:text-[#dcd1bc]"
           />
         </div>
       </div>
@@ -366,9 +366,9 @@ function Panel({
               initial={false}
               animate={{ y: box.y, height: box.h }}
               transition={spring}
-              // the active row's Ore hover face (#373a39 gutter + face inside the
-              // #999999 frame) glides between rows; white stays for focus only
-              className="pointer-events-none absolute inset-x-0 top-0 z-[1] bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]"
+              // the active row's Ore hover face (#2a1d24 gutter + face inside the
+              // #b8ad9c frame) glides between rows; white stays for focus only
+              className="pointer-events-none absolute inset-x-0 top-0 z-[1] bg-[#2a1d24] shadow-[inset_0_0_0_2px_#2a1d24,inset_0_0_0_4px_#b8ad9c]"
             />
           )}
 
@@ -401,7 +401,7 @@ function Panel({
                   <Highlight text={o.label} query={q} />
                 </span>
                 {o.description && (
-                  <span className="block truncate text-base text-[#b1b2b5]">
+                  <span className="block truncate text-base text-[#dcd1bc]">
                     {o.description}
                   </span>
                 )}
@@ -423,7 +423,7 @@ function Panel({
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="px-2 py-6 text-center text-base text-[#b1b2b5]"
+              className="px-2 py-6 text-center text-base text-[#dcd1bc]"
             >
               {emptyText}
             </motion.p>
@@ -440,7 +440,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, i)}
-      <span className="text-[#ffec72]">
+      <span className="text-[#ebcd92]">
         {text.slice(i, i + query.length)}
       </span>
       {text.slice(i + query.length)}

@@ -16,13 +16,13 @@ import { trackSponsorClick, trackSponsorCta } from '../../lib/sponsor-tracking';
 import { Reveal } from './Reveal';
 import { SponsorLogo } from './SponsorLogo';
 import { UnfoldAccordion } from '../ui/UnfoldAccordion';
-import { mcButton, mcButtonCta, mcLink, mcRail } from '../layout/mc-chrome';
+import { mcButton, mcButtonCta, mcInlineLink, mcRail } from '../layout/mc-chrome';
 
-// The page's one green Ore CTA (fluid on phones).
+// The page's one gold Ore CTA (fluid on phones).
 const CTA_CLASS = `${mcButton} ${mcButtonCta} w-full sm:w-[400px]`;
 
-// Section title (32px Minecraft Ten) and Ore secondary body copy.
-const H2 = 'text-2xl font-normal text-mc-50';
+// Section title (32px Minecraft Ten) in section-heading tan.
+const H2 = 'text-2xl font-normal text-mc-heading';
 
 const WHY_SPONSOR = [
   'Real developers, they come to copy and ship',
@@ -127,7 +127,7 @@ export const SponsorsPage: React.FC = () => {
         <section className="scroll-mt-28 pt-4 sm:pt-8">
           <Reveal>
             <div className="mx-auto flex max-w-[720px] flex-col items-center text-center">
-              <span className="text-base text-mc-300">Sponsorship</span>
+              <span className="text-base text-mc-heading">Sponsorship</span>
               <h1 aria-label="Get your brand in front of developers" className="mt-2 text-2xl font-normal text-mc-50">
                 <span className="block">Get your brand in</span>
                 <span className="block">front of developers</span>
@@ -140,7 +140,7 @@ export const SponsorsPage: React.FC = () => {
                     <div className="flex w-full flex-col items-center gap-3">
                       <button type="button" disabled className={CTA_CLASS}>Sold out</button>
                       <p className="max-w-[48ch] text-base text-mc-300">
-                        Interested in sponsoring? <a href={waitlistHref} className={mcLink}>Email {SPONSOR_CONTACT_EMAIL}</a> and I can discuss a future placement or waitlist.
+                        Interested in sponsoring? <a href={waitlistHref} className={mcInlineLink}>Email {SPONSOR_CONTACT_EMAIL}</a> and I can discuss a future placement or waitlist.
                       </p>
                     </div>
                   ) : paymentReady ? (
@@ -158,7 +158,7 @@ export const SponsorsPage: React.FC = () => {
         <Reveal delay={0.04} className="mt-8 sm:mt-10">
           <section id="slots" aria-labelledby="slots-heading" className="mx-auto max-w-[720px] scroll-mt-28">
             {/* Ore popup: header strip with the title, a row of four big slots */}
-            <div className="bg-mc-750 shadow-[0_0_0_2px_#1e1e1f]">
+            <div className="bg-mc-750 shadow-[0_0_0_2px_#120c10]">
             <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px]">
               <h2 id="slots-heading" className="text-base font-normal text-mc-50">
                 Sponsors
@@ -197,7 +197,7 @@ export const SponsorsPage: React.FC = () => {
             <div className="mt-4">
               <div className={`${mcRail} grid grid-cols-2`}>
                 {numbers.map((number) => (
-                  <div key={number.label} className={`px-4 py-5 sm:px-6 sm:py-6 ${number.label === 'Visitors' ? 'border-r-2 border-mc-900' : ''}`}>
+                  <div key={number.label} className={`px-4 py-5 sm:px-6 sm:py-6 ${number.label === 'Visitors' ? 'border-r-2 border-mc-600' : ''}`}>
                     <div className="text-2xl sm:text-5xl font-normal text-mc-50">
                       {number.value}
                     </div>
@@ -232,7 +232,7 @@ export const SponsorsPage: React.FC = () => {
         <Reveal delay={0.16} className="mt-[clamp(4rem,10vw,9rem)]">
           <section aria-labelledby="process-heading" className="mx-auto max-w-[720px] scroll-mt-28">
             <h2 id="process-heading" className={H2}>How it works</h2>
-            <ol className="relative mt-5 grid gap-5 pl-14 before:absolute before:bottom-4 before:left-[21px] before:top-4 before:w-0.5 before:bg-mc-700 lg:grid-cols-4 lg:gap-0 lg:pl-0 lg:before:left-0 lg:before:right-0 lg:before:top-[21px] lg:before:bottom-auto lg:before:h-0.5 lg:before:w-auto">
+            <ol className="relative mt-5 grid gap-5 pl-14 before:absolute before:bottom-4 before:left-[21px] before:top-4 before:w-0.5 before:bg-mc-600 lg:grid-cols-4 lg:gap-0 lg:pl-0 lg:before:left-0 lg:before:right-0 lg:before:top-[21px] lg:before:bottom-auto lg:before:h-0.5 lg:before:w-auto">
               {[
                 { title: 'Pay', detail: 'Secure checkout' }, { title: 'Send details', detail: 'Via the Tally form' }, { title: 'We confirm', detail: 'By email' }, { title: 'Go live in 24h', detail: 'We’ll email you' },
               ].map((step, index) => (
@@ -297,7 +297,7 @@ export const SponsorsPage: React.FC = () => {
                       <p className="mt-3 max-w-[48ch] text-base text-mc-300">
                         Interested in sponsoring? <a
                           href={waitlistHref}
-                          className={mcLink}
+                          className={mcInlineLink}
                         >
                           Email {SPONSOR_CONTACT_EMAIL
                         }</a> and I can discuss a future placement or waitlist.
@@ -308,7 +308,7 @@ export const SponsorsPage: React.FC = () => {
                 </div>
 
                 <div className="lg:pl-6">
-                  <h3 className="text-base font-normal text-mc-300">
+                  <h3 className="text-base font-normal text-mc-heading">
                     What you get
                   </h3>
                   <ul className="mt-2 space-y-2">
@@ -335,7 +335,7 @@ export const SponsorsPage: React.FC = () => {
             />
             <p className="mt-4 text-base text-mc-300">
               Still have a question?{' '}
-              {isSponsorContactReady ? <a href={emailHref} className={mcLink}>Email us</a> : 'Sponsorships opening soon'}
+              {isSponsorContactReady ? <a href={emailHref} className={mcInlineLink}>Email us</a> : 'Sponsorships opening soon'}
             </p>
           </section>
         </Reveal>

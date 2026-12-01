@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Diff Filter"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/smart-comparison",
-  "installPromptHash": "bbde991cb78723a1e85b318f2a24798f2a8bd737b214efe6e2667b4c99d2b555",
+  "installPromptHash": "33e43868434f8c548a944ecea58e6fdad3228a29d30f50adb1671350d46ceae0",
   "features": [
     "Live \"Differences Only\" filter to instantly surface plan divergence",
     "Integrated feature keyword search with real-time row matching",

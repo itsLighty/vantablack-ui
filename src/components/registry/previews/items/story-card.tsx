@@ -20,7 +20,7 @@ const StoryCardsPreview: React.FC<{ isHovered?: boolean }> = ({ isHovered = fals
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-x-0 bottom-0 border-t-2 border-mc-900 bg-mc-900/85 px-2 py-2 flex flex-col">
-            <span className="text-base text-mc-green truncate">Story</span>
+            <span className="text-base text-mc-gold truncate">Story</span>
             <span className="text-base text-mc-50 truncate">Annual Letter</span>
             <span className="text-base text-mc-300 truncate">Latest insights</span>
           </div>

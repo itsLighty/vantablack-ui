@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "AI Indicator"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/thinking-orb",
-  "installPromptHash": "850759d06a2766a34981f8e28bcb2b0507c00c8656da2ead647698ec6a019cec",
+  "installPromptHash": "b377dfb668282a65735eacbfae9e91cfabc3fdba7586c135b37a913e8ad308a1",
   "features": [
     "Pure monochrome aesthetic (clean white/silver on dark, deep obsidian on light) with zero colors",
     "9 unique cognitive states: working, searching, solving, listening, connecting, weaving, composing, breathing, and shaping",
@@ -82,13 +82,18 @@ const component: EasyComponentMeta = {
     "Zero layout shift using explicit inline-flex dimensions and flex-shrink protection"
   ],
   "createdAt": "2026-09-11",
-  "usageCode": "import { ThinkingOrb } from \"@/components/ui/thinking-orb\";\nimport { useState } from \"react\";\n\nexport function Demo() {\n  const [state, setState] = useState<\n    \"working\" | \"searching\" | \"solving\" | \"listening\" | \"connecting\" | \"weaving\" | \"composing\" | \"breathing\" | \"shaping\"\n  >(\"working\");\n\n  return (\n    <div className=\"flex flex-col items-center gap-6 p-8 rounded-none bg-mc-950 border-2 border-mc-750\">\n      <ThinkingOrb state={state} size={72} speed={1} dark={true} />\n      <div className=\"flex flex-wrap justify-center gap-1.5\">\n        {([\"working\", \"searching\", \"solving\", \"listening\", \"connecting\", \"weaving\", \"composing\", \"breathing\", \"shaping\"] as const).map((s) => (\n          <button\n            key={s}\n            onClick={() => setState(s)}\n            className={`px-3 py-1 text-xs rounded-none transition-colors ${\n              state === s\n                ? \"bg-white text-black font-semibold\"\n                : \"bg-mc-900 text-neutral-400 hover:text-white\"\n            }`}\n          >\n            {s}\n          </button>\n        ))}\n      </div>\n    </div>\n  );\n}",
+  "usageCode": "import { ThinkingOrb } from \"@/components/ui/thinking-orb\";\nimport { useState } from \"react\";\n\nexport function Demo() {\n  const [state, setState] = useState<\n    \"working\" | \"searching\" | \"solving\" | \"listening\" | \"connecting\" | \"weaving\" | \"composing\" | \"breathing\" | \"shaping\"\n  >(\"working\");\n\n  return (\n    <div className=\"flex flex-col items-center gap-6 p-8 rounded-none bg-mc-950 border-2 border-mc-750\">\n      <ThinkingOrb state={state} size={72} speed={1} dark={true} />\n      <div className=\"flex flex-wrap justify-center gap-1.5\">\n        {([\"working\", \"searching\", \"solving\", \"listening\", \"connecting\", \"weaving\", \"composing\", \"breathing\", \"shaping\"] as const).map((s) => (\n          <button\n            key={s}\n            onClick={() => setState(s)}\n            className={`px-3 py-1 text-xs rounded-none transition-colors ${\n              state === s\n                ? \"bg-mc-gold text-mc-on-brand font-semibold\"\n                : \"bg-mc-800 text-mc-400 hover:text-mc-50\"\n            }`}\n          >\n            {s}\n          </button>\n        ))}\n      </div>\n    </div>\n  );\n}",
   "dependencies": [],
   "files": [
     {
       "path": "src/components/ui/ThinkingOrb.tsx",
       "type": "registry:ui",
       "target": "components/ui/thinking-orb.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

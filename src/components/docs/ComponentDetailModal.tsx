@@ -154,7 +154,7 @@ const AvatarStackShowcase: React.FC = () => {
               onClick={() => setSize(s)}
               className={cn(
                 'px-2 py-0.5 rounded-none font-normal transition-colors',
-                size === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
+                size === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-mc-50'
               )}
             >
               {s.toUpperCase()}
@@ -171,7 +171,7 @@ const AvatarStackShowcase: React.FC = () => {
               onClick={() => setOverlap(o)}
               className={cn(
                 'px-2 py-0.5 rounded-none font-normal transition-colors',
-                overlap === o ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
+                overlap === o ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-mc-50'
               )}
             >
               {o.toUpperCase()}
@@ -188,7 +188,7 @@ const AvatarStackShowcase: React.FC = () => {
               onClick={() => setMax(m)}
               className={cn(
                 'px-2 py-0.5 rounded-none text-xs font-mono transition-colors',
-                max === m ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
+                max === m ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-mc-50'
               )}
             >
               {m}
@@ -209,7 +209,7 @@ const GlyphMatrixShowcase: React.FC = () => {
     { name: 'Matrix Green', value: '#9ddf77' },
     { name: 'Cyber Cyan', value: '#89ffe1' },
     { name: 'Neon Pink', value: '#ff8a8a' },
-    { name: 'Amber Gold', value: '#e1b922' },
+    { name: 'Amber Gold', value: '#d9a441' },
   ];
 
   return (
@@ -217,17 +217,17 @@ const GlyphMatrixShowcase: React.FC = () => {
       <div className="relative h-[340px] sm:h-[400px] w-full overflow-hidden rounded-none border-2 border-mc-800 bg-mc-950 shadow-2xl">
         <GlyphMatrix
           color={color}
-          headColor="#FFFFFF"
+          headColor="#fbf9de"
           speed={speed}
           paused={isPaused}
           interactive={true}
           className="absolute inset-0 h-full w-full"
         >
           <div className="relative z-10 flex h-full flex-col items-center justify-center text-center px-4 pointer-events-none">
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-mono">
+            <h3 className="text-3xl sm:text-4xl font-extrabold text-mc-50 tracking-tight font-mono">
               Wake up, Neo...
             </h3>
-            <p className="text-xs sm:text-sm mt-3 font-mono px-3 py-1 rounded-none bg-black/60 border-2 border-white/10 backdrop-blur-xs text-[#d0d1d5]">
+            <p className="text-xs sm:text-sm mt-3 font-mono px-3 py-1 rounded-none bg-mc-950/60 border-2 border-mc-600 text-[#ebe3cb]">
               Interactive Canvas • Move cursor to scatter glyphs
             </p>
           </div>
@@ -244,7 +244,7 @@ const GlyphMatrixShowcase: React.FC = () => {
               onClick={() => setColor(c.value)}
               className={cn(
                 'w-5 h-5 rounded-none border-2 transition-transform',
-                color === c.value ? 'border-[#1e1e1f] shadow-[0_0_0_2px_#48494a,0_0_0_4px_#1e1e1f]' : 'border-transparent opacity-70 hover:opacity-100'
+                color === c.value ? 'border-[#120c10] shadow-[0_0_0_2px_#392a32,0_0_0_4px_#120c10]' : 'border-transparent opacity-70 hover:opacity-100'
               )}
               style={{ backgroundColor: c.value }}
               title={c.name}
@@ -269,7 +269,7 @@ const GlyphMatrixShowcase: React.FC = () => {
                 onClick={() => setSpeed(s)}
                 className={cn(
                   'px-2 py-0.5 rounded-none text-xs font-mono transition-colors',
-                  speed === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
+                  speed === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-mc-50'
                 )}
               >
                 {s}x
@@ -296,19 +296,19 @@ const MorphingIconShowcase: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsCtaActive((prev) => !prev)}
-        className="px-5 py-2.5 rounded-none bg-mc-900 border-2 border-mc-800 hover:border-mc-700 flex items-center gap-2.5 text-xs font-normal text-white transition-all duration-200 active:scale-95 shadow-xs cursor-pointer group"
+        className="px-5 py-2.5 rounded-none bg-mc-900 border-2 border-mc-800 hover:border-mc-700 flex items-center gap-2.5 text-xs font-normal text-mc-50 transition-all duration-200 active:scale-95 shadow-xs cursor-pointer group"
       >
         <MorphingIcon
           active={isCtaActive}
-          from={<Bookmark className="w-4 h-4 text-mc-500 group-hover:text-white transition-colors" />}
-          to={<BookmarkCheck className="w-4 h-4 text-emerald-400" />}
+          from={<Bookmark className="w-4 h-4 text-mc-500 group-hover:text-mc-50 transition-colors" />}
+          to={<BookmarkCheck className="w-4 h-4 text-mc-gold" />}
           size={16}
         />
         <span>{isCtaActive ? 'Saved to Collection' : 'Save to Collection'}</span>
       </button>
 
       {/* Minimal Floating Action Strip */}
-      <div className="flex items-center gap-1.5 p-2 rounded-none bg-mc-900/90 border-2 border-mc-800 backdrop-blur-md shadow-lg">
+      <div className="flex items-center gap-1.5 p-2 rounded-none bg-mc-900/90 border-2 border-mc-800 shadow-lg">
         {/* Bookmark */}
         <button
           type="button"
@@ -316,8 +316,8 @@ const MorphingIconShowcase: React.FC = () => {
           className={cn(
             'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeBookmark
-              ? 'bg-mc-900 text-emerald-400 border-2 border-mc-750 shadow-xs'
-              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
+              ? 'bg-mc-900 text-mc-gold border-2 border-mc-750 shadow-xs'
+              : 'text-mc-500 hover:text-mc-50 hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeBookmark ? 'Saved' : 'Bookmark'}
           aria-label="Toggle Bookmark"
@@ -325,7 +325,7 @@ const MorphingIconShowcase: React.FC = () => {
           <MorphingIcon
             active={activeBookmark}
             from={<Bookmark className="w-5 h-5" />}
-            to={<BookmarkCheck className="w-5 h-5 text-emerald-400" />}
+            to={<BookmarkCheck className="w-5 h-5 text-mc-gold" />}
             size={20}
           />
         </button>
@@ -338,7 +338,7 @@ const MorphingIconShowcase: React.FC = () => {
             'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeAudio
               ? 'bg-mc-900 text-rose-400 border-2 border-mc-750 shadow-xs'
-              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
+              : 'text-mc-500 hover:text-mc-50 hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeAudio ? 'Muted' : 'Sound On'}
           aria-label="Toggle Audio"
@@ -359,7 +359,7 @@ const MorphingIconShowcase: React.FC = () => {
             'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeTheme
               ? 'bg-mc-900 text-sky-400 border-2 border-mc-750 shadow-xs'
-              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
+              : 'text-mc-500 hover:text-mc-50 hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeTheme ? 'Dark Mode' : 'Light Mode'}
           aria-label="Toggle Theme"
@@ -379,8 +379,8 @@ const MorphingIconShowcase: React.FC = () => {
           className={cn(
             'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeMedia
-              ? 'bg-mc-900 text-emerald-400 border-2 border-mc-750 shadow-xs'
-              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
+              ? 'bg-mc-900 text-mc-gold border-2 border-mc-750 shadow-xs'
+              : 'text-mc-500 hover:text-mc-50 hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeMedia ? 'Playing' : 'Paused'}
           aria-label="Toggle Playback"
@@ -388,7 +388,7 @@ const MorphingIconShowcase: React.FC = () => {
           <MorphingIcon
             active={activeMedia}
             from={<Play className="w-5 h-5" />}
-            to={<Pause className="w-5 h-5 text-emerald-400" />}
+            to={<Pause className="w-5 h-5 text-mc-gold" />}
             size={20}
           />
         </button>
@@ -401,7 +401,7 @@ const MorphingIconShowcase: React.FC = () => {
             'p-3 rounded-none transition-all duration-200 active:scale-90 cursor-pointer',
             activeLock
               ? 'bg-mc-900 text-amber-400 border-2 border-mc-750 shadow-xs'
-              : 'text-mc-500 hover:text-white hover:bg-mc-900/60 border-2 border-transparent'
+              : 'text-mc-500 hover:text-mc-50 hover:bg-mc-900/60 border-2 border-transparent'
           )}
           title={activeLock ? 'Unlocked' : 'Locked'}
           aria-label="Toggle Lock"
@@ -437,10 +437,10 @@ const SpeedWarpShowcase: React.FC = () => {
           className="absolute inset-0 h-full w-full"
         />
         <div className="relative z-10 flex h-full flex-col items-center justify-center text-center px-4 pointer-events-none">
-          <h3 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+          <h3 className="text-3xl sm:text-5xl font-extrabold text-mc-50 tracking-tight">
             Engage Warp Drive
           </h3>
-          <p className="text-xs sm:text-sm mt-3 font-mono px-3 py-1 rounded-none bg-black/60 border-2 border-white/10 backdrop-blur-xs text-[#d0d1d5]">
+          <p className="text-xs sm:text-sm mt-3 font-mono px-3 py-1 rounded-none bg-mc-950/60 border-2 border-mc-600 text-[#ebe3cb]">
             3D Perspective Hyperspace Simulation • {starCount} Stars
           </p>
         </div>
@@ -456,7 +456,7 @@ const SpeedWarpShowcase: React.FC = () => {
               onClick={() => setSpeed(s)}
               className={cn(
                 'px-2.5 py-1 rounded-none text-xs font-mono transition-colors',
-                speed === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
+                speed === s ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-mc-50'
               )}
             >
               Warp {idx + 1}
@@ -473,7 +473,7 @@ const SpeedWarpShowcase: React.FC = () => {
               onClick={() => setStarCount(count)}
               className={cn(
                 'px-2 py-0.5 rounded-none text-xs font-mono transition-colors',
-                starCount === count ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-white'
+                starCount === count ? 'mc-selected text-mc-50' : 'text-mc-300 hover:text-mc-50'
               )}
             >
               {count}
@@ -549,7 +549,7 @@ const AnimatedNumberShowcase: React.FC = () => {
         <div className="text-4xl sm:text-5xl font-normal font-mono tracking-tight text-mc-50 flex items-center justify-center">
           <AnimatedNumber value={revenue} prefix="$" useGrouping />
         </div>
-        <div className="flex items-center justify-center gap-2 text-xs font-mono text-emerald-400">
+        <div className="flex items-center justify-center gap-2 text-xs font-mono text-mc-gold">
           <span>+</span>
           <AnimatedNumber value={growth} suffix="%" decimals={1} />
           <span className="text-mc-500">annualized expansion</span>
@@ -566,8 +566,8 @@ const AnimatedNumberShowcase: React.FC = () => {
             className={cn(
               'px-2.5 py-1 rounded-none text-[16px] font-mono border-2 transition-colors flex items-center gap-1.5 cursor-pointer',
               isLiveTicker
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                : 'bg-mc-900 border-mc-800 text-mc-300 hover:text-white'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-mc-gold'
+                : 'bg-mc-900 border-mc-800 text-mc-300 hover:text-mc-50'
             )}
           >
             <span className={cn('w-1.5 h-1.5 rounded-none', isLiveTicker ? 'bg-emerald-400 animate-pulse' : 'bg-mc-500')} />
@@ -603,7 +603,7 @@ const AnimatedNumberShowcase: React.FC = () => {
               setRevenue(12450);
               setGrowth(24.5);
             }}
-            className="px-3 py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-500 hover:text-white transition-colors text-center cursor-pointer"
+            className="px-3 py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-500 hover:text-mc-50 transition-colors text-center cursor-pointer"
           >
             Reset
           </button>
@@ -633,7 +633,7 @@ const ScrollProgressNavShowcase: React.FC = () => {
       {/* Simulated Scrollable Container */}
       <div className="relative rounded-none border-2 border-mc-800 bg-mc-900 overflow-hidden shadow-md">
         {/* Floating / Sticky Nav inside container */}
-        <div className="p-3 sticky top-0 z-30 bg-mc-900/90 backdrop-blur-md border-b-2 border-mc-800 flex justify-center">
+        <div className="p-3 sticky top-0 z-30 bg-mc-900/90 border-b-2 border-mc-800 flex justify-center">
           <ScrollProgressNav
             mode="inline"
             sections={sections}
@@ -647,7 +647,7 @@ const ScrollProgressNavShowcase: React.FC = () => {
           className="h-[300px] overflow-y-auto p-5 space-y-6 scroll-smooth"
         >
           <div id="sec-overview-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
-            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">01 Overview</span>
+            <span className="text-[16px] font-mono text-[#aba092] uppercase">01 Overview</span>
             <h4 className="text-sm font-normal text-mc-50">Edge First Motion Architecture</h4>
             <p className="text-xs text-mc-300 leading-relaxed">
               EasyUI is engineered from the ground up for minimal latency, zero-jank spring physics, and Apple-grade micro interactions.
@@ -655,15 +655,15 @@ const ScrollProgressNavShowcase: React.FC = () => {
           </div>
 
           <div id="sec-architecture-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
-            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">02 Architecture</span>
+            <span className="text-[16px] font-mono text-[#aba092] uppercase">02 Architecture</span>
             <h4 className="text-sm font-normal text-mc-50">Monochrome Slate Design Tokens</h4>
             <p className="text-xs text-mc-300 leading-relaxed">
-              Strict grayscale elevation hierarchy using #050505 canvas, #1e1e1f surface, and calibrated 1px #373a39 borders.
+              Plum elevation hierarchy using a #22171d canvas, #2a1d24 panels, and calibrated 2px #45343d borders.
             </p>
           </div>
 
           <div id="sec-components-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
-            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">03 Components</span>
+            <span className="text-[16px] font-mono text-[#aba092] uppercase">03 Components</span>
             <h4 className="text-sm font-normal text-mc-50">44 Production UI Elements</h4>
             <p className="text-xs text-mc-300 leading-relaxed">
               Every component supports keyboard shortcuts, touch gestures, screen-reader semantics, and prefers-reduced-motion.
@@ -671,7 +671,7 @@ const ScrollProgressNavShowcase: React.FC = () => {
           </div>
 
           <div id="sec-telemetry-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
-            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">04 Telemetry</span>
+            <span className="text-[16px] font-mono text-[#aba092] uppercase">04 Telemetry</span>
             <h4 className="text-sm font-normal text-mc-50">Real-Time Event Streams</h4>
             <p className="text-xs text-mc-300 leading-relaxed">
               Sub-millisecond latency tracking and automated canary deployments across 32 regional edge nodes worldwide.
@@ -679,7 +679,7 @@ const ScrollProgressNavShowcase: React.FC = () => {
           </div>
 
           <div id="sec-pricing-modal" className="p-5 rounded-none bg-mc-900 border-2 border-mc-800 space-y-2">
-            <span className="text-[16px] font-mono text-[#8c8d90] uppercase">05 Pricing</span>
+            <span className="text-[16px] font-mono text-[#aba092] uppercase">05 Pricing</span>
             <h4 className="text-sm font-normal text-mc-50">Open Source & Free Forever</h4>
             <p className="text-xs text-mc-300 leading-relaxed">
               Install any component with the CLI. No subscriptions, no lock-in, 100% copy-pasteable TypeScript code.
@@ -722,7 +722,7 @@ const SelectionBasketShowcase: React.FC = () => {
           <button
             type="button"
             onClick={handleSelectAll}
-            className="text-[16px] text-mc-300 hover:text-white transition-colors underline underline-offset-2 cursor-pointer"
+            className="text-[16px] text-mc-300 hover:text-mc-50 transition-colors underline underline-offset-2 cursor-pointer"
           >
             {selectedIds.length === items.length ? 'Deselect All' : 'Select All'}
           </button>
@@ -738,7 +738,7 @@ const SelectionBasketShowcase: React.FC = () => {
                 className={cn(
                   'flex items-center justify-between p-3 rounded-none border-2 transition-all cursor-pointer',
                   isChecked
-                    ? 'bg-mc-900 border-mc-600 text-white shadow-xs'
+                    ? 'bg-mc-900 border-mc-600 text-mc-50 shadow-xs'
                     : 'bg-mc-900 border-mc-800 text-mc-300 hover:bg-mc-900 hover:text-mc-50'
                 )}
               >
@@ -789,7 +789,7 @@ const SpotlightSearchShowcase: React.FC = () => {
         className="px-4 py-2.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 text-xs font-mono text-mc-50 flex items-center gap-3 transition-colors hover:border-mc-600 shadow-md cursor-pointer"
       >
         <span>Press</span>
-        <kbd className="px-1.5 py-0.5 rounded-none bg-mc-900 border-2 border-mc-800 text-white">⌘K</kbd>
+        <kbd className="px-1.5 py-0.5 rounded-none bg-mc-900 border-2 border-mc-800 text-mc-50">⌘K</kbd>
         <span>or click to open Spotlight Search</span>
       </button>
       <p className="text-xs text-mc-500 font-mono">Keyboard-driven overlay with instant fuzzy filter and smooth spring highlight</p>
@@ -854,7 +854,7 @@ const DragToConfirmShowcase: React.FC = () => {
   return (
     <div className="w-full max-w-lg mx-auto py-6 sm:py-8 space-y-5">
       {/* Control Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-none bg-neutral-100/80 dark:bg-surface border-2 border-neutral-200/80 dark:border-border text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-none bg-mc-750 border-2 border-mc-600 text-xs">
         {/* Archetype selector */}
         <div className="flex items-center gap-1 overflow-x-auto p-0.5 max-w-full">
           {(['delete', 'confirm', 'unlock', 'archive', 'submit'] as const).map((type) => (
@@ -879,7 +879,7 @@ const DragToConfirmShowcase: React.FC = () => {
         </div>
 
         {/* Size selector */}
-        <div className="flex items-center gap-1 border-t-2 sm:border-t-0 sm:border-l-2 border-neutral-200/70 dark:border-border pt-1.5 sm:pt-0 sm:pl-2">
+        <div className="flex items-center gap-1 border-t-2 sm:border-t-0 sm:border-l-2 border-mc-600 pt-1.5 sm:pt-0 sm:pl-2">
           {(['sm', 'md', 'lg'] as const).map((s) => (
             <button
               key={s}
@@ -902,7 +902,7 @@ const DragToConfirmShowcase: React.FC = () => {
       </div>
 
       {/* Main Drag Slider Interactive Card */}
-      <div className="p-6 sm:p-8 rounded-none border-2 border-neutral-200/80 dark:border-border bg-white dark:bg-mc-900 shadow-xs flex flex-col items-center justify-center gap-4 min-h-[160px] transition-colors">
+      <div className="p-6 sm:p-8 rounded-none border-2 border-mc-600 bg-mc-900 shadow-xs flex flex-col items-center justify-center gap-4 min-h-[160px] transition-colors">
         <div className="w-full max-w-sm flex justify-center">
           <DragToConfirm
             key={`${actionType}-${size}-${key}`}
@@ -921,7 +921,7 @@ const DragToConfirmShowcase: React.FC = () => {
 
         <div className="flex items-center gap-2 text-xs font-mono text-text-muted pt-1">
           {statusText ? (
-            <span className="text-emerald-600 dark:text-emerald-400 font-normal">
+            <span className="text-emerald-600 dark:text-mc-gold font-normal">
               {statusText}
             </span>
           ) : (
@@ -1391,7 +1391,7 @@ func main() {
               <span>Magnetic Button</span>
               <Sparkles className="w-4 h-4 text-mc-100" />
             </MagneticButton>
-            <p className="text-xs text-[#6d6d6e]">Hover cursor around the button to test proximity pull</p>
+            <p className="text-xs text-[#6e5c66]">Hover cursor around the button to test proximity pull</p>
           </div>
         );
       case 'spotlight-card':
@@ -1399,7 +1399,7 @@ func main() {
           <div className="py-8 flex justify-center">
             <SpotlightCard className="max-w-md w-full p-6 bg-mc-900 border-2 border-mc-800">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-2 h-2 rounded-none bg-white" />
+                <span className="w-2 h-2 rounded-none bg-mc-50" />
                 <h4 className="text-sm font-normal text-mc-50">Spotlight Shader</h4>
               </div>
               <p className="text-xs text-mc-300 leading-relaxed mb-4">
@@ -1541,7 +1541,7 @@ func main() {
       case 'command-menu':
         return (
           <div className="py-10 text-center">
-            <p className="text-xs text-mc-300 mb-3">Press <kbd className="px-1.5 py-0.5 rounded-none bg-mc-900 border-2 border-mc-800 font-mono text-white">⌘K</kbd> anywhere on the page to open.</p>
+            <p className="text-xs text-mc-300 mb-3">Press <kbd className="px-1.5 py-0.5 rounded-none bg-mc-900 border-2 border-mc-800 font-mono text-mc-50">⌘K</kbd> anywhere on the page to open.</p>
           </div>
         );
       case 'glass-navbar':
@@ -1565,7 +1565,7 @@ func main() {
                     <button
                       type="button"
                       onClick={() => alert('CTA clicked!')}
-                      className="px-3.5 py-1.5 rounded-none bg-mc-50 text-mc-950 text-xs font-normal hover:bg-white transition-colors shadow-xs cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-none bg-mc-50 text-mc-950 text-xs font-normal hover:bg-mc-100 transition-colors shadow-xs cursor-pointer"
                     >
                       Deploy Now
                     </button>
@@ -1613,7 +1613,7 @@ func main() {
                   variant="outline"
                   aria-label="Sparkles"
                 >
-                  <Sparkles className="w-4 h-4 text-white" />
+                  <Sparkles className="w-4 h-4 text-mc-50" />
                 </Button>
               </div>
             </div>
@@ -2028,7 +2028,7 @@ func main() {
         );
       default:
         return (
-          <div className="py-12 text-center text-xs text-[#8c8d90]">
+          <div className="py-12 text-center text-xs text-[#aba092]">
             <p className="font-mono text-mc-200 mb-1">{component.name}</p>
             <p>{component.tagline || 'Interactive preview ready for customization.'}</p>
           </div>
@@ -2051,7 +2051,7 @@ func main() {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+        className="fixed inset-0 bg-mc-950/60"
       />
 
       {/* Main Dialog Modal Surface — kept dark so demos look correct on light pages too. */}
@@ -2092,7 +2092,7 @@ func main() {
                 aria-label="Copy component link"
               >
                 {copiedCode === 'compUrl' ? (
-                  <Check className="w-4 h-4 text-white" />
+                  <Check className="w-4 h-4 text-mc-50" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
@@ -2111,7 +2111,7 @@ func main() {
           </div>
 
           {/* Ore horizontal navbar: 54px tabs joined at one unit; the open tab
-              sinks into the #373a39 face with the white line, white text */}
+              sinks into the #2a1d24 face with the white line, white text */}
           <div className="px-4 sm:px-6 pt-2 mc-tab-header flex items-end overflow-x-auto scrollbar-none shrink-0">
             {tabs.map((tab, i) => {
               const isActive = activeTab === tab.id;
@@ -2145,7 +2145,7 @@ func main() {
                   <button
                     type="button"
                     onClick={() => setIsFullscreenPreview(true)}
-                    className="absolute top-3 right-3 p-1.5 rounded-none text-mc-600 hover:text-white bg-mc-900/80 hover:bg-mc-900 border-2 border-mc-800 transition-colors cursor-pointer focus-ring"
+                    className="absolute top-3 right-3 p-1.5 rounded-none text-mc-600 hover:text-mc-50 bg-mc-900/80 hover:bg-mc-900 border-2 border-mc-800 transition-colors cursor-pointer focus-ring"
                     title="Fullscreen preview"
                     aria-label="Fullscreen preview"
                   >
@@ -2192,7 +2192,7 @@ func main() {
                       className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                     >
                       {copiedCode === 'import' ? (
-                        <Check className="w-3.5 h-3.5 text-white" />
+                        <Check className="w-3.5 h-3.5 text-mc-50" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -2214,7 +2214,7 @@ func main() {
                       className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                     >
                       {copiedCode === 'usage' ? (
-                        <Check className="w-3.5 h-3.5 text-white" />
+                        <Check className="w-3.5 h-3.5 text-mc-50" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -2240,8 +2240,8 @@ func main() {
                       className={cn(
                         'px-3 py-1 text-xs font-normal rounded-none transition-colors cursor-pointer',
                         installMode === 'cli'
-                          ? 'bg-mc-800 text-white shadow-xs'
-                          : 'text-mc-500 hover:text-white'
+                          ? 'bg-mc-800 text-mc-50 shadow-xs'
+                          : 'text-mc-500 hover:text-mc-50'
                       )}
                     >
                       CLI
@@ -2252,8 +2252,8 @@ func main() {
                       className={cn(
                         'px-3 py-1 text-xs font-normal rounded-none transition-colors cursor-pointer',
                         installMode === 'manual'
-                          ? 'bg-mc-800 text-white shadow-xs'
-                          : 'text-mc-500 hover:text-white'
+                          ? 'bg-mc-800 text-mc-50 shadow-xs'
+                          : 'text-mc-500 hover:text-mc-50'
                       )}
                     >
                       Manual
@@ -2270,7 +2270,7 @@ func main() {
                           className={cn(
                             'px-2 py-0.5 rounded-none transition-colors cursor-pointer',
                             pkgManager === pm
-                              ? 'bg-mc-800 text-white'
+                              ? 'bg-mc-800 text-mc-50'
                               : 'text-mc-500 hover:text-mc-300'
                           )}
                         >
@@ -2292,12 +2292,12 @@ func main() {
                       <button
                         type="button"
                         onClick={() => handleCopy(component.cliCommand, 'cli')}
-                        className="p-1.5 rounded-none text-mc-600 hover:text-white bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 transition-colors cursor-pointer shrink-0"
+                        className="p-1.5 rounded-none text-mc-600 hover:text-mc-50 bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 transition-colors cursor-pointer shrink-0"
                         title="Copy CLI command"
                         aria-label="Copy CLI command"
                       >
                         {copiedCode === 'cli' ? (
-                          <Check className="w-3.5 h-3.5 text-white" />
+                          <Check className="w-3.5 h-3.5 text-mc-50" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
@@ -2343,7 +2343,7 @@ func main() {
                             className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                           >
                             {copiedCode === 'deps' ? (
-                              <Check className="w-3.5 h-3.5 text-white" />
+                              <Check className="w-3.5 h-3.5 text-mc-50" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -2369,7 +2369,7 @@ func main() {
                           className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                         >
                           {copiedCode === 'source-manual' ? (
-                            <Check className="w-3.5 h-3.5 text-white" />
+                            <Check className="w-3.5 h-3.5 text-mc-50" />
                           ) : (
                             <Copy className="w-3.5 h-3.5" />
                           )}
@@ -2398,7 +2398,7 @@ func main() {
                     className="flex items-center gap-1.5 text-[16px] text-mc-600 hover:text-mc-50 transition-colors cursor-pointer"
                   >
                     {copiedCode === 'source' ? (
-                      <Check className="w-3.5 h-3.5 text-white" />
+                      <Check className="w-3.5 h-3.5 text-mc-50" />
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}
@@ -2428,7 +2428,7 @@ func main() {
                       <tbody className="divide-y-2 divide-mc-800">
                         {component.props.map((p, i) => (
                           <tr key={i} className="hover:bg-mc-900 transition-colors">
-                            <td className="py-2.5 px-3.5 font-mono text-white font-normal">{p.name}</td>
+                            <td className="py-2.5 px-3.5 font-mono text-mc-50 font-normal">{p.name}</td>
                             <td className="py-2.5 px-3.5 font-mono text-mc-300">{p.type}</td>
                             <td className="py-2.5 px-3.5 font-mono text-mc-500">{p.default || '—'}</td>
                             <td className="py-2.5 px-3.5 text-mc-300 leading-relaxed">{p.description}</td>
@@ -2447,7 +2447,7 @@ func main() {
                 <div className="rounded-none border-2 border-mc-800 bg-mc-900 divide-y-2 divide-mc-800">
                   {component.accessibility.map((item, i) => (
                     <div key={i} className="p-3.5 text-xs text-mc-300 flex items-start gap-3">
-                      <ShieldCheck className="w-4 h-4 text-white mt-0.5 shrink-0" />
+                      <ShieldCheck className="w-4 h-4 text-mc-50 mt-0.5 shrink-0" />
                       <span className="leading-relaxed">{item}</span>
                     </div>
                   ))}
@@ -2483,10 +2483,10 @@ func main() {
               className="fixed inset-0 z-[100] bg-mc-950 bg-dot-subtle flex flex-col overflow-y-auto"
             >
               {/* Minimal Fullscreen Header Bar */}
-              <div className="sticky top-0 inset-x-0 z-[110] bg-mc-950/90 border-b-2 border-mc-800 backdrop-blur-md px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3 shrink-0">
+              <div className="sticky top-0 inset-x-0 z-[110] bg-mc-950/90 border-b-2 border-mc-800 px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-1.5 h-1.5 rounded-none bg-white shrink-0" />
-                  <span className="text-xs sm:text-sm font-normal text-white truncate max-w-[160px] sm:max-w-none">
+                  <span className="w-1.5 h-1.5 rounded-none bg-mc-50 shrink-0" />
+                  <span className="text-xs sm:text-sm font-normal text-mc-50 truncate max-w-[160px] sm:max-w-none">
                     {component.name}
                   </span>
                   <span className="text-[16px] font-mono text-mc-500 hidden sm:inline">Live Stage</span>
@@ -2495,7 +2495,7 @@ func main() {
                 <button
                   type="button"
                   onClick={() => setIsFullscreenPreview(false)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-300 hover:text-white transition-colors shrink-0 cursor-pointer"
+                  className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-none bg-mc-900 hover:bg-mc-900 border-2 border-mc-800 hover:border-mc-600 text-xs font-mono text-mc-300 hover:text-mc-50 transition-colors shrink-0 cursor-pointer"
                   title="Exit Fullscreen Preview (Esc)"
                 >
                   <X className="w-3.5 h-3.5" />

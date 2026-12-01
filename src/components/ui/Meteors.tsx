@@ -2,13 +2,14 @@
 
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { cn } from "../../lib/utils";
+import { useMotionHold } from "../../lib/motion-hold";
 
 export interface MeteorsProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Total number of meteor streaks. Default: 20 */
   number?: number;
-  /** Primary meteor head color. Default: "#b1b2b5" */
+  /** Primary meteor head color. Default: "#dcd1bc" */
   color?: string;
-  /** Tail gradient accent color. Default: "#8c8d90" */
+  /** Tail gradient accent color. Default: "#aba092" */
   trailColor?: string;
   /** Length of the meteor tail in pixels. Default: 60 */
   tailLength?: number;
@@ -26,6 +27,29 @@ export interface MeteorsProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
   /** Optional child elements to wrap */
   children?: React.ReactNode;
+  /**
+   * Freeze the shower on its current frame (stops the animation loop).
+   * Default: false. Also freezes, live, while the host page sets
+   * data-motion-paused on <html>.
+   */
+  paused?: boolean;
+}
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+/** Live prefers-reduced-motion: follows the OS setting while mounted. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== "undefined" && !!window.matchMedia?.(REDUCED_MOTION).matches
+  );
+  useEffect(() => {
+    const mq = typeof window !== "undefined" ? window.matchMedia?.(REDUCED_MOTION) : undefined;
+    if (!mq) return;
+    const on = () => setReduced(mq.matches);
+    on();
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []);
+  return reduced;
 }
 
 /** Minecraft port: meteors are drawn on a canvas at GUI resolution (1 canvas px
@@ -43,8 +67,8 @@ interface MeteorStyle {
 
 export const Meteors: React.FC<MeteorsProps> = ({
   number = 20,
-  color = "#b1b2b5",
-  trailColor = "#8c8d90",
+  color = "#dcd1bc",
+  trailColor = "#aba092",
   tailLength = 60,
   angle = 215,
   minDelay = 0.2,
@@ -54,10 +78,17 @@ export const Meteors: React.FC<MeteorsProps> = ({
   className,
   children,
   style,
+  paused = false,
   ...props
 }) => {
   const [mounted, setMounted] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
+  // The paused prop, or a host page's data-motion-paused on <html>.
+  const hold = useMotionHold(paused);
+  // Elapsed animation time survives a pause, so Resume continues the shower
+  // from the frame it froze on.
+  const elapsed = useRef(0);
 
   useEffect(() => {
     setMounted(true);
@@ -78,7 +109,11 @@ export const Meteors: React.FC<MeteorsProps> = ({
     if (!mounted || !canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotion) {
+      // reduced motion: no meteors at all (a still streak would read as debris)
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
 
     // Motion is along the rotated -x axis (as rotate(angle) translateX(-600px)); the tail trails behind.
     const rad = (angle * Math.PI) / 180;
@@ -92,6 +127,8 @@ export const Meteors: React.FC<MeteorsProps> = ({
       dur: Math.max(0.1, parseFloat(m.animationDuration)) * 1000,
     }));
 
+    // a resize clears the canvas: a paused shower repaints its frozen frame
+    let repaint: (() => void) | null = null;
     const resize = () => {
       const r = canvas.parentElement?.getBoundingClientRect();
       if (!r) return;
@@ -102,6 +139,7 @@ export const Meteors: React.FC<MeteorsProps> = ({
         canvas.height = h;
         canvas.style.width = `${w * 2}px`;
         canvas.style.height = `${h * 2}px`;
+        repaint?.();
       }
     };
     resize();
@@ -109,10 +147,7 @@ export const Meteors: React.FC<MeteorsProps> = ({
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
     let raf = 0;
-    const start = performance.now();
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const t = now - start;
+    const draw = (t: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const m of meteors) {
         if (t < m.delay) continue;
@@ -134,12 +169,27 @@ export const Meteors: React.FC<MeteorsProps> = ({
       }
       ctx.globalAlpha = 1;
     };
+    if (hold) {
+      // paused: draw the frozen frame once (also after a resize or restyle), no
+      // loop. Paused before the first meteor appeared: show a representative
+      // mid-shower frame instead of an empty sky.
+      const still = elapsed.current || Math.max(0, ...meteors.map((m) => m.delay)) + 1200;
+      repaint = () => draw(still);
+      repaint();
+      return () => ro.disconnect();
+    }
+    const start = performance.now() - elapsed.current;
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      elapsed.current = now - start;
+      draw(elapsed.current);
+    };
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [mounted, meteorStyles, angle, tailLength, color, trailColor]);
+  }, [mounted, meteorStyles, angle, tailLength, color, trailColor, hold, reducedMotion]);
 
   return (
     <div

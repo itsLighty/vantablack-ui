@@ -4,7 +4,7 @@ import type { ComponentPreviewProps } from '../types';
 import { motionTransitions } from '../../../../lib/motion-tokens';
 
 /* Compact catalog-card rendering of <PromptInput />: attachment chip,
-   Ore textbox, stone model dropdown and the green send button. */
+   Ore textbox, stone model dropdown and the gold send button. */
 
 export default function PromptInputPreview({ isHovered = false }: ComponentPreviewProps) {
   return (
@@ -12,7 +12,7 @@ export default function PromptInputPreview({ isHovered = false }: ComponentPrevi
       <motion.div animate={{ y: isHovered ? -2 : 0 }} transition={motionTransitions.springSnappy} className="w-full max-w-[300px]">
         <div className="mc-popup !border-[8px]">
           {/* attachment chip */}
-          <div className="mb-[8px] flex w-fit max-w-full items-center gap-[8px] bg-[#48494a] p-[2px] shadow-[0_0_0_2px_#1e1e1f]">
+          <div className="mb-[8px] flex w-fit max-w-full items-center gap-[8px] bg-[#392a32] p-[2px] shadow-[0_0_0_2px_#120c10]">
             <span className="mc-slot grid size-11 shrink-0 place-items-center text-mc-50">
               <FileText className="size-6" />
             </span>

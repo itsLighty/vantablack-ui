@@ -7,7 +7,7 @@ import { cn } from '../../lib/utils';
  *   §6 gold     keywords          §a green   strings
  *   §b aqua     JSX tags / types  §e yellow  attributes / props
  *   §d purple   numbers, booleans §7 grey    punctuation
- *   §8-ish grey comments          #ffffff    everything else (EditBox text)
+ *   #aba092 muted comments        #fbf9de    everything else (EditBox text)
  */
 
 type TokenKind = 'comment' | 'string' | 'keyword' | 'number' | 'tag' | 'attr' | 'type' | 'punct' | 'plain' | 'command';
@@ -81,7 +81,7 @@ function tokenize(code: string, language: string): Token[] {
 }
 
 const TOKEN_CLASS: Record<TokenKind, string> = {
-  comment: 'text-mc-500',
+  comment: 'text-mc-400',
   string: 'text-mc-green',
   keyword: 'text-mc-gold',
   number: 'text-mc-light-purple',

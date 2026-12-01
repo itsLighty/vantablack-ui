@@ -103,7 +103,7 @@ export const DevExperience: React.FC<DevExperienceProps> = ({ onExploreDocs }) =
                     aria-label={`Copy ${item.label} snippet`}
                   >
                     {copiedIndex === idx ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-mc-green" />
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}

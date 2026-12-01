@@ -182,17 +182,17 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65"
+            className="fixed inset-0 bg-mc-950/65"
           />
 
-          {/* Palette: Ore popup — #1e1e1f frame, header strip, searchbox,
+          {/* Palette: Ore popup — #120c10 frame, header strip, searchbox,
               joined menu rows, actions strip with the key hints. */}
           <motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={motionTransitions.springSnappy}
-            className="relative z-10 w-full max-w-xl overflow-hidden mc-popup-frame text-white shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]"
+            className="relative z-10 w-full max-w-xl overflow-hidden mc-popup-frame text-mc-50 shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]"
           >
             <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px] text-base leading-5">
               <span className="min-w-0 flex-[1_0_0] truncate text-center">Command Palette</span>
@@ -204,7 +204,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
             {/* Ore searchbox */}
             <div className="p-[10px]">
               <div className="mc-field flex h-[46px] items-center gap-3 px-3">
-                <SearchGlyph className="shrink-0 text-[#b1b2b5]" />
+                <SearchGlyph className="shrink-0 text-[#dcd1bc]" />
                 <input
                   autoFocus
                   type="text"
@@ -215,7 +215,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
                   }}
                   placeholder="Search components, docs, actions..."
                   aria-label="Search commands"
-                  className="w-full min-w-0 bg-transparent text-base leading-5 text-white placeholder:text-[#b1b2b5] focus:outline-none"
+                  className="w-full min-w-0 bg-transparent text-base leading-5 text-mc-50 placeholder:text-[#dcd1bc] focus:outline-none"
                 />
                 <kbd className="mc-tag shrink-0 text-base">Esc</kbd>
               </div>
@@ -225,7 +225,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
             {/* exactly six 56px rows (54px pitch, 1-unit overlap): never a half-cut row */}
             <div className="max-h-[326px] overflow-y-auto" role="listbox" aria-label="Commands">
               {filteredItems.length === 0 ? (
-                <div className="py-8 px-2 text-center text-base text-[#b1b2b5]">
+                <div className="py-8 px-2 text-center text-base text-[#dcd1bc]">
                   No commands or documentation matching "{query}"
                 </div>
               ) : (
@@ -244,7 +244,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
                         className={cn(
                           // content: 16px icon slot, 12px gap, 8px/10px inside the 1u gutter + 1u frame
                           'mc-menu-row relative flex w-full min-h-[56px] items-center justify-between gap-[12px] px-[14px] py-[12px] text-base leading-5 text-left'
-                          // active row = Ore hover face (#373a39) via data-active;
+                          // active row = Ore hover face (#2a1d24) via data-active;
                           // white stays for :focus-visible only
                         )}
                       >
@@ -253,7 +253,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
                           <span className="truncate">{item.title}</span>
                         </span>
                         <span className="flex shrink-0 items-center gap-[12px]">
-                          <span className="hidden sm:inline text-[#b1b2b5]">{item.category}</span>
+                          <span className="hidden sm:inline text-[#dcd1bc]">{item.category}</span>
                           {isSelected && <CornerDownLeft className="size-4" />}
                           {item.shortcut && (
                             <kbd className="mc-tag mc-tag-dark min-w-7 justify-center">
@@ -269,7 +269,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
             </div>
 
             {/* Footer: Ore actions strip with key hints */}
-            <div className="mc-popup-actions flex items-center justify-between gap-3 px-[12px] py-[12px] text-base leading-5 text-white">
+            <div className="mc-popup-actions flex items-center justify-between gap-3 px-[12px] py-[12px] text-base leading-5 text-mc-50">
               <div className="flex items-center gap-4">
                 <span className="flex items-center gap-2">
                   <kbd className="mc-tag mc-tag-dark">↑↓</kbd> navigate

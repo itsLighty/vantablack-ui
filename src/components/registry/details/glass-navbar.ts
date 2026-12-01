@@ -16,9 +16,9 @@ const component: EasyComponentMeta = {
     "Tailwind"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glass-navbar",
-  "installPromptHash": "64f1497c4e08adc0deb1eac3c5f590e1cc38cd4ab871bd81cdfcdd3b51c3cc97",
+  "installPromptHash": "62585e6a9c8412790bc8364182a6d4734e8bdaa1dfbdb1538e3c23fcd44a2227",
   "features": [
-    "Subtle glassmorphic blur backdrop (bg-mc-950/85 backdrop-blur-md)",
+    "Translucent #120c10 bar over the page (bg-mc-950/85), hard pixel edges, no blur",
     "Dual layout modes: Floating pill or full-width sticky bar",
     "Shared layout spring animations for hover spotlight & active indicators",
     "Responsive mobile menu drawer with smooth Framer Motion spring transition",
@@ -72,7 +72,7 @@ const component: EasyComponentMeta = {
       "name": "glass",
       "type": "boolean",
       "default": "true",
-      "description": "Enables backdrop-blur glassmorphism background"
+      "description": "Enables the translucent dark bar background"
     },
     {
       "name": "onItemSelect",
@@ -88,7 +88,7 @@ const component: EasyComponentMeta = {
     "aria-expanded and aria-current attributes on interactive items"
   ],
   "createdAt": "2026-08-19",
-  "usageCode": "import { GlassNavbar } from \"@/components/ui/glass-navbar\";\nimport { Sparkles } from \"lucide-react\";\n\nexport function Demo() {\n  return (\n    <GlassNavbar\n      items={[\n        { label: \"Overview\", href: \"#overview\" },\n        { label: \"Components\", href: \"#components\", badge: \"20+\" },\n        { label: \"Pricing\", href: \"#pricing\" },\n      ]}\n      cta={\n        <button className=\"px-3.5 py-1.5 rounded-none bg-mc-50 text-mc-950 text-xs font-medium hover:bg-white transition-colors\">\n          Get Started\n        </button>\n      }\n    />\n  );\n}",
+  "usageCode": "import { GlassNavbar } from \"@/components/ui/glass-navbar\";\nimport { Sparkles } from \"lucide-react\";\n\nexport function Demo() {\n  return (\n    <GlassNavbar\n      items={[\n        { label: \"Overview\", href: \"#overview\" },\n        { label: \"Components\", href: \"#components\", badge: \"20+\" },\n        { label: \"Pricing\", href: \"#pricing\" },\n      ]}\n      cta={\n        <button className=\"mc-button mc-button-colored px-3.5 py-1.5 text-xs font-medium\">\n          Get Started\n        </button>\n      }\n    />\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

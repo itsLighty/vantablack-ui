@@ -1,11 +1,11 @@
 import { Illustration } from '../../../ui/NotFound';
 import type { ComponentPreviewProps } from '../types';
 
-export default function Preview({ isHovered = false }: ComponentPreviewProps) {
+export default function Preview({ isHovered = false, motionPaused = false }: ComponentPreviewProps) {
   return (
     <div className="w-full min-h-[260px] flex flex-col items-center justify-center gap-1 p-3 select-none overflow-hidden">
       <div className="w-full max-w-[280px] shrink-0 pointer-events-none">
-        <Illustration parallax={isHovered} />
+        <Illustration parallax={isHovered} paused={motionPaused} />
       </div>
 
       <div className="text-center mt-2 space-y-1">

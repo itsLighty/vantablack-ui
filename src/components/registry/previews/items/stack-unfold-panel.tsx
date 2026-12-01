@@ -11,7 +11,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           animate={{ y: hovered ? -2 : 0 }}
           className="mc-popup-frame text-base leading-5 text-mc-50"
         >
-          <div className="min-h-12 px-3 py-2 flex items-center justify-between gap-2 bg-[#424444]">
+          <div className="min-h-12 px-3 py-2 flex items-center justify-between gap-2 bg-[#392a32]">
             <span className="truncate">Edge Runtime v2</span>
             <ChevronUp className="size-6 shrink-0 text-mc-50" />
           </div>

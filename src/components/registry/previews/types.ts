@@ -7,6 +7,12 @@ export interface ComponentPreviewProps {
   component: ComponentCatalogIndex | EasyComponentMeta;
   isHovered?: boolean;
   isInViewport?: boolean;
+  /**
+   * True while the site-wide "Pause animations" setting (or live
+   * prefers-reduced-motion) is on: the thumbnail must hold a still frame.
+   * `isInViewport` is also false then, so viewport-paused previews freeze too.
+   */
+  motionPaused?: boolean;
 }
 
 export interface ComponentPreviewMetadata {

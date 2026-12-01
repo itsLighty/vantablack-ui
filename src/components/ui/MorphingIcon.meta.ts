@@ -14,7 +14,7 @@ export const MorphingIconMeta: EasyUIComponentMeta = {
   <MorphingIcon
     active={isBookmarked}
     from={<Bookmark className="w-5 h-5 text-text-secondary" />}
-    to={<BookmarkCheck className="w-5 h-5 text-emerald-400" />}
+    to={<BookmarkCheck className="w-5 h-5 text-mc-gold" />}
     size={20}
   />
 </button>`,

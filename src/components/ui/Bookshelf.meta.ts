@@ -32,7 +32,7 @@ const meta: EasyUIComponentMeta = {
   usageCode: `import Bookshelf, { type BookItem } from "@/components/ui/Bookshelf";
 
 const books: BookItem[] = [
-  { id: "gatsby", title: "The Great Gatsby", author: "F. Scott Fitzgerald", color: "#58585a" },
+  { id: "gatsby", title: "The Great Gatsby", author: "F. Scott Fitzgerald", color: "#4d3b45" },
 ];
 
 export function Demo() {

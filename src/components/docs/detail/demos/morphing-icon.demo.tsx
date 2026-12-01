@@ -17,11 +17,11 @@ export const MorphingIconShowcase: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsCtaActive((prev) => !prev)}
-        className="mc-button mc-button-colored flex h-[52px] w-[300px] max-w-full items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] text-mc-50 whitespace-nowrap"
+        className="mc-button mc-button-colored flex h-[52px] w-[300px] max-w-full items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] text-mc-on-brand whitespace-nowrap"
       >
         <MorphingIcon
           active={isCtaActive}
-          from={<Bookmark className="size-6 text-mc-50" />}
+          from={<Bookmark className="size-6" />}
           to={<BookmarkCheck className="size-6" />}
           size={24}
         />

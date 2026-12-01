@@ -9,21 +9,21 @@ export const GlyphMatrixMeta: EasyUIComponentMeta = {
   badges: ['Canvas', 'Background Effect', 'Interactive'],
   usageCode: `<GlyphMatrix
   className="h-[500px] w-full rounded-none"
-  color="#9ddf77"
-  headColor="#FFFFFF"
+  color="#e1be7b"
+  headColor="#fbf9de"
   speed={1.2}
   interactive
 >
   <div className="text-center">
-    <h2 className="text-3xl font-bold text-white tracking-tight">Wake up, Neo...</h2>
-    <p className="text-emerald-400/80 text-sm mt-2 font-mono">The Matrix has you.</p>
+    <h2 className="text-3xl font-bold text-mc-50 tracking-tight">Wake up, Neo...</h2>
+    <p className="text-mc-300 text-sm mt-2 font-mono">The Matrix has you.</p>
   </div>
 </GlyphMatrix>`,
   props: [
     { name: 'fontSize', type: 'number', default: '16', description: 'Font size in pixels for the glyph grid' },
-    { name: 'color', type: 'string', default: "'#9ddf77'", description: 'Primary rain stream color' },
-    { name: 'headColor', type: 'string', default: "'#FFFFFF'", description: 'Color of the leading head glyph in each column' },
-    { name: 'backgroundColor', type: 'string', default: "'#1e1e1f'", description: 'Background color used for trail fading' },
+    { name: 'color', type: 'string', default: "'#e1be7b'", description: 'Primary rain stream color' },
+    { name: 'headColor', type: 'string', default: "'#fbf9de'", description: 'Color of the leading head glyph in each column' },
+    { name: 'backgroundColor', type: 'string', default: "'#120c10'", description: 'Background color used for trail fading' },
     { name: 'speed', type: 'number', default: '1', description: 'Fall speed multiplier' },
     { name: 'fadeRate', type: 'number', default: '0.06', description: 'Decay rate per frame for phosphor trails' },
     { name: 'interactive', type: 'boolean', default: 'true', description: 'Whether mouse proximity disturbs and accelerates glyph streams' },

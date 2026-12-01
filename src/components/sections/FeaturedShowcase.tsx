@@ -57,7 +57,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-none bg-white" />
+                    <span className="w-1.5 h-1.5 rounded-none bg-mc-50" />
                     <span className="text-xs font-mono uppercase tracking-wider text-mc-300">
                       Spotlight Card
                     </span>
@@ -82,7 +82,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
                   </div>
                   <div>
                     <span className="text-[16px] text-mc-500 uppercase font-mono">Mask Radius</span>
-                    <p className="text-sm font-normal font-mono text-white mt-0.5">350px</p>
+                    <p className="text-sm font-normal font-mono text-mc-50 mt-0.5">350px</p>
                   </div>
                   <div>
                     <span className="text-[16px] text-mc-500 uppercase font-mono">Surface Alpha</span>
@@ -129,7 +129,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
                   className="w-full"
                 >
                   <span>Primary Magnetic</span>
-                  <Zap className="w-3.5 h-3.5 text-neutral-400" />
+                  <Zap className="w-3.5 h-3.5 text-mc-400" />
                 </MagneticButton>
 
                 <MagneticButton
@@ -147,7 +147,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
               <span className="text-mc-500">Framer Spring</span>
               <button
                 onClick={() => onSelectComponent('magnetic-button')}
-                className="text-mc-300 hover:text-white transition-colors text-xs"
+                className="text-mc-300 hover:text-mc-50 transition-colors text-xs"
               >
                 Docs →
               </button>
@@ -195,10 +195,10 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
                     <span className="text-mc-500">All external requests pass through automated rate limiting clusters.</span>
                   </div>
                   <div className="flex justify-end gap-2 pt-1">
-                    <button className="px-3 py-1.5 rounded-none bg-mc-900 text-mc-300 text-xs hover:text-white">
+                    <button className="px-3 py-1.5 rounded-none bg-mc-900 text-mc-300 text-xs hover:text-mc-50">
                       Cancel
                     </button>
-                    <button className="px-3 py-1.5 rounded-none bg-white text-black font-normal text-xs hover:bg-mc-100">
+                    <button className="px-3 py-1.5 rounded-none bg-mc-gold text-mc-on-brand font-normal text-xs hover:bg-mc-brand-hover">
                       Save Policies
                     </button>
                   </div>
@@ -210,7 +210,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
               <span className="text-mc-500">Zero layout shift</span>
               <button
                 onClick={() => onSelectComponent('morphing-dialog')}
-                className="text-mc-300 hover:text-white transition-colors"
+                className="text-mc-300 hover:text-mc-50 transition-colors"
               >
                 Docs →
               </button>
@@ -241,7 +241,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
               <span className="text-mc-500">Interactive hover magnification</span>
               <button
                 onClick={() => onSelectComponent('floating-action-dock')}
-                className="text-mc-300 hover:text-white transition-colors"
+                className="text-mc-300 hover:text-mc-50 transition-colors"
               >
                 Inspect Dock →
               </button>

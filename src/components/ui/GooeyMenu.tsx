@@ -43,7 +43,7 @@ export interface GooeyMenuProps extends Omit<React.HTMLAttributes<HTMLDivElement
 const DEFAULT_OPTIONS = ['Home', 'About', 'Projects', 'Contact', 'Book a call', 'Follow us'];
 
 // Ore geometry (1 unit = 2px): a 52px General dropdown trigger, the Ore popup
-// 4 units below it: 1-unit #1e1e1f frame, a 23-unit #585959 header strip, then
+// 4 units below it: 1-unit #120c10 frame, a 23-unit #4d3b45 header strip, then
 // OreMenuButton rows (1u gutter + 1u frame around 24-unit content) flush to the
 // frame and overlapping by one unit.
 const W = 300;
@@ -259,7 +259,7 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
         >
           <motion.div
             data-testid="gooey-menu-surface"
-            className="absolute top-0 box-border border-2 border-[#1e1e1f] bg-[#373a39] shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]"
+            className="absolute top-0 box-border border-2 border-[#120c10] bg-[#2a1d24] shadow-[4px_4px_0_0_rgb(10_7_9/0.5)]"
             style={{ left: -surfaceLeft, willChange: 'transform' }}
             initial={false}
             animate={
@@ -367,16 +367,16 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
                     }}
                     data-active={isActive ? 'true' : undefined}
                     className={cn(
-                      // OreMenuButton row (#636365 gutter, 1-unit #999999 frame,
+                      // OreMenuButton row (#58464f gutter, 1-unit #b8ad9c frame,
                       // content 8px/10px); the keyboard/pointer cursor takes the
-                      // Ore hover face (#373a39) via data-active. White = focus only.
+                      // Ore hover face (#2a1d24) via data-active. White = focus only.
                       'mc-menu-row relative flex select-none items-center justify-between gap-[12px] px-[14px] py-[12px] text-base leading-5',
                       typeof optionClassName === 'function' ? optionClassName(opt, i) : optionClassName
                     )}
                   >
                     <span className="truncate">{opt}</span>
                     {isCurrentSelected && (
-                      <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" shapeRendering="crispEdges" aria-hidden="true" className="shrink-0 text-mc-green">
+                      <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" shapeRendering="crispEdges" aria-hidden="true" className="shrink-0 text-mc-gold">
                         <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
                       </svg>
                     )}

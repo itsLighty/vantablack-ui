@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "AI UI"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-image-reveal",
-  "installPromptHash": "a801aa6f43521312488c862d5858fb93a3dd95c06513fa726dee034d073180c6",
+  "installPromptHash": "b84fd928da15741b6d62e2bcacc3d9a89a405190bd226186122c7beed0cd1407",
   "features": [
     "Animated idle particles while an image is generating",
     "Particles gather into image colors before the image resolves",
@@ -120,6 +120,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/mc.tsx",
       "type": "registry:lib",
       "target": "lib/mc.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

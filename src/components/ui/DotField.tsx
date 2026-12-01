@@ -10,9 +10,9 @@ export interface DotFieldProps extends React.HTMLAttributes<HTMLDivElement> {
   dotRadius?: number;
   /** Spacing between adjacent dots (in px). Default: 14 */
   dotSpacing?: number;
-  /** Start colour (dithered towards gradientTo). Default: '#58585a' */
+  /** Start colour (dithered towards gradientTo). Default: '#4d3b45' */
   gradientFrom?: string;
-  /** End colour. Default: '#373a39' */
+  /** End colour. Default: '#2a1d24' */
   gradientTo?: string;
   /** Optional container CSS class name */
   className?: string;
@@ -21,8 +21,8 @@ export interface DotFieldProps extends React.HTMLAttributes<HTMLDivElement> {
 export const DotField: React.FC<DotFieldProps> = memo(({
   dotRadius = 1.5,
   dotSpacing = 14,
-  gradientFrom = '#58585a',
-  gradientTo = '#373a39',
+  gradientFrom = '#4d3b45',
+  gradientTo = '#2a1d24',
   className = '',
   style,
   ...rest

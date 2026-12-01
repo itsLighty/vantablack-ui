@@ -70,7 +70,7 @@ export const MotionShowcase: React.FC = () => {
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 transition={motionTransitions.springSnappy}
-                className="px-5 py-2 rounded-none bg-mc-50 text-mc-950 text-xs font-normal select-none hover:bg-white active:bg-neutral-200 cursor-pointer"
+                className="px-5 py-2 rounded-none bg-mc-50 text-mc-950 text-xs font-normal select-none hover:bg-mc-100 active:bg-mc-200 cursor-pointer"
               >
                 Press & Hold
               </motion.button>
@@ -225,7 +225,7 @@ export const MotionShowcase: React.FC = () => {
               </AnimatePresence>
             </div>
 
-            <div className="text-[16px] font-mono text-[#58585a]">Exit trajectory compensation</div>
+            <div className="text-[16px] font-mono text-[#4d3b45]">Exit trajectory compensation</div>
           </div>
         </div>
       </Container>

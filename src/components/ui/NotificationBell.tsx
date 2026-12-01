@@ -110,7 +110,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       >
         <Bell className="size-6" />
 
-        {/* Unread badge: Ore red tag (pastel #ff8a8a, #1e1e20 ink, 1-unit
+        {/* Unread badge: Ore red tag (pastel #ff8a8a, #1e1418 ink, 1-unit
             outline, 30px), hung off the corner so it clears the glyph. Pops
             in with a 2px hop (no scaling of pixel text). */}
         <AnimatePresence>
@@ -124,8 +124,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
               className={cn(
                 'pointer-events-none absolute',
                 showCount
-                  ? 'mc-tag mc-tag-red -top-[16px] -right-[14px] min-w-[30px] text-base'
-                  : '-top-[4px] -right-[4px] size-[12px] border-2 border-[#1e1e1f] bg-[#ff8a8a]'
+                  ? 'mc-tag [--tag-bg:#c93636] [--tag-text:#fbf9de] -top-[16px] -right-[14px] min-w-[30px] text-base'
+                  : '-top-[4px] -right-[4px] size-[12px] border-2 border-[#120c10] bg-[#c93636]'
               )}
             >
               {showCount ? badgeText : null}
@@ -134,7 +134,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         </AnimatePresence>
       </motion.button>
 
-      {/* Ore popup: #373a39 body, header strip, list, action strip */}
+      {/* Ore popup: #2a1d24 body, header strip, list, action strip */}
       <AnimatePresence>
         {isPanelOpen && (
           <motion.div
@@ -148,11 +148,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           >
             {/* Header strip */}
             <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
-              <span className="min-w-0 flex-[1_0_0] truncate text-center text-base leading-[20px]">Notifications</span>
-              <span className="inline-flex shrink-0 items-center gap-[8px]">
+              <Bell className="size-6 shrink-0 text-mc-50" />
+              <span className="min-w-0 flex-[1_0_0] break-words text-base leading-5">Notifications</span>
+              <span className="inline-flex shrink-0 items-center gap-[12px]">
+                {/* unread count: Ore gold tag (gold = new / active) */}
                 {unreadCount > 0 && (
-                  <span className="mc-popup-badge shrink-0 text-base">
-                    {unreadCount} new
+                  <span className="mc-tag mc-tag-gold shrink-0 text-base">
+                    {badgeText} new
                   </span>
                 )}
                 <button
@@ -164,75 +166,81 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
               </span>
             </div>
 
-            {/* List: each notification is an Ore toast (mc-toast) laid out
-                as 16px icon slot · message/time · optional action. The
-                message is the toast title (pixel face, mc-toast-title); the
-                time is body copy (Noto Sans 14px, inherited from mc-toast). */}
-            <div className="max-h-80 overflow-y-auto">
-              {notifications.length === 0 ? (
-                <div className="flex flex-col items-center gap-[8px] px-[20px] py-[32px] text-center">
-                  <Bell className="size-6 text-mc-400" />
-                  <p className="text-base text-mc-300">No notifications right now</p>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-[8px] pt-[10px] pr-[12px] pb-[12px] pl-[10px]">
-                  {notifications.map((item) => {
-                    const dateString =
-                      typeof item.timestamp === 'string'
-                        ? item.timestamp
-                        : item.timestamp.toLocaleDateString();
+            {/* List: one sunken Ore well (slot inset, Ore scrollbar) holding
+                plum rows split by the #352730 divider. Unread rows sit raised
+                on the card plum with a gold edge bar and a gold bell; read rows
+                stay flat in the well with a muted check. All copy is the 16px
+                pixel face: message ivory (read: secondary), time muted. */}
+            <div className="p-[8px]">
+              <div className="mc-slot max-h-80 overflow-y-auto">
+                {notifications.length === 0 ? (
+                  <div className="flex flex-col items-center gap-[8px] px-[20px] py-[32px] text-center">
+                    <Bell className="size-6 text-mc-400" />
+                    <p className="text-base leading-5 text-mc-300">No notifications right now</p>
+                  </div>
+                ) : (
+                  <ul className="flex flex-col">
+                    {notifications.map((item, index) => {
+                      const dateString =
+                        typeof item.timestamp === 'string'
+                          ? item.timestamp
+                          : item.timestamp.toLocaleDateString();
 
-                    return (
-                      <motion.div
-                        key={item.id}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="mc-toast flex min-h-[64px] items-center gap-[12px] py-[2px] pl-[2px]"
-                      >
-                        <div className="flex min-w-0 flex-1 items-start gap-[8px]">
-                          {/* Icon slot: white bell = unread, grey check = read */}
-                          <span
-                            aria-hidden="true"
-                            className={cn('flex h-5 w-4 shrink-0 items-center justify-center', item.read ? 'text-mc-400' : 'text-mc-50')}
-                          >
-                            {item.read ? <Check className="size-4" /> : <Bell className="size-4" />}
-                          </span>
-
-                          <div className="min-w-0 flex-1">
-                            <p className="mc-toast-title break-words" style={item.read ? { color: '#b1b2b5' } : undefined}>
-                              {item.message}
-                            </p>
-                            <span className="mt-[4px] block text-[14px] leading-[18px] text-mc-400">
-                              {dateString}
+                      return (
+                        <motion.li
+                          key={item.id}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          className={cn(
+                            'flex items-center gap-[12px] py-[10px] pr-[10px] pl-[16px]',
+                            index > 0 && 'border-t-2 border-[#352730]',
+                            !item.read && 'bg-[#2a1d24] shadow-[inset_4px_0_0_#e1be7b]'
+                          )}
+                        >
+                          <div className="flex min-w-0 flex-1 items-start gap-[10px]">
+                            <span
+                              aria-hidden="true"
+                              className={cn('flex h-5 w-6 shrink-0 items-center justify-center', item.read ? 'text-mc-400' : 'text-mc-gold')}
+                            >
+                              {item.read ? <Check className="size-6" /> : <Bell className="size-6" />}
                             </span>
-                          </div>
-                        </div>
 
-                        {!item.read && (
-                          <button
-                            type="button"
-                            onClick={() => onMarkAsRead(item.id)}
-                            className="mc-button flex size-[44px] shrink-0 items-center justify-center text-mc-50"
-                            title="Mark as read"
-                            aria-label="Mark notification as read"
-                          >
-                            <CheckCheck className="size-4" />
-                          </button>
-                        )}
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              )}
+                            <div className="min-w-0 flex-1">
+                              <p className={cn('break-words text-base leading-5', item.read ? 'text-mc-300' : 'text-mc-50')}>
+                                {item.message}
+                              </p>
+                              <span className="mt-[4px] block text-base leading-5 text-mc-400">
+                                {dateString}
+                              </span>
+                            </div>
+                          </div>
+
+                          {!item.read && (
+                            <button
+                              type="button"
+                              onClick={() => onMarkAsRead(item.id)}
+                              className="mc-button flex size-[44px] shrink-0 items-center justify-center text-mc-50"
+                              title="Mark as read"
+                              aria-label="Mark notification as read"
+                            >
+                              <Check className="size-6" />
+                            </button>
+                          )}
+                        </motion.li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             </div>
 
-            {/* Action strip */}
+            {/* Action strip: the panel's primary action, gold */}
             {unreadCount > 0 && onMarkAllAsRead && (
-              <div className="mc-popup-actions px-[8px] py-[12px]">
+              <div className="mc-popup-actions p-[8px]">
                 <button
                   type="button"
                   onClick={onMarkAllAsRead}
-                  className="mc-button mc-button-general flex h-[52px] w-full items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] whitespace-nowrap"
+                  className="mc-button mc-button-colored flex h-[52px] w-full items-center justify-center gap-[8px] px-[10px] text-base leading-5 whitespace-nowrap"
                 >
                   <CheckCheck className="size-6" />
                   <span>Mark all as read</span>

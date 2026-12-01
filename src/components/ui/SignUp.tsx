@@ -140,7 +140,7 @@ export const SignUp: React.FC<SignUpProps> = ({
   };
 
   const strengthFill =
-    strength >= 3 ? 'bg-[#387e24]' : strength === 2 ? 'bg-mc-gold' : 'bg-[#ce2727]';
+    strength >= 3 ? 'bg-[#9ddf77]' : strength === 2 ? 'bg-[#d9a441]' : 'bg-[#c93636]';
   const strengthText =
     strength >= 3 ? 'text-mc-green' : strength === 2 ? 'text-mc-yellow' : 'text-mc-red';
 
@@ -148,7 +148,7 @@ export const SignUp: React.FC<SignUpProps> = ({
     <div
       className={cn(
         // Ore popup: header strip (16px title), body, action strip with the
-        // one green CTA.
+        // one gold CTA.
         'mc-popup-frame relative mx-auto w-full max-w-[500px] overflow-hidden text-mc-50',
         className
       )}
@@ -182,7 +182,7 @@ export const SignUp: React.FC<SignUpProps> = ({
             <div
               role="alert"
               className="mc-message flex items-start gap-2 text-base leading-5"
-              style={{ '--msg': '#ce2727', '--msg-text': '#ffffff' } as React.CSSProperties}
+              style={{ '--msg': '#c93636', '--msg-text': '#fbf9de' } as React.CSSProperties}
             >
               <span aria-hidden="true" className="flex h-5 w-4 shrink-0 items-center justify-center">
                 {/* 8×8-unit Ore "!" glyph: exactly fills the 16px slot */}
@@ -363,7 +363,7 @@ export const SignUp: React.FC<SignUpProps> = ({
 
       </div>
 
-      {/* Ore action strip: one green CTA + seamless switch to sign in */}
+      {/* Ore action strip: one gold CTA + seamless switch to sign in */}
       <div className="mc-popup-actions space-y-2 p-2">
         <Button
           type="submit"
@@ -381,7 +381,7 @@ export const SignUp: React.FC<SignUpProps> = ({
           <button
             type="button"
             onClick={onSignInClick}
-            className="h-11 w-full cursor-pointer px-3 text-base text-mc-50 outline-none hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+            className="h-11 w-full cursor-pointer px-3 text-base text-mc-50 outline-none hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-mc-50"
           >
             {signInText}
           </button>

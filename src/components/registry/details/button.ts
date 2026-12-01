@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/button",
-  "installPromptHash": "a771b55d1c8bcb0b44f8ff3f9dea58cf1814ee95b6d4293c9ff2146159c2e953",
+  "installPromptHash": "3c3648a01244b607d23a5acc051a4058ccc44adb2f38a4f3e98119ab1aebfc40",
   "features": [
     "8 visual variants: Primary (the green CTA), Secondary (stone), Outline (dark), Ghost, Destructive, Success (dark face, green label), Link, Gradient",
     "4 sizes, all at least 44px tall: Small 44px, Medium 52px, Large 64px (104px minimum width), and a 52px square Icon",

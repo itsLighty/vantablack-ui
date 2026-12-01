@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Sparkles } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useMotionHold } from '../../lib/motion-hold';
 
 export interface GravityParticleBurstProps extends React.HTMLAttributes<HTMLDivElement> {
   label?: string;
@@ -22,8 +24,8 @@ interface Particle {
 }
 
 // Ore UI edition: square particles snapped to the 2px Ore grid, shrinking one
-// unit at a time instead of fading. Neutral whites/stone plus Ore green.
-const PARTICLE_PALETTE = ['#ffffff', '#ffffff', '#d0d1d5', '#9ddf77', '#387e24'];
+// unit at a time instead of fading. Neutral ivory/parchment plus brand gold.
+const PARTICLE_PALETTE = ['#fbf9de', '#fbf9de', '#ebe3cb', '#ebcd92', '#e1be7b'];
 
 export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
   label = 'Create particle burst',
@@ -35,17 +37,16 @@ export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const rafRef = useRef<number | null>(null);
-  const reducedRef = useRef(false);
-
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => {
-      reducedRef.current = query.matches;
-    };
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
+  // Reduced motion and the site-wide Pause animations setting skip bursts.
+  const hold = useMotionHold();
+  const holdRef = useRef(hold);
+  holdRef.current = hold;
+  // The particle layer is a viewport-sized fixed canvas portalled to <body>
+  // (above full-screen previews, z 200): particles fall and flicker out
+  // wherever their arc takes them, never clipped by the component's box or
+  // by an overflow-hidden stage.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const draw = () => {
     const canvas = canvasRef.current;
@@ -88,19 +89,18 @@ export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
 
   const burst = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
-    if (!canvas || reducedRef.current) return;
-    const rect = canvas.getBoundingClientRect();
+    if (!canvas || holdRef.current) return;
     const scale = window.devicePixelRatio >= 2 ? 2 : 1;
-    const cw = Math.round(rect.width * scale);
-    const ch = Math.round(rect.height * scale);
+    const cw = Math.round(window.innerWidth * scale);
+    const ch = Math.round(window.innerHeight * scale);
 
     if (canvas.width !== cw || canvas.height !== ch) {
       canvas.width = cw;
       canvas.height = ch;
     }
 
-    const originX = (clientX - rect.left) * scale;
-    const originY = (clientY - rect.top) * scale;
+    const originX = clientX * scale;
+    const originY = clientY * scale;
 
     particlesRef.current.push(
       ...Array.from({ length: particleCount }).map((_, index) => {
@@ -132,11 +132,18 @@ export const GravityParticleBurst: React.FC<GravityParticleBurstProps> = ({
       onPointerDown={(event) => burst(event.clientX, event.clientY)}
       {...props}
     >
-      <canvas
-        ref={canvasRef}
-        className="pointer-events-none absolute -inset-20 z-20 h-[calc(100%+160px)] w-[calc(100%+160px)]"
-        aria-hidden="true"
-      />
+      {mounted &&
+        createPortal(
+          <canvas
+            ref={canvasRef}
+            // no backing store until the first burst sizes it to the viewport
+            width={0}
+            height={0}
+            className="pointer-events-none fixed inset-0 z-[200] h-screen w-screen"
+            aria-hidden="true"
+          />,
+          document.body
+        )}
       <button
         type="button"
         className="mc-button mc-button-colored relative inline-flex h-[52px] items-center gap-2 whitespace-nowrap px-5 text-base leading-5"

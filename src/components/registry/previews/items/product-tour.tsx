@@ -18,8 +18,8 @@ export default function ProductTourPreview({ isHovered = false }: ComponentPrevi
   return (
     <div className="h-52 w-full flex flex-col items-center justify-center p-2 select-none relative overflow-hidden text-base leading-[20px]">
       {/* Target element inside the spotlight outline */}
-      <div className={`p-[2px] ${isHovered ? 'shadow-[inset_0_0_0_2px_#387e24]' : ''}`}>
-        <div className="mc-field flex h-[46px] w-[264px] max-w-full items-center px-[12px] pt-[4px] text-[#b1b2b5]">
+      <div className={`p-[2px] ${isHovered ? 'shadow-[inset_0_0_0_2px_#e1be7b]' : ''}`}>
+        <div className="mc-field flex h-[46px] w-[264px] max-w-full items-center px-[12px] pt-[4px] text-[#dcd1bc]">
           <span className="truncate">Search commands…</span>
         </div>
       </div>
@@ -40,7 +40,7 @@ export default function ProductTourPreview({ isHovered = false }: ComponentPrevi
               transition={{ duration: 0.15 }}
             >
               <p className="truncate text-mc-50">{current.title}</p>
-              <p className="truncate text-[#b1b2b5]">{current.desc}</p>
+              <p className="truncate text-[#dcd1bc]">{current.desc}</p>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -48,7 +48,7 @@ export default function ProductTourPreview({ isHovered = false }: ComponentPrevi
         <div className="mc-popup-actions mt-[8px] flex items-center justify-between gap-[8px] p-[8px]">
           <div className="flex items-center gap-1">
             {steps.map((_, i) => (
-              <span key={i} className={`h-2 ${i === step ? 'w-4 bg-[#9ddf77]' : 'w-2 bg-[#8c8d90]'}`} />
+              <span key={i} className={`h-2 ${i === step ? 'w-4 bg-[#e1be7b]' : 'w-2 bg-[#aba092]'}`} />
             ))}
           </div>
 

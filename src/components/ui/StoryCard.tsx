@@ -454,7 +454,7 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
               aria-label={`Story: ${card.title}`}
               aria-current={isActive ? 'true' : undefined}
               className={cn(
-                // 1-unit #1e1e1f outline on every story; the active one is
+                // 1-unit #120c10 outline on every story; the active one is
                 // marked by its width and caption, never by white. Grey on
                 // hover, white only for keyboard focus.
                 'group relative min-w-0 shrink-0 overflow-hidden bg-mc-900 text-left',
@@ -514,7 +514,7 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                         <a
                           href={card.href}
                           onClick={(e) => e.stopPropagation()}
-                          className="mc-button mc-button-colored mt-4 inline-flex h-[52px] items-center gap-2 px-[10px] text-base text-mc-50 whitespace-nowrap"
+                          className="mc-button mc-button-colored mt-4 inline-flex h-[52px] items-center gap-2 px-[10px] text-base text-[#1e1418] whitespace-nowrap"
                         >
                           {card.ctaLabel ?? 'Read more'}
                           <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

@@ -35,7 +35,7 @@ export function Demo() {
         window.location.href = "/about";
       }}
     >
-      <button className="bg-mc-50 text-mc-950 hover:bg-white px-4 py-2 rounded-none font-medium transition-colors">
+      <button className="mc-button mc-button-colored px-4 py-2 font-medium">
         Start Journey
       </button>
     </CarSmokePageTransition>

@@ -8,8 +8,8 @@ import { McCode } from '../../McCode';
 import { mcButtonGeneral, mcCodeWell, mcHeading, mcIconButton, mcRail } from '../../../layout/mc-chrome';
 
 /**
- * A titled docs region: 32px Ten heading + actions, then an Ore rail panel
- * (#313233 inside a #1e1e1f outline) with 20px padding.
+ * A titled docs region: 32px Ten tan heading + actions, then an Ore rail panel
+ * (#2a1d24 inside a 1-unit #45343d border) with 20px padding.
  */
 export const McPanel: React.FC<{
   id?: string;
@@ -72,7 +72,7 @@ export const TabNavigation: React.FC<DetailPartProps> = (props) => {
 
   return (
     <div>
-      {/* Ore horizontal navbar: dark 54px tabs joined at one unit; the open view sinks into the #373a39 face with the white line */}
+      {/* Ore horizontal navbar: dark 54px tabs joined at one unit; the open view sinks into the #2a1d24 face with the white line */}
       <div role="tablist" aria-label="Component documentation views" className="flex items-end overflow-x-auto scrollbar-none p-[2px]">
         {TABS.map((tab, index) => {
           const selected = activeTab === tab.id;
@@ -132,7 +132,7 @@ export const UsageSection: React.FC<DetailPartProps> = (props) => {
       <div id="usage-section" role="tabpanel" aria-labelledby="detail-tab-usage" className="space-y-8">
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-base text-mc-50">Import Component</span>
+            <span className="text-base text-mc-heading">Import Component</span>
             <McCopyButton
               copied={copiedCode === 'import'}
               onClick={() => handleCopy(importStmt, 'import')}
@@ -148,7 +148,7 @@ export const UsageSection: React.FC<DetailPartProps> = (props) => {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-base text-mc-50">Example Code</span>
+            <span className="text-base text-mc-heading">Example Code</span>
             <McCopyButton
               copied={copiedCode === 'usage'}
               onClick={() => handleCopy(component.usageCode, 'usage')}
@@ -172,7 +172,7 @@ export const CodeSection: React.FC<DetailPartProps> = (props) => {
     activeTab === 'code' && (
       <div id="code-section" role="tabpanel" aria-labelledby="detail-tab-code" className="space-y-3">
         <div className="flex items-center justify-between gap-3 min-w-0">
-          <span className="text-base text-mc-50 truncate">
+          <span className="text-base text-mc-300 truncate">
             src/components/ui/{component.id}.tsx
           </span>
           <McCopyButton
@@ -191,8 +191,9 @@ export const CodeSection: React.FC<DetailPartProps> = (props) => {
   );
 };
 
-// API table: Ore rail with a header row over a double divider and 44px rows
-// split by 1-unit #1e1e1f rules. Prop names in Ore green, types in Ore blue.
+// API table: Ore rail with a tan header row over a 1-unit #45343d rule and
+// 44px rows split by 1-unit #352730 dividers. Prop names in Ore green, types
+// in Ore blue (syntax colours, as in the code wells).
 const propCell = 'py-3 px-4';
 
 export const PropsSection: React.FC<DetailPartProps> = (props) => {
@@ -204,10 +205,11 @@ export const PropsSection: React.FC<DetailPartProps> = (props) => {
         {/* Phones: one list entry per prop */}
         <ul className="sm:hidden">
           {component.props.map((p, i) => (
-            <li key={i} className="space-y-1 border-b-2 border-mc-900 last:border-b-0 px-4 py-3">
+            <li key={i} className="space-y-1 border-b-2 border-mc-divider last:border-b-0 px-4 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="text-mc-green">{p.name}</span>
-                <span className="text-mc-50">{p.default || '—'}</span>
+                <span className="min-w-0 text-mc-green [overflow-wrap:anywhere]">{p.name}</span>
+                {/* Long defaults (arrays, objects) shrink and break anywhere at 320px (1.4.10) */}
+                <span className="min-w-0 text-mc-50 [overflow-wrap:anywhere]">{p.default || '—'}</span>
               </div>
               <div className="text-mc-blue break-words">{p.type}</div>
               <p className="text-mc-300">{p.description}</p>
@@ -216,8 +218,8 @@ export const PropsSection: React.FC<DetailPartProps> = (props) => {
         </ul>
         <div className="hidden sm:block overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-base">
-            <thead className="text-[#d0d1d4]">
-              <tr className="border-b-2 border-[#1d1e1f] shadow-[inset_0_-2px_0_#454647]">
+            <thead className="text-mc-heading">
+              <tr className="border-b-2 border-mc-600">
                 <th scope="col" className={cn(propCell, 'font-normal')}>Prop</th>
                 <th scope="col" className={cn(propCell, 'font-normal')}>Type</th>
                 <th scope="col" className={cn(propCell, 'font-normal')}>Default</th>
@@ -226,7 +228,7 @@ export const PropsSection: React.FC<DetailPartProps> = (props) => {
             </thead>
             <tbody>
               {component.props.map((p, i) => (
-                <tr key={i} className="align-top border-b-2 border-mc-900 last:border-b-0">
+                <tr key={i} className="align-top border-b-2 border-mc-divider last:border-b-0">
                   <td className={cn(propCell, 'text-mc-green whitespace-nowrap')}>{p.name}</td>
                   <td className={cn(propCell, 'text-mc-blue break-words')}>{p.type}</td>
                   <td className={cn(propCell, 'text-mc-50 whitespace-nowrap')}>{p.default || '—'}</td>

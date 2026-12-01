@@ -3,6 +3,7 @@ import type { ComponentCatalogIndex } from '../../types/component';
 import { getComponentPreview, getLazyPreviewComponent } from '../registry/previews';
 import { PreviewSkeleton } from './PreviewSkeleton';
 import { PreviewErrorBoundary } from './PreviewErrorBoundary';
+import { useMotionPaused } from '../../lib/motion-pause';
 
 export interface ComponentPreviewRendererProps {
   component: ComponentCatalogIndex;
@@ -47,6 +48,8 @@ export const ComponentPreviewRenderer: React.FC<ComponentPreviewRendererProps> =
   // IntersectionObserver will trigger loading after mount when in viewport (or immediately in tests).
   const [hasEnteredViewport, setHasEnteredViewport] = useState<boolean>(false);
   const [isInViewport, setIsInViewport] = useState<boolean>(false);
+  // WCAG 2.2.2: the shared Pause animations setting freezes every thumbnail.
+  const motionPaused = useMotionPaused();
 
   useEffect(() => {
     const isIoSupported = typeof window !== 'undefined' && 'IntersectionObserver' in window;
@@ -99,8 +102,9 @@ export const ComponentPreviewRenderer: React.FC<ComponentPreviewRendererProps> =
           <Suspense fallback={<PreviewSkeleton componentId={component.id} />}>
             <LazyComponent
               component={component}
-              isHovered={isHovered}
-              isInViewport={isInViewport}
+              isHovered={motionPaused ? false : isHovered}
+              isInViewport={isInViewport && !motionPaused}
+              motionPaused={motionPaused}
             />
           </Suspense>
         )}

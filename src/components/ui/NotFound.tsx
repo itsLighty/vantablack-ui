@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { useMotionHold } from "../../lib/motion-hold";
 
 /* -------------------------------------------------------------------------- */
 /*  NotFound — a 404 page. A pixel-art folder over a big "404" (Minecraft GUI). */
@@ -75,9 +76,9 @@ const PX = 4; // stage px per art pixel
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 // Ore palette.
-const INK = "#ffffff";
-const INK_LEDGE = "#8c8d90"; // Ore extrusion: a solid ledge straight under the face
-const OUTLINE = "#1e1e1f";
+const INK = "#fbf9de";
+const INK_LEDGE = "#aba092"; // Ore extrusion: a solid ledge straight under the face
+const OUTLINE = "#120c10";
 
 type Rect = { x: number; y: number; w: number; h: number; fill: string };
 
@@ -118,7 +119,7 @@ const cellsOf = (w: number, h: number, inside: (x: number, y: number) => boolean
 };
 
 // 1 · red back panel (72 × 36 art px): Ore red face, lighter stroke, pressed-red ledge
-const PANEL = sprite(cellsOf(72, 36, () => true), 104, 132, { fill: "#ce2727", light: "#d04a4b", dark: "#ad1d1d" });
+const PANEL = sprite(cellsOf(72, 36, () => true), 104, 132, { fill: "#c93636", light: "#d04a4b", dark: "#ad1d1d" });
 
 // 2 · "404" in the game font's own digit glyphs (5 × 7), 16 stage px per font pixel
 const GLYPHS: Record<string, string[]> = {
@@ -153,15 +154,15 @@ const FOLDER = sprite(
   cellsOf(72, 37, (x, y) => y >= 4 || x < 22 || (x < 24 && y >= 2 && x - 22 < y - 1)),
   FOLDER_X,
   FOLDER_Y,
-  { fill: "#d0d1d5", light: "#ffffff", dark: "#58585a" }
+  { fill: "#ebe3cb", light: "#fbf9de", dark: "#4d3b45" }
 );
 // A slot-style label well on the folder.
 const LABEL: Rect[] = [
-  { x: FOLDER_X + 24, y: FOLDER_Y + 48, w: 120, h: 4, fill: "#373a39" },
-  { x: FOLDER_X + 24, y: FOLDER_Y + 52, w: 4, h: 20, fill: "#373a39" },
-  { x: FOLDER_X + 28, y: FOLDER_Y + 52, w: 116, h: 20, fill: "#8c8d90" },
-  { x: FOLDER_X + 28, y: FOLDER_Y + 72, w: 116, h: 4, fill: "#ffffff" },
-  { x: FOLDER_X + 144, y: FOLDER_Y + 52, w: 4, h: 24, fill: "#ffffff" },
+  { x: FOLDER_X + 24, y: FOLDER_Y + 48, w: 120, h: 4, fill: "#2a1d24" },
+  { x: FOLDER_X + 24, y: FOLDER_Y + 52, w: 4, h: 20, fill: "#2a1d24" },
+  { x: FOLDER_X + 28, y: FOLDER_Y + 52, w: 116, h: 20, fill: "#aba092" },
+  { x: FOLDER_X + 28, y: FOLDER_Y + 72, w: 116, h: 4, fill: "#fbf9de" },
+  { x: FOLDER_X + 144, y: FOLDER_Y + 52, w: 4, h: 24, fill: "#fbf9de" },
 ];
 
 // 4 · the X (14 × 14 art px)
@@ -170,7 +171,7 @@ const MARK = sprite(
   cellsOf(14, 14, (x, y) => Math.abs(x - y) <= 1 || Math.abs(x + y - 13) <= 1),
   PX,
   PX,
-  { fill: INK, dark: "#b1b2b5" }
+  { fill: INK, dark: "#dcd1bc" }
 );
 
 const Rects = ({ rects }: { rects: Rect[] }) => (
@@ -183,8 +184,20 @@ const Rects = ({ rects }: { rects: Rect[] }) => (
 
 /* -------------------------------- Illustration ------------------------------ */
 
-export function Illustration({ parallax = true }: { parallax?: boolean }) {
-  const reduce = useReducedMotion();
+export function Illustration({
+  parallax = true,
+  paused = false,
+}: {
+  parallax?: boolean;
+  /**
+   * Hold the idle float and parallax still. It also holds under
+   * prefers-reduced-motion or when the page sets `data-motion-paused` on <html>.
+   */
+  paused?: boolean;
+}) {
+  const systemReduce = useReducedMotion();
+  const hold = useMotionHold(paused);
+  const reduce = Boolean(systemReduce) || hold;
   const wrapRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ scale: number; offset: number } | null>(null);
 
@@ -262,8 +275,8 @@ export function Illustration({ parallax = true }: { parallax?: boolean }) {
       >
         <motion.div
           className="absolute inset-0"
-          animate={reduce ? undefined : { y: [0, -4, -4, 0, 0] }}
-          transition={reduce ? undefined : { repeat: Infinity, duration: 6, times: [0, 0.05, 0.5, 0.55, 1], ease: "linear" }}
+          animate={reduce ? { y: 0 } : { y: [0, -4, -4, 0, 0] }}
+          transition={reduce ? { duration: 0 } : { repeat: Infinity, duration: 6, times: [0, 0.05, 0.5, 0.55, 1], ease: "linear" }}
         >
           {/* 1 · red back panel */}
           <motion.div className={layer} style={{ x: panelX, y: panelY }}>
@@ -440,7 +453,7 @@ export function NotFound({
               <button
                 type="button"
                 onClick={onAction}
-                className={`mc-button mc-button-colored inline-flex h-[52px] w-full sm:w-[240px] items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] text-mc-50 whitespace-nowrap [-webkit-tap-highlight-color:transparent]`}
+                className={`mc-button mc-button-colored inline-flex h-[52px] w-full sm:w-[240px] items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] text-mc-on-brand whitespace-nowrap [-webkit-tap-highlight-color:transparent]`}
               >
                 <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
                   <path d="M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z" />
@@ -450,7 +463,7 @@ export function NotFound({
             ) : (
               <Anchor
                 href={homeHref}
-                className={`mc-button mc-button-colored inline-flex h-[52px] w-full sm:w-[240px] items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] text-mc-50 whitespace-nowrap [-webkit-tap-highlight-color:transparent]`}
+                className={`mc-button mc-button-colored inline-flex h-[52px] w-full sm:w-[240px] items-center justify-center gap-[8px] px-[10px] text-base leading-[20px] text-mc-on-brand whitespace-nowrap [-webkit-tap-highlight-color:transparent]`}
               >
                 <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
                   <path d="M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z" />
@@ -474,7 +487,7 @@ export function NotFound({
         {suggestions && suggestions.length > 0 && (
           <motion.nav {...rise(0.5)} aria-label="Helpful links" className="mx-auto mt-12 w-full max-w-[448px]">
             {/* Ore titled menu popup: centred title strip over joined
-                OreMenuButton rows (#636365 gutter, 1-unit #999999 frame). */}
+                OreMenuButton rows (#58464f gutter, 1-unit #b8ad9c frame). */}
             <div className="mc-popup-frame flex flex-col text-left">
               <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px]">
                 <p className="truncate text-center text-base text-mc-50">Maybe you were looking for</p>

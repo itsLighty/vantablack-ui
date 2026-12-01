@@ -106,7 +106,7 @@ export const SelectionBasket: React.FC<SelectionBasketProps> = ({
                     type="button"
                     onClick={onSelectAll}
                     aria-label={isAllSelected ? 'Select none' : `Select all ${totalCount} items`}
-                    className="h-11 min-w-11 cursor-pointer whitespace-nowrap px-[4px] text-base text-mc-300 outline-none hover:bg-white/15 hover:text-mc-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white sm:px-3"
+                    className="h-11 min-w-11 cursor-pointer whitespace-nowrap px-[4px] text-base text-mc-300 outline-none hover:bg-white/15 hover:text-mc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-mc-50 sm:px-3"
                   >
                     {isAllSelected ? (
                       <>

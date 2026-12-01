@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/funnel-chart",
-  "installPromptHash": "f57b2eaea8ec56536229382a7d4fb03514213eebfd3d2d0342502a13d71d79ab",
+  "installPromptHash": "11cb9a781fafba1f95683486d616c08cbe2c4f2b62ebd2a557317ca0750c7d99",
   "features": [
     "Proportional stage bars with rounded ends and a color ramp from first to last stage",
     "Curved bridges show the users lost between each pair of stages",
@@ -74,7 +74,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion disables the bridge, bar, and chip entrance animations"
   ],
   "createdAt": "2026-10-23",
-  "usageCode": "import { FunnelChart } from \"@/components/ui/funnel-chart\";\n\nconst stages = [\n  { label: \"Visited site\", value: 48200 },\n  { label: \"Signed up\", value: 15840 },\n  { label: \"Created project\", value: 9120 },\n  { label: \"Started paid plan\", value: 1380 },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-lg rounded-none bg-white p-5 dark:bg-neutral-950\">\n      <FunnelChart stages={stages} />\n    </div>\n  );\n}",
+  "usageCode": "import { FunnelChart } from \"@/components/ui/funnel-chart\";\n\nconst stages = [\n  { label: \"Visited site\", value: 48200 },\n  { label: \"Signed up\", value: 15840 },\n  { label: \"Created project\", value: 9120 },\n  { label: \"Started paid plan\", value: 1380 },\n];\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-lg rounded-none border-2 border-mc-600 bg-mc-750 p-5\">\n      <FunnelChart stages={stages} />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

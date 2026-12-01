@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useId } from "react";
 import { motion, type Transition } from "framer-motion";
 import { cn } from "../../lib/utils";
+import { useMotionHold } from "../../lib/motion-hold";
 
 export type GlitchVariant = "rgb-split" | "slice" | "vhs" | "scramble" | "pulse";
 export type GlitchIntensity = "low" | "medium" | "high";
@@ -34,6 +35,12 @@ export interface GlitchTextProps
   as?: keyof React.JSX.IntrinsicElements;
   /** Extra class names */
   className?: string;
+  /**
+   * Hold the clean, readable text (no glitch repeats, no scramble timer).
+   * Also automatic under prefers-reduced-motion or when the page sets
+   * data-motion-paused on <html>.
+   */
+  paused?: boolean;
 }
 
 // Only glyphs the Minecraft font has (ASCII), so the scramble stays pixel-crisp.
@@ -65,6 +72,7 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
       className,
       style,
       onClick,
+      paused = false,
       ...props
     },
     ref
@@ -76,21 +84,12 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
 
     const [isHovered, setIsHovered] = useState(false);
     const [isClicked, setIsClicked] = useState(false);
-    const [reducedMotion, setReducedMotion] = useState(false);
+    // Live reduced motion, the paused prop, or a host page pause.
+    const reducedMotion = useMotionHold(paused);
     const [scrambledText, setScrambledText] = useState(text);
 
     const rawId = useId().replace(/[^a-zA-Z0-9-_]/g, "");
     const instanceId = `glitch-${rawId}`;
-
-    // Detect prefers-reduced-motion
-    useEffect(() => {
-      if (typeof window === "undefined") return;
-      const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-      setReducedMotion(media.matches);
-      const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-      media.addEventListener("change", handler);
-      return () => media.removeEventListener("change", handler);
-    }, []);
 
     // Scramble effect logic
     useEffect(() => {
@@ -159,9 +158,10 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
       }
     };
 
+    // While held, every layer snaps to its still frame and stops repeating.
     const baseTransition: Transition = {
-      duration,
-      repeat: trigger === "continuous" ? Infinity : 0,
+      duration: reducedMotion ? 0 : duration,
+      repeat: !reducedMotion && trigger === "continuous" ? Infinity : 0,
       repeatType: "reverse",
       repeatDelay: trigger === "continuous" ? repeatDelay : 0,
       ease: "easeInOut",
@@ -201,7 +201,7 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           }
           transition={{
             ...baseTransition,
-            duration: duration * 0.9,
+            duration: reducedMotion ? 0 : duration * 0.9,
           }}
         >
           {text}
@@ -223,7 +223,7 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           }
           transition={{
             ...baseTransition,
-            duration: duration * 1.1,
+            duration: reducedMotion ? 0 : duration * 1.1,
           }}
         >
           {text}
@@ -280,7 +280,7 @@ export const GlitchText = React.forwardRef<HTMLElement, GlitchTextProps>(
           }
           transition={{
             ...baseTransition,
-            duration: duration * 0.95,
+            duration: reducedMotion ? 0 : duration * 0.95,
           }}
         >
           {text}

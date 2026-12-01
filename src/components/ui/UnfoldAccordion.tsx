@@ -51,9 +51,9 @@ export const UnfoldAccordion: React.FC<UnfoldAccordionProps> = ({
   };
 
   return (
-    // Ore popup (1-unit #1e1e1f frame) holding joined OreMenuButton rows
-    // (#636365 gutter, 1-unit #999999 frame; neighbours overlap by one unit).
-    // An open row docks a #373a39 popup body underneath it.
+    // Ore popup (1-unit #120c10 frame) holding joined OreMenuButton rows
+    // (#58464f gutter, 1-unit #b8ad9c frame; neighbours overlap by one unit).
+    // An open row docks a #2a1d24 popup body underneath it.
     <div className={cn('mc-popup-frame flex w-full flex-col', className)}>
       {title && (
         <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] py-[6px] text-base leading-5">

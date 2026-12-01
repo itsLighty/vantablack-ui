@@ -1,5 +1,6 @@
 import React, { forwardRef } from "react";
 import { cn } from "../../lib/utils";
+import { useMotionHold } from "../../lib/motion-hold";
 
 export type RainbowButtonVariant = "default" | "outline";
 export type RainbowButtonSize = "default" | "sm" | "lg" | "icon";
@@ -23,6 +24,11 @@ export interface RainbowButtonProps
   speed?: number;
   /** Keep the rainbow strip lit at rest (false = lit on hover / focus only). Default: true */
   glow?: boolean;
+  /**
+   * Hold the rainbow strip still. It also holds under prefers-reduced-motion
+   * or when the page sets `data-motion-paused` on <html>.
+   */
+  paused?: boolean;
 }
 
 // Slot implementation for zero-dependency asChild support
@@ -99,14 +105,15 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
       variant = "default",
       size = "default",
       asChild = false,
-      color1 = "#ce2727",
-      color2 = "#e1b922",
-      color3 = "#387e24",
+      color1 = "#c93636",
+      color2 = "#d9a441",
+      color3 = "#e1be7b",
       color4 = "#2ccea6",
       color5 = "#2e6be5",
       color6 = "#7345e5",
       speed = 3,
       glow = true,
+      paused = false,
       style,
       children,
       ...props
@@ -114,6 +121,7 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
     ref
   ) => {
     const Comp = asChild ? Slot : "button";
+    const hold = useMotionHold(paused);
 
     const customCssVars = {
       "--rainbow-strip": rainbowStrip([color1, color2, color3, color4, color5, color6]),
@@ -157,6 +165,7 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
           }
           .easyui-rainbow-active:disabled::after,
           .easyui-rainbow-active[aria-disabled='true']::after { display: none; }
+          .easyui-rainbow-active.easyui-rainbow-held::after { animation: none !important; }
           @media (prefers-reduced-motion: reduce) {
             .easyui-rainbow-active::after { animation: none !important; }
           }
@@ -168,6 +177,7 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
           className={cn(
             "easyui-rainbow-active",
             glow && "easyui-rainbow-glow",
+            hold && "easyui-rainbow-held",
             rainbowButtonVariants({ variant, size, className })
           )}
           style={customCssVars}

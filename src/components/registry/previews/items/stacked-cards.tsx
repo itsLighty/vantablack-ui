@@ -2,8 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
-// Ore popup card: #585959 header strip over a #373a39 body, 1-unit outline.
-const card = 'absolute bg-[#373a39] shadow-[0_0_0_2px_#1e1e1f]';
+// Ore popup card: #4d3b45 header strip over a #2a1d24 body, 1-unit outline.
+const card = 'absolute bg-[#2a1d24] shadow-[0_0_0_2px_#120c10]';
 
 const StackedCardsPreview: React.FC<{ isHovered?: boolean }> = ({ isHovered = false }) => {
   return (

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { ClaudeCodeMark, CursorMark, OpenAICodexMark } from './agent-marks';
-import { mcButton, mcButtonCta, mcButtonGeneral, mcIconButton, mcLink } from '../layout/mc-chrome';
+import { mcButton, mcButtonCta, mcButtonGeneral, mcIconButton, mcInlineLink } from '../layout/mc-chrome';
 
 const REPOSITORY_URL = 'https://github.com/Surajmaurya1/anti-slop-ui';
 const SUPPORTED_AGENTS_URL = 'https://github.com/vercel-labs/skills/blob/main/docs/agents.md';
@@ -85,7 +85,7 @@ export const SkillPage: React.FC = () => {
   return (
     <main className="text-mc-50">
       <div className="mx-auto w-full max-w-[620px] px-5 pb-20 pt-12 sm:px-6 sm:pb-24 sm:pt-16">
-        <p className="text-base text-mc-300">
+        <p className="text-base text-mc-heading">
           Skill
         </p>
         {/* A PopupScreen-style dialog: popup sprite, 18 GUI px outer padding */}
@@ -104,7 +104,7 @@ export const SkillPage: React.FC = () => {
           <section aria-labelledby="value-title" className="mt-6">
             <h2
               id="value-title"
-              className="text-base font-normal text-mc-50"
+              className="text-base font-normal text-mc-heading"
             >
               Better interfaces, not more AI slop
             </h2>
@@ -126,7 +126,7 @@ export const SkillPage: React.FC = () => {
           >
             <h2
               id="install-title"
-              className="text-base font-normal text-mc-50"
+              className="text-base font-normal text-mc-heading"
             >
               Install
             </h2>
@@ -210,7 +210,7 @@ export const SkillPage: React.FC = () => {
                 href={SUPPORTED_AGENTS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={mcLink}
+                className={mcInlineLink}
               >
                 other supported agents
                 <span className="sr-only"> (opens in a new tab)</span>

@@ -83,8 +83,8 @@ export const LockInput = forwardRef<HTMLInputElement, LockInputProps>(
               props.onBlur?.(e);
             }}
             className={cn(
-              // Ore textbox (md): #313233 well, #242425 2-unit top shadow,
-              // 3u/6u padding, white text, #b1b2b5 hint.
+              // Ore textbox (md): #1a1216 well, #171014 2-unit top shadow,
+              // 3u/6u padding, white text, #dcd1bc hint.
               'mc-field peer w-full h-[60px] px-3 pt-[10px] pb-[6px] text-base leading-5 text-mc-50 placeholder:text-mc-300',
               leftIcon && 'pl-[52px]',
               rightIcon && 'pr-[52px]',
@@ -111,7 +111,7 @@ export const LockInput = forwardRef<HTMLInputElement, LockInputProps>(
                 : { top: -6, right: -6, bottom: -6, left: -6, opacity: 0 }
             }
             transition={isFocused ? { duration: 0.18, ease: LOCK_STEPS } : { duration: 0 }}
-            style={{ boxShadow: '0 0 0 2px #ffffff' }}
+            style={{ boxShadow: '0 0 0 2px #fbf9de' }}
           />
 
           {rightIcon && (

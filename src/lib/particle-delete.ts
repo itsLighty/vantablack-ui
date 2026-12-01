@@ -167,7 +167,7 @@ async function captureElementToCanvas(
       const style = window.getComputedStyle(element);
       ctx.fillStyle = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)'
         ? style.backgroundColor
-        : '#1e1e1f';
+        : '#120c10';
       ctx.fillRect(0, 0, offscreen.width, offscreen.height);
 
       // Draw border if present

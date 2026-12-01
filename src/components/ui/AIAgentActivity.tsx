@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { OreSpinner } from '../../lib/mc';
+import { useMotionHold } from '../../lib/motion-hold';
 
 // =============================================================================
 // DESIGN SYSTEM CONSTANTS & SPRING TOKENS
@@ -68,6 +69,8 @@ export interface AgentActivityContextValue {
   expandAll: () => void;
   collapseAll: () => void;
   accentColor?: string;
+  /** True while motion holds still (paused prop, reduced motion or a host pause). */
+  hold?: boolean;
 }
 
 const AgentActivityContext = createContext<AgentActivityContextValue | null>(null);
@@ -120,7 +123,7 @@ export const AgentActivityHeader: React.FC<AgentActivityHeaderProps> = ({
   showControls = true,
   className,
 }) => {
-  const { activities, isRunning, expandAll, collapseAll } = useAgentActivity();
+  const { activities, isRunning, expandAll, collapseAll, hold } = useAgentActivity();
   const completedCount = activities.filter((a) => a.status === 'success').length;
 
   return (
@@ -149,7 +152,7 @@ export const AgentActivityHeader: React.FC<AgentActivityHeaderProps> = ({
         <div className="flex items-center gap-2 text-base text-mc-200">
           {isRunning ? (
             <span className="flex items-center gap-2 text-mc-green">
-              <span className="size-2 bg-mc-green animate-pulse" />
+              <span className={cn('size-2 bg-mc-green', !hold && 'animate-pulse')} />
               Running
             </span>
           ) : (
@@ -193,10 +196,10 @@ export const AgentActivityItem: React.FC<AgentActivityItemProps> = ({
   isLast = false,
   className,
 }) => {
-  const { expandedIds, toggleExpand } = useAgentActivity();
+  const { expandedIds, toggleExpand, hold } = useAgentActivity();
   const isExpanded = expandedIds.has(activity.id);
   const hasDetails = Boolean(activity.details || activity.metadata);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion() || hold;
 
   return (
     <div className={cn('relative flex items-start gap-3 group', className)}>
@@ -230,7 +233,7 @@ export const AgentActivityItem: React.FC<AgentActivityItemProps> = ({
             'select-none px-3 py-[10px] outline-none',
             hasDetails && 'cursor-pointer group/row',
             // expanded = Ore navbar selected (mc-selected); white ring = keyboard focus only
-            hasDetails && !isExpanded && 'hover:bg-white/5 focus-visible:shadow-[inset_0_0_0_2px_#ffffff]',
+            hasDetails && !isExpanded && 'hover:bg-white/5 focus-visible:shadow-[inset_0_0_0_2px_#fbf9de]',
             hasDetails && isExpanded && 'mc-selected'
           )}
         >
@@ -249,7 +252,7 @@ export const AgentActivityItem: React.FC<AgentActivityItemProps> = ({
               >
                 {activity.title}
               </span>
-              {activity.status === 'running' && <OreSpinner cell={2} className="text-mc-300" />}
+              {activity.status === 'running' && <OreSpinner cell={2} paused={hold} className="text-mc-300" />}
             </div>
 
             <div className="flex items-center gap-2 shrink-0 text-base text-mc-300 tabular-nums">
@@ -384,6 +387,11 @@ export interface AIAgentActivityProps {
   defaultExpandedIds?: string[];
   className?: string;
   children?: React.ReactNode;
+  /**
+   * Hold the running spinner and pulse on a still frame. Also automatic under
+   * prefers-reduced-motion or when the page sets data-motion-paused on <html>.
+   */
+  paused?: boolean;
 }
 
 export const AIAgentActivity: React.FC<AIAgentActivityProps> = ({
@@ -395,7 +403,9 @@ export const AIAgentActivity: React.FC<AIAgentActivityProps> = ({
   defaultExpandedIds = [],
   className,
   children,
+  paused = false,
 }) => {
+  const hold = useMotionHold(paused);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(defaultExpandedIds));
 
   const toggleExpand = (id: string) => {
@@ -423,6 +433,7 @@ export const AIAgentActivity: React.FC<AIAgentActivityProps> = ({
     expandAll,
     collapseAll,
     accentColor,
+    hold,
   };
 
   return (

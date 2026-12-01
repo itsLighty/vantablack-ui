@@ -9,7 +9,7 @@ const SPRING = { type: 'spring', stiffness: 520, damping: 38 } as const;
 
 /* Ore UI: the trigger is a General (stone) dropdown button with a pixel
    calendar glyph; the popover is an Ore popup with a docked header strip and
-   the picked day is the current (green, sunk) Ore selectable button. */
+   the picked day is the current (gold, sunk) Ore selectable button. */
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   return (
     <div className="pointer-events-none flex h-52 flex-col items-center justify-center p-2">
@@ -20,7 +20,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
         }`}
       >
         <CalendarDays className="size-6 shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-[#1e1e20]">Oct 11, 2026</span>
+        <span className="min-w-0 flex-1 truncate text-mc-50">Oct 11, 2026</span>
         {isHovered ? <ChevronUp className="size-6 shrink-0" /> : <ChevronDown className="size-6 shrink-0" />}
       </div>
 
@@ -40,11 +40,11 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
       >
         <div className="mc-popup-header flex h-[28px] min-h-0 items-center justify-center text-base">October 2026</div>
 
-        {/* days: weeks 2-3 (7 cols of 32×36); the picked day is a sunk green
+        {/* days: weeks 2-3 (7 cols of 32×36); the picked day is a sunk gold
             button under its number, like the real calendar */}
         <div className="grid grid-cols-7 px-[14px] pb-[8px] pt-[4px]" aria-hidden>
           {WEEKDAYS.map((w, i) => (
-            <div key={i} className="grid h-[18px] place-items-center text-base text-[#b1b2b5]">
+            <div key={i} className="grid h-[18px] place-items-center text-base text-[#dcd1bc]">
               {w}
             </div>
           ))}
@@ -52,13 +52,13 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
             <span
               key={i}
               className={`relative grid h-[36px] place-items-center text-base leading-[18px] tabular-nums ${
-                d === 11 ? 'text-[#ffffff]' : 'text-[#d0d1d5]'
+                d === 11 ? 'text-[#1e1418]' : 'text-[#ebe3cb]'
               }`}
             >
               {d === 11 && (
                 <span className="mc-button mc-button-current !absolute inset-0 !min-h-0 !min-w-0" />
               )}
-              <span className={d === 11 ? 'relative translate-y-[2px]' : undefined}>{d ?? ''}</span>
+              <span className={d === 11 ? 'relative z-[2] translate-y-[2px]' : undefined}>{d ?? ''}</span>
             </span>
           ))}
         </div>

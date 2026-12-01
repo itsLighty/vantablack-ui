@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Multi or Single"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/smooth-accordion",
-  "installPromptHash": "9be2bef01ee6fe30c7212c25f1ef6b8a941728e50d1a816f29b924c81886148f",
+  "installPromptHash": "9b468d373c170b54c748030065e282ab1603291669669e5660d91d6fc6da52b5",
   "features": [
     "Spring physics height interpolation",
     "Zero content clipping or layout jumps",

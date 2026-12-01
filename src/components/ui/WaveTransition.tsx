@@ -23,15 +23,15 @@ export type WaveType = "vertical" | "horizontal" | "center";
 // Minecraft formatting colours only.
 const PALETTES = {
   colorful: ["#ad99e7", "#89ffe1", "#89afff"],
-  rainbow: ["#ff8a8a", "#e1b922", "#89ffe1"],
+  rainbow: ["#ff8a8a", "#d9a441", "#89ffe1"],
   ocean: ["#89ffe1", "#2ccea6", "#89afff"],
-  sunset: ["#ff8a8a", "#e1b922", "#ffec72"],
-  green: ["#387e24", "#9ddf77", "#ffec72"],
-  mono: ["#ffffff", "#d0d1d5", "#8c8d90"],
+  sunset: ["#ff8a8a", "#d9a441", "#ebcd92"],
+  green: ["#9ddf77", "#2ccea6", "#89ffe1"],
+  mono: ["#fbf9de", "#ebe3cb", "#aba092"],
 } as const;
 
 // The full rainbow wave cycles through the game's spectrum.
-const RAINBOW = ["#ff8a8a", "#e1b922", "#ffec72", "#9ddf77", "#89ffe1", "#89afff", "#ad99e7"];
+const RAINBOW = ["#ff8a8a", "#d9a441", "#ebcd92", "#9ddf77", "#89ffe1", "#89afff", "#ad99e7"];
 
 /** Size of one wave cell in CSS px (2 GUI px — chunky, block-like). */
 const CELL = 4;

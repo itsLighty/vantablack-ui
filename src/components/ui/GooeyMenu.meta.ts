@@ -58,11 +58,11 @@ export function ProfileMenu() {
     <GooeyMenu
       width={232}
       options={["Profile", "Settings", "Privacy and Security", "Notifications", "Log out"]}
-      optionClassName={(option) => option === "Log out" ? "text-red-400 hover:text-red-300" : undefined}
+      optionClassName={(option) => option === "Log out" ? "text-mc-red" : undefined}
       triggerLabel="Open profile menu"
       triggerStyle={{ width: 44, height: 44, borderRadius: 0, padding: 0 }}
       trigger={
-        <span aria-hidden="true" className="flex h-full w-full items-center justify-center rounded-none bg-black text-sm font-medium text-white">
+        <span aria-hidden="true" className="flex h-full w-full items-center justify-center rounded-none bg-mc-gold text-sm font-medium text-mc-on-brand">
           SM
         </span>
       }

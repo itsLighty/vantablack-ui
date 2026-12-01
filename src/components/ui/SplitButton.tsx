@@ -96,7 +96,7 @@ const SIZE_STYLES: Record<
   },
 };
 
-// Ore colour sets: primary = green CTA, secondary = light stone (General),
+// Ore colour sets: primary = gold CTA, secondary = light stone (General),
 // danger = red Destructive, info = default dark Ore button.
 const VARIANT_STYLES: Record<'primary' | 'secondary' | 'danger' | 'info', string> = {
   primary: 'mc-button mc-button-colored',
@@ -487,7 +487,7 @@ export function SplitButton({
                       setActiveIndex(index);
                     }
                   }}
-                  // keyboard/hover row = Ore menu-row hover face (#373a39)
+                  // keyboard/hover row = Ore menu-row hover face (#2a1d24)
                   data-active={isActive || undefined}
                   className={cn(
                     // Ore menu row (52px min from the primitive), 12px/14px padding, 16px icon slot, 12px gap

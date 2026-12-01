@@ -3,7 +3,7 @@ import type { ComponentPreviewProps } from '../types';
 
 const spring = { type: 'spring', stiffness: 500, damping: 35 } as const;
 
-export default function Preview({ isHovered = false }: ComponentPreviewProps) {
+export default function Preview({ isHovered = false, motionPaused = false }: ComponentPreviewProps) {
   const count = isHovered ? 12 : 5;
 
   return (
@@ -12,7 +12,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
         {/* Live status badge with pulsing dot */}
         <span className="mc-tag mc-tag-green text-base">
           <span className="relative flex size-2">
-            <span className="absolute inset-0 animate-ping bg-current opacity-60" />
+            {!motionPaused && <span className="absolute inset-0 animate-ping bg-current opacity-60" />}
             <span className="relative size-2 bg-current" />
           </span>
           Live
@@ -40,7 +40,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
 
       <div className="flex flex-wrap items-center justify-center gap-2">
         {/* Warning badge: Ore yellow tag */}
-        <span className="mc-tag mc-tag-yellow text-base">Beta</span>
+        <span className="mc-tag [--tag-bg:#d9a441] text-base">Beta</span>
 
         {/* Chip badge */}
         <span className="mc-tag py-0 pr-0 text-base">

@@ -40,7 +40,7 @@ const opposite: Record<TooltipSide, TooltipSide> = { top: 'bottom', bottom: 'top
 /* Ore tooltip tail: the asymmetric 3-step pixel pointer (6×4 units). Its first
    row lies on the bubble's outline so the bubble face flows into the tail
    seamlessly. Drawn per side (transposed / flipped), never rotated.
-   O = #1e1e1f outline, F = bubble face. Base map = tail under the bubble. */
+   O = #120c10 outline, F = bubble face. Base map = tail under the bubble. */
 const TAIL_DOWN = ['OFFFFO', 'OOOFFO', '..OOOO', '....OO'];
 const U = 2; // one Ore unit in CSS px
 const TAIL_DEPTH = TAIL_DOWN.length - 1; // units the tail reaches past the bubble
@@ -84,7 +84,7 @@ function OreTail({ side, at }: { side: TooltipSide; at: number }) {
       {map.flatMap((row, y) =>
         row.split('').map((c, x) =>
           c === '.' ? null : (
-            <rect key={`${x}-${y}`} x={x * U} y={y * U} width={U} height={U} fill={c === 'O' ? '#1e1e1f' : '#48494a'} />
+            <rect key={`${x}-${y}`} x={x * U} y={y * U} width={U} height={U} fill={c === 'O' ? '#120c10' : '#392a32'} />
           )
         )
       )}
@@ -267,8 +267,8 @@ export const DirectionalTooltip: React.FC<DirectionalTooltipProps> = ({
 
   const actual = place?.side ?? side;
   const offsetT = sideTransform[actual];
-  // Ore tooltip bubble: #48494a face, 1-unit outline, stepped corners; wraps at 320px
-  const bubbleCls = cn('mc-tooltip w-max max-w-[320px] whitespace-normal break-words text-base text-[#ffffff]', className);
+  // Ore tooltip bubble: #392a32 face, 1-unit outline, stepped corners; wraps at 320px
+  const bubbleCls = cn('mc-tooltip w-max max-w-[320px] whitespace-normal break-words text-base text-[#fbf9de]', className);
 
   return (
     <span ref={wrapRef} className="relative inline-flex">

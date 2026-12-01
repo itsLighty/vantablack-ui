@@ -44,7 +44,7 @@ const CursorFollowerCardPreview: React.FC<{ isHovered?: boolean }> = ({ isHovere
         className="relative flex items-center justify-center pointer-events-none"
       >
         {/* Ore pixel crosshair (inverting blend), 15×15 units */}
-        <svg aria-hidden viewBox="0 0 15 15" width={30} height={30} shapeRendering="crispEdges" fill="#ffffff" className="mix-blend-difference">
+        <svg aria-hidden viewBox="0 0 15 15" width={30} height={30} shapeRendering="crispEdges" fill="#fbf9de" className="mix-blend-difference">
           <rect x={7} y={0} width={1} height={15} />
           <rect x={0} y={7} width={7} height={1} />
           <rect x={8} y={7} width={7} height={1} />
@@ -53,7 +53,7 @@ const CursorFollowerCardPreview: React.FC<{ isHovered?: boolean }> = ({ isHovere
 
       {/* Dynamic Telemetry Badge */}
       <div className="absolute bottom-4 inset-x-0 flex justify-center pointer-events-none">
-        <span className="text-base text-[#b1b2b5]">
+        <span className="text-base text-[#dcd1bc]">
           {active
             ? `X: ${Math.round(pos.x)} / Y: ${Math.round(pos.y)}`
             : isHovered

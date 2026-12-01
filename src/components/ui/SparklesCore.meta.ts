@@ -40,7 +40,7 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'particleColor',
       type: 'string',
-      default: "'#FFFFFF'",
+      default: "'#fbf9de'",
       description: 'Primary color for single-tint particle sparkle fields',
     },
     {
@@ -157,7 +157,7 @@ const meta: EasyUIComponentMeta = {
 
 export function SparklesDemo() {
   return (
-    <div className="relative w-full h-80 rounded-none overflow-hidden bg-slate-950 flex flex-col items-center justify-center">
+    <div className="relative w-full h-80 rounded-none overflow-hidden bg-mc-900 flex flex-col items-center justify-center">
       <SparklesCore
         id="tsparticlesfullpage"
         background="transparent"
@@ -165,17 +165,17 @@ export function SparklesDemo() {
         maxSize={2}
         particleDensity={100}
         className="w-full h-full"
-        particleColor="#FFFFFF"
+        particleColor="#fbf9de"
         particleShape="mixed"
-        particleColors={["#2ccea6", "#ad99e7", "#ff8a8a", "#FFFFFF"]}
+        particleColors={["#e1be7b", "#ebcd92", "#be9a6e", "#fbf9de"]}
         cursorMode="repulse"
         clickPush={10}
       >
         <div className="flex flex-col items-center justify-center h-full px-4 text-center">
-          <h1 className="text-3xl md:text-5xl font-bold text-white tracking-tight">
+          <h1 className="text-3xl md:text-5xl font-bold text-mc-50 tracking-tight">
             Build Stunning Interfaces
           </h1>
-          <p className="mt-3 text-sm text-slate-400 max-w-sm">
+          <p className="mt-3 text-sm text-mc-300 max-w-sm">
             Zero-dependency canvas particle sparkle system with celestial stars and cursor dynamics.
           </p>
         </div>

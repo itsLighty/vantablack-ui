@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Loop"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-shape-loader",
-  "installPromptHash": "970ae893db329435b32fce79aff0288c2e4e6d3b6893e90d727e46bca2233cc3",
+  "installPromptHash": "417b65c4ce74d631783a8dd142358c5e7a3d1460d82ed1822ef68f962e5489b7",
   "features": [
     "Continuous morph between matched-control-point shapes",
     "Configurable shape list, duration, hold time, and loop behavior",
@@ -57,7 +57,7 @@ const component: EasyComponentMeta = {
     {
       "name": "color",
       "type": "string",
-      "default": "'#ffffff'",
+      "default": "'#fbf9de'",
       "description": "Stroke or fill color"
     },
     {
@@ -92,6 +92,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/theme/useTheme.tsx",
       "type": "registry:lib",
       "target": "lib/theme/useTheme.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

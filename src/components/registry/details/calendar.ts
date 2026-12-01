@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Zero Dependencies"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/calendar",
-  "installPromptHash": "405b67fa916c0db178e7224cf0039d192f770f98a3da86ca4395b01d2443764b",
+  "installPromptHash": "f5fbf120e5e08660477d4a6ebcafaf10ecec98b2cb2510869fa0f64825401cf0",
   "features": [
     "Selected day is one pill that springs between dates; range mode glides start and end pills separately",
     "Live hover preview band while picking a range",

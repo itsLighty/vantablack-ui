@@ -12,7 +12,7 @@ export const DocCollaboration: React.FC<DocCollaborationProps> = ({ onNavigateSe
     <article className="space-y-12 animate-fade-in text-mc-300">
       {/* Header */}
       <header className="space-y-3 pb-8">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Architecture &amp; Engine · 03
         </span>
         <h1 className="text-2xl font-normal text-mc-50">
@@ -31,7 +31,7 @@ export const DocCollaboration: React.FC<DocCollaborationProps> = ({ onNavigateSe
         </div>
         <p className="text-base text-mc-300">
           When adding a component, you only ever create or touch two files in{' '}
-          <code className="bg-mc-800 px-1 text-mc-50">
+          <code className="bg-mc-800 px-1 text-mc-50 [overflow-wrap:anywhere]">
             src/components/ui/
           </code>
           :
@@ -57,10 +57,10 @@ export const DocCollaboration: React.FC<DocCollaborationProps> = ({ onNavigateSe
 
       {/* Step 1: Scaffold */}
       <section className="space-y-4">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Step 01
         </span>
-        <h2 className="text-2xl font-normal text-mc-50">
+        <h2 className="text-2xl font-normal text-mc-heading">
           Scaffold a Starter Template
         </h2>
         <p className="text-base text-mc-300">
@@ -69,17 +69,17 @@ export const DocCollaboration: React.FC<DocCollaborationProps> = ({ onNavigateSe
         <DocCodeBlock code="npm run component:new TiltCard" language="bash" isTerminal={true} />
         <p className="text-base text-mc-300">
           This creates{' '}
-          <code className="text-mc-50">src/components/ui/TiltCard.tsx</code> and{' '}
-          <code className="text-mc-50">src/components/ui/TiltCard.meta.ts</code>.
+          <code className="text-mc-50 [overflow-wrap:anywhere]">src/components/ui/TiltCard.tsx</code> and{' '}
+          <code className="text-mc-50 [overflow-wrap:anywhere]">src/components/ui/TiltCard.meta.ts</code>.
         </p>
       </section>
 
       {/* Step 2: Implement Component */}
       <section className="space-y-4">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Step 02
         </span>
-        <h2 className="text-2xl font-normal text-mc-50">
+        <h2 className="text-2xl font-normal text-mc-heading">
           Write the Component Code
         </h2>
         <p className="text-base text-mc-300">
@@ -123,10 +123,10 @@ export const TiltCard: React.FC<TiltCardProps> = ({
 
       {/* Step 3: Define Metadata */}
       <section className="space-y-4">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Step 03
         </span>
-        <h2 className="text-2xl font-normal text-mc-50">
+        <h2 className="text-2xl font-normal text-mc-heading">
           Define Component Metadata
         </h2>
         <p className="text-base text-mc-300">
@@ -150,7 +150,7 @@ export const TiltCardMeta: EasyComponentMeta = {
     { name: 'maxTilt', type: 'number', defaultValue: '15', description: 'Max rotation angle' },
   ],
   usageExample: \`<TiltCard maxTilt={20}>
-  <p className="text-white">Hover to experience 3D tilt.</p>
+  <p className="text-mc-50">Hover to experience 3D tilt.</p>
 </TiltCard>\`,
   sourceCode: '', // Automatically populated by sync script
 };`}
@@ -161,10 +161,10 @@ export const TiltCardMeta: EasyComponentMeta = {
 
       {/* Step 4: Sync & Verify */}
       <section className="space-y-4">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Step 04
         </span>
-        <h2 className="text-2xl font-normal text-mc-50">
+        <h2 className="text-2xl font-normal text-mc-heading">
           Sync &amp; Validate
         </h2>
         <p className="text-base text-mc-300">
@@ -186,7 +186,7 @@ npm run registry:validate`}
       <section className="mc-popup p-2 space-y-3">
         <div className="flex items-center gap-2">
           <GitPullRequest className="size-6 shrink-0 text-mc-50" />
-          <h2 className="text-base font-normal text-mc-50">Pull Request Checklist</h2>
+          <h2 className="text-base font-normal text-mc-heading">Pull Request Checklist</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-base">
           {[

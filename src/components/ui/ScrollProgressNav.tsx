@@ -178,8 +178,8 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
         layout
         transition={motionTransitions.springMorph}
         className={cn(
-          // Ore navbar rail (#313233 inside a #1e1e1f outline); the active section
-          // is the Ore navbar selection (#48494a, #2b2c2c top / #5a5b5c bottom
+          // Ore navbar rail (#1a1216 inside a #120c10 outline); the active section
+          // is the Ore navbar selection (#392a32, #1d1419 top / #4d3b45 bottom
           // rule; white = keyboard focus only), progress is an
           // Ore progress bar along the bottom of the rail.
           'relative flex max-w-full flex-col gap-[2px] border-2 border-mc-900 bg-mc-800 p-[2px] text-mc-50',
@@ -196,7 +196,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="ml-auto flex size-11 shrink-0 cursor-pointer items-center justify-center text-mc-300 hover:bg-white/[0.06] hover:text-mc-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+              className="ml-auto flex size-11 shrink-0 cursor-pointer items-center justify-center text-mc-300 hover:bg-white/[0.06] hover:text-mc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-mc-50"
               aria-label="Toggle section menu"
               aria-expanded={isExpanded}
             >
@@ -224,15 +224,15 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
                   aria-current={isActive ? 'true' : undefined}
                   className={cn(
                     'relative inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap px-3 text-base',
-                    "outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff] focus-visible:after:z-20",
-                    isActive ? 'text-mc-50' : 'text-mc-300 hover:bg-white/[0.06] hover:text-mc-50'
+                    "outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#fbf9de] focus-visible:after:z-20",
+                    isActive ? 'text-mc-gold' : 'text-mc-300 hover:bg-white/[0.06] hover:text-mc-50'
                   )}
                 >
                   {isActive && (
                     <motion.div
                       layoutId={`active-scroll-pill-${uniqueId}`}
                       transition={motionTransitions.springMorph}
-                      className="mc-selected absolute inset-0 z-0"
+                      className="mc-selected-nav absolute inset-0 z-0"
                     />
                   )}
                   <span className={cn('relative z-10', isActive ? 'text-mc-300' : 'text-mc-400')}>

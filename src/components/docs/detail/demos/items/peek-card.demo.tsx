@@ -37,7 +37,7 @@ return (
               Hover over: Payment #3948
             </span>
           </PeekCard>
-          <p className="text-base leading-[20px] text-[#b1b2b5] text-center px-2">Contextual preview card emerging smoothly from trigger element</p>
+          <p className="text-base leading-[20px] text-[#dcd1bc] text-center px-2">Contextual preview card emerging smoothly from trigger element</p>
         </div>
       );
 }

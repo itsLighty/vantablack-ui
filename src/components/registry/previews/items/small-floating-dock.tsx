@@ -3,20 +3,20 @@ import { motion } from 'framer-motion';
 import { Code2, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
-// Ore selectable icon tile: #1e1e1f frame, #515453 face + bevel, #59595b ledge.
+// Ore selectable icon tile: #120c10 frame, #45343d face + bevel, #4d3b45 ledge.
 function Tile({ children, current = false }: { children: ReactNode; current?: boolean }) {
   return (
-    <span className={`relative flex flex-col size-[52px] p-[2px] bg-[#1e1e1f] ${current ? 'pt-[6px]' : ''}`}>
+    <span className={`relative flex flex-col size-[52px] p-[2px] bg-[#120c10] ${current ? 'pt-[6px]' : ''}`}>
       <span
         className={
           current
-            ? 'flex flex-1 items-center justify-center text-mc-50 bg-[#1c4a12] border-2 border-[#3c8527]'
-            : 'flex flex-1 items-center justify-center text-mc-50 bg-[#515453] border-r-2 border-b-2 border-[#636562] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]'
+            ? 'flex flex-1 items-center justify-center text-[#1e1418] bg-[#c9a463] border-2 border-[#e1be7b]'
+            : 'flex flex-1 items-center justify-center text-mc-50 bg-[#45343d] border-r-2 border-b-2 border-[#58464f] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]'
         }
       >
         {children}
       </span>
-      {!current && <span className="block h-1 shrink-0 bg-[#59595b]" />}
+      {!current && <span className="block h-1 shrink-0 bg-[#4d3b45]" />}
     </span>
   );
 }
@@ -27,7 +27,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
     <div className="h-52 flex items-center justify-center p-3">
       <motion.div
         animate={{ y: hovered ? -4 : 0 }}
-        className="flex items-center gap-2 p-2 bg-[#373a39] shadow-[0_0_0_2px_#1e1e1f,4px_4px_0_2px_rgb(0_0_0/0.5)] pointer-events-none"
+        className="flex items-center gap-2 p-2 bg-[#2a1d24] shadow-[0_0_0_2px_#120c10,4px_4px_0_2px_rgb(0_0_0/0.5)] pointer-events-none"
       >
         <Tile current>
           <Sparkles className="size-6" />

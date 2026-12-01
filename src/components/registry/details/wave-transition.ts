@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wave-transition",
-  "installPromptHash": "eb6e60cf98fda31ca6b124ad00ed078d7ba3c3df6b300033a50a531cde755c73",
+  "installPromptHash": "35e64afd03b868e49b1cc96039c0ec4dd506e68dc81523f7369b49ca48bbf5c2",
   "features": [
     "Vertical, horizontal, and center-origin wave geometry",
     "Optional source element anchors the reveal to its measured center",

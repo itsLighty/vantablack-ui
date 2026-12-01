@@ -30,12 +30,12 @@ export function Demo() {
       title="API Key Configuration"
       subtitle="Manage fine-grained token permissions"
       trigger={(open) => (
-        <button onClick={open} className="px-4 py-2 bg-neutral-900 border-2 border-neutral-800 rounded-none text-sm">
+        <button onClick={open} className="mc-button mc-button-general px-4 py-2 text-sm">
           Configure Keys
         </button>
       )}
     >
-      <p className="text-sm text-neutral-300">Set read/write boundaries for automation tasks.</p>
+      <p className="text-sm text-mc-300">Set read/write boundaries for automation tasks.</p>
     </MorphingDialog>
   );
 }`,

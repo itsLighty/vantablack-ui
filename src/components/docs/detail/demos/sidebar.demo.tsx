@@ -15,7 +15,7 @@ export const SidebarDemo: React.FC = () => {
         onActiveChange={setActive}
         header={
           <div className="flex items-center gap-2">
-            <div className="grid size-7 shrink-0 place-items-center border-2 border-mc-900 bg-[#387e24] text-base leading-none text-mc-50">
+            <div className="grid size-7 shrink-0 place-items-center border-2 border-mc-900 bg-[#e1be7b] text-base leading-none text-[#1e1418]">
               e
             </div>
             <span className="text-base text-mc-50">easyui</span>

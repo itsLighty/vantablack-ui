@@ -5,24 +5,31 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Check, RotateCcw, Copy, CheckCircle2, Store, Printer } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { copyMessage, useAnnounce } from '../../lib/use-announce';
 
-// Fallback clipboard utility for standalone copy-paste support
-function copyTextToClipboard(text: string) {
+// Fallback clipboard utility for standalone copy-paste support; resolves to
+// whether the text reached the clipboard.
+async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).catch(() => {});
-  } else if (typeof document !== 'undefined') {
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-    textArea.style.position = 'fixed';
-    textArea.style.left = '-999999px';
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-    try {
-      document.execCommand('copy');
-    } catch {}
-    textArea.remove();
+    return navigator.clipboard.writeText(text).then(
+      () => true,
+      () => false
+    );
   }
+  if (typeof document === 'undefined') return false;
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  textArea.style.position = 'fixed';
+  textArea.style.left = '-999999px';
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {}
+  textArea.remove();
+  return ok;
 }
 
 // Resilient spring transition tokens with zero-dependency fallback
@@ -176,6 +183,7 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
     shouldReduceMotion ? 'completed' : autoPrint ? 'printing' : 'idle'
   );
   const [copied, setCopied] = useState(false);
+  const { announce, region } = useAnnounce();
   const [printKey, setPrintKey] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -247,17 +255,19 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
     }, 150);
   };
 
-  const handleCopyOrder = () => {
-    copyTextToClipboard(orderNumber);
+  const handleCopyOrder = async () => {
+    const ok = await copyTextToClipboard(orderNumber);
+    announce(copyMessage(ok, `order number ${orderNumber}`));
+    if (!ok) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Paper colours: flat, hard 4px drop. Light papers use the GUI's #1e1e20 ink, no text shadow.
+  // Paper colours: flat, hard 4px drop. Light papers use the GUI's #1e1418 ink, no text shadow.
   const paperThemeStyles = {
-    light: 'bg-mc-50 text-[#1e1e20] mc-no-shadow',
+    light: 'bg-mc-50 text-[#1e1418] mc-no-shadow',
     dark: 'bg-mc-800 text-mc-50',
-    cream: 'bg-mc-100 text-[#1e1e20] mc-no-shadow',
+    cream: 'bg-mc-100 text-[#1e1418] mc-no-shadow',
   };
   const paperFill = { light: 'bg-mc-50', dark: 'bg-mc-800', cream: 'bg-mc-100' }[paperTheme];
   const isDarkPaper = paperTheme === 'dark';
@@ -276,26 +286,25 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
       role="region"
       aria-label="Payment Receipt Printer"
     >
+      {region}
       {/* 1. Status banner: the advancement toast (160×32 GUI px; icon at 8,8; title at 30,7; text at 30,18) */}
       {showStatusCard && (
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={defaultSpringSnappy}
-          className="mc-toast relative mb-4 h-16 w-[320px] max-w-full shrink-0"
+          className="mc-toast relative mb-4 flex min-h-16 w-[320px] max-w-full shrink-0 items-start gap-[12px] py-[2px] pr-[8px] pl-[8px]"
           aria-live="polite"
         >
-          <div className="absolute left-2 top-[10px] size-8 flex items-center justify-center text-mc-green">
+          <div className="mt-[8px] flex size-8 shrink-0 items-center justify-center text-mc-green">
             <Check className="size-6" />
           </div>
-          {/* OreToast type: pixel title (mc-toast-title, 16/20) over Noto
-              Sans 14px body copy on an 18px line */}
-          <h4 className="mc-toast-title absolute left-[52px] right-2 top-[6px] truncate font-normal">
-            {statusTitle}
-          </h4>
-          <p className="absolute left-[52px] right-2 top-[30px] truncate [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">
-            {statusSubtitle}
-          </p>
+          {/* Toast type: pixel title (mc-toast-title, 16/20) over secondary
+              16px pixel body copy; both wrap so the 16px face never clips */}
+          <div className="min-w-0 flex-1 py-[4px]">
+            <h4 className="mc-toast-title break-words font-normal">{statusTitle}</h4>
+            <p className="mt-[4px] break-words text-base leading-5 text-mc-300">{statusSubtitle}</p>
+          </div>
           <span className="sr-only">{isPrinting ? 'Printing' : isCompleted ? 'Ready' : 'Idle'}</span>
         </motion.div>
       )}
@@ -325,24 +334,24 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
               <div className="mc-slot size-11 flex items-center justify-center text-mc-50 shrink-0">
                 <Printer className="size-6" />
               </div>
-              <span className="truncate text-[#1e1e20]">POS-8000</span>
+              <span className="truncate text-[#1e1418]">POS-8000</span>
             </div>
 
-            {/* Status read-out: Ore textbox well (#313233, #242425 top shadow), pastel text */}
-            <div className="flex items-center gap-[8px] h-11 px-[12px] pt-[4px] border-2 border-[#1e1e1f] bg-[#313233] shadow-[inset_0_4px_0_#242425] shrink-0">
+            {/* Status read-out: Ore textbox well (#1a1216, #171014 top shadow), pastel text */}
+            <div className="flex items-center gap-[8px] h-11 px-[12px] pt-[4px] border-2 border-[#120c10] bg-[#1a1216] shadow-[inset_0_4px_0_#171014] shrink-0">
               <motion.span
                 animate={isPrinting ? { opacity: [1, 0, 1] } : { opacity: 1 }}
                 transition={{ repeat: Infinity, duration: 0.8, ease: blink }}
-                className={cn('size-2', isPrinting || isCompleted ? 'bg-mc-green' : 'bg-[#6d6d6e]')}
+                className={cn('size-2', isPrinting || isCompleted ? 'bg-mc-green' : 'bg-[#6e5c66]')}
               />
-              <span className={cn('uppercase', isPrinting || isCompleted ? 'text-mc-green' : 'text-[#b1b2b5]')}>
+              <span className={cn('uppercase', isPrinting || isCompleted ? 'text-mc-green' : 'text-[#dcd1bc]')}>
                 {isPrinting ? 'FEED' : isCompleted ? 'ONLINE' : 'STANDBY'}
               </span>
             </div>
           </div>
 
           {/* Paper exit slot: sunken Ore well */}
-          <div className="w-full h-[12px] border-2 border-[#1e1e1f] bg-[#1e1e1f]" />
+          <div className="w-full h-[12px] border-2 border-[#120c10] bg-[#120c10]" />
         </motion.div>
 
         {/* 3. Receipt paper, extruding from the slot */}
@@ -465,7 +474,7 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
             {/* Message */}
             <div className="pt-2 text-center">
               <p>{message}</p>
-              <p className="opacity-50">AUTH #99824 · EASYUI ECOSYSTEM</p>
+              <p className={isDarkPaper ? 'text-mc-400' : 'text-[#4d3b45]'}>AUTH #99824 · EASYUI ECOSYSTEM</p>
             </div>
 
             {/* Bottom torn edge */}

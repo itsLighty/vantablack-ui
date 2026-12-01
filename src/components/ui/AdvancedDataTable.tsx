@@ -437,7 +437,7 @@ export const DataTableContent: React.FC<DataTableContentProps> = ({
               key={rowId}
               className={cn(
                 'p-3 space-y-2',
-                isSelected ? 'mc-selected' : 'bg-[#313233] shadow-[0_0_0_2px_#1e1e1f]'
+                isSelected ? 'mc-selected' : 'bg-[#1a1216] shadow-[0_0_0_2px_#120c10]'
               )}
             >
               <div className="flex items-center justify-between gap-2">
@@ -472,7 +472,7 @@ export const DataTableContent: React.FC<DataTableContentProps> = ({
               </div>
 
               {remainingCols.length > 0 && (
-                <div className="grid grid-cols-2 gap-3 pt-3 border-t-2 border-[#1e1e1f] text-base">
+                <div className="grid grid-cols-2 gap-3 pt-3 border-t-2 border-[#120c10] text-base">
                   {remainingCols.map((col) => {
                     const value = col.accessorKey
                       ? row[col.accessorKey]
@@ -499,7 +499,7 @@ export const DataTableContent: React.FC<DataTableContentProps> = ({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={SPRING_PHYSICS}
-                  className="pt-2 border-t-2 border-[#1e1e1f] overflow-hidden"
+                  className="pt-2 border-t-2 border-[#120c10] overflow-hidden"
                 >
                   {renderSubComponent(row)}
                 </motion.div>
@@ -533,7 +533,7 @@ export const DataTableContent: React.FC<DataTableContentProps> = ({
                 aria-checked={isIndeterminate ? 'mixed' : isAllSelected}
                 className={cn(
                   'appearance-none mc-checkbox block cursor-pointer',
-                  // Ore indeterminate: green face + centred 7×1-unit white bar
+                  // Ore indeterminate: gold face + centred 7×1-unit white bar
                   isIndeterminate ? 'mc-checkbox-indeterminate' : 'checked:mc-checkbox-checked'
                 )}
               />
@@ -597,16 +597,16 @@ export const DataTableContent: React.FC<DataTableContentProps> = ({
                   aria-selected={isSelected}
                   className={cn(
                     'group',
-                    // Ore navbar selected (mc-selected): #48494a face, 1-unit
-                    // #2b2c2c top and #5a5b5c bottom rules (drawn on the cells,
+                    // Ore navbar selected (mc-selected): #392a32 face, 1-unit
+                    // #1d1419 top and #4d3b45 bottom rules (drawn on the cells,
                     // since rows can't paint inset shadows). White = focus only.
                     isSelected
-                      ? 'bg-[#48494a] [&>td]:shadow-[inset_0_2px_0_#2b2c2c,inset_0_-2px_0_#5a5b5c]'
+                      ? 'bg-[#392a32] [&>td]:shadow-[inset_0_2px_0_#1d1419,inset_0_-2px_0_#4d3b45]'
                       : 'hover:bg-white/5'
                   )}
                 >
                   {/* Checkbox Cell */}
-                  <td className="w-12 pl-4 pr-1 py-[6px] border-b-2 border-black/20">
+                  <td className="w-12 pl-4 pr-1 py-[6px] border-b-2 border-mc-950/20">
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -618,7 +618,7 @@ export const DataTableContent: React.FC<DataTableContentProps> = ({
 
                   {/* Expand Toggle Cell */}
                   {renderSubComponent && (
-                    <td className="w-12 px-1 py-[2px] border-b-2 border-black/20">
+                    <td className="w-12 px-1 py-[2px] border-b-2 border-mc-950/20">
                       <button
                         type="button"
                         onClick={() => toggleRowExpansion(rowId)}
@@ -646,7 +646,7 @@ export const DataTableContent: React.FC<DataTableContentProps> = ({
                       <td
                         key={col.id}
                         className={cn(
-                          'h-11 px-2 py-[6px] text-mc-50 whitespace-nowrap border-b-2 border-black/20',
+                          'h-11 px-2 py-[6px] text-mc-50 whitespace-nowrap border-b-2 border-mc-950/20',
                           col.align === 'right' && 'text-right tabular-nums',
                           col.align === 'center' && 'text-center'
                         )}
@@ -659,7 +659,7 @@ export const DataTableContent: React.FC<DataTableContentProps> = ({
 
                 {/* Sub-component Expansion Drawer */}
                 {renderSubComponent && isExpanded && (
-                  <tr className="bg-[#313233]">
+                  <tr className="bg-[#1a1216]">
                     <td colSpan={visibleColumns.length + 2} className="p-0 border-y-2 border-mc-950">
                       <motion.div
                         initial={{ opacity: 0, height: 0 }}

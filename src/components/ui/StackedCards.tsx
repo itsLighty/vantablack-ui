@@ -67,7 +67,7 @@ const defaultCards: StackedCard[] = [
 
 // Local fallback for the image well: a stepped 16×12 Ore pixel landscape
 // (8px art pixels, crisp edges) shown until the remote image has loaded, and
-// kept if it fails. Greys plus the one Ore green.
+// kept if it fails. Greys plus the one brand gold.
 const PLACEHOLDER_ROWS = [
   '................',
   '...........ss...',
@@ -82,16 +82,16 @@ const PLACEHOLDER_ROWS = [
   'gggggggggggggggg',
   'gggggggggggggggg',
 ];
-const PLACEHOLDER_FILL: Record<string, string> = { s: '#b1b2b5', m: '#6d6d6e', g: '#387e24' };
+const PLACEHOLDER_FILL: Record<string, string> = { s: '#dcd1bc', m: '#6e5c66', g: '#e1be7b' };
 
 const ImagePlaceholder: React.FC = () => (
-  <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-[#313233]">
+  <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-[#1a1216]">
     <svg
       viewBox="0 0 16 12"
       width={128}
       height={96}
       shapeRendering="crispEdges"
-      className="box-content border-2 border-[#1e1e1f] bg-[#48494a]"
+      className="box-content border-2 border-[#120c10] bg-[#392a32]"
     >
       {PLACEHOLDER_ROWS.flatMap((row, y) =>
         Array.from(row).map((c, x) =>
@@ -173,7 +173,7 @@ const CardItem: React.FC<CardItemProps> = ({ card, index, total, progress }) => 
           marginLeft: inset,
           marginRight: inset,
         }}
-        // Ore popup: #585959 header strip over a #373a39 body, 1-unit outline.
+        // Ore popup: #4d3b45 header strip over a #2a1d24 body, 1-unit outline.
         // The header strips peek out above each other as the cards stack.
         className="mc-popup-frame relative block overflow-hidden"
       >

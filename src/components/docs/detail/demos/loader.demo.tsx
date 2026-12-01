@@ -12,7 +12,7 @@ const VARIANT_NAMES: Record<(typeof VARIANTS)[number], string> = {
 // Ore spinner presets: 28px (md), 42px, 56px (lg).
 const SIZES = [28, 42, 56];
 
-/** Ore selectable button group: joined buttons, current one green and sunk. */
+/** Ore selectable button group: joined buttons, current one gold and sunk. */
 function Segmented<T extends string | number>({
   label,
   options,

@@ -18,8 +18,8 @@ import { motion, useSpring } from "framer-motion";
 /*  registry generator ships it as a shared `registry:lib` dependency.         */
 /* -------------------------------------------------------------------------- */
 
-// Minecraft formatting colours, ordered for contrast between neighbouring series.
-export const CHART_COLORS = ["#9ddf77", "#89ffe1", "#ffec72", "#ff8a8a", "#ad99e7", "#e1b922"];
+// Brand gold first, then categorical colours ordered for contrast between neighbouring series.
+export const CHART_COLORS = ["#e1be7b", "#89afff", "#9ddf77", "#ad99e7", "#89ffe1", "#ff8a8a"];
 
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 export const SPRING = { type: "spring", duration: 0.5, bounce: 0 } as const;

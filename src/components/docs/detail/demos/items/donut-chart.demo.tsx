@@ -17,8 +17,8 @@ const STYLES = [
   { id: 'semi', label: 'Gauge' },
 ] as const;
 
-/* Ore UI: the card is an Ore popup (#585959 header strip, #373a39 body); the
-   chart style is a joined segmented selector (current = green, sunk). */
+/* Ore UI: the card is an Ore popup (#4d3b45 header strip, #2a1d24 body); the
+   chart style is a joined segmented selector (current = gold, sunk). */
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
   const [variant, setVariant] = useState<'donut' | 'semi'>('donut');
@@ -31,7 +31,7 @@ export default function ComponentDemo(props: DemoProps) {
         </h3>
         <div className="mc-popup-body">
           <div className="mb-[20px] flex flex-wrap items-center justify-between gap-3">
-            <p className="text-base text-[#b1b2b5]">This billing period</p>
+            <p className="text-base text-[#dcd1bc]">This billing period</p>
             <div role="radiogroup" aria-label="Chart style" className="flex shrink-0">
               {STYLES.map((s, i) => (
                 <button

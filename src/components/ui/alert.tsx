@@ -7,14 +7,14 @@ import { cn } from "../../lib/utils";
 export type AlertTone = "neutral" | "info" | "success" | "warning" | "danger";
 
 // Ore UI message strips (OreMessage, vibrant tone): flat Ore colour face, no
-// outline, 2u/3u padding. Ink comes from --msg-text: white on blue / green /
-// red / dark-gray, dark #1e1e20 on the light yellow.
+// outline, 2u/3u padding. Semantic fills from the palette: ivory ink on
+// blue / red / plum, dark #1e1418 ink on the light green and amber fills.
 const tones: Record<AlertTone, { msg: string; ink: string; glyph: GlyphName }> = {
-  neutral: { msg: "#37373a", ink: "#ffffff", glyph: "info" },
-  info: { msg: "#2e6be5", ink: "#ffffff", glyph: "info" },
-  success: { msg: "#387e24", ink: "#ffffff", glyph: "check" },
-  warning: { msg: "#ccb312", ink: "#1e1e20", glyph: "bang" },
-  danger: { msg: "#ce2727", ink: "#ffffff", glyph: "cross" },
+  neutral: { msg: "#2a1d24", ink: "#fbf9de", glyph: "info" },
+  info: { msg: "#2e6be5", ink: "#fbf9de", glyph: "info" },
+  success: { msg: "#9ddf77", ink: "#1e1418", glyph: "check" },
+  warning: { msg: "#d9a441", ink: "#1e1418", glyph: "bang" },
+  danger: { msg: "#c93636", ink: "#fbf9de", glyph: "cross" },
 };
 
 // 6×6-unit pixel glyphs (12px at --op = 2px), drawn on the 2px grid.
@@ -29,7 +29,7 @@ const GLYPHS: Record<GlyphName, string> = {
 
 // Ore close glyph: 7×7 units (14px) — 2×2 corner blocks, 1-unit diagonal
 // steps and a 1-unit centre, the same path as mc-cross-button, drawn in
-// currentColor so it follows the strip ink (#1e1e20 on yellow).
+// currentColor so it follows the strip ink (#1e1418 on yellow).
 const ORE_CROSS =
   "M0 0h2v2H0zM5 0h2v2H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM4 4h1v1H4zM0 5h2v2H0zM5 5h2v2H5z";
 
@@ -132,7 +132,7 @@ export function Alert({
                 className={cn(
                   "relative -my-[4px] -mr-[4px] grid size-[28px] shrink-0 cursor-pointer place-items-center outline-none before:absolute before:-inset-[8px] before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-solid focus-visible:outline-current",
                   action && "sm:self-center",
-                  t.ink === "#1e1e20" ? "hover:bg-[rgb(0_0_0/0.3)]" : "hover:bg-[rgb(255_255_255/0.1)]",
+                  t.ink === "#1e1418" ? "hover:bg-[rgb(0_0_0/0.3)]" : "hover:bg-[rgb(255_255_255/0.1)]",
                 )}
               >
                 <OreCrossGlyph />

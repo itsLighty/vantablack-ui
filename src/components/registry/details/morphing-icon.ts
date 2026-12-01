@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Icon Transition"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-icon",
-  "installPromptHash": "89063b1f1017e3f596ab8f61edd9124e32f492071d8a5c48a00e96d45430d037",
+  "installPromptHash": "7782bd25de44f9d65a107cf9e5937b9d303e5bff029d8a40ed5ace56af4520e6",
   "features": [
     "Coordinated rotation, scaling, and opacity cross-fade for fluid icon transformations",
     "Supports any icon component (Lucide, Radix, custom SVGs)",
@@ -65,7 +65,7 @@ const component: EasyComponentMeta = {
     "Preserves static container dimensions during rotation to prevent surrounding layout shifts"
   ],
   "createdAt": "2026-09-16",
-  "usageCode": "<button\n  onClick={() => setIsBookmarked((prev) => !prev)}\n  className=\"p-2 rounded-none bg-surface-raised border-2 border-border hover:bg-surface-hover transition-colors\"\n  aria-label={isBookmarked ? \"Remove bookmark\" : \"Save bookmark\"}\n>\n  <MorphingIcon\n    active={isBookmarked}\n    from={<Bookmark className=\"w-5 h-5 text-text-secondary\" />}\n    to={<BookmarkCheck className=\"w-5 h-5 text-emerald-400\" />}\n    size={20}\n  />\n</button>",
+  "usageCode": "<button\n  onClick={() => setIsBookmarked((prev) => !prev)}\n  className=\"p-2 rounded-none bg-surface-raised border-2 border-border hover:bg-surface-hover transition-colors\"\n  aria-label={isBookmarked ? \"Remove bookmark\" : \"Save bookmark\"}\n>\n  <MorphingIcon\n    active={isBookmarked}\n    from={<Bookmark className=\"w-5 h-5 text-text-secondary\" />}\n    to={<BookmarkCheck className=\"w-5 h-5 text-mc-gold\" />}\n    size={20}\n  />\n</button>",
   "dependencies": [
     "framer-motion"
   ],

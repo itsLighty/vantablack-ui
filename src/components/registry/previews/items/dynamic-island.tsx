@@ -7,6 +7,7 @@ export default function DynamicIslandPreview({ isHovered = false }: ComponentPre
       <DynamicIsland
         state={isHovered ? 'expanded' : 'collapsed'}
         name="Suraj Maurya"
+        greeting="Hi, I'm Suraj"
         role="Frontend Developer"
         statusText="Online"
         description="Building thoughtful interfaces with React and Next.js."
@@ -17,7 +18,7 @@ export default function DynamicIslandPreview({ isHovered = false }: ComponentPre
           email: 'mailto:suraj@example.com',
         }}
       />
-      <span className="mt-4 text-base text-[#b1b2b5] select-none">
+      <span className="mt-4 text-base text-[#dcd1bc] select-none">
         Hover to expand • Click to interact
       </span>
     </div>

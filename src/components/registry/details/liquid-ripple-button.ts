@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/liquid-ripple-button",
-  "installPromptHash": "3c9f36cc1e1149c8514fc2364e4a5d17b5d791e493b6253c521fe93a9ab9a5d5",
+  "installPromptHash": "1d93c5d0d5ef89e33988db9b94647a18a795a12d74c37b9a1c51eec297f465e5",
   "features": [
     "Ripple originates from the actual press point",
     "Stepped pixel water (2px steps) in an inset strip along the bottom of the Ore face, clear of the frame",
@@ -55,6 +55,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

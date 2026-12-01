@@ -43,8 +43,8 @@ export function Demo() {
             onClick={() => setState(s)}
             className={`px-3 py-1 text-xs rounded-none transition-colors ${
               state === s
-                ? "bg-white text-black font-semibold"
-                : "bg-mc-900 text-neutral-400 hover:text-white"
+                ? "bg-mc-gold text-mc-on-brand font-semibold"
+                : "bg-mc-800 text-mc-400 hover:text-mc-50"
             }`}
           >
             {s}

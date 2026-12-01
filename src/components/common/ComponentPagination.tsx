@@ -45,14 +45,15 @@ export const ComponentPagination: React.FC<ComponentPaginationProps> = ({
         data-subtly-disabled={isFirstPage ? 'true' : undefined}
         aria-disabled={isFirstPage || undefined}
         aria-label="Previous page"
-        className="mc-button mc-button-general inline-flex h-[42px] w-10 !min-h-0 !min-w-0 shrink-0 items-center justify-center px-0"
+        className="mc-button mc-button-general inline-flex h-[42px] w-10 !min-h-0 !min-w-0 shrink-0 items-center justify-center px-0 data-[subtly-disabled=true]:focus-visible:outline-2 data-[subtly-disabled=true]:focus-visible:outline-solid data-[subtly-disabled=true]:focus-visible:outline-mc-50"
       >
         <OreChevron direction="left" />
       </button>
 
       {/* Sliding 2-page window: OrePagination bar — contiguous 17u cells in one
-          1u black frame; the current cell is flat with an 8u × 1u white line. */}
-      <ul className="flex items-center bg-black p-[2px]">
+          1u #120c10 frame; the current page is the active-navigation gold cell,
+          flat, with a dark 8u × 1u line under its #1e1418 numeral. */}
+      <ul className="flex items-center bg-mc-900 p-[2px]">
         {pages.map((page) => {
           const isActive = page === currentPage;
           return (
@@ -63,16 +64,16 @@ export const ComponentPagination: React.FC<ComponentPaginationProps> = ({
                 aria-label={`Page ${page}`}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative inline-flex h-[34px] min-w-[34px] items-center justify-center border-solid bg-[#48494a] px-[2px] text-base leading-none text-mc-50',
-                  'cursor-pointer outline-none focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
+                  'relative inline-flex h-[34px] min-w-[34px] items-center justify-center border-solid px-[2px] text-base leading-none',
+                  'cursor-pointer outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50',
                   isActive
-                    ? 'border-0'
-                    : 'border-2 [border-color:#6d6d6e_#2c2d2e_#2c2d2e_#6d6d6e] hover:bg-[#58595a] active:border-0 active:bg-[#48494a]'
+                    ? 'border-0 bg-mc-gold text-mc-on-brand'
+                    : 'border-2 [border-color:#6e5c66_#1a1216_#1a1216_#6e5c66] bg-mc-700 text-mc-50 hover:bg-[#4d3b45] active:border-0 active:bg-mc-700'
                 )}
               >
                 <span className="relative z-10">{page}</span>
                 {isActive && (
-                  <span aria-hidden="true" className="absolute bottom-[2px] left-[calc(50%-8px)] h-[2px] w-4 bg-mc-50" />
+                  <span aria-hidden="true" className="absolute bottom-[2px] left-[calc(50%-8px)] h-[2px] w-4 bg-mc-on-brand" />
                 )}
               </button>
             </li>
@@ -87,7 +88,7 @@ export const ComponentPagination: React.FC<ComponentPaginationProps> = ({
         data-subtly-disabled={isLastPage ? 'true' : undefined}
         aria-disabled={isLastPage || undefined}
         aria-label="Next page"
-        className="mc-button mc-button-general inline-flex h-[42px] w-10 !min-h-0 !min-w-0 shrink-0 items-center justify-center px-0"
+        className="mc-button mc-button-general inline-flex h-[42px] w-10 !min-h-0 !min-w-0 shrink-0 items-center justify-center px-0 data-[subtly-disabled=true]:focus-visible:outline-2 data-[subtly-disabled=true]:focus-visible:outline-solid data-[subtly-disabled=true]:focus-visible:outline-mc-50"
       >
         <OreChevron direction="right" />
       </button>

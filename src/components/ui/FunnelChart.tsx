@@ -15,10 +15,10 @@ import { pctText } from "../../lib/dashboard-chart-utils";
 /*  FunnelChart                                                               */
 /*                                                                            */
 /*  Conversion funnel with drop-off bridges and loss chips per stage.         */
-/*  Ore UI edition: every stage is an Ore progress bar — #48494a track in a   */
-/*  1-unit #6d6d6e frame with a 1-unit dark right/bottom edge — whose         */
+/*  Ore UI edition: every stage is an Ore progress bar — #392a32 track in a   */
+/*  1-unit #6e5c66 frame with a 1-unit dark right/bottom edge — whose         */
 /*  full-height fill (one Ore accent, light top/left bevel) is centred so the */
-/*  stages still read as a funnel. Stair-stepped #313233 bridges join the     */
+/*  stages still read as a funnel. Stair-stepped #1a1216 bridges join the     */
 /*  fills, drop-offs are dark-gray Ore tags, the tooltip is the Ore tooltip.  */
 /* -------------------------------------------------------------------------- */
 
@@ -43,9 +43,9 @@ const F = { text: 28, bar: 24, bridge: 36 };
 const STEP = 2;
 const snap = (v: number) => Math.round(v / STEP) * STEP;
 
-/** One Ore accent for every stage (Ore green, the progress-bar fill). */
-const ACCENT = "#387e24";
-const ACCENT_HOT = "#50913d";
+/** One Ore accent for every stage (brand gold, the progress-bar fill). */
+const ACCENT = "#e1be7b";
+const ACCENT_HOT = "#ebcd92";
 
 /** SVG text in the Ore body font (no text shadow); `color` mirrors `fill`. */
 function ShadowText({
@@ -217,13 +217,13 @@ export function FunnelChart({
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
           shapeRendering="crispEdges"
-          className="block touch-pan-y overflow-visible text-base outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mc-50"
+          className="block touch-pan-y overflow-visible text-base outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-mc-50"
         >
-          {/* bridges: the "lost" users between two stages (sunken #313233) */}
+          {/* bridges: the "lost" users between two stages (sunken #1a1216) */}
           {stages.slice(0, -1).map((_, i) => (
             <motion.path
               key={i}
-              fill={active === i ? "#48494a" : "#2c2d2e"}
+              fill={active === i ? "#392a32" : "#1a1216"}
               initial={anim ? { opacity: 0, d: bridge(i) } : false}
               animate={{ opacity: active === null ? 1 : active === i ? 1 : 0.5, d: bridge(i) }}
               transition={anim ? { opacity: { duration: 0.4, delay: 0.3 + i * 0.1 }, d: spring } : { d: spring, opacity: { duration: 0.2 } }}
@@ -235,22 +235,22 @@ export function FunnelChart({
             const dim = active !== null && active !== i;
             return (
               <g key={i} style={{ opacity: dim ? 0.5 : 1, transition: "opacity .2s" }}>
-                <ShadowText x={0} y={y + 16} fill={active === i ? "#ffffff" : "#b1b2b5"}>
+                <ShadowText x={0} y={y + 16} fill={active === i ? "#fbf9de" : "#dcd1bc"}>
                   {s.label}
                 </ShadowText>
-                <ShadowText x={narrow ? 0 : width} y={y + (narrow ? 38 : 16)} textAnchor={narrow ? "start" : "end"} fill="#ffffff">
+                <ShadowText x={narrow ? 0 : width} y={y + (narrow ? 38 : 16)} textAnchor={narrow ? "start" : "end"} fill="#fbf9de">
                   {(tint) => (
                     <>
                       {formatValue(s.value)}
-                      <tspan style={tint("#b1b2b5")}> · {pctText(pct(i))}</tspan>
+                      <tspan style={tint("#dcd1bc")}> · {pctText(pct(i))}</tspan>
                     </>
                   )}
                 </ShadowText>
-                {/* Ore progress track: #6d6d6e frame, #48494a well, dark right/bottom edge */}
-                <rect x={0} y={y + TXT} width={trackW} height={F.bar} fill="#6d6d6e" />
-                <rect x={STEP} y={y + TXT + STEP} width={trackW - 2 * STEP} height={F.bar - 2 * STEP} fill="#48494a" />
-                <rect x={trackW} y={y + TXT + STEP} width={STEP} height={F.bar} fill="rgba(0,0,0,0.5)" />
-                <rect x={STEP} y={y + TXT + F.bar} width={trackW - STEP} height={STEP} fill="rgba(0,0,0,0.5)" />
+                {/* Ore progress track: #6e5c66 frame, #392a32 well, dark right/bottom edge */}
+                <rect x={0} y={y + TXT} width={trackW} height={F.bar} fill="#6e5c66" />
+                <rect x={STEP} y={y + TXT + STEP} width={trackW - 2 * STEP} height={F.bar - 2 * STEP} fill="#392a32" />
+                <rect x={trackW} y={y + TXT + STEP} width={STEP} height={F.bar} fill="rgb(10 7 9 / 0.5)" />
+                <rect x={STEP} y={y + TXT + F.bar} width={trackW - STEP} height={STEP} fill="rgb(10 7 9 / 0.5)" />
                 {/* full-height fill with the 1-unit light top/left bevel */}
                 <motion.rect
                   y={y + TXT}
@@ -292,10 +292,10 @@ export function FunnelChart({
                 animate={{ opacity: active === null || hot ? 1 : 0.4 }}
                 transition={{ duration: 0.3, delay: anim && active === null ? 0.6 + i * 0.1 : 0 }}
               >
-                {/* Ore tag (dark-gray): 1-unit #1e1e1f frame, #37373a face */}
-                <rect x={snap(trackW / 2 - chipW / 2)} y={yc - chipH / 2} width={chipW} height={chipH} fill="#1e1e1f" />
-                <rect x={snap(trackW / 2 - chipW / 2) + STEP} y={yc - chipH / 2 + STEP} width={chipW - 2 * STEP} height={chipH - 2 * STEP} fill={hot ? "#48494a" : "#37373a"} />
-                <ShadowText x={snap(trackW / 2)} y={yc + 6} textAnchor="middle" fill={hot ? "#ff8a8a" : "#ffffff"}>
+                {/* Ore tag (dark-gray): 1-unit #120c10 frame, #2a1d24 face */}
+                <rect x={snap(trackW / 2 - chipW / 2)} y={yc - chipH / 2} width={chipW} height={chipH} fill="#120c10" />
+                <rect x={snap(trackW / 2 - chipW / 2) + STEP} y={yc - chipH / 2 + STEP} width={chipW - 2 * STEP} height={chipH - 2 * STEP} fill={hot ? "#392a32" : "#2a1d24"} />
+                <ShadowText x={snap(trackW / 2)} y={yc + 6} textAnchor="middle" fill={hot ? "#ff8a8a" : "#fbf9de"}>
                   −{pctText(drop(i))}
                 </ShadowText>
               </motion.g>

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useAnimationFrame } from 'framer-motion';
 import { cn } from '../../lib/utils';
+import { useMotionHold } from '../../lib/motion-hold';
 
 export interface MorphingBlobProps
   extends Omit<React.SVGAttributes<SVGSVGElement>, 'color' | 'points'> {
@@ -18,6 +19,11 @@ export interface MorphingBlobProps
   cursorStrength?: number;
   cursorSmoothness?: number;
   colors?: [string, string];
+  /**
+   * Hold the blob on its current shape. It also holds under
+   * prefers-reduced-motion or when the page sets `data-motion-paused` on <html>.
+   */
+  paused?: boolean;
   className?: string;
 }
 
@@ -51,7 +57,7 @@ function catmullRomPath(coords: { x: number; y: number }[]) {
 
 // Ore port: the morphing path is rasterised every frame onto a canvas whose
 // pixels are whole Ore cells (2–8 CSS px, always on the 2px grid) and shaded
-// like an Ore control: a 1-cell #1e1e1f outline, a light colors[1] bevel on
+// like an Ore control: a 1-cell #120c10 outline, a light colors[1] bevel on
 // the top/left inner edge, a darker stroke on the bottom/right inner edge and
 // a flat colors[0] face. No gradient, no anti-aliasing.
 function hexRgb(hex: string): [number, number, number] {
@@ -60,7 +66,7 @@ function hexRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-const OUTLINE: [number, number, number] = [0x1e, 0x1e, 0x1f];
+const OUTLINE: [number, number, number] = [0x12, 0x0c, 0x10];
 
 function drawPixelBlob(
   canvas: HTMLCanvasElement,
@@ -116,10 +122,12 @@ export const MorphingBlob: React.FC<MorphingBlobProps> = ({
   cursorFollow = true,
   cursorStrength = 0.35,
   cursorSmoothness = 0.08,
-  colors = ['#2e6be5', '#89afff'],
+  colors = ['#e1be7b', '#ebcd92'],
+  paused = false,
   className,
   ...props
 }) => {
+  const hold = useMotionHold(paused);
   const pathRef = useRef<SVGPathElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -186,7 +194,7 @@ export const MorphingBlob: React.FC<MorphingBlobProps> = ({
 
   // Morph targets
   useEffect(() => {
-    if (prefersReducedMotion.current) return;
+    if (prefersReducedMotion.current || hold) return;
 
     const retarget = () => {
       state.current.forEach((p) => {
@@ -204,11 +212,12 @@ export const MorphingBlob: React.FC<MorphingBlobProps> = ({
     );
 
     return () => clearInterval(id);
-  }, [baseRadius, variance, speed]);
+  }, [baseRadius, variance, speed, hold]);
 
   useAnimationFrame((_, delta) => {
     if (
       prefersReducedMotion.current ||
+      hold ||
       !pathRef.current
     ) {
       return;

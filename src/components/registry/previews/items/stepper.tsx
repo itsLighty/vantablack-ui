@@ -5,23 +5,23 @@ import type { ComponentPreviewProps } from '../types';
 const fill = { duration: 0.35, ease: [0.32, 0.72, 0, 1] } as const;
 const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
 
-// Ore selectable tile; the current step's sunk green face slides between tiles.
+// Ore selectable tile; the current step's sunk gold face slides between tiles.
 function Tile({ current, children, dim = false }: { current: boolean; children: ReactNode; dim?: boolean }) {
   return (
-    <span className="relative flex size-11 shrink-0 flex-col bg-[#1e1e1f] p-[2px]">
-      <span className="flex-1 border-b-2 border-r-2 border-[#636562] bg-[#515453] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]" />
-      <span className="block h-1 shrink-0 bg-[#59595b]" />
+    <span className="relative flex size-11 shrink-0 flex-col bg-[#120c10] p-[2px]">
+      <span className="flex-1 border-b-2 border-r-2 border-[#58464f] bg-[#45343d] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]" />
+      <span className="block h-1 shrink-0 bg-[#4d3b45]" />
       {current && (
         <motion.span
           layoutId="stepper-preview-ring"
           transition={spring}
-          className="absolute bottom-[2px] left-[2px] right-[2px] top-[6px] border-2 border-[#3c8527] bg-[#1c4a12]"
+          className="absolute bottom-[2px] left-[2px] right-[2px] top-[6px] border-2 border-[#e1be7b] bg-[#c9a463]"
         />
       )}
       <span
         className={`absolute inset-x-0 grid place-items-center text-base leading-5 ${
           current ? 'bottom-[2px] top-[6px]' : 'bottom-[6px] top-[2px]'
-        } ${dim ? 'text-mc-300' : 'text-mc-50'}`}
+        } ${current ? 'text-[#1e1418]' : dim ? 'text-mc-300' : 'text-mc-50'}`}
       >
         {children}
       </span>

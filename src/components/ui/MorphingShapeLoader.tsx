@@ -4,6 +4,7 @@ import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
+import { useMotionHold } from '../../lib/motion-hold';
 
 /* =========================================================================
  * MorphingShapeLoader
@@ -81,7 +82,7 @@ const lerpAnchors = (a: Anchors, b: Anchors, t: number): Anchors =>
 
 /** #rgb / #rrggbb / rgb() → [r, g, b] via the canvas colour parser. */
 function parseColor(ctx: CanvasRenderingContext2D, color: string): [number, number, number] {
-  ctx.fillStyle = '#1e1e1f';
+  ctx.fillStyle = '#120c10';
   ctx.fillStyle = color;
   const v = String(ctx.fillStyle);
   if (v.startsWith('#') && v.length === 7) {
@@ -111,8 +112,8 @@ function drawShape(
   ctx.beginPath();
   anchors.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * k, y * k) : ctx.lineTo(x * k, y * k)));
   ctx.closePath();
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#ffffff';
+  ctx.fillStyle = '#fbf9de';
+  ctx.strokeStyle = '#fbf9de';
   ctx.lineJoin = 'miter';
   ctx.miterLimit = 4;
   if (filled) ctx.fill();
@@ -162,6 +163,11 @@ export interface MorphingShapeLoaderProps {
   label?: string;
   /** Optional className */
   className?: string;
+  /**
+   * Hold the current shape (no morphing). It also holds under
+   * prefers-reduced-motion or when the page sets `data-motion-paused` on <html>.
+   */
+  paused?: boolean;
 }
 
 export const MorphingShapeLoader: React.FC<MorphingShapeLoaderProps> = ({
@@ -175,15 +181,19 @@ export const MorphingShapeLoader: React.FC<MorphingShapeLoaderProps> = ({
   filled = false,
   label = 'Loading',
   className,
+  paused = false,
 }) => {
-  const reducedMotion = useReducedMotion();
+  // Held frames render the whole current shape, never a half-morph.
+  const systemReduced = useReducedMotion();
+  const hold = useMotionHold(paused);
+  const reducedMotion = Boolean(systemReduced) || hold;
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
   // Theme-aware colors: white in dark mode, near-black in light mode so the
   // shape stays visible against either background. A caller-provided `color`
   // always wins.
-  const fgColor = color ?? (isDark ? '#ffffff' : '#1e1e1f');
+  const fgColor = color ?? (isDark ? '#fbf9de' : '#120c10');
 
   const [shapeIndex, setShapeIndex] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);

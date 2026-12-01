@@ -101,7 +101,7 @@ export function Demo() {
         as="h2"
         text="CYBERPUNK SLICE"
         variant="slice"
-        color1="#387e24"
+        color1="#e1be7b"
         color2="#89afff"
         className="text-4xl font-black tracking-tight"
       />
@@ -112,8 +112,8 @@ export function Demo() {
         text="SYSTEM BREACH DETECTED"
         variant="scramble"
         trigger="hover"
-        color1="#2ccea6"
-        className="text-lg font-mono text-emerald-400 cursor-pointer"
+        color1="#e1be7b"
+        className="text-lg font-mono text-mc-gold cursor-pointer"
       />
     </div>
   );

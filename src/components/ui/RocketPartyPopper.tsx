@@ -36,32 +36,32 @@ interface ConfettiParticle {
 
 // Firework-star colours, from Minecraft's formatting palette.
 const CONFETTI_COLORS = [
-  '#ffffff', // white
+  '#fbf9de', // white
   '#89ffe1', // aqua
   '#9ddf77', // green
-  '#e1b922', // gold
+  '#d9a441', // gold
   '#ff8a8a', // red
   '#89afff', // blue
-  '#ffec72', // yellow
+  '#ebcd92', // yellow
   '#ad99e7', // light purple
 ];
 
 // A vertical firework rocket, hand-drawn on a 16x16 item grid.
 // [x, y, w, h, colour] in art pixels.
 const ROCKET_PIXELS: Array<[number, number, number, number, string]> = [
-  [7, 0, 2, 1, '#e3e3e5'],
-  [6, 1, 4, 1, '#b1b2b5'],
-  [5, 2, 6, 1, '#8c8d90'],
+  [7, 0, 2, 1, '#f3eed5'],
+  [6, 1, 4, 1, '#dcd1bc'],
+  [5, 2, 6, 1, '#aba092'],
   [5, 3, 6, 7, '#ff8a8a'],
-  [9, 3, 2, 7, '#ce2727'],
-  [5, 3, 1, 7, '#ffffff'],
-  [5, 5, 6, 1, '#ffffff'],
-  [9, 5, 2, 1, '#d0d1d5'],
-  [5, 8, 6, 1, '#ffffff'],
-  [9, 8, 2, 1, '#d0d1d5'],
-  [5, 10, 6, 1, '#58585a'],
-  [7, 11, 2, 4, '#e1b922'],
-  [8, 11, 1, 4, '#b87919'],
+  [9, 3, 2, 7, '#c93636'],
+  [5, 3, 1, 7, '#fbf9de'],
+  [5, 5, 6, 1, '#fbf9de'],
+  [9, 5, 2, 1, '#ebe3cb'],
+  [5, 8, 6, 1, '#fbf9de'],
+  [9, 8, 2, 1, '#ebe3cb'],
+  [5, 10, 6, 1, '#4d3b45'],
+  [7, 11, 2, 4, '#d9a441'],
+  [8, 11, 1, 4, '#8f5f1c'],
 ];
 
 const PixelRocket: React.FC<{ className?: string }> = ({ className }) => (
@@ -342,7 +342,7 @@ export const RocketPartyPopper: React.FC<RocketPartyPopperProps> = ({
                 <div className="flex flex-col items-center gap-3 px-5 py-4 text-center">
                   {description && <p className="text-base leading-5 text-mc-300">{description}</p>}
                   {metric && (
-                    <span className="mc-tag mc-tag-green text-base">{metric}</span>
+                    <span className="mc-tag mc-tag-gold text-base">{metric}</span>
                   )}
                 </div>
               )}

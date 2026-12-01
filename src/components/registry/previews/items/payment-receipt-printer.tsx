@@ -13,7 +13,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
             <Check className="size-6" />
           </span>
           <span className="mc-toast-title absolute left-[52px] right-2 top-[6px] truncate">Paid #4821</span>
-          <span className="absolute left-[52px] right-2 top-[30px] truncate text-[14px] leading-[18px] text-mc-300">Receipt issued</span>
+          <span className="absolute left-[52px] right-2 top-[30px] text-base leading-5 text-mc-300">Receipt issued</span>
         </div>
         <motion.div
           animate={{ y: hovered ? 4 : 0 }}

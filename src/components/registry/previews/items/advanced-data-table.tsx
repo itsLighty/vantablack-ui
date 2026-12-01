@@ -20,7 +20,7 @@ export default function AdvancedDataTablePreview({ isHovered = false }: Componen
       >
         {/* Mini Toolbar */}
         <div className="flex items-center justify-between gap-2 p-1">
-          <div className="mc-field h-8 flex-1 min-w-0 flex items-center gap-1 px-1 text-[#8c8d90]">
+          <div className="mc-field h-8 flex-1 min-w-0 flex items-center gap-1 px-1 text-[#aba092]">
             <Search className="size-6 shrink-0 text-mc-500" />
             <span className="truncate">Search...</span>
           </div>
@@ -43,8 +43,8 @@ export default function AdvancedDataTablePreview({ isHovered = false }: Componen
                 key={i}
                 className={cn(
                   'text-mc-50',
-                  // Ore navbar selected: #48494a face, #2b2c2c top + #5a5b5c bottom rules (no white)
-                  isHovered && i === 0 && 'bg-[#48494a] [&>td]:shadow-[inset_0_2px_0_#2b2c2c,inset_0_-2px_0_#5a5b5c]'
+                  // Ore navbar selected: #392a32 face, #1d1419 top + #4d3b45 bottom rules (no white)
+                  isHovered && i === 0 && 'bg-[#392a32] [&>td]:shadow-[inset_0_2px_0_#1d1419,inset_0_-2px_0_#4d3b45]'
                 )}
               >
                 <td className="px-2 py-1 truncate">{r.name}</td>

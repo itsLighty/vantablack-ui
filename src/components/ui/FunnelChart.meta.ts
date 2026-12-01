@@ -45,7 +45,7 @@ const stages = [
 
 export function Demo() {
   return (
-    <div className="w-full max-w-lg rounded-none bg-white p-5 dark:bg-neutral-950">
+    <div className="w-full max-w-lg rounded-none border-2 border-mc-600 bg-mc-750 p-5">
       <FunnelChart stages={stages} />
     </div>
   );

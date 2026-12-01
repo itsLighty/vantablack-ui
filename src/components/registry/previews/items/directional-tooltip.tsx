@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
-/* Ore UI: a green CTA; on hover the Ore tooltip (#48494a bubble, notched
+/* Ore UI: a gold CTA; on hover the Ore tooltip (#392a32 bubble, notched
    1-unit outline, asymmetric 3-step pixel tail) springs in from below. */
 const TAIL = ['OFFFFO', 'OOOFFO', '..OOOO', '....OO'];
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
@@ -18,7 +18,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           transition={{ type: 'spring', stiffness: 380, damping: 30 }}
           className="absolute bottom-full -inset-x-[100px] mb-[8px] flex flex-col items-center"
         >
-          <div className="mc-tooltip text-base whitespace-nowrap text-[#ffffff]">Save changes</div>
+          <div className="mc-tooltip text-base whitespace-nowrap text-[#fbf9de]">Save changes</div>
           <svg
             width={12}
             height={8}
@@ -32,7 +32,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
                 .split('')
                 .map((c, x) =>
                   c === '.' ? null : (
-                    <rect key={`${x}-${y}`} x={x * 2} y={y * 2} width={2} height={2} fill={c === 'O' ? '#1e1e1f' : '#48494a'} />
+                    <rect key={`${x}-${y}`} x={x * 2} y={y * 2} width={2} height={2} fill={c === 'O' ? '#120c10' : '#392a32'} />
                   ),
                 ),
             )}

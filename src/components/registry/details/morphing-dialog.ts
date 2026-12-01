@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Zero Layout Shift"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-dialog",
-  "installPromptHash": "e1610e376c15792c2eea01dacbac204711145d08d878357e3b898c605d660861",
+  "installPromptHash": "57faad86789a5a69ee6de03bc3edc4ff9ea7e6f5936e35db9063b0dc5f415e3e",
   "features": [
     "Framer Motion layoutId continuous surface expansion",
     "Esc key dismissal and backdrop click support",
@@ -52,7 +52,7 @@ const component: EasyComponentMeta = {
     "Closes on Escape key press with focus restoration"
   ],
   "createdAt": "2026-08-14",
-  "usageCode": "import { MorphingDialog } from \"@/components/ui/morphing-dialog\";\n\nexport function Demo() {\n  return (\n    <MorphingDialog\n      title=\"API Key Configuration\"\n      subtitle=\"Manage fine-grained token permissions\"\n      trigger={(open) => (\n        <button onClick={open} className=\"px-4 py-2 bg-neutral-900 border-2 border-neutral-800 rounded-none text-sm\">\n          Configure Keys\n        </button>\n      )}\n    >\n      <p className=\"text-sm text-neutral-300\">Set read/write boundaries for automation tasks.</p>\n    </MorphingDialog>\n  );\n}",
+  "usageCode": "import { MorphingDialog } from \"@/components/ui/morphing-dialog\";\n\nexport function Demo() {\n  return (\n    <MorphingDialog\n      title=\"API Key Configuration\"\n      subtitle=\"Manage fine-grained token permissions\"\n      trigger={(open) => (\n        <button onClick={open} className=\"mc-button mc-button-general px-4 py-2 text-sm\">\n          Configure Keys\n        </button>\n      )}\n    >\n      <p className=\"text-sm text-mc-300\">Set read/write boundaries for automation tasks.</p>\n    </MorphingDialog>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

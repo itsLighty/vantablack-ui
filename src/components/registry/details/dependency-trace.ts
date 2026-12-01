@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dependency-trace",
-  "installPromptHash": "e50cdc70e0e5e98a3e034998a2f108a4b5cc08a4b3df4ad0c388ec29a0a8029f",
+  "installPromptHash": "0dc8315c1ab8f8d5293bd9797e09abafba259d1a97b7d404f50bef741dc8da73",
   "features": [
     "Interactive bezier curve paths with animated glow pulses on hover",
     "Automatic dimming of unrelated network branches and nodes",

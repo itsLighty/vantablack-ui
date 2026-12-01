@@ -1,4 +1,5 @@
 import React from 'react';
+import { useMotionPaused } from '../../lib/motion-pause';
 
 export interface PreviewSkeletonProps {
   componentId?: string;
@@ -7,8 +8,11 @@ export interface PreviewSkeletonProps {
 export const PreviewSkeleton: React.FC<PreviewSkeletonProps> = ({ componentId }) => {
   // Common skeleton styles
   // Empty inventory slots while the preview chunk loads.
-  const shimmer = "animate-pulse mc-slot";
-  const shimmerSolid = "animate-pulse bg-mc-750";
+  // While animations are paused the slots are a static fallback (no pulse).
+  const paused = useMotionPaused();
+  const pulse = paused ? '' : 'animate-pulse ';
+  const shimmer = `${pulse}mc-slot`;
+  const shimmerSolid = `${pulse}bg-mc-750`;
 
   const renderSkeleton = () => {
     switch (componentId) {

@@ -32,8 +32,8 @@ export function Demo() {
   return (
     <DensityLens lensSize={160} zoomScale={2}>
       <div className="p-8 bg-mc-900 rounded-none border-2 border-mc-750">
-        <h3 className="text-sm font-semibold text-white">System Architecture</h3>
-        <p className="text-xs text-[#8c8d90] mt-2">
+        <h3 className="text-sm font-semibold text-mc-50">System Architecture</h3>
+        <p className="text-xs text-mc-400 mt-2">
           Hover pointer across surface to inspect high-resolution telemetry nodes.
         </p>
       </div>

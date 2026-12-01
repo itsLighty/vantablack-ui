@@ -23,17 +23,17 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
 
           return (
             <div key={item.label} className="flex items-center">
-              {idx > 0 && <ChevronRight className="size-4 mx-1 text-[#8c8d90]" />}
+              {idx > 0 && <ChevronRight className="size-4 mx-1 text-[#aba092]" />}
               <div
                 className={`relative flex h-11 items-center gap-2 px-2 text-base ${
-                  isLast ? 'text-white' : 'text-[#b1b2b5]'
+                  isLast ? 'text-mc-50' : 'text-[#dcd1bc]'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="preview-breadcrumb-pill"
                     transition={spring}
-                    className="absolute inset-0 bg-[#424444]"
+                    className="absolute inset-0 bg-[#392a32]"
                   />
                 )}
                 <span className="relative z-10 flex size-4 items-center justify-center">{item.icon}</span>

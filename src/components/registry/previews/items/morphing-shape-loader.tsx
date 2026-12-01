@@ -1,7 +1,7 @@
 import { MorphingShapeLoader } from '../../../ui/MorphingShapeLoader';
 import type { ComponentPreviewProps } from '../types';
 
-export default function Preview({ isHovered = false }: ComponentPreviewProps) {
+export default function Preview({ isHovered = false, motionPaused = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
           <div className="h-52 w-full flex items-center justify-center p-4 pointer-events-none overflow-hidden">
@@ -11,6 +11,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
               shapes={['circle', 'square', 'triangle', 'hexagon', 'star', 'pentagon']}
               duration={0.9}
               strokeWidth={0.06}
+              paused={motionPaused}
             />
           </div>
         );

@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Focus, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { useMotionHold } from '../../lib/motion-hold';
 
 export interface FocusModeItem {
   id: string;
@@ -26,10 +27,23 @@ export interface FocusModeProps {
   dimOpacity?: number;
   /** Custom class name */
   className?: string;
+  /**
+   * Hold decorative motion (the live pulse). It also holds under
+   * prefers-reduced-motion or when the page sets `data-motion-paused` on <html>.
+   */
+  paused?: boolean;
 }
 
-// Ore UI: every card is an Ore popup — #585959 header strip, #373a39 body
-// (20px padding), #585959 action strip. Inner tiles are sunken #313233 wells;
+const FocusModeHoldContext = createContext(false);
+
+/** Decorative live dot: pulses, or holds solid while motion is held. */
+function LiveDot() {
+  const hold = useMotionHold(useContext(FocusModeHoldContext));
+  return <span className={cn('size-2 shrink-0 bg-mc-green', !hold && 'animate-pulse')} />;
+}
+
+// Ore UI: every card is an Ore popup — #4d3b45 header strip, #2a1d24 body
+// (20px padding), #4d3b45 action strip. Inner tiles are sunken #1a1216 wells;
 // positive figures use the Ore green pastel.
 const defaultItems: FocusModeItem[] = [
   {
@@ -47,7 +61,7 @@ const defaultItems: FocusModeItem[] = [
           {[35, 45, 60, 50, 75, 90, 85, 100].map((h, i, a) => (
             <div
               key={i}
-              className={i === a.length - 1 ? 'flex-1 bg-[#387e24] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]' : 'flex-1 bg-[#6d6d6e] hover:bg-[#8c8d90]'}
+              className={i === a.length - 1 ? 'flex-1 bg-[#e1be7b] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]' : 'flex-1 bg-[#978a90] hover:bg-[#dcd1bc]'}
               style={{ height: `${Math.round((h / 100) * 24) * 2}px` }}
             />
           ))}
@@ -68,11 +82,11 @@ const defaultItems: FocusModeItem[] = [
         </p>
         <div className="grid grid-cols-2 gap-2 text-base leading-5">
           <div className="mc-slot px-3 pb-2 pt-3">
-            <span className="block truncate text-mc-300">Cache Hit</span>
+            <span className="block text-mc-400">Cache Hit</span>
             <span className="mt-1 block text-mc-green">96.4%</span>
           </div>
           <div className="mc-slot px-3 pb-2 pt-3">
-            <span className="block truncate text-mc-300">P99 TTFB</span>
+            <span className="block text-mc-400">P99 TTFB</span>
             <span className="mt-1 block text-mc-50">12.1ms</span>
           </div>
         </div>
@@ -91,7 +105,7 @@ const defaultItems: FocusModeItem[] = [
           Weekly active engineers utilizing CLI component scaffolding across 140+ countries.
         </p>
         <div className="mc-slot flex items-center gap-3 px-3 pb-2 pt-3">
-          <span className="size-2 shrink-0 animate-pulse bg-mc-green" />
+          <LiveDot />
           <span className="text-base leading-5 text-mc-50">892 live deployment pipelines</span>
         </div>
       </div>
@@ -105,6 +119,7 @@ export const FocusMode: React.FC<FocusModeProps> = ({
   onFocusChange,
   dimOpacity = 0.2,
   className,
+  paused = false,
 }) => {
   const [activeId, setActiveId] = useState<string | null>(controlledFocusedId || null);
 
@@ -132,6 +147,7 @@ export const FocusMode: React.FC<FocusModeProps> = ({
   }, [activeId, setFocus]);
 
   return (
+    <FocusModeHoldContext.Provider value={paused}>
     <div className={cn('relative w-full select-none font-sans', className)}>
       {/* Top banner: the advancement-toast frame used as a status bar */}
       <AnimatePresence>
@@ -141,28 +157,31 @@ export const FocusMode: React.FC<FocusModeProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={motionTransitions.springSnappy}
-            // OreToast type: the status line is the toast title (Noto Sans,
-            // mc-toast-title); the ESC hint is body copy (Noto Sans 14px).
-            className="mc-toast mb-4 flex flex-wrap items-center justify-between gap-3 px-2 py-1"
+            // Ore toast status bar, all in the 16px pixel face: a gold "Focus
+            // Mode" tag (active state), the focused card's title in ivory, and
+            // a muted "Press [ESC] to exit" hint with the key drawn as a dark tag.
+            className="mc-toast mb-4 flex flex-wrap items-center justify-between gap-x-[12px] gap-y-[8px] px-[8px] py-[4px]"
           >
-            <div className="flex min-w-0 items-center gap-2">
-              <Focus className="size-4 shrink-0 text-mc-yellow" />
-              <span className="mc-toast-title min-w-0">
-                <span className="text-mc-yellow">Focus Mode: </span>
-                <strong className="font-normal">
-                  {items.find((i) => i.id === activeId)?.title}
-                </strong>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-[12px] gap-y-[4px]">
+              <span className="mc-tag mc-tag-gold shrink-0 text-base">
+                <Focus className="size-4 shrink-0" />
+                <span>Focus Mode</span>
               </span>
+              <strong className="mc-toast-title min-w-0 break-words font-normal">
+                {items.find((i) => i.id === activeId)?.title}
+              </strong>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="hidden text-[14px] leading-[18px] text-mc-300 sm:inline">
-                Press <kbd className="[font-family:inherit] text-mc-50">ESC</kbd> to exit
+            <div className="ml-auto flex items-center gap-[12px]">
+              <span className="hidden items-center gap-[8px] text-base leading-5 text-mc-400 sm:inline-flex">
+                <span>Press</span>
+                <kbd className="mc-tag mc-tag-dark [font-family:inherit] text-base">ESC</kbd>
+                <span>to exit</span>
               </span>
               <button
                 type="button"
                 onClick={() => setFocus(null)}
-                className="mc-button inline-flex h-11 items-center gap-2 whitespace-nowrap px-[10px] font-sans text-base leading-5"
+                className="mc-button inline-flex h-11 items-center gap-[8px] whitespace-nowrap px-[10px] font-sans text-base leading-5"
               >
                 <X className="size-6" />
                 <span>Exit</span>
@@ -188,8 +207,8 @@ export const FocusMode: React.FC<FocusModeProps> = ({
                 // Focused = lifted 2 units with Ore's hard 2-unit drop shadow
                 // (white stays reserved for keyboard focus); the rest dim.
                 boxShadow: isFocused
-                  ? '4px 4px 0 0 rgba(0,0,0,0.5)'
-                  : '0px 0px 0 0 rgba(0,0,0,0)',
+                  ? '4px 4px 0 0 rgba(10,7,9,0.5)'
+                  : '0px 0px 0 0 rgba(10,7,9,0)',
               }}
               transition={motionTransitions.springGentle}
               className={cn(
@@ -199,12 +218,13 @@ export const FocusMode: React.FC<FocusModeProps> = ({
             >
               {/* Header strip: category title + seamless focus toggle */}
               <div className="mc-popup-header flex min-h-[47px] items-center gap-2 pl-[14px] pr-[14px]">
-                <span className="min-w-0 flex-1 truncate text-base leading-5 text-mc-50">
+                <span className="min-w-0 flex-1 break-words text-base leading-5 text-mc-50">
                   {item.category ?? item.title}
                 </span>
                 <button
                   type="button"
                   onClick={() => setFocus(isFocused ? null : item.id)}
+                  tabIndex={isDimmed ? -1 : undefined}
                   className="mc-seamless-icon"
                   title={isFocused ? 'Exit Focus' : 'Focus on this card'}
                   aria-label={isFocused ? `Exit focus on ${item.title}` : `Focus on ${item.title}`}
@@ -215,12 +235,12 @@ export const FocusMode: React.FC<FocusModeProps> = ({
 
               {/* Body */}
               <div className="mc-popup-body flex flex-1 flex-col">
-                {item.category && <h4 className="text-base font-normal leading-5 text-mc-50">{item.title}</h4>}
+                {item.category && <h4 className="break-words text-base font-normal leading-5 text-mc-heading">{item.title}</h4>}
 
                 {item.metric && (
-                  <div className="mt-3">
+                  <div className="mt-[8px]">
                     <p className="text-2xl font-normal text-mc-50">{item.metric}</p>
-                    {item.delta && <p className="mt-1 text-base leading-5 text-mc-green">{item.delta}</p>}
+                    {item.delta && <p className="mt-[4px] text-base leading-5 text-mc-green">{item.delta}</p>}
                   </div>
                 )}
 
@@ -245,5 +265,6 @@ export const FocusMode: React.FC<FocusModeProps> = ({
         })}
       </div>
     </div>
+    </FocusModeHoldContext.Provider>
   );
 };

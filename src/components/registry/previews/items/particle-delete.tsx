@@ -3,7 +3,7 @@ import { Cpu, Trash2 } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
 // Catalog thumbnail: an Ore popup with one list row; on hover the row is
-// takes the #424444 hover face and its red delete button appears.
+// takes the #392a32 hover face and its red delete button appears.
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
@@ -16,13 +16,13 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           </span>
         </div>
         <div className="p-[8px]">
-          <div className={`flex items-center gap-[12px] p-[8px] ${hovered ? 'bg-[#424444]' : ''}`}>
+          <div className={`flex items-center gap-[12px] p-[8px] ${hovered ? 'bg-[#392a32]' : ''}`}>
             <span className="mc-slot grid size-12 shrink-0 place-items-center text-mc-50">
               <Cpu className="size-6" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="truncate text-mc-50">Edge Cluster</div>
-              <div className="truncate text-[#b1b2b5]">12 workers</div>
+              <div className="truncate text-[#dcd1bc]">12 workers</div>
             </div>
             <motion.span
               animate={{ opacity: hovered ? 1 : 0 }}

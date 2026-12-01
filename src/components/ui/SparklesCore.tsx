@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useId, useCallback } from "react";
 import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "../../lib/utils";
+import { useMotionHold } from "../../lib/motion-hold";
 
 export type SparkleShape = "circle" | "star" | "cross" | "mixed";
 export type SparkleDirection = "none" | "top" | "bottom" | "left" | "right";
@@ -24,7 +25,7 @@ export interface SparklesCoreProps
   maxSize?: number;
   /** Movement velocity multiplier. Default: 1 */
   speed?: number;
-  /** Primary sparkle color (hex or rgba). Default: "#FFFFFF" */
+  /** Primary sparkle color (hex or rgba). Default: "#fbf9de" */
   particleColor?: string;
   /** Array of colors to distribute among particles for chromatic starry fields */
   particleColors?: string[];
@@ -85,7 +86,7 @@ export const SparklesCore: React.FC<SparklesCoreProps> = ({
   minSize = 0.6,
   maxSize = 2.4,
   speed = 1,
-  particleColor = "#FFFFFF",
+  particleColor = "#fbf9de",
   particleColors,
   particleDensity = 120,
   particleCount,
@@ -110,7 +111,9 @@ export const SparklesCore: React.FC<SparklesCoreProps> = ({
   const rafId = useRef<number | null>(null);
   const mouseRef = useRef({ x: -9999, y: -9999, active: false });
   const [isReady, setIsReady] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  // Live reduced motion, or a host page's data-motion-paused on <html>:
+  // draw one still field of particles and stop the loop.
+  const reducedMotion = useMotionHold();
 
   const autoId = useId().replace(/[^a-zA-Z0-9-_]/g, "");
   const canvasId = id || `sparkles-${autoId}`;
@@ -118,16 +121,6 @@ export const SparklesCore: React.FC<SparklesCoreProps> = ({
   const resolvedMin = particleSize ?? minSize;
   const resolvedMax = particleSize ?? maxSize;
   const palette = particleColors && particleColors.length > 0 ? particleColors : [particleColor];
-
-  // Watch for reduced motion
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(media.matches);
-    const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, []);
 
   const createParticle = useCallback(
     (w: number, h: number, isBurst = false, originX?: number, originY?: number): Particle => {
@@ -279,6 +272,8 @@ export const SparklesCore: React.FC<SparklesCoreProps> = ({
         const { width: nw, height: nh } = entry.contentRect;
         if (nw > 0 && nh > 0) {
           initParticles(nw, nh);
+          // Stopped (paused / held / off-screen): repaint the still frame.
+          if (!rafId.current) render();
         }
       }
     });

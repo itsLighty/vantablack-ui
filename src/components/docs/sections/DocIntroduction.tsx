@@ -12,7 +12,7 @@ export const DocIntroduction: React.FC<DocIntroductionProps> = ({ onNavigateSect
     <article className="space-y-12 animate-fade-in text-mc-300">
       {/* Header */}
       <header className="space-y-3 pb-8">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Getting Started · 01
         </span>
         <h1 className="text-2xl font-normal text-mc-50">
@@ -28,13 +28,13 @@ export const DocIntroduction: React.FC<DocIntroductionProps> = ({ onNavigateSect
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Terminal className="size-6 shrink-0 text-mc-50" />
-          <h2 className="text-2xl font-normal text-mc-50">
+          <h2 className="text-2xl font-normal text-mc-heading">
             Quick Installation
           </h2>
         </div>
         <p className="text-base text-mc-300">
           Add any component directly to your project using the shadcn CLI. The code is placed straight into your{' '}
-          <code className="bg-mc-800 px-1 text-mc-50">
+          <code className="bg-mc-800 px-1 text-mc-50 [overflow-wrap:anywhere]">
             components/ui/
           </code>{' '}
           folder.
@@ -49,10 +49,10 @@ export const DocIntroduction: React.FC<DocIntroductionProps> = ({ onNavigateSect
       {/* Core Principles (4 clean cards) */}
       <section className="space-y-5">
         <div className="space-y-2">
-          <span className="text-base text-mc-300">
+          <span className="text-base text-mc-heading">
             Principles
           </span>
-          <h2 className="text-2xl font-normal text-mc-50">
+          <h2 className="text-2xl font-normal text-mc-heading">
             Design Philosophy
           </h2>
           <p className="text-base text-mc-300 max-w-2xl">
@@ -98,7 +98,7 @@ export const DocIntroduction: React.FC<DocIntroductionProps> = ({ onNavigateSect
             <h3 className="text-base font-normal text-mc-50 mb-1">Accessible & Type-Safe</h3>
             <p className="text-base text-mc-300">
               Full TypeScript prop types, keyboard accessibility, ARIA standards, and automatic{' '}
-              <code className="bg-mc-800 px-1 text-mc-50">
+              <code className="bg-mc-800 px-1 text-mc-50 [overflow-wrap:anywhere]">
                 prefers-reduced-motion
               </code>{' '}
               support.

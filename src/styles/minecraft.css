@@ -1,9 +1,9 @@
 /* -----------------------------------------------------------------------------
-   Minecraft · Ore UI layer for EasyUI (dark monochrome variant).
+   Minecraft · Ore UI layer for EasyUI (plum + gold default palette).
 
    Built to the "Minecraft – Ore UI Style" Figma construction (as implemented
    1:1 by ore-ui-react, MIT):
-   - Every control = flat colour face + 1-unit dark outline (#1e1e1f) +
+   - Every control = flat colour face + 1-unit dark outline (#120c10) +
      1-unit bevel (translucent light top/left, lighter stroke bottom/right) +
      a solid 2-unit extrusion under the face. Pressing sinks the face into the
      extrusion. Keyboard focus = 1-unit white ring outside the outline.
@@ -130,19 +130,19 @@
   --shadow-xs: 0 0 #0000;
   --shadow-sm: 0 0 #0000;
   --shadow-md: 0 0 #0000;
-  --shadow-lg: 4px 4px 0 0 rgb(0 0 0 / 0.5);
-  --shadow-xl: 4px 4px 0 0 rgb(0 0 0 / 0.5);
-  --shadow-2xl: 4px 4px 0 0 rgb(0 0 0 / 0.5);
-  --shadow-inner: inset 0 4px 0 0 #242425;
-  --inset-shadow-2xs: inset 0 2px 0 #242425;
-  --inset-shadow-xs: inset 0 4px 0 #242425;
-  --inset-shadow-sm: inset 0 4px 0 #242425;
+  --shadow-lg: 4px 4px 0 0 rgb(10 7 9 / 0.5);
+  --shadow-xl: 4px 4px 0 0 rgb(10 7 9 / 0.5);
+  --shadow-2xl: 4px 4px 0 0 rgb(10 7 9 / 0.5);
+  --shadow-inner: inset 0 4px 0 0 #171014;
+  --inset-shadow-2xs: inset 0 2px 0 #171014;
+  --inset-shadow-xs: inset 0 4px 0 #171014;
+  --inset-shadow-sm: inset 0 4px 0 #171014;
   --drop-shadow-xs: 0 0 #0000;
   --drop-shadow-sm: 0 0 #0000;
   --drop-shadow-md: 0 0 #0000;
-  --drop-shadow-lg: 4px 4px 0 rgb(0 0 0 / 0.5);
-  --drop-shadow-xl: 4px 4px 0 rgb(0 0 0 / 0.5);
-  --drop-shadow-2xl: 4px 4px 0 rgb(0 0 0 / 0.5);
+  --drop-shadow-lg: 4px 4px 0 rgb(10 7 9 / 0.5);
+  --drop-shadow-xl: 4px 4px 0 rgb(10 7 9 / 0.5);
+  --drop-shadow-2xl: 4px 4px 0 rgb(10 7 9 / 0.5);
   --text-shadow-2xs: 0 0 #0000;
   --text-shadow-xs: 0 0 #0000;
   --text-shadow-sm: 0 0 #0000;
@@ -196,12 +196,12 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 }
 
 ::selection {
-  background: #ffffff;
-  color: #1e1e1f;
+  background: #e1be7b;
+  color: #1e1418;
 }
 
 ::placeholder {
-  color: #b1b2b5;
+  color: #aba092;
   opacity: 1;
 }
 
@@ -212,17 +212,17 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 }
 
 ::-webkit-scrollbar-track {
-  background: #1e1e1f;
+  background: #120c10;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #6d6d6e;
-  border: var(--op) solid #1e1e1f;
+  background: #6e5c66;
+  border: var(--op) solid #120c10;
   box-shadow: inset var(--op) var(--op) 0 rgb(255 255 255 / 0.2);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8c8d90;
+  background: #aba092;
 }
 
 /* ===================================================== Ore control engine
@@ -234,15 +234,15 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 @utility mc-button {
   line-height: 1.2; /* Ore .ore-btn__label (text-* utilities override) */
   /* inputs (variants override these; defaults = dark Ore) */
-  --_bg: var(--ore-v-bg, #48494a);
-  --_bg-h: var(--ore-v-bg-h, #3c3d3e);
-  --_bg-p: var(--ore-v-bg-p, #313233);
-  --_st: var(--ore-v-st, #5a5b5c);
-  --_st-h: var(--ore-v-st-h, #6d6d6e);
+  --_bg: var(--ore-v-bg, #392a32);
+  --_bg-h: var(--ore-v-bg-h, #45343d);
+  --_bg-p: var(--ore-v-bg-p, #2a1d24);
+  --_st: var(--ore-v-st, #4d3b45);
+  --_st-h: var(--ore-v-st-h, #6e5c66);
   --_lt: var(--ore-v-lt, rgb(255 255 255 / 0.2));
   --_lt-h: var(--ore-v-lt-h, rgb(255 255 255 / 0.3));
-  --_sh: var(--ore-v-sh, #313233);
-  --_tx: var(--ore-v-tx, #ffffff);
+  --_sh: var(--ore-v-sh, #261a21);
+  --_tx: var(--ore-v-tx, #fbf9de);
   /* live state */
   --_face: var(--_bg);
   --_stroke: var(--_st);
@@ -250,7 +250,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   --_p: var(--ore-v-p, 0px);
   --_s: var(--ore-v-s, calc(2 * var(--op)));
   --_o: var(--op);
-  --_ol: #1e1e1f;
+  --_ol: #120c10;
 
   position: relative;
   /* Ore minimum control size (small preset 44px) */
@@ -299,67 +299,70 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
     --_p: calc(2 * var(--op));
     --_s: 0px;
   }
-  &:focus-visible:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+  &:focus-visible:not(:disabled) {
     /* 1-unit white ring outside the outline; when the face is sunk (pressed,
        current) the ring's top follows the outline down instead of floating */
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
-    --_fr: #ffffff;
+    --_fr: #fbf9de;
     clip-path: inset(calc(var(--_p) - var(--op)) calc(-1 * var(--op)) calc(-1 * var(--op)) calc(-1 * var(--op)));
     z-index: 3; /* Ore: focus sits above a selected neighbour (z 1) */
   }
-  /* Ore full-disabled: #58585a frame, #b1b2b6 face, #8c8d91 ledge, no bevel. */
+  /* Full-disabled (Ore construction, plum palette): #352730 frame, flat
+     #231920 face and #1a1216 ledge, no bevel, #978a90 label. */
   &:disabled,
   &[aria-disabled='true'] {
-    --_ol: #58585a;
-    --_face: #b1b2b6;
-    --_stroke: #b1b2b6;
+    --_ol: #352730;
+    --_face: #231920;
+    --_stroke: #231920;
     --_light: transparent;
-    --_sh: #8c8d91;
-    color: var(--_dtx, #595a5c) !important;
+    --_sh: #1a1216;
+    color: var(--_dtx, #978a90) !important;
     cursor: not-allowed;
   }
-  /* Ore subtly-disabled: hover face, resting bevel, no ledge (the face grows
-     into it — no press offset), 50% label */
+  /* Subtly-disabled (Ore construction): no ledge (the face grows into it, no
+     press offset), the dimmer pressed face and a faint bevel so it recedes
+     below the resting state (hover brightens in this palette), 50% label */
   &[data-subtly-disabled='true'],
   &[data-subtly-disabled='true']:disabled,
   &[data-subtly-disabled='true'][aria-disabled='true'] {
-    --_face: var(--_bg-h);
+    --_face: var(--_bg-p);
     --_p: 0px;
     --_s: 0px;
     /* opaque 50% mix (COLR glyphs would apply a translucent colour twice) */
-    color: color-mix(in srgb, var(--_tx) 50%, var(--_bg-h)) !important;
-    --_ol: #1e1e1f;
-    --_stroke: var(--_st);
-    --_light: var(--_lt);
-    --_sh: var(--ore-v-sh, #313233);
+    color: color-mix(in srgb, var(--_tx) 50%, var(--_bg-p)) !important;
+    --_ol: #120c10;
+    --_stroke: color-mix(in srgb, var(--_st) 15%, var(--_bg-p));
+    --_light: rgb(255 255 255 / 0.1);
+    --_sh: var(--ore-v-sh, #1a1216);
     cursor: not-allowed;
   }
 }
 
 /* Variants (Ore Figma colour sets). */
+/* General = secondary: raised plum face, ivory label. */
 @utility mc-button-general {
-  --ore-v-bg: #d0d1d5;
-  --ore-v-bg-h: #b1b2b6;
-  --ore-v-bg-p: #b1b2b6;
-  --ore-v-st: #e3e3e5;
-  --ore-v-st-h: #e3e3e5;
+  --ore-v-bg: #392a32;
+  --ore-v-bg-h: #45343d;
+  --ore-v-bg-p: #2a1d24;
+  --ore-v-st: #58464f;
+  --ore-v-st-h: #6e5c66;
   --ore-v-lt: rgb(255 255 255 / 0.2);
-  --ore-v-lt-h: rgb(255 255 255 / 0.2);
-  --ore-v-sh: #59595b;
-  --ore-v-tx: #1e1e20;
+  --ore-v-lt-h: rgb(255 255 255 / 0.26);
+  --ore-v-sh: #261a21;
+  --ore-v-tx: #fbf9de;
 }
 
 @utility mc-button-colored {
-  --ore-v-bg: #387e24;
-  --ore-v-bg-h: #275b1a;
-  --ore-v-bg-p: #1c4a12;
-  --ore-v-st: #50913d;
-  --ore-v-st-h: #6b935f;
-  --ore-v-lt: rgb(255 255 255 / 0.2);
-  --ore-v-lt-h: rgb(255 255 255 / 0.4);
-  --ore-v-sh: #1d4d13;
-  --ore-v-tx: #ffffff;
+  --ore-v-bg: #e1be7b;
+  --ore-v-bg-h: #ebcd92;
+  --ore-v-bg-p: #c9a463;
+  --ore-v-st: #c9a463;
+  --ore-v-st-h: #d9b677;
+  --ore-v-lt: rgb(255 255 255 / 0.35);
+  --ore-v-lt-h: rgb(255 255 255 / 0.45);
+  --ore-v-sh: #8a6a36;
+  --ore-v-tx: #1e1418;
 }
 
 @utility mc-button-destructive {
@@ -371,19 +374,19 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   --ore-v-lt: rgb(255 255 255 / 0.2);
   --ore-v-lt-h: rgb(255 255 255 / 0.4);
   --ore-v-sh: #ad1d1d;
-  --ore-v-tx: #ffffff;
+  --ore-v-tx: #fbf9de;
 }
 
 @utility mc-button-warning {
-  --ore-v-bg: #e1b922;
-  --ore-v-bg-h: #c09a0d;
-  --ore-v-bg-p: #c09a0d;
-  --ore-v-st: #e7c85b;
-  --ore-v-st-h: #e7c85b;
-  --ore-v-lt: rgb(255 255 255 / 0.2);
-  --ore-v-lt-h: rgb(255 255 255 / 0.2);
-  --ore-v-sh: #b87919;
-  --ore-v-tx: #1e1e20;
+  --ore-v-bg: #d9a441;
+  --ore-v-bg-h: #b8862d;
+  --ore-v-bg-p: #b8862d;
+  --ore-v-st: #c49133;
+  --ore-v-st-h: #c49133;
+  --ore-v-lt: rgb(255 255 255 / 0.3);
+  --ore-v-lt-h: rgb(255 255 255 / 0.3);
+  --ore-v-sh: #8f5f1c;
+  --ore-v-tx: #1e1418;
 }
 
 @utility mc-button-realms {
@@ -395,24 +398,24 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   --ore-v-lt: rgb(250 176 255 / 0.2);
   --ore-v-lt-h: rgb(250 176 255 / 0.4);
   --ore-v-sh: #4a1cac;
-  --ore-v-tx: #ffffff;
+  --ore-v-tx: #fbf9de;
 }
 
 /* Current choice in a group (Ore selectable button): colored face sunk two
-   units into its ledge (no extrusion) with a short white underline. */
+   units into its ledge (no extrusion) with a short ivory underline. */
 @utility mc-button-current {
   --ore-v-p: calc(2 * var(--op));
   --ore-v-s: 0px;
-  --ore-v-ind: #ffffff;
-  --ore-v-bg: #387e24;
-  --ore-v-bg-h: #275b1a;
-  --ore-v-bg-p: #387e24; /* Ore: no pressed colour for the selected option */
-  --ore-v-st: #50913d;
-  --ore-v-st-h: #50913d;
-  --ore-v-lt: rgb(255 255 255 / 0.2);
-  --ore-v-lt-h: rgb(255 255 255 / 0.2);
-  --ore-v-sh: #1d4d13;
-  --ore-v-tx: #ffffff;
+  --ore-v-ind: #fbf9de;
+  --ore-v-bg: #e1be7b;
+  --ore-v-bg-h: #ebcd92;
+  --ore-v-bg-p: #e1be7b; /* Ore: no pressed colour for the selected option */
+  --ore-v-st: #c9a463;
+  --ore-v-st-h: #d9b677;
+  --ore-v-lt: rgb(255 255 255 / 0.35);
+  --ore-v-lt-h: rgb(255 255 255 / 0.35);
+  --ore-v-sh: #8a6a36;
+  --ore-v-tx: #1e1418;
   z-index: 1;
   /* held while hovered keeps the hover face (Ore selected:hover) */
   &:active:hover:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
@@ -428,65 +431,67 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 }
 
 /* ============================================================ text field
-   Ore textbox: #1e1e1f frame, #313233 sunken surface, 2-unit #242425 top
-   inner shadow, white text, #b1b2b5 hint, white ring on focus. */
+   Ore textbox: #120c10 frame, #1a1216 sunken surface, 2-unit #171014 top
+   inner shadow, white text, #dcd1bc hint, white ring on focus. */
 @utility mc-field {
   min-height: calc(23 * var(--op)); /* Ore small textbox 46px */
-  border: var(--op) solid #1e1e1f;
-  background: #313233;
-  box-shadow: inset 0 calc(2 * var(--op)) 0 #242425;
-  color: #ffffff;
-  caret-color: #ffffff;
+  /* #7a6872 control edge: 3.1-3.6:1 against page, cards and the well (WCAG 1.4.11) */
+  border: var(--op) solid #7a6872;
+  background: #1a1216;
+  box-shadow: inset 0 calc(2 * var(--op)) 0 #171014;
+  color: #fbf9de;
+  caret-color: #fbf9de;
   text-shadow: none;
   outline: none;
   &:focus-within,
   &:focus {
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
     position: relative;
     z-index: 2;
   }
   &:disabled,
   &[aria-disabled='true'] {
-    background: #c2c4c6;
-    border-color: #5a5a5a;
-    box-shadow: inset 0 calc(2 * var(--op)) 0 #8f9194;
-    color: #3f4143;
+    background: #231920;
+    border-color: #352730;
+    box-shadow: none;
+    color: #978a90;
   }
 }
 
 /* Invalid textbox: red tint + #7b1515 top shadow. */
 @utility mc-field-invalid {
-  background: linear-gradient(rgb(173 29 29 / 0.2), rgb(173 29 29 / 0.2)), #313233 !important;
+  background: linear-gradient(rgb(173 29 29 / 0.2), rgb(173 29 29 / 0.2)), #1a1216 !important;
   box-shadow: inset 0 calc(2 * var(--op)) 0 #7b1515 !important;
+  border-color: #ff8a8a !important; /* 7:1 on cards; the ivory focus ring still shows on focus */
 }
 
 @utility mc-field-highlighted {
-  outline: var(--op) solid #ffffff !important;
+  outline: var(--op) solid #fbf9de !important;
   outline-offset: 0;
 }
 
 /* ================================================================ slider
    Track = sunken well; handle = light stone (general) Ore block. */
 @utility mc-slider {
-  border: var(--op) solid #1e1e1f;
-  background: #313233;
-  box-shadow: inset 0 calc(2 * var(--op)) 0 #242425;
-  color: #ffffff;
+  border: var(--op) solid #7a6872;
+  background: #1a1216;
+  box-shadow: inset 0 calc(2 * var(--op)) 0 #171014;
+  color: #fbf9de;
   &:has(:focus-visible),
   &:focus-visible {
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
   }
 }
 
 @utility mc-slider-handle {
-  --_hf: #d0d1d5;
+  --_hf: #ebe3cb;
   --_hl: rgb(255 255 255 / 0.2);
-  --_hk: #e3e3e5;
-  --_hs: #59595b;
+  --_hk: #f3eed5;
+  --_hs: #4d3b45;
   --_hsh: calc(2 * var(--op));
-  border: var(--op) solid var(--_ho, #1e1e1f);
+  border: var(--op) solid var(--_ho, #120c10);
   background:
     linear-gradient(var(--_hl), var(--_hl)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
     linear-gradient(var(--_hl), var(--_hl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op) - var(--_hsh)) no-repeat,
@@ -496,81 +501,84 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   background-color: var(--_hf);
   &:hover,
   &:focus-visible {
-    --_hf: #b1b2b6;
+    --_hf: #dcd1bc;
   }
 }
 
 /* ============================================================== checkbox
-   14×14 unit box. Unchecked: neutral #b1b2b6 with #e3e3e5 bevel.
-   Checked: colored green with a white pixel check. */
+   14×14 unit box. Unchecked: dark #1a1216 well with a #7a6872 edge.
+   Checked: gold with a dark pixel check. */
 @utility mc-checkbox {
   width: calc(14 * var(--op));
   height: calc(14 * var(--op));
   flex-shrink: 0;
-  border: var(--op) solid #1e1e1f;
+  /* unchecked: sunken #1a1216 well, #7a6872 control edge, 1u top shadow */
+  border: var(--op) solid #7a6872;
   background:
-    linear-gradient(#e3e3e5, #e3e3e5) left 0 top 0 / 100% var(--op) no-repeat,
-    linear-gradient(#e3e3e5, #e3e3e5) right 0 top 0 / var(--op) 100% no-repeat,
-    #b1b2b6;
+    linear-gradient(#171014, #171014) left 0 top 0 / 100% var(--op) no-repeat,
+    #1a1216;
   cursor: pointer;
+  &:hover:not(:disabled):not([aria-disabled='true']):not([data-disabled]) {
+    background-color: #2a1d24;
+  }
   &:focus-visible {
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
     z-index: 2;
   }
-  /* Ore disabled: #58585a frame, flat #b1b2b6 face, no bevel */
+  /* disabled: #352730 frame, flat dim plum face, no bevel */
   &:disabled,
   &[aria-disabled='true'],
   &[data-disabled] {
-    border-color: #58585a;
-    background: #b1b2b6;
+    border-color: #352730;
+    background: #231920;
     cursor: not-allowed;
   }
 }
 
 /* Checked: colored face, top + right stroke, bottom + left inner light,
-   7-unit pixel check. Hover = pressed face (#1c4a12), lighter strokes. */
+   7-unit pixel check. Hover = pressed face (#c9a463), lighter strokes. */
 @utility mc-checkbox-checked {
-  --_cbs: #50913d;
+  --_cbs: #f0d9a6;
   --_cbl: rgb(255 255 255 / 0.2);
-  --_cbf: #387e24;
+  --_cbf: #e1be7b;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23ffffff'%3E%3Cpath d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%231e1418'%3E%3Cpath d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat,
     linear-gradient(var(--_cbs), var(--_cbs)) right 0 top 0 / var(--op) 100% no-repeat,
     linear-gradient(var(--_cbs), var(--_cbs)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
     linear-gradient(var(--_cbl), var(--_cbl)) left 0 bottom 0 / calc(100% - var(--op)) var(--op) no-repeat,
     linear-gradient(var(--_cbl), var(--_cbl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
     var(--_cbf);
   &:hover:not(:disabled):not([aria-disabled='true']):not([data-disabled]) {
-    --_cbs: #6b935f;
+    --_cbs: #f5e3bb;
     --_cbl: rgb(255 255 255 / 0.4);
-    --_cbf: #1c4a12;
+    --_cbf: #c9a463;
   }
   &:disabled,
   &[aria-disabled='true'],
   &[data-disabled] {
-    border-color: #58585a;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23595a5c'%3E%3Cpath d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat, #b1b2b6;
+    border-color: #352730;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23978a90'%3E%3Cpath d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat, #231920;
   }
 }
 
 /* ================================================================== tabs
    Ore horizontal navbar item (OreHorizontalNavbar) — the tab of a dark tab
-   row: #585959 face, #636562 stroke, light top/left, 2-unit #59595b ledge,
-   #444545 hover. Selected (mc-tab-selected) sinks 2 units into a #373a39
-   face with #4b4e4c stroke and the 26×1-unit white line on the outline;
+   row: #4d3b45 face, #58464f stroke, light top/left, 2-unit #4d3b45 ledge,
+   #392a32 hover. Selected (mc-tab-selected) sinks 2 units into a #2a1d24
+   face with #40303a stroke and the 26×1-unit white line on the outline;
    white text throughout. Neighbouring tabs overlap by 1 unit. */
 @utility mc-tab {
   /* inputs (variants override these; defaults = dark Ore) */
-  --_bg: var(--ore-v-bg, #585959);
-  --_bg-h: var(--ore-v-bg-h, #444545);
-  --_bg-p: var(--ore-v-bg-p, #585959); /* Ore hnav: :active only sinks */
-  --_st: var(--ore-v-st, #636562);
-  --_st-h: var(--ore-v-st-h, #636562);
+  --_bg: var(--ore-v-bg, #4d3b45);
+  --_bg-h: var(--ore-v-bg-h, #392a32);
+  --_bg-p: var(--ore-v-bg-p, #4d3b45); /* Ore hnav: :active only sinks */
+  --_st: var(--ore-v-st, #58464f);
+  --_st-h: var(--ore-v-st-h, #58464f);
   --_lt: var(--ore-v-lt, rgb(255 255 255 / 0.2));
   --_lt-h: var(--ore-v-lt-h, rgb(255 255 255 / 0.2));
-  --_sh: var(--ore-v-sh, #59595b);
-  --_tx: var(--ore-v-tx, #ffffff);
+  --_sh: var(--ore-v-sh, #2a1d24);
+  --_tx: var(--ore-v-tx, #fbf9de);
   /* live state */
   --_face: var(--_bg);
   --_stroke: var(--_st);
@@ -578,7 +586,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   --_p: var(--ore-v-p, 0px);
   --_s: var(--ore-v-s, calc(2 * var(--op)));
   --_o: var(--op);
-  --_ol: #1e1e1f;
+  --_ol: #120c10;
 
   position: relative;
   /* Ore minimum control size (small preset 44px) */
@@ -627,12 +635,12 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
     --_p: calc(2 * var(--op));
     --_s: 0px;
   }
-  &:focus-visible:not(:disabled):not([aria-disabled='true']):not([data-subtly-disabled='true']) {
+  &:focus-visible:not(:disabled) {
     /* 1-unit white ring outside the outline; when the face is sunk (pressed,
        current) the ring's top follows the outline down instead of floating */
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
-    --_fr: #ffffff;
+    --_fr: #fbf9de;
     clip-path: inset(calc(var(--_p) - var(--op)) calc(-1 * var(--op)) calc(-1 * var(--op)) calc(-1 * var(--op)));
     z-index: 3; /* Ore: focus sits above a selected neighbour (z 1) */
   }
@@ -644,20 +652,21 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
     color: color-mix(in srgb, var(--_tx) 50%, var(--_bg)) !important;
     cursor: not-allowed;
   }
-  /* Ore subtly-disabled: hover face, resting bevel, no ledge (the face grows
-     into it — no press offset), 50% label */
+  /* Subtly-disabled (Ore construction): no ledge (the face grows into it, no
+     press offset), the dimmer pressed face and a faint bevel so it recedes
+     below the resting state (hover brightens in this palette), 50% label */
   &[data-subtly-disabled='true'],
   &[data-subtly-disabled='true']:disabled,
   &[data-subtly-disabled='true'][aria-disabled='true'] {
-    --_face: var(--_bg-h);
+    --_face: var(--_bg-p);
     --_p: 0px;
     --_s: 0px;
     /* opaque 50% mix (COLR glyphs would apply a translucent colour twice) */
-    color: color-mix(in srgb, var(--_tx) 50%, var(--_bg-h)) !important;
-    --_ol: #1e1e1f;
-    --_stroke: var(--_st);
-    --_light: var(--_lt);
-    --_sh: var(--ore-v-sh, #59595b);
+    color: color-mix(in srgb, var(--_tx) 50%, var(--_bg-p)) !important;
+    --_ol: #120c10;
+    --_stroke: color-mix(in srgb, var(--_st) 15%, var(--_bg-p));
+    --_light: rgb(255 255 255 / 0.1);
+    --_sh: var(--ore-v-sh, #4d3b45);
     cursor: not-allowed;
   }
   /* held while hovered keeps the hover face */
@@ -669,28 +678,29 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 @utility mc-tab-selected {
   --ore-v-p: calc(2 * var(--op));
   --ore-v-s: 0px;
-  --ore-v-ind: #ffffff;
-  --ore-v-bg: #373a39;
-  --ore-v-bg-h: #444545;
-  --ore-v-bg-p: #373a39;
-  --ore-v-st: #4b4e4c;
-  --ore-v-st-h: #4b4e4c;
+  --ore-v-ind: #e1be7b; /* active navigation = gold */
+  --ore-v-tx: #e1be7b;
+  --ore-v-bg: #2a1d24;
+  --ore-v-bg-h: #392a32;
+  --ore-v-bg-p: #2a1d24;
+  --ore-v-st: #40303a;
+  --ore-v-st-h: #40303a;
   z-index: 1;
 }
 
 /* Screen-level tab row (Ore tab bar strip). */
 @utility mc-tab-header {
-  background-color: rgb(0 0 0 / 0.3);
-  box-shadow: inset 0 calc(-1 * var(--op)) 0 #1e1e1f;
+  background-color: rgb(10 7 9 / 0.3);
+  box-shadow: inset 0 calc(-1 * var(--op)) 0 #120c10;
 }
 
 /* =============================================================== tooltip
    Ore tooltip silhouette (OreTooltip: popout · corner column · body): the
-   body has a 1-unit #1e1e1f top/bottom outline, a 1-unit corner column whose
+   body has a 1-unit #120c10 top/bottom outline, a 1-unit corner column whose
    end pixels are outline, and a 2-unit popout inset 2 units from the top and
-   bottom with its own outline. Neutral #48494a face (monochrome variant). */
+   bottom with its own outline. Neutral #392a32 face (monochrome variant). */
 @utility mc-tooltip {
-  --_tt: #48494a;
+  --_tt: #392a32;
   position: relative;
   border: 0;
   padding: calc(3 * var(--op)) calc(5 * var(--op));
@@ -698,7 +708,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
     linear-gradient(var(--_tt), var(--_tt)) left calc(3 * var(--op)) top var(--op) / calc(100% - 6 * var(--op)) calc(100% - 2 * var(--op)) no-repeat,
     linear-gradient(var(--_tt), var(--_tt)) left calc(2 * var(--op)) top calc(2 * var(--op)) / calc(100% - 4 * var(--op)) calc(100% - 4 * var(--op)) no-repeat,
     linear-gradient(var(--_tt), var(--_tt)) left var(--op) top calc(3 * var(--op)) / calc(100% - 2 * var(--op)) calc(100% - 6 * var(--op)) no-repeat,
-    #1e1e1f;
+    #120c10;
   clip-path: polygon(
     calc(2 * var(--op)) 0, calc(100% - 2 * var(--op)) 0,
     calc(100% - 2 * var(--op)) calc(2 * var(--op)), 100% calc(2 * var(--op)),
@@ -707,87 +717,88 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
     calc(2 * var(--op)) calc(100% - 2 * var(--op)), 0 calc(100% - 2 * var(--op)),
     0 calc(2 * var(--op)), calc(2 * var(--op)) calc(2 * var(--op))
   );
-  color: #ffffff;
+  color: #fbf9de;
   line-height: 20px;
   text-shadow: none;
 }
 
 /* ============================================================ popup/card
-   Ore popup body (#373a39) inside a 1-unit #1e1e1f frame. */
+   Ore popup body (#2a1d24) inside a 1-unit #120c10 frame. */
 @utility mc-popup {
   /* 6-unit body-coloured inset (keeps layouts built on the old frame) with
-     the 1-unit #1e1e1f outline drawn just outside the box */
-  border: calc(6 * var(--op)) solid #373a39;
-  box-shadow: 0 0 0 var(--op) #1e1e1f;
-  background: #373a39;
-  color: #ffffff;
+     the 1-unit #120c10 outline drawn just outside the box */
+  border: calc(6 * var(--op)) solid #2a1d24;
+  box-shadow: 0 0 0 var(--op) #120c10;
+  background: #2a1d24;
+  color: #fbf9de;
   text-shadow: none;
 }
 
-/* Popup header and action strips (#585959, #636562 ledge, light top edge). */
+/* Popup header and action strips (#4d3b45, #58464f ledge, light top edge). */
 @utility mc-popup-header {
   min-height: 47px; /* Ore: 22.5u content + 1u bottom stroke */
   line-height: 1.2; /* Ore .ore-popup-header__title */
-  background: #585959;
-  /* Ore draws a 1u #636562 right/bottom stroke on the header and a 1u light
+  background: #392a32;
+  /* Ore draws a 1u #58464f right/bottom stroke on the header and a 1u light
      top/left edge on its content. Both are painted as inset shadows (strokes
      on top, so they own the corners) so neither takes layout space: the two
      1u offsets cancel in Ore, and the content centres exactly as in Ore. */
   box-shadow:
-    inset calc(-1 * var(--op)) 0 0 #636562,
-    inset 0 calc(-1 * var(--op)) 0 #636562,
-    inset var(--op) var(--op) 0 rgb(255 255 255 / 0.2);
-  color: #ffffff;
+    inset calc(-1 * var(--op)) 0 0 #45343d,
+    inset 0 calc(-1 * var(--op)) 0 #45343d,
+    inset var(--op) var(--op) 0 rgb(255 255 255 / 0.12);
+  color: #fbf9de;
 }
 
 @utility mc-popup-actions {
-  background: #585959;
-  border-top: var(--op) solid rgb(255 255 255 / 0.2);
-  border-bottom: var(--op) solid #636562;
+  background: #392a32;
+  border-top: var(--op) solid rgb(255 255 255 / 0.12);
+  border-bottom: var(--op) solid #45343d;
 }
 
 /* Light stone surface (Ore general panel), dark text. */
 @utility mc-panel {
-  /* light stone: 1-unit outline, 2-unit #b1b2b6 ledge as inset (no mitred
+  /* light stone: 1-unit outline, 2-unit #dcd1bc ledge as inset (no mitred
      corners), 4-unit inner padding */
-  border: var(--op) solid #1e1e1f;
-  background: #d0d1d5;
+  border: var(--op) solid #120c10;
+  background: #ebe3cb;
   box-shadow:
-    inset 0 calc(-2 * var(--op)) 0 #b1b2b6,
+    inset 0 calc(-2 * var(--op)) 0 #dcd1bc,
     inset var(--op) var(--op) 0 rgb(255 255 255 / 0.2);
   padding: calc(4 * var(--op));
-  color: #1e1e20;
+  color: #1e1418;
   text-shadow: none;
 }
 
 /* Item slot / tile well: sunken dark square. */
 @utility mc-slot {
-  border: var(--op) solid #1e1e1f;
-  background: #313233;
-  box-shadow: inset 0 calc(2 * var(--op)) 0 #242425;
+  border: var(--op) solid #120c10;
+  background: #1a1216;
+  box-shadow: inset 0 calc(2 * var(--op)) 0 #171014;
 }
 
 @utility mc-slot-hover {
   &:hover {
-    background-color: #48494a;
+    background-color: #392a32;
   }
 }
 
 /* ================================================================ toasts
-   Ore toast: #1e1e1f surface, hard 2-unit offset shadow, white text.
+   Ore toast: #120c10 surface, hard 2-unit offset shadow, white text.
    System / info = Ore vibrant blue message; light = Ore gray message. */
 @utility mc-toast {
-  /* OreToast text: Noto Sans 14px / 1.3 (mc-toast-title too) */
-  font-family: 'Noto Sans', var(--font-sans);
-  font-size: 14px;
-  line-height: 1.3;
+  /* Toast text uses the crisp 16px pixel font like the rest of the UI
+     (owner decision; Ore's own toasts use Noto Sans 14px) */
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
   /* Ore toast padding 2u / 4u */
   border-style: solid;
-  border-color: #1e1e1f;
+  border-color: #120c10;
   border-width: calc(2 * var(--op)) calc(4 * var(--op));
-  background: #1e1e1f;
-  box-shadow: calc(2 * var(--op)) calc(2 * var(--op)) 0 0 rgb(0 0 0 / 0.5);
-  color: #ffffff;
+  background: #120c10;
+  box-shadow: calc(2 * var(--op)) calc(2 * var(--op)) 0 0 rgb(10 7 9 / 0.5);
+  color: #fbf9de;
   text-shadow: none;
 }
 
@@ -795,74 +806,94 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   /* Ore vibrant blue message strip: flat, no frame shadow */
   border: calc(4 * var(--op)) solid #2e6be5;
   background: #2e6be5;
-  box-shadow: 0 0 0 var(--op) #1e1e1f;
-  color: #ffffff;
+  box-shadow: 0 0 0 var(--op) #120c10;
+  color: #fbf9de;
   text-shadow: none;
 }
 
 @utility mc-toast-light {
-  border: calc(4 * var(--op)) solid #d2d4d6;
-  background: #d2d4d6;
+  border: calc(4 * var(--op)) solid #ebe3cb;
+  background: #ebe3cb;
   box-shadow:
-    0 0 0 var(--op) #1e1e1f,
-    calc(3 * var(--op)) calc(3 * var(--op)) 0 0 rgb(0 0 0 / 0.5);
-  color: #1e1e20;
+    0 0 0 var(--op) #120c10,
+    calc(3 * var(--op)) calc(3 * var(--op)) 0 0 rgb(10 7 9 / 0.5);
+  color: #1e1418;
   text-shadow: none;
 }
 
 @utility mc-toast-title {
-  /* OreToast sets all toast text in Noto Sans 14px/1.3 */
-  color: #ffffff;
-  font-family: 'Noto Sans', var(--font-sans);
-  font-size: 14px;
-  line-height: 1.3;
+  /* pixel font, 16px (owner decision) */
+  color: #fbf9de;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
 }
 
 /* ================================================================= lists
    Sunken list area; selected row = lifted dark face + white ring. */
 @utility mc-list {
-  background-color: rgb(0 0 0 / 0.3);
+  background-color: rgb(10 7 9 / 0.3);
 }
 
-/* Ore navbar selected row (OreNavbar): #48494a fill, 1-unit #2b2c2c top
-   rule and #5a5b5c bottom rule. White is focus only (see :focus-visible). */
+/* Ore navbar selected row (OreNavbar): #392a32 fill, 1-unit #1d1419 top
+   rule and #4d3b45 bottom rule. White is focus only (see :focus-visible). */
 @utility mc-selected {
-  background-color: #48494a;
+  background-color: #392a32;
   box-shadow:
-    inset 0 var(--op) 0 #2b2c2c,
-    inset 0 calc(-1 * var(--op)) 0 #5a5b5c;
+    inset 0 var(--op) 0 #1d1419,
+    inset 0 calc(-1 * var(--op)) 0 #4d3b45;
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 var(--op) #ffffff;
+    box-shadow: inset 0 0 0 var(--op) #fbf9de;
+  }
+}
+
+/* Active navigation row (plum palette): the Ore selected row (#392a32 face,
+   1u #1d1419 top rule, 1u #4d3b45 bottom rule) plus a gold label and a 2u gold
+   bar on the left. Ivory ring on keyboard focus. Use for the current item of
+   sidebars, nav menus and list navigation. */
+@utility mc-selected-nav {
+  background-color: #392a32;
+  color: #e1be7b;
+  box-shadow:
+    inset calc(2 * var(--op)) 0 0 #e1be7b,
+    inset 0 var(--op) 0 #1d1419,
+    inset 0 calc(-1 * var(--op)) 0 #4d3b45;
+  &:focus-visible {
+    outline: none;
+    /* ring painted above the gold bar so it stays a closed rectangle */
+    box-shadow:
+      inset 0 0 0 var(--op) #fbf9de,
+      inset calc(2 * var(--op)) 0 0 #e1be7b;
   }
 }
 
 @utility mc-selected-unfocused {
-  background-color: #48494a;
+  background-color: #392a32;
   box-shadow:
-    inset 0 var(--op) 0 #2b2c2c,
-    inset 0 calc(-1 * var(--op)) 0 #5a5b5c;
+    inset 0 var(--op) 0 #1d1419,
+    inset 0 calc(-1 * var(--op)) 0 #4d3b45;
 }
 
 /* Dividers: dark line + faint light line under it. */
 @utility mc-separator-top {
   height: calc(2 * var(--op));
   background:
-    linear-gradient(#1e1e1f, #1e1e1f) left 0 top 0 / 100% var(--op) no-repeat,
+    linear-gradient(#120c10, #120c10) left 0 top 0 / 100% var(--op) no-repeat,
     linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08)) left 0 bottom 0 / 100% var(--op) no-repeat;
 }
 
 @utility mc-separator-bottom {
   height: calc(2 * var(--op));
   background:
-    linear-gradient(#1e1e1f, #1e1e1f) left 0 top 0 / 100% var(--op) no-repeat,
+    linear-gradient(#120c10, #120c10) left 0 top 0 / 100% var(--op) no-repeat,
     linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08)) left 0 bottom 0 / 100% var(--op) no-repeat;
 }
 
 /* ============================================================== helpers */
 
 @utility mc-text-shadow {
-  text-shadow: var(--op) var(--op) 0 rgb(0 0 0 / 0.5);
+  text-shadow: var(--op) var(--op) 0 rgb(10 7 9 / 0.5);
 }
 
 @utility mc-no-shadow {
@@ -899,7 +930,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   }
   /* Ore close glyph: 7×7 units — 2×2 corner blocks, 1-unit diagonal steps,
      1-unit centre (measured from the Ore popup header) */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23ffffff'%3E%3Cpath d='M0 0h2v2H0zM5 0h2v2H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM4 4h1v1H4zM0 5h2v2H0zM5 5h2v2H5z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' fill='%23fbf9de'%3E%3Cpath d='M0 0h2v2H0zM5 0h2v2H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM4 4h1v1H4zM0 5h2v2H0zM5 5h2v2H5z'/%3E%3C/svg%3E") center / calc(7 * var(--op)) calc(7 * var(--op)) no-repeat;
   /* OreSeamlessButton: the hover tint covers only the 24×22 inner face (1u
      button padding + the 8u icon box with 1.5u content padding, centred in the
      14u button); keyboard focus is the 1u white outline alone (no tint) */
@@ -909,7 +940,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
     background-color: rgb(255 255 255 / 0.1);
   }
   &:focus-visible {
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
   }
 }
@@ -930,7 +961,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   border: 0;
   padding: calc(1.5 * var(--op)) var(--op);
   background: transparent content-box;
-  color: #ffffff;
+  color: #fbf9de;
   cursor: pointer;
   &::before {
     content: '';
@@ -941,23 +972,23 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
     background-color: rgb(255 255 255 / 0.1);
   }
   &:focus-visible {
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
   }
 }
 
 /* Ore progress bar (OreProgressBar): 4-unit bar, rgba(0,0,0,.5) right/bottom
-   edge outside; inside, a #48494a track with a 1-unit #6d6d6e frame, and the
+   edge outside; inside, a #392a32 track with a 1-unit #897780 frame, and the
    fill laid OVER the frame, full height from the top-left corner. */
 @utility mc-progress {
   position: relative;
   height: calc(4 * var(--op));
   border-style: solid;
   border-width: 0 var(--op) var(--op) 0;
-  border-color: rgb(0 0 0 / 0.5);
-  background: #48494a;
+  border-color: rgb(10 7 9 / 0.5);
+  background: #392a32;
   background-clip: padding-box;
-  box-shadow: inset 0 0 0 var(--op) #6d6d6e;
+  box-shadow: inset 0 0 0 var(--op) #897780;
   padding: 0;
   overflow: hidden;
 }
@@ -965,7 +996,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 @utility mc-progress-fill {
   position: relative;
   height: 100%;
-  background: var(--pb-fill, #387e24);
+  background: var(--pb-fill, #e1be7b);
   box-shadow: inset var(--op) var(--op) 0 rgb(255 255 255 / 0.2);
 }
 
@@ -997,19 +1028,19 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   font-weight: 400;
 }
 
-/* Ore menu button row (OreMenuButton): #636365 face with a 1-unit gutter,
-   then a 1-unit #999999 frame around the content; no dark outline. Stacked
+/* Ore menu button row (OreMenuButton): #58464f face with a 1-unit gutter,
+   then a 1-unit #b8ad9c frame around the content; no dark outline. Stacked
    rows overlap by one unit so neighbouring gutters merge into one. Hover
-   turns the whole row #373a39. Icon slot 8 units (16px), gap 6 units. */
+   turns the whole row #2a1d24. Icon slot 8 units (16px), gap 6 units. */
 @utility mc-menu-row {
-  --_mr: #636365;
+  --_mr: #392a32;
   line-height: 1.2; /* Ore .ore-menu-btn__label */
   min-height: calc(26 * var(--op));
   background: var(--_mr);
   box-shadow:
     inset 0 0 0 var(--op) var(--_mr),
-    inset 0 0 0 calc(2 * var(--op)) #999999;
-  color: #ffffff;
+    inset 0 0 0 calc(2 * var(--op)) #6e5c66;
+  color: #fbf9de;
   cursor: pointer;
   & + & {
     margin-top: calc(-1 * var(--op));
@@ -1017,12 +1048,12 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   &:hover:not(:disabled):not([aria-disabled='true']),
   &[data-highlighted],
   &[data-active='true'] {
-    --_mr: #373a39;
+    --_mr: #2a1d24;
   }
   &:focus-visible {
     position: relative;
     z-index: 2;
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
   }
   &:disabled,
@@ -1034,17 +1065,17 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 
 /* ================================================================ switch
    Ore switch (OreSwitch), 25×14 units. The 12-unit track sits at the bottom
-   (2 units below the handle top): 1-unit #1e1e1f outline, 1-unit inner border
-   (#a3a4a6 off / #50913d on) around the fill (#8c8d90 off / #387e24 on), an
+   (2 units below the handle top): 1-unit #120c10 outline, 1-unit inner border
+   (#7a6872 off / #f0d9a6 on) around the fill (#392a32 off / #e1be7b on), an
    "I" (on) or "O" (off) glyph 3 units in. The 14×14 stone handle rides on top
    and slides 11 units. Markup:
    <button role="switch" aria-checked class="mc-switch"><span class="mc-switch-handle"/></button> */
 @utility mc-switch {
-  --_so: #1e1e1f;
-  --_sb: #a3a4a6;
-  --_sf: #8c8d90;
+  --_so: #120c10;
+  --_sb: #7a6872;
+  --_sf: #392a32;
   --_si: transparent;
-  --_sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' fill='%231e1e20'%3E%3Cpath d='M1 0h3v1H1zM0 1h1v3H0zM4 1h1v3H4zM1 4h3v1H1z'/%3E%3C/svg%3E");
+  --_sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' fill='%23dcd1bc'%3E%3Cpath d='M1 0h3v1H1zM0 1h1v3H0zM4 1h1v3H4zM1 4h3v1H1z'/%3E%3C/svg%3E");
   position: relative;
   display: inline-block;
   flex-shrink: 0;
@@ -1067,9 +1098,9 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   cursor: pointer;
   &[aria-checked='true'],
   &[data-state='checked'] {
-    --_sb: #50913d;
-    --_sf: #387e24;
-    --_si: #ffffff;
+    --_sb: #f0d9a6;
+    --_sf: #e1be7b;
+    --_si: #1e1418;
     --_sg: none;
   }
   &:focus-visible {
@@ -1077,34 +1108,34 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   }
   &:disabled,
   &[aria-disabled='true'] {
-    --_so: #8c8d90;
-    --_sb: #b1b2b5;
+    --_so: #352730;
+    --_sb: #231920;
     /* Ore drops the inner border when disabled: glyphs sit 1u further out */
     --_six: calc(4 * var(--op));
     --_sgx: calc(4 * var(--op));
-    --_sf: #b1b2b5;
-    --_sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' fill='%23595a5c'%3E%3Cpath d='M1 0h3v1H1zM0 1h1v3H0zM4 1h1v3H4zM1 4h3v1H1z'/%3E%3C/svg%3E");
+    --_sf: #231920;
+    --_sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' fill='%23978a90'%3E%3Cpath d='M1 0h3v1H1zM0 1h1v3H0zM4 1h1v3H4zM1 4h3v1H1z'/%3E%3C/svg%3E");
     cursor: not-allowed;
   }
   &:disabled:is([aria-checked='true'], [data-state='checked']),
   &[aria-disabled='true']:is([aria-checked='true'], [data-state='checked']) {
-    --_si: #595a5c;
+    --_si: #978a90;
     --_sg: none;
   }
 }
 
 @utility mc-switch-handle {
-  --_hf: #d0d1d5;
+  --_hf: #ebe3cb;
   --_hl: rgb(255 255 255 / 0.2);
-  --_hk: #e3e3e5;
-  --_hs: #59595b;
+  --_hk: #f3eed5;
+  --_hs: #4d3b45;
   --_hsh: calc(2 * var(--op));
   position: absolute;
   top: 0;
   left: 0;
   width: calc(14 * var(--op));
   height: calc(14 * var(--op));
-  border: var(--op) solid var(--_ho, #1e1e1f);
+  border: var(--op) solid var(--_ho, #120c10);
   background:
     linear-gradient(var(--_hl), var(--_hl)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
     linear-gradient(var(--_hl), var(--_hl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op) - var(--_hsh)) no-repeat,
@@ -1118,27 +1149,27 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   }
   .mc-switch:hover:not(:disabled):not([aria-disabled='true']) > &,
   button:hover > .mc-switch:not([aria-disabled='true']) > & {
-    --_hf: #b1b2b6;
+    --_hf: #dcd1bc;
   }
   /* Ore: the focus ring goes around the handle, not the track */
   .mc-switch:focus-visible:not(:disabled):not([aria-disabled='true']) > &,
   :focus-visible > .mc-switch:not([aria-disabled='true']) > & {
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
   }
   :is(.mc-switch:disabled, .mc-switch[aria-disabled='true']) > & {
-    --_ho: #58585a;
-    --_hf: #b1b2b5;
+    --_ho: #352730;
+    --_hf: #45343d;
     --_hl: transparent;
     --_hk: transparent;
-    --_hs: #8c8d90;
+    --_hs: #2a1d24;
   }
 }
 
 /* ========================================================= Ore slider
-   OreSlider: 6.5-unit raised track (1-unit #1e1e1f outline). Filled part =
-   colored face, #50913d right/bottom stroke, light top/left; empty part =
-   #98999c, #adaeb1 right/bottom stroke, faint light top. The 14.5-unit stone
+   OreSlider: 6.5-unit raised track (1-unit #120c10 outline). Filled part =
+   gold face, #c9a463 right/bottom stroke, light top/left; empty part =
+   #392a32 plum, #7a6872 right/bottom stroke, faint light top. The 14.5-unit stone
    handle stands on the track's container top (4 units above the track).
    Set --fill (0–100%) on mc-ore-slider; the handle follows it. */
 @utility mc-ore-slider {
@@ -1146,37 +1177,33 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   --_fw: min(var(--op), var(--fill));
   position: relative;
   height: calc(6.5 * var(--op));
-  border: var(--op) solid #1e1e1f;
+  border: var(--op) solid #897780; /* track edge 3.2:1+ against page and the empty fill (WCAG 1.4.11) */
   background:
-    linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) left 0 top 0 / var(--fill) var(--op) no-repeat,
-    linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) left 0 top var(--op) / var(--_fw) calc(100% - 2 * var(--op)) no-repeat,
-    linear-gradient(#50913d, #50913d) left max(0px, calc(var(--fill) - var(--op))) top 0 / var(--_fw) 100% no-repeat,
-    linear-gradient(#50913d, #50913d) left 0 bottom 0 / var(--fill) var(--op) no-repeat,
-    linear-gradient(#387e24, #387e24) left 0 top 0 / var(--fill) 100% no-repeat,
-    linear-gradient(#adaeb1, #adaeb1) right 0 top 0 / var(--op) 100% no-repeat,
-    linear-gradient(#adaeb1, #adaeb1) left 0 bottom 0 / 100% var(--op) no-repeat,
-    linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
-    linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
-    #98999c;
+    linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.35)) left 0 top 0 / var(--fill) var(--op) no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.35)) left 0 top var(--op) / var(--_fw) calc(100% - 2 * var(--op)) no-repeat,
+    linear-gradient(#c9a463, #c9a463) left max(0px, calc(var(--fill) - var(--op))) top 0 / var(--_fw) 100% no-repeat,
+    linear-gradient(#c9a463, #c9a463) left 0 bottom 0 / var(--fill) var(--op) no-repeat,
+    linear-gradient(#e1be7b, #e1be7b) left 0 top 0 / var(--fill) 100% no-repeat,
+    linear-gradient(#7a6872, #7a6872) right 0 top 0 / var(--op) 100% no-repeat,
+    linear-gradient(#7a6872, #7a6872) left 0 bottom 0 / 100% var(--op) no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.1)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.1)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
+    #392a32;
   /* Ore disabled: the whole track is the empty colour, handle flat */
   &[aria-disabled='true'],
   &[data-disabled],
   &:has(input:disabled) {
-    background:
-      linear-gradient(#adaeb1, #adaeb1) right 0 top 0 / var(--op) 100% no-repeat,
-      linear-gradient(#adaeb1, #adaeb1) left 0 bottom 0 / 100% var(--op) no-repeat,
-      linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
-      linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
-      #98999c;
+    border-color: #352730;
+    background: #231920;
     cursor: not-allowed;
   }
 }
 
 @utility mc-ore-slider-handle {
-  --_hf: #d0d1d5;
+  --_hf: #ebe3cb;
   --_hl: rgb(255 255 255 / 0.2);
-  --_hk: #e3e3e5;
-  --_hs: #59595b;
+  --_hk: #f3eed5;
+  --_hs: #4d3b45;
   --_hsh: calc(2 * var(--op));
   position: absolute;
   /* container 14.5u, track 6.5u centred in it → handle top = 4u above the
@@ -1186,7 +1213,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   width: calc(14.5 * var(--op));
   height: calc(14.5 * var(--op));
   translate: calc(-7 * var(--op)) 0;
-  border: var(--op) solid var(--_ho, #1e1e1f);
+  border: var(--op) solid var(--_ho, #120c10);
   background:
     linear-gradient(var(--_hl), var(--_hl)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
     linear-gradient(var(--_hl), var(--_hl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op) - var(--_hsh)) no-repeat,
@@ -1198,10 +1225,10 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   .mc-ore-slider:hover > &,
   :has(> input[type='range']:hover:not(:disabled)) > .mc-ore-slider > &,
   input[type='range']:hover:not(:disabled) ~ & {
-    --_hf: #b1b2b6;
+    --_hf: #dcd1bc;
   }
   &:focus-visible {
-    outline: var(--op) solid #ffffff;
+    outline: var(--op) solid #fbf9de;
     outline-offset: 0;
   }
   /* Ore pressed (OreSlider): 2u transparent top, the outlined face drops and
@@ -1211,7 +1238,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   .mc-ore-slider:active > &,
   :has(> input[type='range']:active) > .mc-ore-slider > &,
   input[type='range']:active ~ & {
-    --_hf: #b1b2b6;
+    --_hf: #dcd1bc;
     --_hsh: 0px;
     /* margin (not top) so inline top/left positioning keeps working */
     margin-top: var(--op);
@@ -1219,7 +1246,10 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   }
   /* Ore disabled: no ledge, the face reaches the bottom outline */
   :is(.mc-ore-slider[aria-disabled='true'], .mc-ore-slider[data-disabled], .mc-ore-slider:has(input:disabled)) > & {
-    --_hf: #b1b2b6;
+    --_ho: #352730;
+    --_hf: #45343d;
+    --_hl: transparent;
+    --_hk: transparent;
     --_hsh: 0px;
     margin-top: 0;
     height: calc(14.5 * var(--op));
@@ -1229,60 +1259,60 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 }
 
 /* Ore message strip (inline feedback): flat vibrant face, 2u/3u padding.
-   Dark-text tones (yellow #ccb312, turquoise #2ccea6, grey, pastels) need
-   --msg-text: #1e1e20. */
+   Dark-text tones (yellow #b8862d, turquoise #2ccea6, grey, pastels) need
+   --msg-text: #1e1418. */
 @utility mc-message {
   border-style: solid;
   border-color: var(--msg, #2e6be5);
   border-width: calc(2 * var(--op)) calc(3 * var(--op));
   background: var(--msg, #2e6be5);
-  /* Ore: flat strip, no outline; text #1e1e20 on light tones (set --msg-text) */
-  color: var(--msg-text, #ffffff);
+  /* Ore: flat strip, no outline; text #1e1418 on light tones (set --msg-text) */
+  color: var(--msg-text, #fbf9de);
 }
 
 /* Indeterminate checkbox: colored face, bottom/right stroke, top/left light,
-   centred 5×1-unit white bar. */
+   centred 5×1-unit dark bar. */
 @utility mc-checkbox-indeterminate {
-  --_cbs: #50913d;
+  --_cbs: #f0d9a6;
   --_cbl: rgb(255 255 255 / 0.2);
-  --_cbf: #387e24;
+  --_cbf: #e1be7b;
   background:
-    linear-gradient(#ffffff, #ffffff) center / calc(5 * var(--op)) var(--op) no-repeat,
+    linear-gradient(#1e1418, #1e1418) center / calc(5 * var(--op)) var(--op) no-repeat,
     linear-gradient(var(--_cbs), var(--_cbs)) right 0 top 0 / var(--op) 100% no-repeat,
     linear-gradient(var(--_cbs), var(--_cbs)) left 0 bottom 0 / 100% var(--op) no-repeat,
     linear-gradient(var(--_cbl), var(--_cbl)) left 0 top 0 / calc(100% - var(--op)) var(--op) no-repeat,
     linear-gradient(var(--_cbl), var(--_cbl)) left 0 top var(--op) / var(--op) calc(100% - 2 * var(--op)) no-repeat,
     var(--_cbf);
   &:hover:not(:disabled):not([aria-disabled='true']):not([data-disabled]) {
-    --_cbs: #6b935f;
+    --_cbs: #f5e3bb;
     --_cbl: rgb(255 255 255 / 0.4);
-    --_cbf: #1c4a12;
+    --_cbf: #c9a463;
   }
   &:disabled,
   &[aria-disabled='true'],
   &[data-disabled] {
-    border-color: #58585a;
-    background: linear-gradient(#595a5c, #595a5c) center / calc(5 * var(--op)) var(--op) no-repeat, #b1b2b6;
+    border-color: #352730;
+    background: linear-gradient(#978a90, #978a90) center / calc(5 * var(--op)) var(--op) no-repeat, #231920;
   }
 }
 
-/* Flush Ore popup (OrePopup): 1-unit #1e1e1f frame, no inner padding, so
+/* Flush Ore popup (OrePopup): 1-unit #120c10 frame, no inner padding, so
    mc-popup-header / mc-popup-actions strips sit flush; put content inside
    mc-popup-body (10-unit padding, 4-unit gaps). */
 @utility mc-popup-frame {
-  border: var(--op) solid #1e1e1f;
-  background: #373a39;
-  color: #ffffff;
+  border: var(--op) solid #120c10;
+  background: #2a1d24;
+  color: #fbf9de;
 }
 
-/* OrePopup content tiers: rgba(255,255,255,.75) / .45 over the #373a39 body,
+/* OrePopup content tiers: rgba(255,255,255,.75) / .45 over the #2a1d24 body,
    as opaque colours (COLR glyphs would apply a translucent colour twice). */
 @utility mc-popup-secondary {
-  color: #cdcece;
+  color: #dcd1bc;
 }
 
 @utility mc-popup-tertiary {
-  color: #929392;
+  color: #aba092;
 }
 
 @utility mc-popup-body {
@@ -1290,81 +1320,82 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
   line-height: 1.35; /* Ore .ore-popup-content */
 }
 
-/* Ore tag (OreTag): 1-unit #1e1e1f outline, 3u × 4.5u padding, 4u gap,
-   32px tall (16px line). Pastel palette with #1e1e20 text; dark-grey with white. */
+/* Ore tag (OreTag): 1-unit #120c10 outline, 3u × 4.5u padding, 4u gap,
+   32px tall (16px line). Pastel palette with #1e1418 text; dark-grey with white. */
 @utility mc-tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: calc(4 * var(--op));
-  border: var(--op) solid #1e1e1f;
-  background: var(--tag-bg, #d2d4d6);
-  color: var(--tag-text, #1e1e20);
+  border: var(--op) solid #120c10;
+  background: var(--tag-bg, #ebe3cb);
+  color: var(--tag-text, #1e1418);
   padding: calc(3 * var(--op)) calc(4.5 * var(--op));
   line-height: 16px !important; /* Ore line-height 1; beats text-* utilities */
   white-space: nowrap;
 }
 
 @utility mc-tag-dark {
-  --tag-bg: #37373a;
-  --tag-text: #ffffff;
+  --tag-bg: #2a1d24;
+  --tag-text: #fbf9de;
 }
 
 @utility mc-tag-gold {
-  --tag-bg: #ffec72;
-  --tag-text: #1e1e20;
+  --tag-bg: #ebcd92;
+  --tag-text: #1e1418;
 }
 
+/* Warning tone (amber, distinct from brand gold); pair with a label or glyph. */
 @utility mc-tag-yellow {
-  --tag-bg: #ffec72;
-  --tag-text: #1e1e20;
+  --tag-bg: #d9a441;
+  --tag-text: #1e1418;
 }
 
 @utility mc-tag-green {
   --tag-bg: #9ddf77;
-  --tag-text: #1e1e20;
+  --tag-text: #1e1418;
 }
 
 @utility mc-tag-red {
   --tag-bg: #ff8a8a;
-  --tag-text: #1e1e20;
+  --tag-text: #1e1418;
 }
 
 @utility mc-tag-purple {
   --tag-bg: #ad99e7;
-  --tag-text: #1e1e20;
+  --tag-text: #1e1418;
 }
 
 @utility mc-tag-turquoise {
   --tag-bg: #89ffe1;
-  --tag-text: #1e1e20;
+  --tag-text: #1e1418;
 }
 
-/* Ore horizontal-navbar badge: borderless #d2d4d6, 2u × 3.5u padding. */
+/* Ore horizontal-navbar badge: borderless #ebe3cb, 2u × 3.5u padding. */
 @utility mc-tab-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #d2d4d6;
-  color: #1e1e20;
+  background: #ebe3cb;
+  color: #1e1418;
   padding: calc(2 * var(--op)) calc(3.5 * var(--op));
   line-height: 16px !important; /* Ore line-height 1; beats text-* utilities */
 }
 
-/* Ore popup header badge: borderless #d2d4d6 count box, 2.5u × 4u padding (OrePopup.css). */
+/* Ore popup header badge: borderless #ebe3cb count box, 2.5u × 4u padding (OrePopup.css). */
 @utility mc-popup-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #d2d4d6;
-  color: #1e1e20;
+  background: #ebe3cb;
+  color: #1e1418;
   padding: calc(2.5 * var(--op)) calc(4 * var(--op)); /* Ore: 2.5u × 4u */
   line-height: 16px !important; /* Ore line-height 1; beats text-* utilities */
 }
 
 @utility mc-tag-blue {
   --tag-bg: #89afff;
-  --tag-text: #1e1e20;
+  --tag-text: #1e1418;
 }
 
 /* OreSelectableButton: every option of a choice group (resting and current)
@@ -1377,24 +1408,26 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 /* OreSelectableButton disabled = subtly disabled: outline and bevel kept,
    hover face, no ledge, 50% label. */
 .mc-selectable.mc-button:is(:disabled, [aria-disabled='true']) {
-  --_ol: #1e1e1f;
-  --_face: var(--_bg-h);
-  --_stroke: var(--_st);
-  --_light: var(--_lt);
-  --_sh: var(--ore-v-sh, #313233);
+  /* one flat disabled-plum surface across the whole group */
+  --_ol: #352730;
+  --_face: #231920;
+  --_stroke: #231920;
+  --_light: transparent;
   --_p: 0px;
   --_s: 0px;
   /* via a variable: the layered !important colour would beat an unlayered one */
-  --_dtx: color-mix(in srgb, var(--_tx) 50%, var(--_bg-h));
+  --_dtx: #978a90;
 }
 
 /* A disabled current option (OreSelectableButton :disabled + --selected):
-   keeps its 2u sink, #b1b2b6 face, the selected #50913d stroke, and the
-   white label at 50% (Ore's opacity: .5 → opaque mix, see COLR note). */
+   keeps its 2u sink on the disabled plum face with a #978a90 label; a tan
+   #be9a6e underline still marks the selection (Ore's opacity: .5 → opaque mix, see COLR note). */
 .mc-selectable.mc-button.mc-button-current:is(:disabled, [aria-disabled='true']) {
   --_p: calc(2 * var(--op));
-  --_face: #b1b2b6;
-  --_stroke: #50913d;
-  --_light: rgb(255 255 255 / 0.2);
-  --_dtx: color-mix(in srgb, #ffffff 50%, #b1b2b6);
+  --_ol: #352730;
+  --_face: #231920;
+  --_stroke: #231920;
+  --_light: transparent;
+  --_ind: #be9a6e;
+  --_dtx: #978a90;
 }

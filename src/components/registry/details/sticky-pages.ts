@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "New"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sticky-pages",
-  "installPromptHash": "1ec7f2ba2c28340364c1e1b7f42a3ec3f5e23d598923fd6b4af80e33d145a8ad",
+  "installPromptHash": "24be0e90ab010116562cf06aa11c4665ba2ef32e3d34e3ee736877dfe2934445",
   "features": [
     "Pure static stacking: zero tilting, zero rotation, zero transform distortion",
     "Native browser scrolling: zero scroll hijacking or wheel locking, built on native CSS position: sticky",
@@ -84,7 +84,7 @@ const component: EasyComponentMeta = {
     "Accessible for screen readers with semantic document structure"
   ],
   "createdAt": "2026-09-20",
-  "usageCode": "import { StickyPages, StickyPage } from \"@/components/ui/sticky-pages\";\n\nexport function StickyPagesDemo() {\n  return (\n    <div className=\"w-full bg-slate-950\">\n      {/* Intro content */}\n      <div className=\"h-96 flex items-center justify-center\">\n        <p className=\"text-slate-400\">Scroll down to see the sticky pages stack</p>\n      </div>\n\n      {/* Sticky Stacking Pages */}\n      <StickyPages>\n        <StickyPage className=\"bg-slate-900 flex items-center justify-center\">\n          <h2 className=\"text-4xl font-bold text-white\">01. Architected for Speed</h2>\n        </StickyPage>\n\n        <StickyPage className=\"bg-indigo-950 flex items-center justify-center\">\n          <h2 className=\"text-4xl font-bold text-white\">02. Modern Aesthetic System</h2>\n        </StickyPage>\n\n        <StickyPage className=\"bg-sky-950 flex items-center justify-center\">\n          <h2 className=\"text-4xl font-bold text-white\">03. Production Grade Components</h2>\n        </StickyPage>\n      </StickyPages>\n\n      {/* Subsequent normal page content */}\n      <div className=\"h-96 flex items-center justify-center bg-black\">\n        <p className=\"text-slate-400\">Normal scroll resumes seamlessly here.</p>\n      </div>\n    </div>\n  );\n}",
+  "usageCode": "import { StickyPages, StickyPage } from \"@/components/ui/sticky-pages\";\n\nexport function StickyPagesDemo() {\n  return (\n    <div className=\"w-full bg-mc-page\">\n      {/* Intro content */}\n      <div className=\"h-96 flex items-center justify-center\">\n        <p className=\"text-mc-400\">Scroll down to see the sticky pages stack</p>\n      </div>\n\n      {/* Sticky Stacking Pages */}\n      <StickyPages>\n        <StickyPage className=\"bg-mc-750 flex items-center justify-center\">\n          <h2 className=\"text-4xl font-bold text-mc-50\">01. Architected for Speed</h2>\n        </StickyPage>\n\n        <StickyPage className=\"bg-mc-700 flex items-center justify-center\">\n          <h2 className=\"text-4xl font-bold text-mc-50\">02. Modern Aesthetic System</h2>\n        </StickyPage>\n\n        <StickyPage className=\"bg-mc-800 flex items-center justify-center\">\n          <h2 className=\"text-4xl font-bold text-mc-50\">03. Production Grade Components</h2>\n        </StickyPage>\n      </StickyPages>\n\n      {/* Subsequent normal page content */}\n      <div className=\"h-96 flex items-center justify-center bg-mc-900\">\n        <p className=\"text-mc-400\">Normal scroll resumes seamlessly here.</p>\n      </div>\n    </div>\n  );\n}",
   "dependencies": [],
   "files": [
     {

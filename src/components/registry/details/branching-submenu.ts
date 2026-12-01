@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/branching-submenu",
-  "installPromptHash": "be0e4041a4caf36e3ba7b4a1e1c667cbdae16f0d6e8f8f4012f3ee29afdefe13",
+  "installPromptHash": "1ac7320897119e6ae93f9d4bb4f9ed60c53928ea40656f54296317cc71a77e72",
   "features": [
     "Parent and child panels communicate hierarchy through position and stagger",
     "Arrow keys, Enter, and Escape support menu exploration",

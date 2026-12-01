@@ -2,9 +2,10 @@
 
 import React, { useEffect, useRef } from 'react';
 import { cn } from '../../lib/utils';
+import { useMotionHold } from '../../lib/motion-hold';
 
 // Far → near: §8 dark grey … white
-const WARP_GREYS = ['#58585a', '#6d6d6e', '#8c8d90', '#b1b2b5', '#d0d1d5', '#e3e3e5', '#ffffff'];
+const WARP_GREYS = ['#4d3b45', '#6e5c66', '#aba092', '#dcd1bc', '#ebe3cb', '#f3eed5', '#fbf9de'];
 
 /** Bresenham line in texel space; `thick` texels square brush. */
 function plotLine(
@@ -51,7 +52,11 @@ export interface SpeedWarpProps {
   starCount?: number;
   /** Optional custom class name */
   className?: string;
-  /** Whether the warp animation loop is paused. Default: false */
+  /**
+   * Whether the warp animation loop is paused. Default: false. The warp also
+   * holds a still frame, live, under prefers-reduced-motion or while the host
+   * page sets data-motion-paused on <html>.
+   */
   paused?: boolean;
   /** Optional children rendered on top of the warp canvas */
   children?: React.ReactNode;
@@ -65,6 +70,7 @@ export function SpeedWarp({
   children,
 }: SpeedWarpProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const hold = useMotionHold(paused);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,7 +79,7 @@ export function SpeedWarp({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     const parent = canvas.parentElement;
 
     // The canvas backing store is one texel per GUI pixel (2 CSS px) and is
@@ -94,6 +100,8 @@ export function SpeedWarp({
           height = h;
           canvas.width = Math.max(1, Math.ceil(w / GP));
           canvas.height = Math.max(1, Math.ceil(h / GP));
+          // Stopped (held / off-screen): repaint the still frame.
+          if (!animationFrameId) draw(false);
         }
       }
     });
@@ -110,7 +118,8 @@ export function SpeedWarp({
       prevZ: 0,
     }));
 
-    const render = (): void => {
+    /** Paint one frame; `advance` moves the stars one step toward the camera. */
+    const draw = (advance: boolean): void => {
       // Completely wipe the canvas frame to ensure 100% transparent background
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -118,8 +127,10 @@ export function SpeedWarp({
       const cy = height / 2;
 
       for (const star of stars) {
-        star.prevZ = star.z;
-        star.z -= speed;
+        if (advance) {
+          star.prevZ = star.z;
+          star.z -= speed;
+        }
 
         // Reset star to the back if it passes the camera plane
         if (star.z <= 0) {
@@ -154,8 +165,11 @@ export function SpeedWarp({
           );
         }
       }
+    };
 
-      if (!isIntersecting || paused) {
+    const render = (): void => {
+      draw(true);
+      if (!isIntersecting || hold) {
         animationFrameId = 0;
         return;
       }
@@ -171,7 +185,7 @@ export function SpeedWarp({
           const visible = entry ? (entry.isIntersecting || entry.intersectionRatio > 0) : true;
           if (visible !== isIntersecting) {
             isIntersecting = visible;
-            if (isIntersecting && !paused) {
+            if (isIntersecting && !hold) {
               if (!animationFrameId) {
                 animationFrameId = requestAnimationFrame(render);
               }
@@ -193,7 +207,7 @@ export function SpeedWarp({
       intersectionObserver?.disconnect();
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
-  }, [speed, starCount, paused]);
+  }, [speed, starCount, hold]);
 
   if (children) {
     return (

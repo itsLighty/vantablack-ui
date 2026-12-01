@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowLeft, ArrowUpRight, HeartHandshake } from 'lucide-react';
 import { Container } from '../layout/Container';
 import { SPONSOR_CONTACT_EMAIL, TALLY_FORM_URL, isSponsorContactReady, isTallyFormReady } from '../../lib/sponsor-config';
-import { mcButton, mcButtonCta, mcButtonGeneral, mcLink } from '../layout/mc-chrome';
+import { mcButton, mcButtonCta, mcButtonGeneral, mcInlineLink } from '../layout/mc-chrome';
 
 export interface SponsorSuccessPageProps {
   onNavigateHome?: () => void;
@@ -58,7 +58,7 @@ export const SponsorSuccessPage: React.FC<SponsorSuccessPageProps> = ({ onNaviga
     <main className="flex min-h-[70vh] justify-center pt-6 pb-12 text-mc-50 sm:pt-8 sm:pb-16">
       <Container size="sm">
         <header className="mx-auto max-w-lg text-center">
-          <span className="text-base text-mc-300">Sponsor</span>
+          <span className="text-base text-mc-heading">Sponsor</span>
           <h1 className="mt-2 text-2xl font-normal text-mc-50">Thanks for supporting EasyUI</h1>
           <p className="mx-auto mt-3 max-w-md text-base text-mc-300">
             Send your brand details. We’ll review your submission and verify payment before approving your placement.
@@ -67,7 +67,7 @@ export const SponsorSuccessPage: React.FC<SponsorSuccessPageProps> = ({ onNaviga
             <strong className="font-normal text-mc-50">Already paid?</strong> Submit your details and we’ll email you when your placement is live.
           </p>
           <p className="mt-2 text-base text-mc-300">
-            Questions? <a href={`mailto:${SPONSOR_CONTACT_EMAIL}`} className={mcLink}>{SPONSOR_CONTACT_EMAIL}</a>
+            Questions? <a href={`mailto:${SPONSOR_CONTACT_EMAIL}`} className={`${mcInlineLink} [overflow-wrap:anywhere]`}>{SPONSOR_CONTACT_EMAIL}</a>
           </p>
         </header>
 
@@ -79,7 +79,7 @@ export const SponsorSuccessPage: React.FC<SponsorSuccessPageProps> = ({ onNaviga
             aria-label="Fill out the EasyUI sponsor details form"
             className="group mc-popup mx-auto mt-6 flex w-full max-w-md flex-col justify-between p-2 focus-visible:outline-2 focus-visible:outline-mc-50 focus-visible:outline-offset-2"
           >
-            <span className="mb-6 flex min-h-[150px] flex-1 items-center justify-center text-mc-light-purple" aria-hidden="true">
+            <span className="mb-6 flex min-h-[150px] flex-1 items-center justify-center text-mc-heading" aria-hidden="true">
               <HeartHandshake className="size-24" />
             </span>
             <span className="flex min-w-0 flex-col items-start gap-2">
@@ -93,7 +93,7 @@ export const SponsorSuccessPage: React.FC<SponsorSuccessPageProps> = ({ onNaviga
         ) : (
           <div className="mc-popup mt-6 p-2 text-center">
             <p className="text-base text-mc-300">The sponsor form is temporarily unavailable.</p>
-            {isSponsorContactReady && <a href={emailHref} className={`${mcLink} mt-2 inline-block text-base`}>Email your logo + link to {SPONSOR_CONTACT_EMAIL}</a>}
+            {isSponsorContactReady && <a href={emailHref} className={`${mcInlineLink} mt-2 inline-block max-w-full text-base [overflow-wrap:anywhere]`}>Email your logo + link to {SPONSOR_CONTACT_EMAIL}</a>}
           </div>
         )}
 

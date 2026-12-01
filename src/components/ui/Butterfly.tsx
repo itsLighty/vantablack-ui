@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMotionHold } from "../../lib/motion-hold";
 
 /* -------------------------------------------------------------------------- */
 /*  Butterfly — half line-art, half ASCII, one set of wings.                   */
@@ -336,13 +337,13 @@ export interface ButterflyProps {
 
 const ART_PX = 2; // CSS px per art pixel (GUI scale 2)
 
-/** Ore palette defaults (greys + one accent): lines white / #8c8d90 detail /
- *  turquoise spots · text half white → grey → dark grey, veins in the accent. */
-const DEFAULT_LINES: [string, string, string] = ["#ffffff", "#8c8d90", "#89ffe1"];
-const DEFAULT_TEXT: [string, string, string] = ["#ffffff", "#b1b2b5", "#6d6d6e"];
-const DEFAULT_VEIN = "#89ffe1";
+/** Ore palette defaults (greys + one accent): lines white / #aba092 detail /
+ *  gold spots · text half white → grey → dark grey, veins in the accent. */
+const DEFAULT_LINES: [string, string, string] = ["#fbf9de", "#aba092", "#e1be7b"];
+const DEFAULT_TEXT: [string, string, string] = ["#fbf9de", "#dcd1bc", "#6e5c66"];
+const DEFAULT_VEIN = "#e1be7b";
 /** Flat wing fill under the outline, so each wing reads as a solid sprite. */
-const WING_FILL = "#48494a";
+const WING_FILL = "#392a32";
 
 const circlePath = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
@@ -422,8 +423,11 @@ export function Butterfly({
 }: ButterflyProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ speed, float, behavior, paused, variant, asciiSide });
-  live.current = { speed, float, behavior, paused, variant, asciiSide };
+  // Holds a calm resting pose while paused, under reduced motion, or while the
+  // host page sets data-motion-paused on <html> (all followed live).
+  const hold = useMotionHold(paused);
+  const live = useRef({ speed, float, behavior, paused: hold, variant, asciiSide });
+  live.current = { speed, float, behavior, paused: hold, variant, asciiSide };
   const startle = useRef(0);
 
   const [px, setPx] = useState(size);
@@ -573,7 +577,6 @@ export function Butterfly({
       }
     };
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const textCache: { r?: string; l?: string } = {};
     let raf = 0;
     let last = performance.now();
@@ -589,7 +592,7 @@ export function Butterfly({
     let drift = 0;
 
     draw(rest.f, rest.h, 0, 0, 0, 0, 0, true, textCache);
-    if (reduce.matches) return;
+    if (hold) return; // still frame: the resting pose, no rAF loop
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
@@ -660,19 +663,13 @@ export function Butterfly({
     if (wrapRef.current) io.observe(wrapRef.current);
     const onVis = () => (document.hidden ? stop() : run());
     document.addEventListener("visibilitychange", onVis);
-    const onMotion = () => {
-      stop();
-      if (!reduce.matches) run();
-    };
-    reduce.addEventListener("change", onMotion);
     run();
     return () => {
       stop();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      reduce.removeEventListener("change", onMotion);
     };
-  }, [G, left, right, rest, strokes, lineInks, textInks, colors]);
+  }, [G, left, right, rest, strokes, lineInks, textInks, colors, hold]);
 
   const poke = () => {
     if (interactive) startle.current = performance.now() + 2800;

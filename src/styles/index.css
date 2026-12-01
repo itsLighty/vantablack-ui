@@ -18,6 +18,9 @@
   html {
     font-family: var(--font-sans);
     @apply font-sans;
+    /* 2.4.11: focus and anchor scrolling stop below the sticky header
+       (68px tall at rest, 60px once scrolled) plus 8px clearance. */
+    scroll-padding-block-start: 76px;
   }
 
   body {
@@ -104,7 +107,7 @@
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid #fbf9de;
   outline-offset: 0;
 }
 
@@ -161,38 +164,38 @@
 :root,
 .dark {
   /* shadcn tokens mapped onto Ore UI */
-  --background: #262627;
-  --foreground: #ffffff;
-  --card: #373a39;
-  --card-foreground: #ffffff;
-  --popover: #373a39;
-  --popover-foreground: #ffffff;
-  --primary: #387e24;
-  --primary-foreground: #ffffff;
-  --secondary: #d0d1d5;
-  --secondary-foreground: #1e1e20;
-  --muted: #313233;
-  --muted-foreground: #b1b2b5;
-  --accent: #48494a;
-  --accent-foreground: #ffffff;
+  --background: #22171d;
+  --foreground: #fbf9de;
+  --card: #2a1d24;
+  --card-foreground: #fbf9de;
+  --popover: #2a1d24;
+  --popover-foreground: #fbf9de;
+  --primary: #e1be7b;
+  --primary-foreground: #1e1418;
+  --secondary: #392a32;
+  --secondary-foreground: #fbf9de;
+  --muted: #1a1216;
+  --muted-foreground: #aba092;
+  --accent: #392a32;
+  --accent-foreground: #fbf9de;
   --destructive: #c93636;
-  --border: #1e1e1f;
-  --input: #313233;
-  --ring: #ffffff;
-  --chart-1: #9ddf77;
+  --border: #45343d;
+  --input: #1a1216;
+  --ring: #fbf9de;
+  --chart-1: #e1be7b;
   --chart-2: #89afff;
-  --chart-3: #ffec72;
+  --chart-3: #9ddf77;
   --chart-4: #ad99e7;
   --chart-5: #89ffe1;
   --radius: 0px;
-  --sidebar: #313233;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #387e24;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #48494a;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1e1e1f;
-  --sidebar-ring: #ffffff;
+  --sidebar: #1a1216;
+  --sidebar-foreground: #fbf9de;
+  --sidebar-primary: #e1be7b;
+  --sidebar-primary-foreground: #1e1418;
+  --sidebar-accent: #392a32;
+  --sidebar-accent-foreground: #fbf9de;
+  --sidebar-border: #45343d;
+  --sidebar-ring: #fbf9de;
 }
 
 @keyframes skill-copy-pop {
@@ -217,4 +220,12 @@
   .skill-copy-pop {
     animation: none;
   }
+}
+
+/* WCAG 2.2.2: the site-wide "Pause animations" setting (src/lib/motion-pause.tsx)
+   sets data-motion-paused on <html>; hold every CSS animation on its frame. */
+[data-motion-paused] *,
+[data-motion-paused] *::before,
+[data-motion-paused] *::after {
+  animation-play-state: paused !important;
 }

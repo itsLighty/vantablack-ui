@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "New"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/meteors",
-  "installPromptHash": "5abecf81482cc5aa4b326b1bcbf96d579b7ba946922cc669b5699069dfa953c2",
+  "installPromptHash": "368ca9cfd03af734b8770e70ce206cc068d521f19e4478318dd08e807a30b159",
   "features": [
     "Super lightweight pure CSS keyframe hardware-accelerated animations",
     "Configurable trajectory angle (default 215° diagonal down-left)",
@@ -35,13 +35,13 @@ const component: EasyComponentMeta = {
     {
       "name": "color",
       "type": "string",
-      "default": "'#b1b2b5'",
+      "default": "'#dcd1bc'",
       "description": "Luminous head color and halo glow tint"
     },
     {
       "name": "trailColor",
       "type": "string",
-      "default": "'#8c8d90'",
+      "default": "'#aba092'",
       "description": "Base color of the gradient fading tail"
     },
     {
@@ -81,6 +81,12 @@ const component: EasyComponentMeta = {
       "description": "Maximum animation duration in seconds"
     },
     {
+      "name": "paused",
+      "type": "boolean",
+      "default": "false",
+      "description": "Freezes the shower on its current frame and stops its animation loop; set it from a visible Pause/Resume control (WCAG 2.2.2)"
+    },
+    {
       "name": "className",
       "type": "string",
       "description": "Additional CSS classes for container positioning"
@@ -93,10 +99,11 @@ const component: EasyComponentMeta = {
   ],
   "accessibility": [
     "Meteor container is marked with aria-hidden=\"true\" and pointer-events-none",
-    "prefers-reduced-motion automatically hides and freezes meteor animations"
+    "prefers-reduced-motion automatically hides and freezes meteor animations (followed live while mounted)",
+    "The paused prop stops the animation loop; pair it with a keyboard-reachable Pause/Resume button, as in the demo, so the motion can be stopped"
   ],
   "createdAt": "2026-09-20",
-  "usageCode": "import { Meteors } from \"@/components/ui/meteors\";\n\nexport function MeteorCardDemo() {\n  return (\n    <div className=\"relative w-full max-w-sm rounded-none overflow-hidden bg-slate-900 border-2 border-slate-800 p-8 shadow-2xl\">\n      <Meteors number={25} color=\"#2ccea6\" trailColor=\"#2ccea6\" />\n      <div className=\"relative z-10\">\n        <span className=\"text-xs font-mono uppercase text-sky-400\">Card Meteors</span>\n        <h3 className=\"text-xl font-bold text-white mt-2\">Space Exploration</h3>\n        <p className=\"text-sm text-slate-400 mt-2\">\n          Streams of glowing meteors darting across dark surfaces with gradient tails.\n        </p>\n      </div>\n    </div>\n  );\n}",
+  "usageCode": "import { Meteors } from \"@/components/ui/meteors\";\n\nexport function MeteorCardDemo() {\n  return (\n    <div className=\"relative w-full max-w-sm rounded-none overflow-hidden bg-mc-750 border-2 border-mc-600 p-8\">\n      <Meteors number={25} color=\"#e1be7b\" trailColor=\"#e1be7b\" />\n      <div className=\"relative z-10\">\n        <span className=\"text-xs font-mono uppercase text-mc-gold\">Card Meteors</span>\n        <h3 className=\"text-xl font-bold text-mc-50 mt-2\">Space Exploration</h3>\n        <p className=\"text-sm text-mc-300 mt-2\">\n          Streams of glowing meteors darting across dark surfaces with gradient tails.\n        </p>\n      </div>\n    </div>\n  );\n}",
   "dependencies": [],
   "files": [
     {
@@ -108,6 +115,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

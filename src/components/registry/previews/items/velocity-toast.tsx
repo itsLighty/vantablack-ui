@@ -15,15 +15,15 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
         <div className="flex min-h-[52px] items-center gap-3 pb-[2px]">
           <Check className="size-4 shrink-0 text-mc-green" />
           <div className="min-w-0 flex-1">
-            <div className="mc-toast-title truncate">File uploaded</div>
-            <div className="mt-[4px] truncate text-[14px] leading-[18px] text-mc-300">Ready to share</div>
+            <div className="mc-toast-title">File uploaded</div>
+            <div className="mt-[4px] text-base leading-5 text-mc-300">Ready to share</div>
           </div>
         </div>
         <div className="absolute -bottom-[4px] -left-[8px] -right-[8px] h-[4px] bg-mc-700">
           <motion.div
             animate={{ width: hovered ? '8%' : '78%' }}
             transition={{ duration: 1.2 }}
-            className="h-full bg-mc-dark-green"
+            className="h-full bg-[#e1be7b]"
           />
         </div>
       </motion.div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, createContext, useContext } from 'react';
+import React, { useState, useRef, useEffect, useId, useLayoutEffect, useMemo, createContext, useContext } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Send,
@@ -19,7 +19,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
+import { copyMessage, useAnnounce } from '../../lib/use-announce';
 import { OreSpinner } from '../../lib/mc';
+import { useFocusTrap } from '../../lib/hooks/useFocusTrap';
 
 // =============================================================================
 // DESIGN SYSTEM CONSTANTS & SPRING TOKENS
@@ -75,6 +77,10 @@ export interface ChatContextValue {
   setIsSidebarOpen: (open: boolean) => void;
   threads?: ChatConversationThread[];
   accentColor?: string;
+  /** id of the thread drawer, for the header toggle's aria-controls */
+  sidebarId?: string;
+  /** the header toggle that opens the drawer; focus returns to it on dismissal */
+  sidebarTriggerRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 const ChatContext = createContext<ChatContextValue | null>(null);
@@ -89,7 +95,25 @@ const CheckGlyph: React.FC<{ className?: string }> = ({ className }) => (
 
 /** Ore seamless button: no frame, subtle face on hover, white ring on focus. */
 const SEAMLESS =
-  'inline-flex min-h-11 items-center gap-2 px-3 text-base leading-5 text-white cursor-pointer outline-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white';
+  'inline-flex min-h-11 items-center gap-2 px-3 text-base leading-5 text-mc-50 cursor-pointer outline-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50';
+
+/** Below Tailwind's `md` (`width >= 48rem`) the thread list is an offscreen
+    drawer: the same query, inverted. */
+const DRAWER_QUERY = '(width < 48rem)';
+function useDrawerLayout() {
+  const [drawer, setDrawer] = useState(
+    () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(DRAWER_QUERY).matches
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia(DRAWER_QUERY);
+    const on = () => setDrawer(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return drawer;
+}
 
 export function useChat() {
   const ctx = useContext(ChatContext);
@@ -118,7 +142,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onClearChat,
   className,
 }) => {
-  const { isSidebarOpen, setIsSidebarOpen, threads } = useChat();
+  const { isSidebarOpen, setIsSidebarOpen, threads, sidebarId, sidebarTriggerRef } = useChat();
 
   return (
     <div
@@ -131,27 +155,30 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       <div className="flex items-center gap-2.5 min-w-0">
         {threads && threads.length > 0 && (
           <button
+            ref={sidebarTriggerRef}
             type="button"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="mc-button size-11 shrink-0 flex items-center justify-center md:hidden"
             aria-label="Toggle chat thread history"
+            aria-expanded={isSidebarOpen}
+            aria-controls={sidebarId}
           >
             <Menu className="size-6" />
           </button>
         )}
 
-        <div className="mc-slot size-10 flex items-center justify-center text-white shrink-0">
+        <div className="mc-slot size-10 flex items-center justify-center text-mc-50 shrink-0">
           <Bot className="size-6" />
         </div>
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-base leading-5 text-white truncate">{title}</h3>
+            <h3 className="text-base leading-5 text-mc-50 truncate">{title}</h3>
             {modelBadge && (
               <span className="mc-tag mc-tag-dark shrink-0 text-base">{modelBadge}</span>
             )}
           </div>
-          {subtitle && <p className="text-base leading-5 text-[#d0d1d5] truncate">{subtitle}</p>}
+          {subtitle && <p className="text-base leading-5 text-[#ebe3cb] truncate">{subtitle}</p>}
         </div>
       </div>
 
@@ -175,7 +202,52 @@ export interface ChatSidebarProps {
 }
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({ className }) => {
-  const { threads = [], activeThreadId, onSelectThread, onNewChat, isSidebarOpen, setIsSidebarOpen } = useChat();
+  const { threads = [], activeThreadId, onSelectThread, onNewChat, isSidebarOpen, setIsSidebarOpen, sidebarId, sidebarTriggerRef } =
+    useChat();
+  // At the mobile breakpoint the closed drawer is translated offscreen: it is
+  // also inert and hidden, so none of its controls can take focus there.
+  const drawer = useDrawerLayout();
+  const hiddenDrawer = drawer && !isSidebarOpen;
+  // At the mobile breakpoint the open drawer is modal: Tab and Shift+Tab stay
+  // inside it, Escape closes it, and the chat underneath is inert (below).
+  // Focus return to the toggle is handled by the layout effect, not the trap.
+  const modalDrawer = drawer && isSidebarOpen;
+  const closeDrawer = React.useCallback(() => setIsSidebarOpen(false), [setIsSidebarOpen]);
+  const asideRef = useFocusTrap<HTMLElement>({ isOpen: modalDrawer, onClose: closeDrawer, returnFocus: false });
+
+  // While the drawer is modal, everything else in the chat root (header with
+  // its toggle, messages, composer) is inert, so no control hidden behind the
+  // drawer can take focus or be reached by a screen reader. Layout effect:
+  // the inert is lifted in the same commit, before focus returns to the toggle.
+  useLayoutEffect(() => {
+    const aside = asideRef.current;
+    const root = aside?.parentElement;
+    if (!modalDrawer || !root) return;
+    const made: HTMLElement[] = [];
+    for (const el of Array.from(root.children)) {
+      if (el === aside || !(el instanceof HTMLElement) || el.dataset.chatBackdrop !== undefined || el.inert) continue;
+      el.inert = true;
+      made.push(el);
+    }
+    return () => made.forEach((el) => (el.inert = false));
+  }, [modalDrawer, asideRef]);
+
+  // Opening the drawer moves focus into it (it precedes the toggle in DOM
+  // order, so Tab alone would skip it); dismissing it (Close, backdrop, a
+  // thread, New chat) returns focus to the header toggle.
+  const wasOpen = useRef(isSidebarOpen);
+  useLayoutEffect(() => {
+    const opened = !wasOpen.current && isSidebarOpen;
+    const closed = wasOpen.current && !isSidebarOpen;
+    wasOpen.current = isSidebarOpen;
+    if (!drawer) return;
+    const a = document.activeElement;
+    if (opened) {
+      if (!a || a === document.body || a === sidebarTriggerRef?.current) asideRef.current?.querySelector<HTMLElement>('button')?.focus();
+    } else if (closed) {
+      if (!a || a === document.body || asideRef.current?.contains(a)) sidebarTriggerRef?.current?.focus();
+    }
+  }, [isSidebarOpen, drawer, sidebarTriggerRef]);
 
   // Group threads by group property
   const grouped = useMemo(() => {
@@ -193,15 +265,24 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({ className }) => {
       {/* Mobile Backdrop */}
       {isSidebarOpen && (
         <div
+          data-chat-backdrop=""
           onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          className="fixed inset-0 bg-mc-950/50 z-40 md:hidden"
         />
       )}
 
       <aside
+        ref={asideRef}
+        id={sidebarId}
+        inert={hiddenDrawer || undefined}
+        aria-hidden={hiddenDrawer || undefined}
+        // open at the mobile breakpoint it is a modal dialog over the chat
+        role={modalDrawer ? 'dialog' : undefined}
+        aria-modal={modalDrawer || undefined}
+        aria-label={modalDrawer ? 'Chat threads' : undefined}
         className={cn(
           // the game's scrolling list background, framed by a 1-GUI-px black edge
-          'w-64 bg-[#313233] border-r-2 border-[#1e1e1f] flex flex-col shrink-0 transition-transform duration-200 z-50',
+          'w-64 bg-[#1a1216] border-r-2 border-[#120c10] flex flex-col shrink-0 transition-transform duration-200 z-50',
           'fixed inset-y-0 left-0 md:static md:translate-x-0',
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
           className
@@ -218,7 +299,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({ className }) => {
             className="mc-button h-11 min-w-0 flex-1 flex items-center justify-center gap-2 px-[10px] text-base whitespace-nowrap"
           >
             <Plus className="size-6 shrink-0" />
-            <span className="truncate">New Conversation</span>
+            <span className="truncate">New chat</span>
           </button>
           <button
             type="button"
@@ -234,7 +315,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({ className }) => {
         <div className="flex-1 overflow-y-auto p-2 space-y-4 text-base">
           {(Object.entries(grouped) as [string, ChatConversationThread[]][]).map(([groupTitle, list]) => (
             <div key={groupTitle} className="space-y-1">
-              <div className="px-3 pt-1 text-base leading-5 text-[#8c8d90]">
+              <div className="px-3 pt-1 text-base leading-5 text-[#aba092]">
                 {groupTitle}
               </div>
               {list.map((thread) => {
@@ -243,17 +324,18 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({ className }) => {
                   <button
                     key={thread.id}
                     type="button"
+                    aria-current={isActive ? 'true' : undefined}
                     onClick={() => {
                       onSelectThread?.(thread.id);
                       setIsSidebarOpen(false);
                     }}
                     className={cn(
-                      // list row; selected = Ore navbar selected (mc-selected, no white ring).
+                      // list row; selected = active navigation row (mc-selected-nav: gold label + bar).
                       // White is keyboard focus only.
                       'w-full h-11 flex items-center gap-3 px-3 text-left cursor-pointer text-base leading-5 outline-none',
                       isActive
-                        ? 'mc-selected text-white'
-                        : 'text-[#d0d1d5] hover:bg-[#3c3d3e] hover:text-white focus-visible:text-white focus-visible:shadow-[inset_0_0_0_2px_#ffffff]'
+                        ? 'mc-selected-nav'
+                        : 'text-[#ebe3cb] hover:bg-[#352730] hover:text-mc-50 focus-visible:text-mc-50 focus-visible:shadow-[inset_0_0_0_2px_#fbf9de]'
                     )}
                   >
                     <MessageSquare className="size-6 shrink-0" />
@@ -271,23 +353,27 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({ className }) => {
 
 const ChatCodeBlock: React.FC<{ language?: string; code: string }> = ({ language, code }) => {
   const [copied, setCopied] = useState(false);
+  const { announce, region } = useAnnounce();
 
-  const handleCopy = () => {
-    copyToClipboard(code);
+  const handleCopy = async () => {
+    const ok = await copyToClipboard(code);
+    announce(copyMessage(ok, `${language ? `${language} ` : ''}code`));
+    if (!ok) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="my-2 border-2 border-[#1e1e1f] bg-[#1e1e1f] overflow-hidden">
+    <div className="my-2 border-2 border-[#120c10] bg-[#120c10] overflow-hidden">
+      {region}
       <div className="mc-popup-header flex items-center justify-between gap-2 pl-[14px] min-h-[47px] text-base leading-5">
-        <span className="uppercase text-[#d0d1d5] truncate">{language || 'code'}</span>
-        <button type="button" onClick={handleCopy} className={cn(SEAMLESS, 'shrink-0')}>
+        <span className="uppercase text-[#ebe3cb] truncate">{language || 'code'}</span>
+        <button type="button" onClick={handleCopy} className={cn(SEAMLESS, 'shrink-0 focus-visible:-outline-offset-2')}>
           {copied ? <CheckGlyph className="text-[#9ddf77]" /> : <Copy className="size-6" />}
           <span className={copied ? 'text-[#9ddf77]' : undefined}>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
-      <pre className="px-3 pt-3 pb-2 text-base leading-5 max-w-full overflow-x-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-white bg-[#313233] shadow-[inset_0_4px_0_0_#242425]">
+      <pre className="px-3 pt-3 pb-2 text-base leading-5 max-w-full overflow-x-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-mc-50 bg-[#1a1216] shadow-[inset_0_4px_0_0_#171014]">
         <code>{code}</code>
       </pre>
     </div>
@@ -308,7 +394,7 @@ function renderChatMessageContent(content: string, isUser: boolean) {
             return (
               <code
                 key={i}
-                className="px-1 bg-[#1e1e1f] text-white text-base"
+                className="px-1 bg-[#120c10] text-mc-50 text-base"
               >
                 {part.slice(1, -1)}
               </code>
@@ -371,7 +457,7 @@ function renderChatMessageContent(content: string, isUser: boolean) {
                 return (
                   <code
                     key={pIdx}
-                    className="px-1 bg-[#1e1e1f] text-white text-base"
+                    className="px-1 bg-[#120c10] text-mc-50 text-base"
                   >
                     {part.slice(1, -1)}
                   </code>
@@ -397,9 +483,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
   const isUser = message.role === 'user';
   const isAssistant = message.role === 'assistant';
   const shouldReduceMotion = useReducedMotion();
+  const { announce, region } = useAnnounce();
 
-  const handleCopy = () => {
-    copyToClipboard(message.content);
+  const handleCopy = async () => {
+    const ok = await copyToClipboard(message.content);
+    announce(copyMessage(ok, 'message'));
+    if (!ok) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -415,11 +504,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
         className
       )}
     >
+      {region}
       {/* Avatar */}
       <div
         className={cn(
           // avatar = an inventory slot holding the role icon
-          'mc-slot size-10 flex items-center justify-center shrink-0 text-white'
+          'mc-slot size-10 flex items-center justify-center shrink-0 text-mc-50'
         )}
       >
         {isUser ? <User className="size-6" /> : <Bot className="size-6" />}
@@ -428,7 +518,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
       {/* Bubble + Metadata */}
       <div className={cn('flex min-w-0 flex-col max-w-[88%] sm:max-w-[78%]', isUser ? 'items-end' : 'items-start')}>
         {/* Author / Timestamp */}
-        <div className={cn('flex flex-wrap items-center gap-x-2 mb-2 text-base leading-5 text-[#b1b2b5]', isUser && 'justify-end')}>
+        <div className={cn('flex flex-wrap items-center gap-x-2 mb-2 text-base leading-5 text-[#dcd1bc]', isUser && 'justify-end')}>
           <span className="whitespace-nowrap">{message.author || (isUser ? 'You' : 'Assistant')}</span>
           {message.timestamp && <span className="whitespace-nowrap">· {message.timestamp}</span>}
         </div>
@@ -437,16 +527,16 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
         <div
           className={cn(
             // chat lines sit on the game's black chat backing; your own lines on a lighter grey
-            // Ore surfaces: your lines on a lifted #48494a face, the assistant's in a #313233 well
-            'max-w-full px-3 py-2 text-base leading-5 break-words overflow-hidden text-white border-2 border-[#1e1e1f]',
+            // Ore surfaces: your lines on a lifted #392a32 face, the assistant's in a #1a1216 well
+            'max-w-full px-3 py-2 text-base leading-5 break-words overflow-hidden text-mc-50 border-2 border-[#120c10]',
             isUser
-              ? 'bg-[#48494a] shadow-[inset_0_2px_0_0_rgb(255_255_255/0.1)]'
-              : 'bg-[#313233] shadow-[inset_0_4px_0_0_#242425] pt-3'
+              ? 'bg-[#392a32] shadow-[inset_0_2px_0_0_rgb(255_255_255/0.1)]'
+              : 'bg-[#1a1216] shadow-[inset_0_4px_0_0_#171014] pt-3'
           )}
         >
           {/* Attachments inside bubble */}
           {message.attachments && message.attachments.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-2 pb-2 border-b-2 border-[#1e1e1f]">
+            <div className="flex flex-wrap gap-2 mb-2 pb-2 border-b-2 border-[#120c10]">
               {message.attachments.map((att) => (
                 <div
                   key={att.id}
@@ -458,7 +548,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
                     <FileText className="size-4 shrink-0" />
                   )}
                   <span className="truncate max-w-[120px]">{att.name}</span>
-                  {att.size && <span className="text-[#b1b2b5] shrink-0">({att.size})</span>}
+                  {att.size && <span className="text-[#dcd1bc] shrink-0">({att.size})</span>}
                 </div>
               ))}
             </div>
@@ -482,7 +572,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
 
           {/* Error / retry state */}
           {message.status === 'failed' && (
-            <div className="mc-message mt-2 flex flex-wrap items-center gap-2 text-base [--msg:#ce2727]">
+            <div className="mc-message mt-2 flex flex-wrap items-center gap-2 text-base [--msg:#c93636]">
               <AlertCircle className="size-6 shrink-0" />
               <span className="flex-1">Failed to send</span>
               {onRetry && (
@@ -506,7 +596,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry, clas
               onClick={handleCopy}
               title="Copy message"
               aria-label={copied ? 'Message copied' : 'Copy message'}
-              className={cn(SEAMLESS, 'text-[#d0d1d5] hover:text-white')}
+              className={cn(SEAMLESS, 'text-[#ebe3cb] hover:text-mc-50')}
             >
               {copied ? <CheckGlyph className="text-[#9ddf77]" /> : <Copy className="size-6" />}
               <span className={copied ? 'text-[#9ddf77]' : undefined}>{copied ? 'Copied' : 'Copy'}</span>
@@ -592,14 +682,14 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({
 
   if (messages.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-base text-[#b1b2b5]">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-base text-[#dcd1bc]">
         {emptyPlaceholder || (
           <div className="max-w-xs space-y-2">
-            <div className="mc-slot size-11 flex items-center justify-center text-[#ffec72] mx-auto mb-3">
+            <div className="mc-slot size-11 flex items-center justify-center text-[#ebcd92] mx-auto mb-3">
               <Sparkles className="size-6" />
             </div>
-            <h4 className="text-white">Start a conversation</h4>
-            <p className="text-base text-[#b1b2b5]">
+            <h4 className="text-mc-50">Start a conversation</h4>
+            <p className="text-base text-[#dcd1bc]">
               Ask anything, request component blueprints, or run interactive code analysis.
             </p>
           </div>
@@ -724,7 +814,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           placeholder={placeholder}
           rows={1}
           // the game's text field: black well, grey frame, white frame when focused
-          className="mc-field block w-full min-h-[46px] resize-none px-3 py-[11px] text-base leading-5 text-white max-h-40"
+          className="mc-field block w-full min-h-[46px] resize-none px-3 py-[11px] text-base leading-5 text-mc-50 max-h-40"
         />
 
         {/* Toolbar & Send Button */}
@@ -751,7 +841,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               </>
             )}
 
-            <span className="text-base leading-5 text-[#d0d1d5] hidden sm:inline truncate">
+            <span className="text-base leading-5 text-[#ebe3cb] hidden sm:inline truncate">
               Return to send, Shift+Return for newline
             </span>
           </div>
@@ -815,6 +905,8 @@ export const Chat: React.FC<ChatProps> = ({
   children,
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const sidebarId = useId();
+  const sidebarTriggerRef = useRef<HTMLButtonElement>(null);
 
   const contextValue: ChatContextValue = {
     messages,
@@ -827,6 +919,8 @@ export const Chat: React.FC<ChatProps> = ({
     onNewChat,
     isSidebarOpen,
     setIsSidebarOpen,
+    sidebarId,
+    sidebarTriggerRef,
   };
 
   return (
@@ -838,8 +932,8 @@ export const Chat: React.FC<ChatProps> = ({
         }}
         className={cn(
           // dark popup surface (popup/background sprite)
-          // Ore popup: 1-unit #1e1e1f frame around the #373a39 body
-          'relative w-full h-[500px] sm:h-[600px] flex overflow-hidden mc-popup-frame text-white',
+          // Ore popup: 1-unit #120c10 frame around the #2a1d24 body
+          'relative w-full h-[500px] sm:h-[600px] flex overflow-hidden mc-popup-frame text-mc-50',
           className
         )}
       >

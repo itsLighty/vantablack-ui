@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Spring Physics"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/gooey-menu",
-  "installPromptHash": "420176aa3f78900b4900f89a0d0d51b4494d28cf6ab4519071c672578182771f",
+  "installPromptHash": "b6bcd614726e1d1955a6753e67516b3df2a3e860c1f2a982b5153161aae6f056",
   "features": [
     "Real-time SVG color-matrix metaball fusion filter creates organic liquid stretch and tear dynamics",
     "Choreographed staggered dropdown items with fast exit transitions",
@@ -127,7 +127,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion disables the goo filter, springs, and item stagger"
   ],
   "createdAt": "2026-08-31",
-  "usageCode": "import { GooeyMenu } from \"@/components/ui/gooey-menu\";\n\nexport function Demo() {\n  return (\n    <GooeyMenu\n      options={[\"Dashboard\", \"Analytics\", \"Settings\", \"Billing\", \"Logout\"]}\n      onSelect={(opt) => console.log(\"Selected:\", opt)}\n    />\n  );\n}\n\nexport function ProfileMenu() {\n  return (\n    <GooeyMenu\n      width={232}\n      options={[\"Profile\", \"Settings\", \"Privacy and Security\", \"Notifications\", \"Log out\"]}\n      optionClassName={(option) => option === \"Log out\" ? \"text-red-400 hover:text-red-300\" : undefined}\n      triggerLabel=\"Open profile menu\"\n      triggerStyle={{ width: 44, height: 44, borderRadius: 0, padding: 0 }}\n      trigger={\n        <span aria-hidden=\"true\" className=\"flex h-full w-full items-center justify-center rounded-none bg-black text-sm font-medium text-white\">\n          SM\n        </span>\n      }\n      onSelect={(option) => console.log(\"Profile action:\", option)}\n    />\n  );\n}",
+  "usageCode": "import { GooeyMenu } from \"@/components/ui/gooey-menu\";\n\nexport function Demo() {\n  return (\n    <GooeyMenu\n      options={[\"Dashboard\", \"Analytics\", \"Settings\", \"Billing\", \"Logout\"]}\n      onSelect={(opt) => console.log(\"Selected:\", opt)}\n    />\n  );\n}\n\nexport function ProfileMenu() {\n  return (\n    <GooeyMenu\n      width={232}\n      options={[\"Profile\", \"Settings\", \"Privacy and Security\", \"Notifications\", \"Log out\"]}\n      optionClassName={(option) => option === \"Log out\" ? \"text-mc-red\" : undefined}\n      triggerLabel=\"Open profile menu\"\n      triggerStyle={{ width: 44, height: 44, borderRadius: 0, padding: 0 }}\n      trigger={\n        <span aria-hidden=\"true\" className=\"flex h-full w-full items-center justify-center rounded-none bg-mc-gold text-sm font-medium text-mc-on-brand\">\n          SM\n        </span>\n      }\n      onSelect={(option) => console.log(\"Profile action:\", option)}\n    />\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

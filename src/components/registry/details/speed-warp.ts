@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "3D Perspective"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/speed-warp",
-  "installPromptHash": "62668d9027e22250e64e916f6c52b2cd3186c193a77ceeb03b60c6fd1864c01d",
+  "installPromptHash": "3e783f5fbaaf9c51fa3dd6fd408d29a6950ce6b345fa5099544be167c065895f",
   "features": [
     "Real-time 3D perspective projection with focal length scaling",
     "Dynamic depth-alpha fading and velocity-driven streak lines",
@@ -53,7 +53,7 @@ const component: EasyComponentMeta = {
     "Transparent canvas overlay preserves keyboard access and focus management for interactive children"
   ],
   "createdAt": "2026-09-16",
-  "usageCode": "<div className=\"relative h-[480px] w-full overflow-hidden rounded-none bg-mc-950 border-2 border-border\">\n  <SpeedWarp speed={30} starCount={700} />\n  <div className=\"relative z-10 flex h-full items-center justify-center\">\n    <h2 className=\"text-3xl font-bold tracking-tight text-white\">Engage Warp Drive</h2>\n  </div>\n</div>",
+  "usageCode": "<div className=\"relative h-[480px] w-full overflow-hidden rounded-none bg-mc-950 border-2 border-border\">\n  <SpeedWarp speed={30} starCount={700} />\n  <div className=\"relative z-10 flex h-full items-center justify-center\">\n    <h2 className=\"text-3xl font-bold tracking-tight text-mc-50\">Engage Warp Drive</h2>\n  </div>\n</div>",
   "dependencies": [],
   "files": [
     {
@@ -65,6 +65,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Zero Overhead"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dot-field",
-  "installPromptHash": "4ea2fb58bd86737219a17bea130cb5771d820ee336a1662962b98eccb9d64da4",
+  "installPromptHash": "51b27a5f538289b512841dd5b7fe467f7decf4c4d1615e22abda928d3f767867",
   "features": [
     "Hardware-accelerated HTML5 Canvas rendering",
     "Zero CPU overhead — renders once and updates only on resize",
@@ -38,13 +38,13 @@ const component: EasyComponentMeta = {
     {
       "name": "gradientFrom",
       "type": "string",
-      "default": "'#58585a'",
+      "default": "'#4d3b45'",
       "description": "Start colour (dithered towards gradientTo)"
     },
     {
       "name": "gradientTo",
       "type": "string",
-      "default": "'#373a39'",
+      "default": "'#2a1d24'",
       "description": "End colour"
     },
     {
@@ -59,7 +59,7 @@ const component: EasyComponentMeta = {
     "Aria-hidden/pointer-events safe layer"
   ],
   "createdAt": "2026-08-08",
-  "usageCode": "import { DotField } from \"@/components/ui/dot-field\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative w-full h-[300px] overflow-hidden rounded-none bg-mc-900\">\n      <DotField\n        dotRadius={1.5}\n        dotSpacing={14}\n        gradientFrom=\"rgba(0, 170, 170, 0.35)\"\n        gradientTo=\"rgba(85, 85, 255, 0.25)\"\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { DotField } from \"@/components/ui/dot-field\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative w-full h-[300px] overflow-hidden rounded-none bg-mc-900\">\n      <DotField\n        dotRadius={1.5}\n        dotSpacing={14}\n        gradientFrom=\"rgba(225, 190, 123, 0.35)\"\n        gradientTo=\"rgba(190, 154, 110, 0.25)\"\n      />\n    </div>\n  );\n}",
   "dependencies": [],
   "files": [
     {

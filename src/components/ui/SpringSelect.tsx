@@ -138,10 +138,10 @@ export const SpringSelect: React.FC<SpringSelectProps> = ({
           // Ore dropdown trigger: General (light stone) button, dark label + 16px pixel chevron
           'mc-button mc-button-general relative w-full h-[52px] px-4 text-base leading-5 whitespace-nowrap text-left flex items-center justify-between gap-2',
           open && 'mc-button-highlighted',
-          error && 'outline-2 outline-[#ce2727] outline-offset-0'
+          error && 'outline-2 outline-[#c93636] outline-offset-0'
         )}
       >
-        <span className={cn('truncate', !currentOption && !disabled && 'text-[#58585a]')}>
+        <span className={cn('truncate', !currentOption && !disabled && 'text-[#4d3b45]')}>
           {currentOption?.label ?? placeholder}
         </span>
 
@@ -163,7 +163,7 @@ export const SpringSelect: React.FC<SpringSelectProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={motionTransitions.springSnappy}
-            // Ore menu popup (OreDropdown): #585959 title strip over joined
+            // Ore menu popup (OreDropdown): #4d3b45 title strip over joined
             // OreMenuButton rows; the whole popup rides the snappy spring.
             className="mc-popup-frame absolute z-50 left-0 right-0 mt-2 flex flex-col shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]"
           >
@@ -210,7 +210,7 @@ export const SpringSelect: React.FC<SpringSelectProps> = ({
                       {opt.description && <span className="text-mc-300">{opt.description}</span>}
                     </span>
                     {selected && (
-                      <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" aria-hidden className="shrink-0 text-mc-green">
+                      <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" aria-hidden className="shrink-0 text-mc-gold">
                         <path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z" />
                       </svg>
                     )}

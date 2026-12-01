@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "SVG"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stat-card",
-  "installPromptHash": "4bb250ec5da23d0bf75c0a4fd60369da930c620461ab8343beeaba0b9697f9b7",
+  "installPromptHash": "b2c00c6aba478707486865a3bd5325d6592d226d4cd8755aa1ffcf9aff288c6c",
   "features": [
     "Count-up headline number on mount that follows the sparkline while scrubbing",
     "Delta pill computes change from a previous value or accepts an explicit percentage",
@@ -134,6 +134,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/dashboard-chart-utils.ts",
       "type": "registry:lib",
       "target": "lib/dashboard-chart-utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

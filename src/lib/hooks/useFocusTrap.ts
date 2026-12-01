@@ -5,6 +5,12 @@ export interface UseFocusTrapOptions {
   onClose?: () => void;
   initialFocusRef?: React.RefObject<HTMLElement | null>;
   returnFocus?: boolean;
+  /**
+   * When given, the trap only handles Escape and Tab while this returns true
+   * (e.g. "this dialog is the top of a modal stack"), so a dialog covered by
+   * another one leaves those keys to the dialog on top.
+   */
+  isTopLayer?: () => boolean;
 }
 
 const FOCUSABLE_SELECTOR = [
@@ -21,9 +27,14 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
   onClose,
   initialFocusRef,
   returnFocus = true,
+  isTopLayer,
 }: UseFocusTrapOptions) {
   const containerRef = useRef<T | null>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
+  const isTopLayerRef = useRef(isTopLayer);
+  useEffect(() => {
+    isTopLayerRef.current = isTopLayer;
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -34,8 +45,12 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
     const container = containerRef.current;
     if (!container) return;
 
-    // Focus initial element or first focusable item
-    const focusTimer = setTimeout(() => {
+    // Focus the initial element (or first focusable item) right away, in the
+    // commit that opens the dialog, so an immediate Tab or Shift+Tab starts
+    // from it. The delayed pass is only a fallback for content that mounts a
+    // frame later (animated portals); it never pulls focus back once focus is
+    // already inside the dialog (e.g. the user has already tabbed).
+    const focusInitial = () => {
       if (initialFocusRef?.current) {
         initialFocusRef.current.focus();
       } else {
@@ -46,10 +61,17 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
           container.focus();
         }
       }
+    };
+    focusInitial();
+    const focusTimer = setTimeout(() => {
+      if (!container.contains(document.activeElement)) focusInitial();
     }, 50);
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTopLayerRef.current && !isTopLayerRef.current()) return;
       if (e.key === 'Escape' && onClose) {
+        // Already handled by a dialog stacked above this one.
+        if (e.defaultPrevented) return;
         e.preventDefault();
         e.stopPropagation();
         onClose();
@@ -90,10 +112,16 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
       window.removeEventListener('keydown', handleKeyDown, true);
 
       if (returnFocus && previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
-        // Return focus back to trigger
-        setTimeout(() => {
-          previousActiveElement.current?.focus();
-        }, 10);
+        // Return focus to the trigger synchronously, so an immediate Tab
+        // continues from it; retry once on the next tick only if it could not
+        // take focus yet (e.g. still inert during this commit).
+        const target = previousActiveElement.current;
+        target.focus();
+        if (document.activeElement !== target) {
+          setTimeout(() => {
+            if (target.isConnected && document.activeElement !== target && (document.activeElement === document.body || !document.activeElement)) target.focus();
+          }, 10);
+        }
       }
     };
   }, [isOpen, onClose, initialFocusRef, returnFocus]);

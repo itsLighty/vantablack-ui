@@ -75,7 +75,7 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
                   transition={motionTransitions.springGentle}
                   className="overflow-hidden"
                 >
-                  <div className="border-2 border-t-0 border-[#1e1e1f] bg-[#373a39] px-4 py-4 text-base leading-5 text-mc-50">
+                  <div className="border-2 border-t-0 border-[#120c10] bg-[#2a1d24] px-4 py-4 text-base leading-5 text-mc-50">
                     {item.content}
                   </div>
                 </motion.div>

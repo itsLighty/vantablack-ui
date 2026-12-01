@@ -33,7 +33,7 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'accentColor',
       type: 'string',
-      default: "'#89ffe1'",
+      default: "'#e1be7b'",
       description: 'Luminous highlight color of dots illuminated by cursor proximity',
     },
     {
@@ -108,7 +108,7 @@ export function Demo() {
     <div className="relative w-full min-h-[500px] rounded-none overflow-hidden bg-background border-2 border-border">
       <DotShader
         dotColor="rgba(255, 255, 255, 0.15)"
-        accentColor="#89ffe1"
+        accentColor="#e1be7b"
         spacing={24}
         dotSize={1.5}
         cursorRadius={200}
@@ -116,7 +116,7 @@ export function Demo() {
         maxScale={2.5}
       >
         <div className="min-h-[500px] flex flex-col items-center justify-center text-center p-8">
-          <span className="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">
+          <span className="text-xs font-mono uppercase tracking-widest text-mc-gold mb-2">
             GPU WebGL Shader
           </span>
           <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-text-primary">

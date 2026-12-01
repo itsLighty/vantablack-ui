@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
-import { Search, Menu, X, Sun, Moon } from 'lucide-react';
+import { Search, Menu, X } from 'lucide-react';
 import { GithubIcon } from '../icons/GithubIcon';
 import { GITHUB_URL } from '../../lib/constants';
-import { useTheme } from '../../lib/theme/useTheme';
 import { motionTransitions } from '../../lib/motion-tokens';
 import { cn } from '../../lib/utils';
+import { useModal } from '../../lib/hooks/useModal';
+import { restoreOpenerFocus } from '../../lib/modal-stack';
 import { EasyUISnail } from './EasyUISnail';
-import { mcCanvas, mcIconButton, mcRow, mcRowSelected } from './mc-chrome';
+import { mcIconButton, mcRow, mcRowSelected } from './mc-chrome';
 
 export interface NavbarProps {
   onOpenSearch: () => void;
@@ -15,15 +16,16 @@ export interface NavbarProps {
   onNavigateDocs: () => void;
   onNavigateHome?: () => void;
   onNavigateSponsors?: () => void;
-  activeView?: 'showcase' | 'components' | 'docs' | 'component-detail' | 'sponsors' | 'sponsor-success' | 'skill';
+  /** 'none' (e.g. an unknown URL) leaves every tab unselected. */
+  activeView?: 'showcase' | 'components' | 'docs' | 'component-detail' | 'sponsors' | 'sponsor-success' | 'skill' | 'none';
 }
 
 /**
  * Site header in the Ore UI docs style: logo left, an Ore horizontal navbar
  * in the middle (dark 54px tabs joined at one unit; the current page sinks
- * into the #373a39 face with the white line, white text throughout), an Ore
+ * into the #2a1d24 face with the white line, white text throughout), an Ore
  * textbox search and square Ore icon button on the right. On phones the
- * quick actions (search, theme, menu) dock inside the header itself, so
+ * quick actions (search, menu) dock inside the header itself, so
  * nothing floats over the page content.
  */
 export const Navbar: React.FC<NavbarProps> = ({
@@ -37,7 +39,56 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { scrollY } = useScroll();
-  const { theme, toggleTheme } = useTheme();
+
+  // The open phone menu is a modal dialog: focus moves into it, Tab and
+  // Shift+Tab stay inside, Escape and Close dismiss it, and the rest of the
+  // page (header controls included) is inert while it is open. Focus then
+  // returns to the menu toggle, unless a menu link navigated: then the new
+  // page's heading takes focus (restoreOpenerFocus). While the menu fades
+  // out it is already inert, so the next Tab moves on from the toggle. It
+  // sits on the shared modal stack, so a dialog opened above it owns Escape,
+  // Tab and the inert background.
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const closeMobileMenu = useCallback(() => setMobileOpen(false), []);
+  const mobileMenuRef = useModal<HTMLDivElement>({ isOpen: mobileOpen, onClose: closeMobileMenu });
+  const wasMobileOpen = useRef(mobileOpen);
+  useLayoutEffect(() => {
+    const closed = wasMobileOpen.current && !mobileOpen;
+    wasMobileOpen.current = mobileOpen;
+    if (!closed) return;
+    const a = document.activeElement;
+    if (!a || a === document.body || mobileMenuRef.current?.contains(a)) restoreOpenerFocus(menuToggleRef.current);
+  }, [mobileOpen, mobileMenuRef]);
+
+  // Short viewports (1.4.10): cap the menu to the room left under the header
+  // and scroll it inside, so a focused row is never pushed offscreen.
+  const [menuTop, setMenuTop] = useState(0);
+  useLayoutEffect(() => {
+    if (!mobileOpen) return;
+    // The popup hangs 8px under the sticky header (top-full mt-2).
+    const measure = () => {
+      const header = mobileMenuRef.current?.parentElement;
+      if (header) setMenuTop(Math.max(0, Math.round(header.getBoundingClientRect().bottom)) + 8);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, { passive: true });
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure);
+    };
+  }, [mobileOpen, mobileMenuRef]);
+
+  // The menu only exists below md: widening the window past it closes the
+  // menu, so an invisible modal can never leave the page inert.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = () => mq.matches && setMobileOpen(false);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [mobileOpen]);
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     if (latest > 15 && !isScrolled) {
@@ -88,17 +139,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   return (
-    <motion.header {...barMotion} className={cn('sticky top-0 z-40 w-full', mcCanvas)}>
+    <motion.header {...barMotion} className="sticky top-0 z-40 w-full bg-mc-900">
       <div className="relative z-40 mx-auto flex h-full w-full max-w-[1440px] items-end justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, onNavigateHome || onNavigateComponents)}
-          className="group flex items-center gap-2 self-center py-1 cursor-pointer focus-visible:outline-none"
+          className="group flex items-center gap-2 self-center py-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 focus-visible:outline-offset-2"
           aria-label="EasyUI Home"
         >
-          <EasyUISnail size={40} className="text-mc-50" />
-          <span className="text-base text-mc-50 group-hover:underline group-focus-visible:underline">easyui</span>
+          <EasyUISnail size={40} className="text-mc-gold" />
+          <span className="text-base text-mc-gold group-hover:underline group-focus-visible:underline">easyui</span>
         </a>
 
         {/* Tabs: Home / Components / Sponsors */}
@@ -138,8 +189,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenSearch}
             className="mc-field hidden h-11 w-56 items-center gap-2 px-3 text-left text-base text-mc-300 cursor-text xl:flex"
-            aria-label="Search components (Cmd+K)"
+            aria-keyshortcuts="Control+K"
           >
+            {/* Name comes from the visible "Search..." text (2.5.3); the
+                shortcut is exposed separately through aria-keyshortcuts. */}
             <Search className="size-6 shrink-0" />
             <span className="flex-1 truncate">Search...</span>
             <span className="text-mc-400" aria-hidden="true">Ctrl K</span>
@@ -148,7 +201,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenSearch}
             className={cn(mcIconButton, 'xl:hidden')}
-            aria-label="Search components (Cmd+K)"
+            aria-label="Search components"
+            aria-keyshortcuts="Control+K"
             title="Search"
           >
             <Search className="size-6" />
@@ -165,7 +219,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
         </div>
 
-        {/* Mobile quick actions, docked in the header: Search -> Theme -> Menu */}
+        {/* Mobile quick actions, docked in the header: Search -> Menu */}
         <div aria-label="Quick actions" role="group" className="flex items-center gap-2 self-center md:hidden">
           <button
             type="button"
@@ -173,26 +227,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               setMobileOpen(false);
               onOpenSearch();
             }}
-            aria-label="Search components (Cmd+K)"
+            aria-label="Search components"
+            aria-keyshortcuts="Control+K"
             title="Search components"
             className={mcIconButton}
           >
             <Search className="size-6" />
           </button>
           <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className={mcIconButton}
-          >
-            {theme === 'dark' ? <Sun className="size-6" /> : <Moon className="size-6" />}
-          </button>
-          <button
+            ref={menuToggleRef}
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
+            aria-controls={mobileOpen ? 'mobile-nav' : undefined}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             title={mobileOpen ? 'Close menu' : 'Open menu'}
             className={mcIconButton}
@@ -216,6 +263,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileOpen(false)}
             className="md:hidden fixed inset-0 bg-mc-950/50 z-30"
             aria-hidden="true"
+            data-modal-keep=""
           />
         )}
       </AnimatePresence>
@@ -225,15 +273,22 @@ export const Navbar: React.FC<NavbarProps> = ({
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            ref={mobileMenuRef}
             id="mobile-nav"
             role="dialog"
-            aria-label="Mobile Navigation Menu"
+            aria-modal="true"
+            aria-labelledby="mobile-nav-title"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={motionTransitions.springSmooth}
-            className="mc-popup md:hidden absolute right-4 top-full z-40 mt-2 w-[calc(100vw-32px)] max-w-[280px] p-0"
+            style={{ maxHeight: `calc(100dvh - ${menuTop || 76}px - 8px)` }}
+            className="mc-popup md:hidden absolute right-4 top-full z-40 mt-2 w-[calc(100vw-32px)] max-w-[280px] overflow-y-auto overscroll-contain p-0"
           >
+            <div className="mb-[calc(2*var(--op))] flex min-h-11 items-center justify-between gap-2 pl-[calc(4*var(--op))]">
+              <span id="mobile-nav-title" className="text-base leading-5 text-mc-50">Menu</span>
+              <button type="button" onClick={closeMobileMenu} aria-label="Close menu" className="mc-cross-button mr-[calc(4*var(--op))]" />
+            </div>
             <nav className="flex flex-col" aria-label="Mobile Navigation">
               {mobileLinks.map((link) =>
                 link.external ? (

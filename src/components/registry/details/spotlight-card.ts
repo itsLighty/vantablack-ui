@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Dark Elevation"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spotlight-card",
-  "installPromptHash": "f8e7b4ab564945ee8de70ba22950b01ab9d8d9bb0605165598268228da7cc3d8",
+  "installPromptHash": "996d6d6627e8129094eaff0237a29ca63244d5001073915b2e25a7cdcf253f5a",
   "features": [
     "Hardware-accelerated dynamic radial mask",
     "Dual illumination (border beam + ambient inner glow)",
@@ -40,7 +40,7 @@ const component: EasyComponentMeta = {
     "No reliance on animation for critical content reading"
   ],
   "createdAt": "2026-08-15",
-  "usageCode": "import { SpotlightCard } from \"@/components/ui/spotlight-card\";\n\nexport function Demo() {\n  return (\n    <SpotlightCard className=\"max-w-sm\">\n      <h3 className=\"text-base font-semibold text-white\">Edge Computing</h3>\n      <p className=\"text-sm text-neutral-400 mt-2\">\n        Deploy globally distributed stateful workloads in 35 regions.\n      </p>\n    </SpotlightCard>\n  );\n}",
+  "usageCode": "import { SpotlightCard } from \"@/components/ui/spotlight-card\";\n\nexport function Demo() {\n  return (\n    <SpotlightCard className=\"max-w-sm\">\n      <h3 className=\"text-base font-semibold text-mc-50\">Edge Computing</h3>\n      <p className=\"text-sm text-mc-300 mt-2\">\n        Deploy globally distributed stateful workloads in 35 regions.\n      </p>\n    </SpotlightCard>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

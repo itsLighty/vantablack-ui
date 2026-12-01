@@ -27,7 +27,7 @@ export interface StickyPagesProps extends React.HTMLAttributes<HTMLDivElement> {
   rounded?: boolean;
   /** Kept for API compatibility. Ore popups cast no shadow; pages are separated by their 1-unit outline. Default: true */
   shadow?: boolean;
-  /** Ore popup outline (1 unit #1e1e1f). Default: true */
+  /** Ore popup outline (1 unit #120c10). Default: true */
   border?: boolean;
   /** Container custom classes */
   className?: string;
@@ -97,7 +97,7 @@ const StickyPageCard: React.FC<StickyPageCardProps> = ({
         className={cn(
           "relative h-full w-full overflow-hidden",
           bg,
-          // Ore popup body: flat #373a39 inside a 1-unit #1e1e1f outline.
+          // Ore popup body: flat #2a1d24 inside a 1-unit #120c10 outline.
           border && "border-2 border-mc-900",
           className
         )}
@@ -188,7 +188,7 @@ const DefaultPageContent: React.FC<{
   return (
     <div className="flex flex-col items-center justify-center h-full px-4 sm:px-12 text-center max-w-4xl mx-auto">
       {page.badge && (
-        <span className="inline-flex min-h-7 items-center px-2 text-base text-mc-panel-text bg-[#d2d4d6] border-2 border-mc-900 mb-6">
+        <span className="inline-flex min-h-7 items-center px-2 text-base text-mc-panel-text bg-[#ebe3cb] border-2 border-mc-900 mb-6">
           {page.badge}
         </span>
       )}

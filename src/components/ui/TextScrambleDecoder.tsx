@@ -104,9 +104,9 @@ export const TextScrambleDecoder: React.FC<TextScrambleDecoderProps> = ({
   const content = (
     <span
       className={cn(
-        // Like the game's obfuscated text: glyphs cycle in Ore pastel green, then settle white.
+        // Like the game's obfuscated text: glyphs cycle in brand gold, then settle ivory.
         'text-base font-normal inline-block whitespace-pre select-none',
-        isDecoding ? 'text-mc-green' : 'text-mc-50',
+        isDecoding ? 'text-mc-gold' : 'text-mc-50',
         className
       )}
       aria-label={text}

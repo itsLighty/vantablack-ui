@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/interactive-area-chart",
-  "installPromptHash": "812378ae5731013cecaf67e8c0fcfcfa7e471970092aaae666f467c42bc45890",
+  "installPromptHash": "127a65fea0c2b0b2a1ae14a037366e77a079e7db90e4c5b73a9534342203e74a",
   "features": [
     "Hand-crafted SVG path generation with zero charting library dependencies",
     "Interruptible dataset morphing transition between date ranges (7D, 30D, 1Y)",
@@ -64,7 +64,7 @@ const component: EasyComponentMeta = {
     "Honors prefers-reduced-motion by bypassing initial line draw animation and spring delays"
   ],
   "createdAt": "2026-10-13",
-  "usageCode": "import { InteractiveAreaChart } from \"@/components/ui/interactive-area-chart\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-2xl p-6 bg-white dark:bg-neutral-950 rounded-none border-2 border-neutral-200 dark:border-neutral-800\">\n      <InteractiveAreaChart title=\"Monthly Recurring Revenue\" />\n    </div>\n  );\n}",
+  "usageCode": "import { InteractiveAreaChart } from \"@/components/ui/interactive-area-chart\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-2xl p-6 bg-mc-750 rounded-none border-2 border-mc-600\">\n      <InteractiveAreaChart title=\"Monthly Recurring Revenue\" />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

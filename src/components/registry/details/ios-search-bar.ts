@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ios-search-bar",
-  "installPromptHash": "8583e2d0dceeb34deda2058815b35c8db8f0f8d91e3dbcbe7b347a7256fa5467",
+  "installPromptHash": "d8ba52652443b676c09eaf5a481c4929bbd2c40cd2e7fb0781cfc47d646df2ef",
   "features": [
     "Smooth spring width expansion on input focus and auto-collapse on blur",
     "Conditional quick-clear button with spring scale entrance and exit",

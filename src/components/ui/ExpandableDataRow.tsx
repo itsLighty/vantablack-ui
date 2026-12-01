@@ -11,6 +11,7 @@ import {
   Check
 } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
+import { copyMessage, useAnnounce } from '../../lib/use-announce';
 import { motionTransitions } from '../../lib/motion-tokens';
 import { OreSpinner } from '../../lib/mc';
 
@@ -147,14 +148,14 @@ const defaultItems: DataRowItem[] = [
 // Ore tags: status badges in the Ore tag colour sets.
 const STATUS: Record<DataRowItem['status'], { label: string; tag: string }> = {
   active: { label: 'Active', tag: 'mc-tag-green' },
-  pending: { label: 'Pending', tag: 'mc-tag-gold' },
+  pending: { label: 'Pending', tag: '[--tag-bg:#d9a441]' },
   paused: { label: 'Paused', tag: '' },
   churned: { label: 'Churned', tag: 'mc-tag-red' },
 };
 
-/* Ore UI port: the table is an Ore popup frame with a #585959 header strip;
+/* Ore UI port: the table is an Ore popup frame with a #4d3b45 header strip;
    rows carry a 1-unit divider and a faint hover face; an expanded row gets the
-   Ore navbar selection (#48494a, #2b2c2c top / #5a5b5c bottom rule; white is
+   Ore navbar selection (#392a32, #1d1419 top / #4d3b45 bottom rule; white is
    keyboard focus only) and its details open in
    a sunken well below. Actions are dark Ore buttons. The chevron swaps glyphs
    instead of rotating (pixel art is never rotated). */
@@ -168,6 +169,7 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
 }) => {
   const [expandedIds, setExpandedIds] = useState<string[]>(defaultExpandedIds);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { announce, region } = useAnnounce();
 
   const toggleRow = (id: string) => {
     if (allowMultiple) {
@@ -179,9 +181,11 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
     }
   };
 
-  const handleCopyEmail = (email: string, id: string, e: React.MouseEvent) => {
+  const handleCopyEmail = async (email: string, id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    copyToClipboard(email);
+    const ok = await copyToClipboard(email);
+    announce(copyMessage(ok, `email ${email}`));
+    if (!ok) return;
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -211,8 +215,9 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
 
   return (
     <div className={cn('mc-popup-frame w-full overflow-hidden select-none', className)}>
+      {region}
       {/* Desktop Table Header strip (hidden on mobile) */}
-      <div className="mc-popup-header hidden min-h-[47px] grid-cols-12 items-center gap-4 px-[14px] py-[8px] text-base text-[#e3e3e5] md:grid">
+      <div className="mc-popup-header hidden min-h-[47px] grid-cols-12 items-center gap-4 px-[14px] py-[8px] text-base text-[#f3eed5] md:grid">
         <div className="col-span-5">User & Account</div>
         <div className="col-span-2">Status</div>
         <div className="col-span-2">Revenue</div>
@@ -233,57 +238,57 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                 type="button"
                 onClick={() => toggleRow(item.id)}
                 className={cn(
-                  'block min-h-[60px] w-full cursor-pointer px-3 py-[10px] text-left outline-none focus-visible:shadow-[inset_0_0_0_2px_#ffffff] sm:px-5',
+                  'block min-h-[60px] w-full cursor-pointer px-3 py-[10px] text-left outline-none focus-visible:shadow-[inset_0_0_0_2px_#fbf9de] sm:px-5',
                   isExpanded
                     ? 'mc-selected'
-                    : 'shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] [@media(hover:hover)]:hover:bg-[#3e4140]'
+                    : 'shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] [@media(hover:hover)]:hover:bg-[#352730]'
                 )}
                 aria-expanded={isExpanded}
               >
                 {/* Desktop layout */}
                 <div className="hidden grid-cols-12 items-center gap-4 md:grid">
                   <div className="col-span-5 flex min-w-0 items-center gap-3">
-                    <Chevron className="size-6 shrink-0 text-[#b1b2b5]" />
+                    <Chevron className="size-6 shrink-0 text-[#dcd1bc]" />
 
-                    <div className="mc-slot grid size-[40px] shrink-0 place-items-center text-base text-[#ffffff]">
+                    <div className="mc-slot grid size-[40px] shrink-0 place-items-center text-base text-[#fbf9de]">
                       {item.user.name.slice(0, 2).toUpperCase()}
                     </div>
 
                     <div className="min-w-0">
-                      <p className="truncate text-base text-[#ffffff]">{item.user.name}</p>
-                      <p className="truncate text-base text-[#b1b2b5]">{item.user.email}</p>
+                      <p className="truncate text-base text-[#fbf9de]">{item.user.name}</p>
+                      <p className="truncate text-base text-[#dcd1bc]">{item.user.email}</p>
                     </div>
                   </div>
 
                   <div className="col-span-2">{getStatusBadge(item.status)}</div>
 
-                  <div className="col-span-2 truncate text-base text-[#ffffff]">{item.revenue}</div>
+                  <div className="col-span-2 truncate text-base text-[#fbf9de]">{item.revenue}</div>
 
-                  <div className="col-span-2 truncate text-base text-[#b1b2b5]">{item.date}</div>
+                  <div className="col-span-2 truncate text-base text-[#dcd1bc]">{item.date}</div>
 
                   <div className="col-span-1 flex justify-end">
-                    <span className="text-base text-[#ffffff]">{isExpanded ? 'Hide' : 'View'}</span>
+                    <span className="text-base text-[#fbf9de]">{isExpanded ? 'Hide' : 'View'}</span>
                   </div>
                 </div>
 
                 {/* Mobile Responsive Card layout */}
                 <div className="flex items-center justify-between gap-3 md:hidden">
                   <div className="flex min-w-0 items-center gap-2">
-                    <div className="mc-slot grid size-[40px] shrink-0 place-items-center text-base text-[#ffffff]">
+                    <div className="mc-slot grid size-[40px] shrink-0 place-items-center text-base text-[#fbf9de]">
                       {item.user.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex min-w-0 items-center gap-2">
-                        <p className="truncate text-base text-[#ffffff]">{item.user.name}</p>
+                        <p className="truncate text-base text-[#fbf9de]">{item.user.name}</p>
                       </div>
                       <div className="mt-[2px] flex min-w-0 items-center gap-2 text-base">
-                        <span className="shrink-0 text-[#ffffff]">{item.revenue}</span>
+                        <span className="shrink-0 text-[#fbf9de]">{item.revenue}</span>
                         {getStatusBadge(item.status)}
                       </div>
                     </div>
                   </div>
 
-                  <Chevron className="size-6 shrink-0 text-[#b1b2b5]" />
+                  <Chevron className="size-6 shrink-0 text-[#dcd1bc]" />
                 </div>
               </button>
 
@@ -298,21 +303,21 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                     className="overflow-hidden"
                   >
                     {/* sunken Ore well under the selected row */}
-                    <div className="space-y-4 bg-[#313233] p-[12px] shadow-[inset_0_4px_0_#242425,inset_0_-2px_0_rgb(0_0_0/0.22)] sm:p-[20px] sm:pl-14">
+                    <div className="space-y-4 bg-[#1a1216] p-[12px] shadow-[inset_0_4px_0_#171014,inset_0_-2px_0_rgb(0_0_0/0.22)] sm:p-[20px] sm:pl-14">
                       {/* 3-Column Grid on Desktop, Stack on Mobile */}
                       <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-6">
                         {/* Section 1: Account Specs (Key-Value Pairs) */}
                         <div className="space-y-2 md:col-span-5">
-                          <span className="block text-base text-[#ffffff]">Account Metadata</span>
+                          <span className="block text-base text-[#fbf9de]">Account Metadata</span>
                           <div className="text-base">
                             {[
-                              ['Plan Tier', item.metadata?.plan || 'Standard', 'text-[#ffffff]'],
-                              ['Location', item.metadata?.location || 'Unknown', 'text-[#e3e3e5]'],
-                              ['Payment', item.metadata?.billingMethod || 'Card', 'text-[#e3e3e5]'],
-                              ['Last Active', item.metadata?.lastActive || 'Recently', 'text-[#e3e3e5]'],
+                              ['Plan Tier', item.metadata?.plan || 'Standard', 'text-[#fbf9de]'],
+                              ['Location', item.metadata?.location || 'Unknown', 'text-[#f3eed5]'],
+                              ['Payment', item.metadata?.billingMethod || 'Card', 'text-[#f3eed5]'],
+                              ['Last Active', item.metadata?.lastActive || 'Recently', 'text-[#f3eed5]'],
                             ].map(([k, v, c]) => (
-                              <div key={k} className="flex min-h-[32px] items-center justify-between gap-3 border-b-2 border-[#48494a] py-[4px]">
-                                <span className="shrink-0 text-[#b1b2b5]">{k}</span>
+                              <div key={k} className="flex min-h-[32px] items-center justify-between gap-3 border-b-2 border-[#392a32] py-[4px]">
+                                <span className="shrink-0 text-[#dcd1bc]">{k}</span>
                                 <span className={cn('truncate', c)}>{v}</span>
                               </div>
                             ))}
@@ -321,14 +326,14 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
 
                         {/* Section 2: Recent Activity */}
                         <div className="space-y-2 md:col-span-4">
-                          <span className="block text-base text-[#ffffff]">Recent Activity</span>
+                          <span className="block text-base text-[#fbf9de]">Recent Activity</span>
                           <div className="space-y-[8px]">
                             {item.recentActivity?.map((act, i) => (
                               <div key={i} className="flex items-start gap-2 text-base">
-                                <span className="mt-[6px] size-2 shrink-0 bg-[#8c8d90]" />
+                                <span className="mt-[6px] size-2 shrink-0 bg-[#aba092]" />
                                 <div className="min-w-0">
-                                  <p className="text-[#e3e3e5]">{act.action}</p>
-                                  <span className="block text-[#8c8d90]">{act.timestamp}</span>
+                                  <p className="text-[#f3eed5]">{act.action}</p>
+                                  <span className="block text-[#aba092]">{act.timestamp}</span>
                                 </div>
                               </div>
                             ))}
@@ -338,7 +343,7 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                         {/* Section 3: Actions & ID */}
                         <div className="flex flex-col justify-between space-y-4 md:col-span-3">
                           <div className="space-y-2">
-                            <span className="block text-base text-[#ffffff]">Actions</span>
+                            <span className="block text-base text-[#fbf9de]">Actions</span>
                             <div className="space-y-2">
                               <button type="button" onClick={(e) => handleCopyEmail(item.user.email, item.id, e)} className={actionButton}>
                                 <span className="truncate">{copiedId === item.id ? 'Copied!' : 'Copy Email'}</span>
@@ -361,7 +366,7 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                             </div>
                           </div>
 
-                          <div className="border-t-2 border-[#48494a] pt-2 text-base text-[#8c8d90]">Ref: {item.id}</div>
+                          <div className="border-t-2 border-[#392a32] pt-2 text-base text-[#aba092]">Ref: {item.id}</div>
                         </div>
                       </div>
                     </div>

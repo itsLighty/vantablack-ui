@@ -97,7 +97,7 @@ const meta: EasyUIComponentMeta = {
     {
       name: 'colors',
       type: '[string, string]',
-      default: "['#2e6be5', '#89afff']",
+      default: "['#e1be7b', '#ebcd92']",
       description:
         'Face colour and top/left bevel colour of the pixel blob (the bottom/right stroke is derived from the face)',
     },
@@ -128,11 +128,11 @@ export function Demo() {
         cursorFollow
         cursorStrength={0.35}
         cursorSmoothness={0.08}
-        colors={['#2e6be5', '#89afff']}
+        colors={['#e1be7b', '#ebcd92']}
         className="absolute -top-20 -left-20"
       />
 
-      <div className="relative z-10 p-8 text-white">
+      <div className="relative z-10 p-8 text-mc-50">
         Content sits above the blob.
       </div>
     </div>

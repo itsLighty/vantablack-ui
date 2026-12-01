@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { OreSpinner } from '../../lib/mc';
+import { useMotionHold } from '../../lib/motion-hold';
 
 export interface LoaderProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Size of the loader in pixels. Default is 32. */
@@ -12,7 +13,10 @@ export interface LoaderProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'arc' | 'dots' | 'line' | 'rings';
   /** Optional accessible text label. */
   label?: string;
-  /** Force reduced motion if true. */
+  /**
+   * Hold a single still frame. It also holds under prefers-reduced-motion
+   * or when the page sets `data-motion-paused` on <html>.
+   */
   reduceMotion?: boolean;
   /** Custom stroke / fill color. Default inherits or neutral. */
   color?: string;
@@ -53,11 +57,13 @@ export const Loader: React.FC<LoaderProps> = ({
   size = 32,
   variant = 'arc',
   label = 'Loading...',
-  reduceMotion = false,
+  reduceMotion: reduceMotionProp = false,
   color = 'currentColor',
   className,
   ...props
 }) => {
+  // Every variant (spinner, dots, sweep, rings) holds one frame while held.
+  const reduceMotion = useMotionHold(reduceMotionProp);
   const fill = color;
 
   const dotFrame = useFrame(4, 300, variant === 'dots' && !reduceMotion);
@@ -118,7 +124,7 @@ export const Loader: React.FC<LoaderProps> = ({
                 style={{
                   width: dotCell * 2,
                   height: dotCell * 2,
-                  backgroundColor: lit ? fill : '#6d6d6e',
+                  backgroundColor: lit ? fill : '#6e5c66',
                 }}
               />
             );
@@ -135,14 +141,14 @@ export const Loader: React.FC<LoaderProps> = ({
             width: barW,
             maxWidth: '100%',
             height: barH,
-            border: `${frameW}px solid ${fill === 'currentColor' ? '#ffffff' : fill}`,
+            border: `${frameW}px solid ${fill === 'currentColor' ? '#fbf9de' : fill}`,
             padding: frameW,
           }}
         >
           <div className="relative h-full w-full overflow-hidden">
             <motion.div
               className="absolute inset-y-0 left-0"
-              style={{ width: block, backgroundColor: fill === 'currentColor' ? '#ffffff' : fill }}
+              style={{ width: block, backgroundColor: fill === 'currentColor' ? '#fbf9de' : fill }}
               initial={{ x: reduceMotion ? snap((trackW - block) / 2) : -block }}
               animate={reduceMotion ? { x: snap((trackW - block) / 2) } : { x: [-block, trackW] }}
               transition={
@@ -163,7 +169,7 @@ export const Loader: React.FC<LoaderProps> = ({
               key={i}
               aria-hidden="true"
               className="absolute border-2"
-              style={{ borderColor: fill === 'currentColor' ? '#ffffff' : fill }}
+              style={{ borderColor: fill === 'currentColor' ? '#fbf9de' : fill }}
               animate={
                 reduceMotion
                   ? { width: ringMax, height: ringMax, opacity: 0.6 }

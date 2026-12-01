@@ -5,8 +5,8 @@ export default function Preview({ isHovered = false, isInViewport = true }: Comp
   return (
     <div className="relative flex h-full min-h-[260px] w-full items-center justify-center overflow-hidden bg-transparent select-none sm:min-h-[300px]">
       <DotShader
-        dotColor="#373a39"
-        accentColor={isHovered ? '#ffffff' : '#d0d1d5'}
+        dotColor="#2a1d24"
+        accentColor={isHovered ? '#fbf9de' : '#ebe3cb'}
         spacing={18}
         dotSize={1.5}
         cursorRadius={140}
@@ -19,7 +19,7 @@ export default function Preview({ isHovered = false, isInViewport = true }: Comp
       >
         <div className="pointer-events-none flex flex-col items-center justify-center px-4 text-center select-none">
           <span className="mc-tag mc-tag-dark text-base">Dot Matrix Shader</span>
-          <span className="mt-[8px] bg-[#1e1e1f] px-[8px] py-[2px] text-base text-[#b1b2b5]">Interactive WebGL Grid</span>
+          <span className="mt-[8px] bg-[#120c10] px-[8px] py-[2px] text-base text-[#dcd1bc]">Interactive WebGL Grid</span>
         </div>
       </DotShader>
     </div>

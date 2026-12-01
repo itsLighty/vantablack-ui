@@ -3,6 +3,7 @@ import { cn } from '../../../../lib/utils';
 import { useTheme } from '../../../../lib/theme/useTheme';
 import type { ThinkingOrbState } from '../../../ui/ThinkingOrb';
 import { DEMO_COMPONENTS } from '../demo-registry';
+import { useMotionPaused } from '../../../../lib/motion-pause';
 const { ThinkingOrb } = DEMO_COMPONENTS;
 
 export const ThinkingOrbDemo: React.FC = () => {
@@ -10,7 +11,10 @@ export const ThinkingOrbDemo: React.FC = () => {
   const [orbState, setOrbState] = useState<ThinkingOrbState>('working');
   const [orbSize, setOrbSize] = useState<number>(80);
   const [orbSpeed, setOrbSpeed] = useState<number>(1);
-  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [localPaused, setIsPaused] = useState<boolean>(false);
+  // The site-wide Pause animations setting (or reduced motion) also holds it.
+  const motionPaused = useMotionPaused();
+  const isPaused = localPaused || motionPaused;
   const [isDark, setIsDark] = useState<boolean>(theme === 'dark');
 
   useEffect(() => {
@@ -35,7 +39,7 @@ export const ThinkingOrbDemo: React.FC = () => {
 
   // Ore buttons: 52px tall, 8px gaps. The cognitive states are an Ore
   // selectable group: light stone options fused by 2px, the current one
-  // sunk green (mc-button-current).
+  // sunk gold (mc-button-current).
   const optionButton = 'mc-button h-[52px] w-full px-1 sm:px-[10px] text-base truncate whitespace-nowrap';
 
   return (
@@ -70,7 +74,7 @@ export const ThinkingOrbDemo: React.FC = () => {
       </div>
 
       {/* Controls: Ore popup with header strips */}
-      <div className="w-full max-w-lg flex flex-col bg-mc-750 shadow-[0_0_0_2px_#1e1e1f]">
+      <div className="w-full max-w-lg flex flex-col bg-mc-750 shadow-[0_0_0_2px_#120c10]">
         <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] text-base">
           Cognitive State
         </div>
@@ -116,7 +120,7 @@ export const ThinkingOrbDemo: React.FC = () => {
             type="button"
             aria-pressed={isPaused}
             className={optionButton}
-            onClick={() => setIsPaused(!isPaused)}
+            onClick={() => setIsPaused(!localPaused)}
           >
             Playback: {isPaused ? 'Paused' : 'Playing'}
           </button>

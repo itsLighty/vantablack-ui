@@ -61,7 +61,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
   return (
     <div className={cn('flex flex-col gap-3', className)}>
       {/* Ore horizontal navbar: dark 54px tabs joined at one unit (-2px).
-          The selected tab IS the sunk mc-tab-selected face (#373a39); only
+          The selected tab IS the sunk mc-tab-selected face (#2a1d24); only
           Ore's 26×1-unit white line slides between tabs (layoutId scoped per
           instance with useId). White text throughout. */}
       <div className="flex flex-col">
@@ -95,7 +95,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
                   <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
                     <motion.span
                       layoutId={indicatorLayoutId}
-                      className="block h-[2px] w-[52px] max-w-[calc(100%-16px)] bg-white"
+                      className="block h-[2px] w-[52px] max-w-[calc(100%-16px)] bg-[#e1be7b]"
                       transition={motionTransitions.springMorph}
                     />
                   </span>
@@ -104,7 +104,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
                   {tab.icon && <span className="grid size-6 place-items-center [&>svg]:size-6">{tab.icon}</span>}
                   {tab.label}
                   {tab.badge ? (
-                    // Ore tag (dark): #37373a, white text, 30px
+                    // Ore tag (dark): #2a1d24, white text, 30px
                     <span className="mc-tag mc-tag-dark">
                       {tab.badge}
                     </span>

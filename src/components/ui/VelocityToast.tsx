@@ -159,7 +159,7 @@ export const VelocityToast: React.FC<VelocityToastProps> = ({
             transition={motionTransitions.springSnappy}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            // Ore toast: #1e1e1f surface, 2u/4u padding, hard 2-unit shadow,
+            // Ore toast: #120c10 surface, 2u/4u padding, hard 2-unit shadow,
             // 16px leading icon, white title, secondary description.
             className={cn(
               'mc-toast pointer-events-auto relative w-[360px] max-w-[calc(100vw-32px)] select-none',
@@ -178,11 +178,12 @@ export const VelocityToast: React.FC<VelocityToastProps> = ({
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  {/* OreToast type: pixel title (mc-toast-title), Noto Sans
-                      14px body copy on an 18px line */}
-                  <p className="mc-toast-title truncate">{title}</p>
+                  {/* Toast type: 16px pixel face on a 20px line for both the
+                      title (mc-toast-title) and the secondary body copy; both
+                      wrap rather than end in "…" */}
+                  <p className="mc-toast-title break-words">{title}</p>
                   {description && (
-                    <p className="mt-[4px] truncate [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">{description}</p>
+                    <p className="mt-[4px] break-words text-base leading-5 text-mc-300">{description}</p>
                   )}
                 </div>
               </div>
@@ -197,11 +198,11 @@ export const VelocityToast: React.FC<VelocityToastProps> = ({
             </div>
 
             {/* Countdown: 2-unit Ore loading strip flush along the bottom edge
-                (#48494a track, green fill). */}
+                (#392a32 track, gold fill). */}
             {showProgress && (
               <div className="absolute -bottom-[4px] -left-[8px] -right-[8px] h-[4px] overflow-hidden bg-mc-700">
                 <motion.div
-                  className="h-full bg-mc-dark-green"
+                  className="h-full bg-[#e1be7b]"
                   style={{ width: progressWidth }}
                 />
               </div>

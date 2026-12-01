@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/car-smoke-page-transition",
-  "installPromptHash": "4e3a95bd14f9df153f9c1d90c8f39cf2f8eea440bad9da3f0c8ef8d7cf338966",
+  "installPromptHash": "3e1b26103b17ce0b8878b5b9be5470d45deed9af3c7ae2243ab3ec286474d5f9",
   "features": [
     "Hardware-accelerated Canvas particle drift smoke physics and realistic skid marks",
     "Choreographed multi-axis Ferrari drift movement, wheel spin, and speed lines",
@@ -109,7 +109,7 @@ const component: EasyComponentMeta = {
     "The overlay background respects the current EasyUI theme (light/dark)"
   ],
   "createdAt": "2026-09-08",
-  "usageCode": "import { CarSmokePageTransition } from \"@/components/ui/car-smoke-page-transition\";\n\nexport function Demo() {\n  return (\n    <CarSmokePageTransition\n      onTransitionComplete={() => {\n        // Navigate to new page after animation completes\n        window.location.href = \"/about\";\n      }}\n    >\n      <button className=\"bg-mc-50 text-mc-950 hover:bg-white px-4 py-2 rounded-none font-medium transition-colors\">\n        Start Journey\n      </button>\n    </CarSmokePageTransition>\n  );\n}",
+  "usageCode": "import { CarSmokePageTransition } from \"@/components/ui/car-smoke-page-transition\";\n\nexport function Demo() {\n  return (\n    <CarSmokePageTransition\n      onTransitionComplete={() => {\n        // Navigate to new page after animation completes\n        window.location.href = \"/about\";\n      }}\n    >\n      <button className=\"mc-button mc-button-colored px-4 py-2 font-medium\">\n        Start Journey\n      </button>\n    </CarSmokePageTransition>\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

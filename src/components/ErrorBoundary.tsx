@@ -69,9 +69,9 @@ export class ErrorBoundary extends Component<Props, State> {
           role="alert"
           className="flex min-h-dvh w-full items-center justify-center bg-[var(--bg)] p-4 font-sans text-mc-50"
         >
-          <div className="flex w-full max-w-[480px] flex-col bg-mc-750 shadow-[0_0_0_2px_#1e1e1f]">
+          <div className="flex w-full max-w-[480px] flex-col bg-mc-750 shadow-[0_0_0_2px_#120c10]">
             <div className="mc-popup-header flex min-h-[47px] items-center justify-center gap-3 px-[14px]">
-              <AlertTriangle className="size-6 shrink-0 text-mc-yellow" aria-hidden="true" />
+              <AlertTriangle className="size-6 shrink-0 text-[#d9a441]" aria-hidden="true" />
               <h1 className="text-base font-normal text-mc-50">Something went wrong</h1>
             </div>
 

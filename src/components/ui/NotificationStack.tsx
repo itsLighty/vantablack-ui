@@ -67,31 +67,33 @@ export const NotificationStack: React.FC<NotificationStackProps> = ({
     setNotifications((prev) => [newNotif, ...prev]);
   };
 
-  // Ore toast cards (mc-toast: #1e1e1f surface, 2u/4u padding, hard 2-unit
-  // shadow). Layout: 16px pixel icon slot · title/body · dismiss. The type is
-  // carried only by the glyph's Ore pastel (green success, blue info, yellow
-  // warning); the text stays white / #b1b2b5 so the stack reads monochrome.
-  const TOAST_H = 72;
-  // OreToast type: title in the pixel face (mc-toast-title, 16px/20px), body
-  // copy in Noto Sans 14px at 1.3 (snapped to an 18px line).
-  const TOAST_BODY = "[font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px]";
+  // Ore toast cards in the Minecraft advancement-toast layout: a sunken item
+  // slot carrying the type glyph in its Ore pastel (green success, blue info,
+  // amber warning) · ivory title / secondary description / muted time, all in
+  // the 16px pixel face and wrapping (never "…") · seamless dismiss. Cards
+  // share one grid cell when stacked, so every card takes the tallest card's
+  // height and the ones behind peek out evenly whatever the copy wraps to.
   const PEEK = 8; // each card behind peeks out 4 units below the one in front
   const tone: Record<NonNullable<NotificationItem['type']>, string> = {
     success: 'text-mc-green',
     info: 'text-mc-blue',
-    warning: 'text-mc-yellow',
+    warning: 'text-[#d9a441]',
   };
   const glyph = (type: NotificationItem['type'] = 'info') =>
-    type === 'success' ? <Check className="size-4" /> : type === 'warning' ? <AlertTriangle className="size-4" /> : <Info className="size-4" />;
+    type === 'success' ? <Check className="size-6" /> : type === 'warning' ? <AlertTriangle className="size-6" /> : <Info className="size-6" />;
 
   const visible = notifications.slice(0, isExpanded ? notifications.length : maxVisible);
   const stackDepth = isExpanded ? 0 : Math.max(0, visible.length - 1) * PEEK;
 
   return (
     <div className={cn('flex w-full max-w-[400px] flex-col gap-[8px] select-none', className)}>
-      <div className="flex items-center gap-[8px] text-base leading-[20px] text-mc-300">
-        <Bell className="size-6 shrink-0" />
-        <span className="truncate">Notifications ({notifications.length})</span>
+      {/* Section heading + Ore count badge */}
+      <div className="flex min-w-0 items-center gap-[8px] text-base leading-5">
+        <Bell className="size-6 shrink-0 text-mc-heading" />
+        <span className="min-w-0 break-words text-mc-heading">Notifications</span>
+        <span className="mc-tab-badge shrink-0 text-base">
+          {notifications.length}
+        </span>
       </div>
       <div className="flex items-center gap-[8px]">
         <button
@@ -112,8 +114,8 @@ export const NotificationStack: React.FC<NotificationStackProps> = ({
       </div>
 
       <div
-        className="relative mt-[4px] flex flex-col gap-[8px]"
-        style={{ minHeight: notifications.length ? TOAST_H + stackDepth : 96 }}
+        className={cn('relative mt-[4px]', isExpanded || !notifications.length ? 'flex flex-col gap-[8px]' : 'grid')}
+        style={{ minHeight: notifications.length ? undefined : 96, paddingBottom: stackDepth }}
       >
         <AnimatePresence mode="popLayout">
           {notifications.length === 0 ? (
@@ -150,45 +152,47 @@ export const NotificationStack: React.FC<NotificationStackProps> = ({
                       dismiss(item.id);
                     }
                   }}
-                  style={{
-                    position: isExpanded ? 'relative' : 'absolute',
-                    top: 0,
-                    left: depth * PEEK,
-                    right: depth * PEEK,
-                    height: TOAST_H,
-                  }}
+                  style={
+                    isExpanded
+                      ? { position: 'relative' }
+                      : {
+                          // collapsed: every card in the same grid cell
+                          // (equal heights), stepped in PEEK px per side
+                          position: 'relative',
+                          gridArea: '1 / 1',
+                          marginLeft: depth * PEEK,
+                          marginRight: depth * PEEK,
+                        }
+                  }
                   aria-hidden={depth > 0 || undefined}
                   className={cn(
-                    // Ore toast gaps: icon slot to text 4u (8px), text to the
-                    // dismiss 6u (12px, via the button's extra 4px margin).
-                    'mc-toast flex shrink-0 cursor-grab items-center gap-[8px] pl-[4px] active:cursor-grabbing',
-                    // Cards behind the front toast step up the grey ramp so
+                    // Ore toast gaps: slot to text 6u (12px), text to the
+                    // dismiss 4u (8px).
+                    'mc-toast flex shrink-0 cursor-grab items-start gap-[12px] py-[6px] pr-[4px] pl-[6px] active:cursor-grabbing',
+                    // Cards behind the front toast step up the plum ramp so
                     // each 4-unit peek (under the front card's hard shadow)
                     // reads as its own layer.
-                    depth === 1 && '!border-[#313233] !bg-[#313233]',
-                    depth >= 2 && '!border-[#48494a] !bg-[#48494a]'
+                    depth === 1 && '!border-[#1a1216] !bg-[#1a1216]',
+                    depth >= 2 && '!border-[#392a32] !bg-[#392a32]'
                   )}
                 >
+                  {/* item slot: sunken Ore well with the type glyph */}
                   <span
-                    className={cn('flex h-5 w-4 shrink-0 items-center justify-center self-start mt-[10px]', tone[item.type ?? 'info'], depth > 0 && 'invisible')}
+                    className={cn('mc-slot flex size-[40px] shrink-0 items-center justify-center', tone[item.type ?? 'info'], depth > 0 && 'invisible')}
                     aria-hidden="true"
                   >
                     {glyph(item.type)}
                   </span>
-                  <div className={cn('min-w-0 flex-1', depth > 0 && 'invisible')}>
-                    <h4 className="mc-toast-title truncate font-normal">{item.title}</h4>
-                    <div className={cn('mt-[6px] flex items-center gap-[8px]', TOAST_BODY)}>
-                      <p className={cn('min-w-0 flex-1 truncate text-mc-300', TOAST_BODY)} title={item.description}>
-                        {item.description}
-                      </p>
-                      {item.time && <span className="shrink-0 text-mc-400">{item.time}</span>}
-                    </div>
+                  <div className={cn('min-w-0 flex-1 py-[2px]', depth > 0 && 'invisible')}>
+                    <h4 className="mc-toast-title break-words font-normal">{item.title}</h4>
+                    <p className="mt-[4px] break-words text-base leading-5 text-mc-300">{item.description}</p>
+                    {item.time && <p className="mt-[4px] text-base leading-5 text-mc-400">{item.time}</p>}
                   </div>
                   <button
                     type="button"
                     onClick={() => dismiss(item.id)}
                     tabIndex={depth > 0 ? -1 : undefined}
-                    className={cn('mc-cross-button ml-[4px]', depth > 0 && 'invisible')}
+                    className={cn('mc-cross-button mt-[6px]', depth > 0 && 'invisible')}
                     aria-label="Dismiss"
                   />
                 </motion.div>

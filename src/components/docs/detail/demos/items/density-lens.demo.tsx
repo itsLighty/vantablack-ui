@@ -21,14 +21,14 @@ export default function ComponentDemo(props: DemoProps) {
   return (
     <div className="mx-auto w-full max-w-xl overflow-hidden py-4 sm:py-6">
       <DensityLens lensSize={140} zoomScale={2}>
-        {/* Ore popup: #585959 header strip, #373a39 body, 20px padding */}
+        {/* Ore popup: #4d3b45 header strip, #2a1d24 body, 20px padding */}
         <div className="mc-popup-frame">
           <div className="mc-popup-header flex min-h-[47px] items-center justify-between gap-2 px-[14px] py-[6px]">
             <h4 className="truncate text-base">Cluster Topology</h4>
             <span className="mc-tag mc-tag-green shrink-0">Healthy</span>
           </div>
           <div className="mc-popup-body space-y-[16px]">
-            <p className="text-base break-words text-[#b1b2b5]">
+            <p className="text-base break-words text-[#dcd1bc]">
               Hover across this surface to inspect high-density telemetry and node architecture without expanding the
               layout.
             </p>

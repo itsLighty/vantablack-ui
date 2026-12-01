@@ -17,7 +17,7 @@ const MorphingIconPreview: React.FC<{ isHovered?: boolean }> = ({ isHovered = fa
           setActive((prev) => !prev);
         }}
         className={cn(
-          "mc-button mc-button-colored h-[52px] w-[240px] px-[10px] flex items-center justify-center gap-[8px] text-base leading-[20px] text-mc-50 whitespace-nowrap"
+          "mc-button mc-button-colored h-[52px] w-[240px] px-[10px] flex items-center justify-center gap-[8px] text-base leading-[20px] text-mc-on-brand whitespace-nowrap"
         )}
       >
         <MorphingIcon

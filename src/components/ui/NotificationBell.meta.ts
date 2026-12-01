@@ -10,7 +10,7 @@ const meta: EasyUIComponentMeta = {
   features: [
     'Subtle rotational bell shake when new unread notifications arrive',
     'Spring-animated counter badge with overflow truncation (99+)',
-    'Floating backdrop-blur panel with individual mark-as-read and mark-all-read controls',
+    'Floating Ore popup panel with individual mark-as-read and mark-all-read controls',
     'Click-outside dismissal and accessible keyboard escape handling',
   ],
   props: [

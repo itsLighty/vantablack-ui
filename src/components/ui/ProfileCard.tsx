@@ -41,11 +41,23 @@ export interface ProfileCardProps extends React.HTMLAttributes<HTMLElement> {
 // Pixel art helpers: every shape is a whole-texel rect, drawn crisp.
 const px = { shapeRendering: 'crispEdges' as const, 'aria-hidden': true };
 
-/** Verified badge: an aqua stepped seal with a white tick (12×12 texels, 2px each). */
+/**
+ * Verified badge: an aqua stepped seal with a dark tick (12×12 texels, 2px
+ * each). The tick is #1e1418 (text-on-aqua) so it reads at AA against the
+ * #2ccea6 seal, and the badge carries an accessible "Verified" name.
+ */
 const VerifiedIcon: React.FC = () => (
-  <svg width="24" height="24" viewBox="0 0 12 12" {...px}>
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 12 12"
+    shapeRendering="crispEdges"
+    role="img"
+    aria-label="Verified"
+  >
+    <title>Verified</title>
     <path d="M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2z" fill="#2ccea6" />
-    <path d="M3 6h1v1h1v1h1V7h1V6h1V5h1V4h1v1H9v1H8v1H7v1H6v1H5V8H4V7H3z" fill="#ffffff" />
+    <path d="M3 6h1v1h1v1h1V7h1V6h1V5h1V4h1v1H9v1H8v1H7v1H6v1H5V8H4V7H3z" fill="#1e1418" />
   </svg>
 );
 
@@ -68,13 +80,13 @@ const STARS: [string, number][] = [
 const HILLS = [36, 44, 44, 52, 60, 60, 52, 44, 36, 36, 28, 28, 36, 44, 52, 52, 44, 36, 28, 20, 20, 28, 36, 44];
 
 const CoverArtwork: React.FC = () => (
-  <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#1e1e1f]">
-    <div className="absolute inset-x-0 top-[96px] h-[48px] bg-[#313233]" />
-    <div className="absolute inset-x-0 top-[144px] bottom-0 bg-[#48494a]" />
+  <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#120c10]">
+    <div className="absolute inset-x-0 top-[96px] h-[48px] bg-[#1a1216]" />
+    <div className="absolute inset-x-0 top-[144px] bottom-0 bg-[#392a32]" />
     {STARS.map(([left, top], i) => (
       <span
         key={i}
-        className={cn('absolute size-1', i % 3 === 0 ? 'bg-mc-50' : 'bg-[#8c8d90]')}
+        className={cn('absolute size-1', i % 3 === 0 ? 'bg-mc-50' : 'bg-[#aba092]')}
         style={{ left, top }}
       />
     ))}
@@ -87,7 +99,7 @@ const CoverArtwork: React.FC = () => (
     {/* stepped hill silhouette */}
     <div className="absolute inset-x-0 bottom-0 flex items-end">
       {HILLS.map((h, i) => (
-        <span key={i} className="flex-1 bg-[#1e1e1f]" style={{ height: h }} />
+        <span key={i} className="flex-1 bg-[#120c10]" style={{ height: h }} />
       ))}
     </div>
   </div>
@@ -96,8 +108,8 @@ const CoverArtwork: React.FC = () => (
 /** The EasyUI mark as an 8×8 pixel logo (light tile, black blocks). */
 const AvatarLogo: React.FC = () => (
   <svg width="64" height="64" viewBox="0 0 8 8" {...px}>
-    <rect width="8" height="8" fill="#e3e3e5" />
-    <path d="M2 1h2v2H2zM4 1h2v3H5v1H4zM2 3h2v3H3V5H2zM4 4h2v2H4z" fill="#000" />
+    <rect width="8" height="8" fill="#f3eed5" />
+    <path d="M2 1h2v2H2zM4 1h2v3H5v1H4zM2 3h2v3H3V5H2zM4 4h2v2H4z" fill="#120c10" />
   </svg>
 );
 
@@ -117,7 +129,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
   return (
     <article
       className={cn(
-        'mc-popup relative mx-auto w-full max-w-[586px] overflow-hidden text-white text-base leading-[20px]',
+        'mc-popup relative mx-auto w-full max-w-[586px] overflow-hidden text-mc-50 text-base leading-[20px]',
         className
       )}
       {...props}
@@ -189,12 +201,12 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
         </div>
 
         {/* Handle */}
-        <p className="truncate text-[#8c8d90]">
+        <p className="truncate text-[#aba092]">
           {username}
         </p>
 
         {/* Bio */}
-        <p className="mt-[12px] max-w-[500px] text-[#b1b2b5]">
+        <p className="mt-[12px] max-w-[500px] text-[#dcd1bc]">
           {description}
         </p>
 
@@ -202,11 +214,11 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
         <div className="mt-[12px] flex flex-wrap items-center gap-x-[24px] gap-y-[4px]">
           <span>
             <strong className="font-normal text-mc-50">{followers}</strong>{' '}
-            <span className="text-[#b1b2b5]">Followers</span>
+            <span className="text-[#dcd1bc]">Followers</span>
           </span>
           <span>
             <strong className="font-normal text-mc-50">{posts}</strong>{' '}
-            <span className="text-[#b1b2b5]">Posts</span>
+            <span className="text-[#dcd1bc]">Posts</span>
           </span>
         </div>
 
@@ -218,7 +230,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
           target="_blank"
           rel="noreferrer noopener"
           aria-label={`Visit ${website} (opens in a new tab)`}
-          className="group mt-[8px] -ml-[8px] flex min-h-[44px] w-fit items-center gap-[8px] px-[8px] text-mc-aqua outline-none hover:bg-[rgb(255_255_255/0.14)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-mc-50"
+          className="group mt-[8px] -ml-[8px] flex min-h-[44px] w-fit items-center gap-[8px] px-[8px] text-mc-gold outline-none hover:bg-[rgb(255_255_255/0.14)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-mc-50"
         >
           <Globe aria-hidden="true" className="size-6 shrink-0" />
           {website}

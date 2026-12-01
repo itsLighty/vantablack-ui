@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glitch-text",
-  "installPromptHash": "1bd59f5a6600b4678f8868fdd815bef4aece6db276f00f38abf864598932e848",
+  "installPromptHash": "322949b5ebeef43e92091bc87b263ff91eaf27cd7a00e3876b86899d7ad1faaa",
   "features": [
     "5 distinct visual glitch modes: 'rgb-split', 'slice', 'vhs', 'scramble', and 'pulse'",
     "Interactive trigger options: 'continuous' periodic looping, on 'hover', or interactive 'click' burst",
@@ -91,7 +91,7 @@ const component: EasyComponentMeta = {
     "Under prefers-reduced-motion: reduce, all jitter, slice displacement, and color oscillations are neutralized"
   ],
   "createdAt": "2026-09-20",
-  "usageCode": "import { GlitchText } from \"@/components/ui/glitch-text\";\n\nexport function Demo() {\n  return (\n    <div className=\"flex flex-col items-center gap-6 p-8\">\n      {/* 1. RGB Split (Chromatic Aberration) */}\n      <GlitchText\n        as=\"h2\"\n        text=\"CHROMATIC SPLIT\"\n        variant=\"rgb-split\"\n        color1=\"#89ffe1\"\n        color2=\"#ff8a8a\"\n        className=\"text-4xl font-black tracking-tight\"\n      />\n\n      {/* 2. Cyberpunk Slicing */}\n      <GlitchText\n        as=\"h2\"\n        text=\"CYBERPUNK SLICE\"\n        variant=\"slice\"\n        color1=\"#387e24\"\n        color2=\"#89afff\"\n        className=\"text-4xl font-black tracking-tight\"\n      />\n\n      {/* 3. Matrix Scramble Decode on Hover */}\n      <GlitchText\n        as=\"span\"\n        text=\"SYSTEM BREACH DETECTED\"\n        variant=\"scramble\"\n        trigger=\"hover\"\n        color1=\"#2ccea6\"\n        className=\"text-lg font-mono text-emerald-400 cursor-pointer\"\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { GlitchText } from \"@/components/ui/glitch-text\";\n\nexport function Demo() {\n  return (\n    <div className=\"flex flex-col items-center gap-6 p-8\">\n      {/* 1. RGB Split (Chromatic Aberration) */}\n      <GlitchText\n        as=\"h2\"\n        text=\"CHROMATIC SPLIT\"\n        variant=\"rgb-split\"\n        color1=\"#89ffe1\"\n        color2=\"#ff8a8a\"\n        className=\"text-4xl font-black tracking-tight\"\n      />\n\n      {/* 2. Cyberpunk Slicing */}\n      <GlitchText\n        as=\"h2\"\n        text=\"CYBERPUNK SLICE\"\n        variant=\"slice\"\n        color1=\"#e1be7b\"\n        color2=\"#89afff\"\n        className=\"text-4xl font-black tracking-tight\"\n      />\n\n      {/* 3. Matrix Scramble Decode on Hover */}\n      <GlitchText\n        as=\"span\"\n        text=\"SYSTEM BREACH DETECTED\"\n        variant=\"scramble\"\n        trigger=\"hover\"\n        color1=\"#e1be7b\"\n        className=\"text-lg font-mono text-mc-gold cursor-pointer\"\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],
@@ -105,6 +105,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

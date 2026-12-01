@@ -36,7 +36,7 @@ export type ParticleDeleteOptions = {
 };
 
 // Minecraft GUI greys, like the block-break particles of a stone block.
-const DEFAULT_PARTICLE_COLORS = ["#8c8d90", "#6d6d6e", "#b1b2b5", "#58585a", "#d0d1d5"];
+const DEFAULT_PARTICLE_COLORS = ["#aba092", "#6e5c66", "#dcd1bc", "#4d3b45", "#ebe3cb"];
 
 // Particles and the erosion edge snap to the GUI pixel grid (1 GUI px = 2 CSS px).
 const GP = 2;
@@ -458,7 +458,7 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
       className={`mx-auto w-full max-w-lg ${className}`}
       {...props}
     >
-      {/* Ore popup: #585959 header strip (title + count tag) over a #373a39 body */}
+      {/* Ore popup: #4d3b45 header strip (title + count tag) over a #2a1d24 body */}
       <div className="mc-popup-frame text-mc-50">
       <motion.div
         className="overflow-hidden"
@@ -472,7 +472,7 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
             {/* OrePopupHeader: title centred in the space left of the trailing group */}
             <h2 className="min-w-0 flex-[1_0_0] truncate text-center text-base leading-[20px] font-normal text-mc-50">Resources</h2>
             <div className="inline-flex shrink-0 items-center gap-[8px]">
-              {/* Ore popup header badge: borderless #d2d4d6 count, dark text */}
+              {/* Ore popup header badge: borderless #ebe3cb count, dark text */}
               <span className="mc-popup-badge relative min-w-[26px] overflow-hidden text-base tabular-nums">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
@@ -511,10 +511,10 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
           {/* Rows */}
           {items.length === 0 ? (
             <div className="flex flex-col items-center gap-[16px] px-[20px] py-[32px]">
-              <span className="mc-slot grid size-12 place-items-center text-[#8c8d90]" aria-hidden>
+              <span className="mc-slot grid size-12 place-items-center text-[#aba092]" aria-hidden>
                 <Icon name="layers" className="size-6" />
               </span>
-              <p className="text-base leading-[20px] text-[#b1b2b5]">Nothing left. All dissolved.</p>
+              <p className="text-base leading-[20px] text-[#dcd1bc]">Nothing left. All dissolved.</p>
               <button
                 ref={emptyRestoreRef}
                 type="button"
@@ -545,9 +545,9 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
                         }}
                         title={`${item.category} · ${item.meta}`}
                         aria-busy={busy}
-                        // Ore list row: #424444 hover face (also while its delete
+                        // Ore list row: #392a32 hover face (also while its delete
                         // button has keyboard focus, which wears the white ring).
-                        className={`group flex min-h-[76px] items-center gap-[12px] px-[8px] py-[8px] hover:bg-[#424444] has-[:focus-visible]:bg-[#424444] ${
+                        className={`group flex min-h-[76px] items-center gap-[12px] px-[8px] py-[8px] hover:bg-[#392a32] has-[:focus-visible]:bg-[#392a32] ${
                           busy ? "pointer-events-none" : ""
                         }`}
                       >
@@ -559,7 +559,7 @@ export const ParticleDelete: React.FC<ParticleDeleteProps> = ({
                           <span className="block truncate text-base leading-[20px] font-normal text-mc-50">
                             {item.title}
                           </span>
-                          <span className="block truncate text-base leading-[20px] text-[#b1b2b5]">
+                          <span className="block truncate text-base leading-[20px] text-[#dcd1bc]">
                             {item.description}
                           </span>
                           <span className="block truncate text-base leading-[20px] text-mc-green">{item.tag}</span>

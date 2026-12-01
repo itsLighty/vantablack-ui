@@ -37,7 +37,7 @@ export function Demo() {
         { label: "Pricing", href: "#pricing" },
       ]}
       cta={
-        <button className="px-3.5 py-1.5 rounded-none bg-mc-50 text-mc-950 text-xs font-medium hover:bg-white transition-colors">
+        <button className="mc-button mc-button-colored px-3.5 py-1.5 text-xs font-medium">
           Get Started
         </button>
       }
@@ -54,7 +54,7 @@ Declared props:
 - `activeId` (string); default: undefined — Explicit active item identifier or label
 - `variant` ('floating' | 'full-width'); default: 'floating' — Visual style layout structure
 - `sticky` (boolean); default: true — Pins the navigation bar to the top of the viewport
-- `glass` (boolean); default: true — Enables backdrop-blur glassmorphism background
+- `glass` (boolean); default: true — Enables the translucent dark bar background
 - `onItemSelect` ((item: NavItem) => void); default: undefined — Callback fired when any nav item is selected
 
 ## Unverified items

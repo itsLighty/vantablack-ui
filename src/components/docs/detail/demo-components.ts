@@ -38,6 +38,7 @@ export const DEMO_COMPONENTS = {
   FormLabel: lazyNamed(() => import('../../ui/Form'), 'FormLabel'),
   FormControl: lazyNamed(() => import('../../ui/Form'), 'FormControl'),
   FormDescription: lazyNamed(() => import('../../ui/Form'), 'FormDescription'),
+  FormMessage: lazyNamed(() => import('../../ui/Form'), 'FormMessage'),
   Input: lazyNamed(() => import('../../ui/Form'), 'Input'),
   Select: lazyNamed(() => import('../../ui/Form'), 'Select'),
   Checkbox: lazyNamed(() => import('../../ui/Form'), 'Checkbox'),

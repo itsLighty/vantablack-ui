@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/live-line-chart",
-  "installPromptHash": "a4f23461c8153e4f6c8978ae2f8c3dd37d8b47852b95264549b0e00e2c70a203",
+  "installPromptHash": "6d936a2c5daf53fe5560d7811e1864f644b8c9dcdc6363a5d5f1beeb99c6ecf5",
   "features": [
     "Subscribes to any push-based source such as a WebSocket, SSE stream, or interval",
     "Draws directly into the DOM at 60fps without React re-renders on every frame",
@@ -108,7 +108,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion disables the head pulse and easing motion"
   ],
   "createdAt": "2026-10-23",
-  "usageCode": "import { LiveLineChart } from \"@/components/ui/live-line-chart\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-2xl rounded-none bg-white p-5 dark:bg-neutral-950\">\n      <LiveLineChart\n        initial={[1240, 1280, 1235, 1310, 1290]}\n        unit=\"req/s\"\n        height={220}\n        source={(push) => {\n          const id = setInterval(() => push(1200 + Math.random() * 300), 1000);\n          return () => clearInterval(id);\n        }}\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { LiveLineChart } from \"@/components/ui/live-line-chart\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-2xl rounded-none border-2 border-mc-600 bg-mc-750 p-5\">\n      <LiveLineChart\n        initial={[1240, 1280, 1235, 1310, 1290]}\n        unit=\"req/s\"\n        height={220}\n        source={(push) => {\n          const id = setInterval(() => push(1200 + Math.random() * 300), 1000);\n          return () => clearInterval(id);\n        }}\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],
@@ -117,6 +117,11 @@ const component: EasyComponentMeta = {
       "path": "src/components/ui/LiveLineChart.tsx",
       "type": "registry:ui",
       "target": "components/ui/live-line-chart.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     },
     {
       "path": "src/lib/chart-primitives.tsx",

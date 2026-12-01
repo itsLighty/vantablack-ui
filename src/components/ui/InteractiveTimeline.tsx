@@ -4,6 +4,7 @@ import React, { useState, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Clock, AlertCircle, GitCommit, Copy, CheckCheck, ChevronDown, ChevronUp, UserRound } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
+import { copyMessage, useAnnounce } from '../../lib/use-announce';
 import { motionTransitions } from '../../lib/motion-tokens';
 import { OreSpinner } from '../../lib/mc';
 
@@ -55,6 +56,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
     new Set(defaultSelectedId ? [defaultSelectedId] : items.length > 0 ? [items[0].id] : [])
   );
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
+  const { announce, region } = useAnnounce();
   const listId = useId();
 
   const handleToggleExpand = (item: TimelineItem) => {
@@ -74,36 +76,38 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
     });
   };
 
-  const handleCopyHash = (e: React.MouseEvent, hash: string) => {
+  const handleCopyHash = async (e: React.MouseEvent, hash: string) => {
     e.stopPropagation();
-    copyToClipboard(hash);
+    const ok = await copyToClipboard(hash);
+    announce(copyMessage(ok, `commit hash ${hash.slice(0, 7)}`));
+    if (!ok) return;
     setCopiedHash(hash);
     setTimeout(() => setCopiedHash(null), 2000);
   };
 
-  // Status nodes: Ore tiles. Completed = Ore green face + pixel check;
+  // Status nodes: Ore tiles. Completed = gold face + dark pixel check;
   // in-progress = the Ore 7×7 spinner; failed / pending = pixel glyphs.
   const getStatusIcon = (status: TimelineStatus) => {
     switch (status) {
       case 'completed':
-        return <Check className="size-6 text-mc-50" />;
+        return <Check className="size-6 text-mc-on-brand" />;
       case 'in-progress':
-        return <OreSpinner cell={4} label="In progress" className="text-mc-yellow" />;
+        return <OreSpinner cell={4} label="In progress" className="text-mc-blue" />;
       case 'failed':
-        return <AlertCircle className="size-6 text-mc-red" />;
+        return <AlertCircle className="size-6 text-mc-50" />;
       case 'pending':
       default:
         return <Clock className="size-6 text-mc-300" />;
     }
   };
 
-  // Status shown as an Ore tag: green / gold / red / stone.
+  // Status shown as an Ore tag: green / info blue / red / stone.
   const getStatusBadgeStyle = (status: TimelineStatus) => {
     switch (status) {
       case 'completed':
         return 'mc-tag-green';
       case 'in-progress':
-        return 'mc-tag-gold';
+        return 'mc-tag-blue';
       case 'failed':
         return 'mc-tag-red';
       case 'pending':
@@ -112,12 +116,12 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
     }
   };
 
-  // Node tile faces (Ore selectable tile; completed = Ore green).
+  // Node tile faces (Ore selectable tile; completed = gold).
   const nodeStyle = (status: TimelineStatus): React.CSSProperties =>
     status === 'completed'
-      ? ({ '--ore-v-bg': '#387e24', '--ore-v-bg-h': '#275b1a', '--ore-v-st': '#50913d', '--ore-v-st-h': '#6b935f', '--ore-v-sh': '#1d4d13' } as React.CSSProperties)
+      ? ({ '--ore-v-bg': '#e1be7b', '--ore-v-bg-h': '#ebcd92', '--ore-v-bg-p': '#c9a463', '--ore-v-st': '#c9a463', '--ore-v-st-h': '#d9b677', '--ore-v-lt': 'rgb(255 255 255 / 0.35)', '--ore-v-sh': '#8a6a36' } as React.CSSProperties)
       : status === 'failed'
-        ? ({ '--ore-v-bg': '#c93636', '--ore-v-bg-h': '#c02d2d', '--ore-v-st': '#d04a4b', '--ore-v-st-h': '#d98180', '--ore-v-sh': '#ad1d1d' } as React.CSSProperties)
+        ? ({ '--ore-v-bg': '#c93636', '--ore-v-bg-h': '#c02d2d', '--ore-v-bg-p': '#ad1d1d', '--ore-v-st': '#d04a4b', '--ore-v-st-h': '#d98180', '--ore-v-sh': '#ad1d1d' } as React.CSSProperties)
         : {};
 
   const statusLabel: Record<TimelineStatus, string> = {
@@ -127,15 +131,11 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
     failed: 'Failed',
   };
 
-  // Calculate completed count for progress line indicator
+  // Progress reaches the last completed / in-progress node: the connector
+  // leading into that node (and every one before it) is filled gold.
   const completedIndex = items.reduce((acc, curr, idx) => {
     return curr.status === 'completed' || curr.status === 'in-progress' ? idx : acc;
   }, -1);
-
-  const progressPercent =
-    items.length > 1 && completedIndex >= 0
-      ? (completedIndex / (items.length - 1)) * 100
-      : 0;
 
   return (
     <div
@@ -144,24 +144,18 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
       className={cn('mc-popup w-full p-0 text-mc-50 sm:p-2', className)}
       {...props}
     >
+      {region}
       <div className="relative">
-        {/* Track: 2-unit sunken rail centred under the 52px node tiles */}
-        <div className="absolute left-[20px] top-[22px] bottom-[22px] w-1 bg-[#1e1e1f] sm:left-[24px] sm:top-[26px] sm:bottom-[26px]" />
-
-        {/* Progress: flat Ore-green fill growing down the rail */}
-        <motion.div
-          className="absolute left-[20px] top-[22px] w-1 origin-top bg-[#387e24] sm:left-[24px] sm:top-[26px]"
-          initial={{ height: 0 }}
-          animate={{ height: `${progressPercent}%` }}
-          transition={motionTransitions.springGentle}
-        />
-
         {/* Timeline Items List */}
         <div className="relative space-y-3" role="list">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const isExpanded = expandedIds.has(item.id);
             const isSelected = selectedId === item.id;
             const itemId = `${listId}-item-${item.id}`;
+            // A connector runs from this node down to the next one; the last
+            // step has no outgoing line.
+            const hasConnector = index < items.length - 1;
+            const connectorFilled = index < completedIndex;
 
             return (
               <div
@@ -169,6 +163,22 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                 role="listitem"
                 className="group relative flex items-start gap-2 sm:gap-4"
               >
+                {/* Connector to the next node: a 2-unit sunken rail from this
+                    node's centre to the next node's centre (12px row gap +
+                    half a node), filled gold once progress has passed it. */}
+                {hasConnector && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-[20px] top-[22px] -bottom-[34px] w-1 bg-[#120c10] sm:left-[24px] sm:top-[26px] sm:-bottom-[38px]"
+                  >
+                    <motion.div
+                      className="absolute inset-x-0 top-0 bg-[#e1be7b]"
+                      initial={{ height: '0%' }}
+                      animate={{ height: connectorFilled ? '100%' : '0%' }}
+                      transition={{ ...motionTransitions.springGentle, delay: connectorFilled ? index * 0.08 : 0 }}
+                    />
+                  </div>
+                )}
                 {/* Status node: an Ore tile holding the status glyph. The
                     selection is shown on the entry row; white = focus only. */}
                 <button
@@ -186,12 +196,12 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                 </button>
 
                 {/* Entry: list row; the selected one is the Ore navbar
-                    selection (#48494a, #2b2c2c top / #5a5b5c bottom rule) */}
+                    selection (#392a32, #1d1419 top / #4d3b45 bottom rule) */}
                 <div
                   onClick={() => handleToggleExpand(item)}
                   className={cn(
                     'min-w-0 flex-1 cursor-pointer overflow-hidden px-3 py-3 sm:px-4',
-                    isSelected ? 'mc-selected' : 'hover:bg-[#424444]'
+                    isSelected ? 'mc-selected' : 'hover:bg-[#392a32]'
                   )}
                 >
                   {/* Item Header */}
@@ -236,7 +246,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                         <div className="mt-3 space-y-4 text-base leading-5">
                           {item.description && <p className="text-mc-300">{item.description}</p>}
 
-                          {/* Metrics: sunken #313233 Ore tiles */}
+                          {/* Metrics: sunken #1a1216 Ore tiles */}
                           {item.metrics && item.metrics.length > 0 && (
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                               {item.metrics.map((m, i) => (

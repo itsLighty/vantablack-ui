@@ -52,19 +52,19 @@ const CELL = 4; // CSS px per art pixel
 const STRING_COL = 43; // the hanging string's column
 
 const C = {
-  outline: '#1e1e1f',
+  outline: '#120c10',
   chilli: '#387e24',
   chilliLight: '#9ddf77',
-  stem: '#ce2727',
-  lemon: '#ffec72',
-  lemonShade: '#e1b922',
-  lemonLight: '#ffffff',
-  knot: '#58585a',
-  knotLight: '#6d6d6e',
-  knotDark: '#373a39',
-  knotSeam: '#1e1e1f',
-  string: '#8c8d90',
-  stringDark: '#58585a',
+  stem: '#c93636',
+  lemon: '#ebcd92',
+  lemonShade: '#d9a441',
+  lemonLight: '#fbf9de',
+  knot: '#4d3b45',
+  knotLight: '#6e5c66',
+  knotDark: '#2a1d24',
+  knotSeam: '#120c10',
+  string: '#aba092',
+  stringDark: '#4d3b45',
 } as const;
 
 type Grid = Map<number, string>;

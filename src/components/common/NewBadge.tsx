@@ -12,17 +12,17 @@ export interface NewBadgeProps {
 }
 
 /**
- * "NEW" marker: an Ore yellow tag (pastel #ffec72 face, dark text, 1-unit
- * #1e1e1f outline).
+ * "NEW" marker: an Ore yellow tag (pastel #ebcd92 face, dark text, 1-unit
+ * #120c10 outline).
  */
 export const NewBadge: React.FC<NewBadgeProps> = ({ className, size = 'xs' }) => {
   return (
     <span
-      role="status"
-      aria-label="New component"
       className={cn(
-        'inline-flex shrink-0 items-center border-2 border-mc-900 bg-[#ffec72] text-base leading-none text-[#1e1e20] select-none',
-        size === 'xs' ? 'h-6 px-[7px]' : 'h-8 px-[9px]',
+        'inline-flex shrink-0 items-center border-2 border-mc-900 bg-[#ebcd92] text-base leading-none text-[#1e1418] select-none',
+        // min-height, not height: under WCAG text spacing the label's taller
+        // line box grows the tag instead of spilling out of it (1.4.12).
+        size === 'xs' ? 'min-h-6 px-[7px]' : 'min-h-8 px-[9px]',
         className
       )}
     >

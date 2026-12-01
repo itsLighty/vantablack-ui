@@ -3,39 +3,45 @@
    (text-mc-green, …) and the override of every default Tailwind colour. */
 
 @theme {
-  --color-mc-950: #1e1e1f;
-  --color-mc-900: #1e1e1f;
-  --color-mc-850: #242425;
-  --color-mc-800: #313233;
-  --color-mc-750: #373a39;
-  --color-mc-700: #48494a;
-  --color-mc-600: #58585a;
-  --color-mc-500: #6d6d6e;
-  --color-mc-400: #8c8d90;
-  --color-mc-300: #b1b2b5;
-  --color-mc-200: #d0d1d5;
-  --color-mc-100: #e3e3e5;
-  --color-mc-50: #ffffff;
+  --color-mc-950: #0a0709;
+  --color-mc-900: #120c10;
+  --color-mc-850: #171014;
+  --color-mc-800: #1a1216;
+  --color-mc-750: #2a1d24;
+  --color-mc-700: #392a32;
+  --color-mc-600: #45343d;
+  --color-mc-500: #6e5c66;
+  --color-mc-400: #aba092;
+  --color-mc-300: #dcd1bc;
+  --color-mc-200: #ebe3cb;
+  --color-mc-100: #f3eed5;
+  --color-mc-50: #fbf9de;
   --color-mc-dark-blue: #2e6be5;
   --color-mc-dark-green: #387e24;
   --color-mc-dark-aqua: #2ccea6;
-  --color-mc-dark-red: #ce2727;
+  --color-mc-dark-red: #c93636;
   --color-mc-dark-purple: #7345e5;
-  --color-mc-gold: #e1b922;
+  --color-mc-gold: #e1be7b;
   --color-mc-blue: #89afff;
   --color-mc-green: #9ddf77;
   --color-mc-aqua: #89ffe1;
   --color-mc-red: #ff8a8a;
   --color-mc-light-purple: #ad99e7;
-  --color-mc-yellow: #ffec72;
-  --color-mc-field-text: #ffffff; /* Ore textbox text */
-  --color-mc-disabled: #8c8d90; /* disabled label */
-  --color-mc-uneditable: #b1b2b5; /* read-only / hint */
-  --color-mc-panel-text: #1e1e20; /* text on stone (general) faces */
-  --color-mc-scroller: #6d6d6e; /* scroller thumb */
-  --color-mc-toast-yellow: #ffec72; /* toast title accent */
+  --color-mc-yellow: #ebcd92;
+  --color-mc-field-text: #fbf9de; /* Ore textbox text */
+  --color-mc-disabled: #978a90; /* disabled label */
+  --color-mc-uneditable: #aba092; /* read-only / hint */
+  --color-mc-panel-text: #1e1418; /* text on stone (general) faces */
+  --color-mc-scroller: #6e5c66; /* scroller thumb */
+  --color-mc-toast-yellow: #e1be7b; /* toast title accent */
   --color-mc-challenge: #ff8ae0; /* pink accent */
   --color-mc-recipe-title: #4d26bd; /* purple accent */
+  --color-mc-heading: #be9a6e; /* section headings */
+  --color-mc-brand: #e1be7b; /* primary gold */
+  --color-mc-brand-hover: #ebcd92; /* gold hover */
+  --color-mc-on-brand: #1e1418; /* text on gold */
+  --color-mc-page: #22171d; /* page background */
+  --color-mc-divider: #352730; /* subtle divider */
 
   --color-red-50: var(--color-mc-50);
   --color-red-100: var(--color-mc-100);

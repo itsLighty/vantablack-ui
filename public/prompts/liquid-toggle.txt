@@ -45,7 +45,7 @@ Declared props:
 - `disabled` (boolean); default: false — Disabled state
 - `offLabel` (string); default: 'Off' — Screen reader label when off
 - `onLabel` (string); default: 'On' — Screen reader label when on
-- `accentColor` (string); default: '#ffffff' — Blob color when on
+- `accentColor` (string); default: '#fbf9de' — Blob color when on
 - `showLabels` (boolean); default: true — Show OFF/ON text inside the track
 - `width` (number); default: 56 — Track width in px
 - `height` (number); default: 32 — Track height in px

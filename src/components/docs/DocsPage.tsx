@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowLeft } from 'lucide-react';
 import { Container } from '../layout/Container';
@@ -10,6 +10,10 @@ import { DocCollaboration } from './sections/DocCollaboration';
 import { DocSEO } from './sections/DocSEO';
 import { cn } from '../../lib/utils';
 import { mcButton, mcIconButton, mcLink } from '../layout/mc-chrome';
+import { useModal } from '../../lib/hooks/useModal';
+import { restoreOpenerFocus } from '../../lib/modal-stack';
+
+const DOCS_DRAWER_ID = 'docs-mobile-nav';
 
 export interface DocsPageProps {
   activeTopic: string;
@@ -25,6 +29,35 @@ export const DocsPage: React.FC<DocsPageProps> = ({
   onNavigateComponents,
 }) => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  // The phone docs drawer is a modal dialog on the shared modal stack: focus
+  // moves to Close on open, Tab stays inside, Escape / Close / backdrop
+  // dismiss it, the page behind is inert, and focus returns to the trigger,
+  // unless a topic link navigated: then the new topic's heading takes focus
+  // (restoreOpenerFocus). While it slides out it is already inert.
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const closeDrawer = useCallback(() => setMobileSidebarOpen(false), []);
+  const drawerRef = useModal<HTMLDivElement>({ isOpen: mobileSidebarOpen, onClose: closeDrawer, initialFocusRef: closeRef });
+  const wasOpen = useRef(mobileSidebarOpen);
+  useLayoutEffect(() => {
+    const closed = wasOpen.current && !mobileSidebarOpen;
+    wasOpen.current = mobileSidebarOpen;
+    if (!closed) return;
+    const a = document.activeElement;
+    if (!a || a === document.body || drawerRef.current?.contains(a)) restoreOpenerFocus(triggerRef.current);
+  }, [mobileSidebarOpen, drawerRef]);
+
+  // The drawer only exists below lg: widening past it closes the drawer, so
+  // an invisible modal never leaves the page inert.
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => mq.matches && setMobileSidebarOpen(false);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [mobileSidebarOpen]);
 
   // Derive human-readable topic title for breadcrumbs
   const getBreadcrumbLabel = () => {
@@ -57,12 +90,18 @@ export const DocsPage: React.FC<DocsPageProps> = ({
       <Container size="xl">
         {/* Top Header & Breadcrumbs — quiet one-line rhythm, no heavy border row */}
         <div className="flex items-center justify-between gap-3 py-4 mb-6 sm:mb-8">
-          <div className="flex items-center gap-3 min-w-0">
+          {/* On a narrow screen the breadcrumb wraps under the Menu button,
+              and a long topic name wraps further instead of being cut off
+              (1.4.10, 1.4.12). */}
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
             {/* Mobile Sidebar Trigger */}
             <button
+              ref={triggerRef}
               type="button"
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
               aria-label="Open documentation menu"
+              aria-expanded={mobileSidebarOpen}
+              aria-controls={mobileSidebarOpen ? DOCS_DRAWER_ID : undefined}
               className={cn(mcButton, 'lg:hidden shrink-0 px-3')}
             >
               <Menu className="size-6" />
@@ -72,7 +111,7 @@ export const DocsPage: React.FC<DocsPageProps> = ({
             {/* Breadcrumbs — same quiet rhythm as the site footer */}
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-base text-mc-300 min-w-0"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-mc-300 min-w-0"
             >
               <button
                 onClick={onNavigateHome}
@@ -88,7 +127,7 @@ export const DocsPage: React.FC<DocsPageProps> = ({
                 Docs
               </button>
               <span className="text-mc-400">/</span>
-              <span className="text-mc-50 truncate">{getBreadcrumbLabel()}</span>
+              <span className="min-w-0 text-mc-50 [overflow-wrap:anywhere]">{getBreadcrumbLabel()}</span>
             </nav>
           </div>
 
@@ -117,6 +156,8 @@ export const DocsPage: React.FC<DocsPageProps> = ({
             {mobileSidebarOpen && (
               <div className="fixed inset-0 z-50 lg:hidden flex">
                 <motion.div
+                  data-modal-keep=""
+                  aria-hidden="true"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -125,6 +166,11 @@ export const DocsPage: React.FC<DocsPageProps> = ({
                   onClick={() => setMobileSidebarOpen(false)}
                 />
                 <motion.div
+                  ref={drawerRef}
+                  id={DOCS_DRAWER_ID}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby={`${DOCS_DRAWER_ID}-title`}
                   initial={{ x: '-100%' }}
                   animate={{ x: 0 }}
                   exit={{ x: '-100%' }}
@@ -134,15 +180,17 @@ export const DocsPage: React.FC<DocsPageProps> = ({
                     damping: 32,
                     mass: 0.8,
                   }}
-                  className="relative w-80 max-w-[85vw] bg-[var(--bg)] border-r-2 border-mc-900 h-full p-4 overflow-y-auto z-10"
+                  className="relative w-80 max-w-[85vw] bg-[var(--bg)] border-r-2 border-mc-900 h-full p-4 overflow-y-auto overscroll-contain z-10"
                 >
                   <div className="flex items-center justify-between mb-6">
-                    <span className="text-base text-mc-50">
-                      Menu
+                    <span id={`${DOCS_DRAWER_ID}-title`} className="text-base text-mc-50">
+                      Docs menu
                     </span>
                     <button
+                      ref={closeRef}
+                      type="button"
                       onClick={() => setMobileSidebarOpen(false)}
-                      aria-label="Close menu"
+                      aria-label="Close documentation menu"
                       className={mcIconButton}
                     >
                       <X className="size-6" />

@@ -21,7 +21,7 @@ return (
               Interactive Follower Stage
             </div>
             <div className="mc-popup-body flex flex-col items-center gap-3">
-              <p className="text-base text-[#b1b2b5]">
+              <p className="text-base text-[#dcd1bc]">
                 Move your pointer across this page: the crosshair follows with spring momentum, and the progress bar fills while it moves.
               </p>
               {/* Ore tags stay one 32px line: one tag per spring value */}

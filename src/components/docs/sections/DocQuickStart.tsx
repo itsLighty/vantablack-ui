@@ -12,7 +12,7 @@ export const DocQuickStart: React.FC<DocQuickStartProps> = ({ onNavigateSection 
     <article className="space-y-12 animate-fade-in text-mc-300">
       {/* Header */}
       <header className="space-y-3 pb-8">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Getting Started · 02
         </span>
         <h1 className="text-2xl font-normal text-mc-50">
@@ -26,11 +26,11 @@ export const DocQuickStart: React.FC<DocQuickStartProps> = ({ onNavigateSection 
       {/* Step 1: Initialize shadcn */}
       <section className="space-y-4">
         <div className="flex items-baseline gap-3">
-          <span className="text-base text-mc-300">
+          <span className="text-base text-mc-heading">
             Step 01
           </span>
         </div>
-        <h2 className="text-2xl font-normal text-mc-50">
+        <h2 className="text-2xl font-normal text-mc-heading">
           Initialize shadcn in your project
         </h2>
         <p className="text-base text-mc-300">
@@ -41,10 +41,10 @@ export const DocQuickStart: React.FC<DocQuickStartProps> = ({ onNavigateSection 
 
       {/* Step 2: Add Components */}
       <section className="space-y-4">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Step 02
         </span>
-        <h2 className="text-2xl font-normal text-mc-50">
+        <h2 className="text-2xl font-normal text-mc-heading">
           Install Components via shadcn CLI
         </h2>
         <p className="text-base text-mc-300">
@@ -69,22 +69,22 @@ npx shadcn@latest add Surajmaurya1/easyui/animated-tabs`}
             <CheckCircle2 className="size-6 shrink-0 text-mc-green" />
             <span>Automatic during CLI installation:</span>
           </div>
-          <ul className="text-base text-mc-300 space-y-1 pl-6 list-disc marker:text-mc-500">
+          <ul className="text-base text-mc-300 space-y-1 pl-6 list-disc marker:text-mc-400">
             <li>
               Component source file is placed in your{' '}
-              <code className="bg-mc-800 px-1 text-mc-50">
+              <code className="bg-mc-800 px-1 text-mc-50 [overflow-wrap:anywhere]">
                 components/ui/
               </code>{' '}
               folder.
             </li>
             <li>
               Required packages (
-              <code className="text-mc-50">framer-motion</code>,{' '}
-              <code className="text-mc-50">lucide-react</code>) are installed.
+              <code className="text-mc-50 [overflow-wrap:anywhere]">framer-motion</code>,{' '}
+              <code className="text-mc-50 [overflow-wrap:anywhere]">lucide-react</code>) are installed.
             </li>
             <li>
               Shared motion tokens and utilities are placed in{' '}
-              <code className="text-mc-50">lib/</code> automatically if referenced.
+              <code className="text-mc-50 [overflow-wrap:anywhere]">lib/</code> automatically if referenced.
             </li>
           </ul>
         </div>
@@ -92,10 +92,10 @@ npx shadcn@latest add Surajmaurya1/easyui/animated-tabs`}
 
       {/* Step 3: Usage in Code */}
       <section className="space-y-4">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Step 03
         </span>
-        <h2 className="text-2xl font-normal text-mc-50">
+        <h2 className="text-2xl font-normal text-mc-heading">
           Import &amp; Use in your Code
         </h2>
         <p className="text-base text-mc-300">
@@ -131,12 +131,12 @@ export function FeaturePreview() {
       {/* Manual Setup Utilities */}
       <section className="space-y-4 pt-6">
         <div className="space-y-2">
-          <h2 className="text-2xl font-normal text-mc-50">
+          <h2 className="text-2xl font-normal text-mc-heading">
             Manual Setup (Utilities &amp; Tokens)
           </h2>
           <p className="text-base text-mc-300 max-w-2xl">
             If you are copying source code manually without the shadcn CLI, ensure you have standard{' '}
-            <code className="bg-mc-800 px-1 text-mc-50">
+            <code className="bg-mc-800 px-1 text-mc-50 [overflow-wrap:anywhere]">
               cn
             </code>{' '}
             and motion tokens:

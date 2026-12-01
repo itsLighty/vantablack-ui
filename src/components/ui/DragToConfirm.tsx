@@ -54,7 +54,7 @@ export interface DragToConfirmProps {
   className?: string;
 }
 
-// Ore UI: the track is a sunken Ore well (#313233, 2-unit #242425 top shadow,
+// Ore UI: the track is a sunken Ore well (#1a1216, 2-unit #171014 top shadow,
 // 1-unit outline, 52px tall) and the thumb is a General (stone) Ore button
 // block carrying a 2px-grid pixel icon. Sizes change only the handle width
 // (all ≥ the 44px Ore minimum).
@@ -120,8 +120,11 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
 
   const calculateMaxDrag = useCallback(() => {
     if (trackRef.current) {
-      const trackWidth = trackRef.current.offsetWidth;
-      // snap to the 2px GUI grid
+      // The handle travels inside the well's padding box (inside the 2px
+      // frame), so measure clientWidth, not offsetWidth: at the end of the
+      // drag the handle then sits flush with the right frame instead of
+      // being clipped by it. Snapped to the 2px GUI grid.
+      const trackWidth = trackRef.current.clientWidth;
       setDragMax(Math.max(40, Math.floor((trackWidth - currentSize.thumbSize) / 2) * 2));
     }
   }, [currentSize.thumbSize]);
@@ -150,15 +153,23 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
     };
   }, []);
 
-  // Text smoothly fades and nudges forward as user drags handle
-  const textOpacity = useTransform(x, [0, dragMax * 0.55], [1, 0]);
-  const textTranslateX = useTransform(x, [0, dragMax * 0.55], [0, 8]);
+  // Leading edge of the gold fill = the handle's right edge, on the 2px grid.
+  // The fill runs continuously under the whole handle, so the handle always
+  // sits at the front of the filled track (no dark seam around it, and the
+  // gap above a sunk handle shows gold). At rest (x = 0) there is no fill.
+  // The handle is drawn at whole GUI pixels (2px steps) while the drag itself
+  // stays smooth (drag writes to `x`, the handle renders `handleX`).
+  const handleX = useTransform(x, (val) => Math.round(Math.max(0, Math.min(dragMax, val)) / 2) * 2);
+  const fillEdge = useTransform(handleX, (hx) => (hx <= 0 ? 0 : hx + currentSize.thumbSize));
+  const progressFillWidth = useTransform(fillEdge, (edge) => `${edge}px`);
 
-  // Progressive fill width right behind the draggable handle
-  const progressFillWidth = useTransform(
-    x,
-    (val) => `${Math.round(Math.min(dragMax + currentSize.thumbSize / 2, val + currentSize.thumbSize / 2) / 2) * 2}px`
-  );
+  // Label: it lives in the free part of the well, right of the handle (its
+  // left inset follows the handle), stays centred and truncates with an
+  // ellipsis there, and fades out over the first fifth of the drag. So the
+  // label never shows on the gold or under the handle, and is never cut off
+  // from the left into a fragment.
+  const labelInset = useTransform(handleX, (hx) => hx + currentSize.thumbSize);
+  const textOpacity = useTransform(x, [0, Math.max(24, dragMax * 0.2)], [1, 0]);
 
   const triggerHaptic = useCallback(() => {
     if (haptic && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -216,19 +227,19 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
 
   // Meaning is carried by the Ore fill colours: the fill behind the handle is
   // the tone's vibrant face (with the Ore 1-unit light top edge); the handle is
-  // stone with a dark glyph.
+  // the raised plum General block with a light glyph.
   const getToneClasses = () => {
     switch (resolvedTone) {
       case 'danger':
-        return { fill: 'bg-[#c93636]', confirmedText: 'text-[#ffffff]', iconColor: 'text-[#ad1d1d]', doneIcon: 'text-[#1e1e20]' };
+        return { fill: 'bg-[#c93636]', confirmedText: 'text-[#fbf9de]', iconColor: 'text-[#ff8a8a]', doneIcon: 'text-[#fbf9de]' };
       case 'warning':
-        return { fill: 'bg-[#e1b922]', confirmedText: 'text-[#1e1e20]', iconColor: 'text-[#1e1e20]', doneIcon: 'text-[#1e1e20]' };
+        return { fill: 'bg-[#d9a441]', confirmedText: 'text-[#1e1418]', iconColor: 'text-[#fbf9de]', doneIcon: 'text-[#fbf9de]' };
       case 'info':
-        return { fill: 'bg-[#2e6be5]', confirmedText: 'text-[#ffffff]', iconColor: 'text-[#1e1e20]', doneIcon: 'text-[#1e1e20]' };
+        return { fill: 'bg-[#2e6be5]', confirmedText: 'text-[#fbf9de]', iconColor: 'text-[#fbf9de]', doneIcon: 'text-[#fbf9de]' };
       case 'success':
-        return { fill: 'bg-[#387e24]', confirmedText: 'text-[#ffffff]', iconColor: 'text-[#1e1e20]', doneIcon: 'text-[#1e1e20]' };
+        return { fill: 'bg-[#9ddf77]', confirmedText: 'text-[#1e1418]', iconColor: 'text-[#fbf9de]', doneIcon: 'text-[#fbf9de]' };
       default:
-        return { fill: 'bg-[#387e24]', confirmedText: 'text-[#ffffff]', iconColor: 'text-[#1e1e20]', doneIcon: 'text-[#1e1e20]' };
+        return { fill: 'bg-[#e1be7b]', confirmedText: 'text-[#1e1418]', iconColor: 'text-[#fbf9de]', doneIcon: 'text-[#fbf9de]' };
     }
   };
 
@@ -259,8 +270,8 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
       <div
         ref={trackRef}
         className={cn(
-          'relative flex h-[52px] items-center overflow-hidden border-2 border-[#1e1e1f] bg-[#313233] shadow-[inset_0_4px_0_#242425]',
-          'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#ffffff]',
+          'relative flex h-[52px] items-center overflow-hidden border-2 border-[#120c10] bg-[#1a1216] shadow-[inset_0_4px_0_#171014]',
+          'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-[#fbf9de]',
           disabled && 'cursor-not-allowed opacity-50'
         )}
       >
@@ -274,10 +285,10 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
 
         {/* Track label (centred in the space right of the handle, like a slider caption) */}
         <motion.div
-          style={{ opacity: isConfirmed ? 0 : textOpacity, x: textTranslateX, paddingLeft: currentSize.thumbSize }}
-          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pr-[12px] text-base text-[#ffffff] select-none"
+          style={{ opacity: isConfirmed ? 0 : textOpacity, paddingLeft: labelInset }}
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pr-[12px] text-base text-[#fbf9de] select-none"
         >
-          <span className="truncate">{label}</span>
+          <span className="min-w-0 whitespace-normal text-center leading-[20px] [overflow-wrap:anywhere]">{label}</span>
         </motion.div>
 
         {/* Confirmed State Label */}
@@ -296,18 +307,22 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
           </motion.div>
         )}
 
-        {/* Draggable handle: General (stone) Ore block; sinks while held */}
+        {/* Draggable handle: General (raised plum) Ore block; sinks while held */}
         <motion.div
           drag={disabled || isConfirmed ? false : 'x'}
           dragConstraints={{ left: 0, right: dragMax }}
           dragElastic={0.06}
           dragMomentum={false}
-          style={{ x }}
+          _dragX={x}
+          style={{ x: handleX }}
           onDragEnd={handleDragEnd}
           transition={motionTransitions.springSnappy}
           className={cn(
             currentSize.thumbClass,
             'mc-button mc-button-general absolute top-0 bottom-0 left-0 z-20 flex !min-h-0 !cursor-grab items-center justify-center select-none touch-none active:!cursor-grabbing',
+            // the well draws the focus ring around the whole slider; the
+            // handle's own ring would only leave a clipped ivory sliver
+            'focus-visible:outline-none! focus-visible:[clip-path:none]!',
             disabled && 'cursor-not-allowed'
           )}
           tabIndex={disabled ? -1 : 0}

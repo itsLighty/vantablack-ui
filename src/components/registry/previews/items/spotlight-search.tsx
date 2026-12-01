@@ -7,7 +7,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
     <div className="h-52 flex items-center justify-center p-3">
       <motion.div
         animate={{ y: hovered ? -2 : 0 }}
-        className="w-full max-w-[280px] flex flex-col bg-[#373a39] shadow-[0_0_0_2px_#1e1e1f] pointer-events-none"
+        className="w-full max-w-[280px] flex flex-col bg-[#2a1d24] shadow-[0_0_0_2px_#120c10] pointer-events-none"
       >
         <div className="p-3 flex flex-col gap-3">
           <div className="mc-field flex h-[46px] items-center gap-3 px-3 text-base leading-5 text-mc-300">

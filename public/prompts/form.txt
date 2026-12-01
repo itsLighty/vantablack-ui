@@ -44,10 +44,12 @@ export function Demo() {
   return (
     <Form onSubmit={handleSubmit} className="max-w-sm">
       <FormItem>
-        <FormLabel required>Email Address</FormLabel>
+        <FormLabel required htmlFor="email">Email Address</FormLabel>
         <FormControl>
           <Input
+            id="email"
             type="email"
+            aria-required="true"
             placeholder="you@company.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

@@ -40,29 +40,29 @@ export function Stepper({ steps, current, onStepChange, orientation = "horizonta
         const clickable = !!onStepChange && state === "complete";
 
         const indicator = (
-          // Each step is an Ore selectable icon tile (#1e1e1f frame, #515453
-          // face, #59595b ledge). The current step's sunk dark-green face
+          // Each step is an Ore selectable icon tile (#120c10 frame, #45343d
+          // face, #4d3b45 ledge). The current step's sunk gold face
           // slides between tiles (layoutId).
-          <span className="relative flex size-11 shrink-0 flex-col bg-[#1e1e1f] p-[2px]">
+          <span className="relative flex size-11 shrink-0 flex-col bg-[#120c10] p-[2px]">
             <span
               className={cn(
-                "grid flex-1 place-items-center border-b-2 border-r-2 border-[#636562] bg-[#515453] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]",
-                clickable && "group-hover:bg-[#585959] group-focus-visible:bg-[#585959]"
+                "grid flex-1 place-items-center border-b-2 border-r-2 border-[#58464f] bg-[#45343d] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]",
+                clickable && "group-hover:bg-[#4d3b45] group-focus-visible:bg-[#4d3b45]"
               )}
             />
-            <span className="block h-1 shrink-0 bg-[#59595b]" />
+            <span className="block h-1 shrink-0 bg-[#4d3b45]" />
             {state === "current" && (
               <motion.span
                 layoutId={`${uid}-ring`}
                 transition={spring}
-                className="pointer-events-none absolute bottom-[2px] left-[2px] right-[2px] top-[6px] border-2 border-[#3c8527] bg-[#1c4a12]"
+                className="pointer-events-none absolute bottom-[2px] left-[2px] right-[2px] top-[6px] border-2 border-[#e1be7b] bg-[#c9a463]"
               />
             )}
             <span
               className={cn(
                 "absolute inset-x-0 grid place-items-center text-base leading-5 tabular-nums",
                 state === "current" ? "bottom-[2px] top-[6px]" : "bottom-[6px] top-[2px]",
-                state === "upcoming" ? "text-mc-300" : "text-mc-50"
+                state === "upcoming" ? "text-mc-300" : state === "current" ? "text-[#1e1418]" : "text-mc-50"
               )}
             >
               {state === "complete" ? (
@@ -112,7 +112,7 @@ export function Stepper({ steps, current, onStepChange, orientation = "horizonta
             type="button"
             onClick={() => onStepChange!(i)}
             className={cn(
-              "group flex gap-3 text-left outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2",
+              "group flex gap-3 text-left outline-none cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 focus-visible:outline-offset-2",
               vertical ? "min-w-0 items-start" : "shrink-0 items-center"
             )}
           >
@@ -140,7 +140,7 @@ export function Stepper({ steps, current, onStepChange, orientation = "horizonta
             {row}
 
             {i < last && (
-              // Ore progress bar (#48494a track, #6d6d6e frame, fill over the frame)
+              // Ore progress bar (#392a32 track, #6e5c66 frame, fill over the frame)
               <span
                 aria-hidden
                 className={cn(

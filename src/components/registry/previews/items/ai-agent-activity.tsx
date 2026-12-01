@@ -15,7 +15,7 @@ function Dots() {
   return <>{FRAMES[f]}</>;
 }
 
-export default function AIAgentActivityPreview({ isHovered = false }: ComponentPreviewProps) {
+export default function AIAgentActivityPreview({ isHovered = false, motionPaused = false }: ComponentPreviewProps) {
   const steps = [
     { title: 'Search docs', status: 'success', duration: '1.2s' },
     { title: 'Query catalog', status: 'success', duration: '48ms' },
@@ -33,7 +33,7 @@ export default function AIAgentActivityPreview({ isHovered = false }: ComponentP
         <div className="mc-popup-header flex min-h-[47px] items-center justify-between px-[14px]">
           <span className="text-mc-50">Activity</span>
           <span className="text-mc-green flex items-center gap-2">
-            <span className="size-2 bg-mc-green animate-pulse" />
+            <span className={cn('size-2 bg-mc-green', !motionPaused && 'animate-pulse')} />
             Running
           </span>
         </div>
@@ -61,7 +61,7 @@ export default function AIAgentActivityPreview({ isHovered = false }: ComponentP
                   {s.title}
                 </span>
                 <span className="text-mc-300 tabular-nums shrink-0 whitespace-pre">
-                  {s.status === 'running' && isHovered ? <Dots /> : s.duration}
+                  {s.status === 'running' && isHovered && !motionPaused ? <Dots /> : s.duration}
                 </span>
               </div>
             </div>

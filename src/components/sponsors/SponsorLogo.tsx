@@ -24,7 +24,7 @@ export const SponsorLogo: React.FC<SponsorLogoProps> = ({
   return (
     <span className={cn('inline-flex h-6 items-center', className)}>
       {failed ? (
-        <span className="max-w-[140px] truncate text-base text-mc-panel-text">{sponsor.name}</span>
+        <span className="max-w-[140px] truncate text-base text-mc-50">{sponsor.name}</span>
       ) : (
         <>
           <img src={sponsor.logo} alt={`${sponsor.name} logo`} className={cn(imageClass, sponsor.logoDark && 'dark:hidden')} decoding="async" onError={() => setFailed(true)} />

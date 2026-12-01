@@ -61,11 +61,11 @@ export const MorphingDialog: React.FC<MorphingDialogProps> = ({
               exit={{ opacity: 0 }}
               transition={motionTransitions.easeSoft}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/65"
+              className="fixed inset-0 bg-mc-950/65"
             />
 
             {/* Expanded Morphing Surface: Ore popup frame (1-unit outline,
-                #373a39 body) + header strip + body + action strip. */}
+                #2a1d24 body) + header strip + body + action strip. */}
             <motion.div
               layoutId={id}
               role="dialog"

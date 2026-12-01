@@ -135,10 +135,10 @@ export const OTPInput: React.FC<OTPInputProps> = ({
           }}
           transition={{ duration: 0.16, ease: (t: number) => Math.round(t * 2) / 2 }}
           className={cn(
-            // Each digit is an Ore textbox: #313233 well, #242425 2-unit top
-            // shadow, #1e1e1f frame, white ring on the active slot (mc-field).
+            // Each digit is an Ore textbox: #1a1216 well, #171014 2-unit top
+            // shadow, #7a6872 edge, ivory ring on the active slot (mc-field).
             // 24×30 Ore units; 32px Minecraft Ten digit sits below the shadow.
-            'mc-field h-[52px] w-0 min-w-0 max-w-[48px] flex-1 sm:h-[60px] p-0 pt-[4px] text-center text-2xl leading-[36px] font-normal text-[#ffffff] caret-[#ffffff]',
+            'mc-field h-[52px] w-0 min-w-0 max-w-[48px] flex-1 sm:h-[60px] p-0 pt-[4px] text-center text-2xl leading-[36px] font-normal text-[#fbf9de] caret-[#fbf9de]',
             'selection:bg-mc-50 selection:text-mc-950',
             'disabled:cursor-not-allowed',
             boxClassName

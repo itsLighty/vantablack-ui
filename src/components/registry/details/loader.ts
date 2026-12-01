@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/loader",
-  "installPromptHash": "7f1aee51a37a59993a3815e81bf0e6df8cf76dd91338b69d0a888093d3377c54",
+  "installPromptHash": "2fc40c096d11847ea2f05951a2314a3c47c25f6fb6ed645a6418282b81a6d7aa",
   "features": [
     "4 Ore pixel variants: the 7×7 Ore spinner (4-cell arc, 16 frames), stepped dots, the framed Ore loading bar sweep, and stepping square rings",
     "Configurable dimensions and stroke colors with seamless dark mode support",
@@ -86,6 +86,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/mc.tsx",
       "type": "registry:lib",
       "target": "lib/mc.tsx"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

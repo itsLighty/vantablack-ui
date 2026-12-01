@@ -14,6 +14,7 @@ import {
   X
 } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
+import { copyMessage, useAnnounce } from '../../lib/use-announce';
 import { motionTransitions } from '../../lib/motion-tokens';
 import { OreSpinner } from '../../lib/mc';
 
@@ -93,6 +94,7 @@ export const PaymentStatus: React.FC<PaymentStatusProps> = ({
   className,
 }) => {
   const [copied, setCopied] = useState(false);
+  const { announce, region } = useAnnounce();
   const [showReceiptDetails, setShowReceiptDetails] = useState(false);
 
   const formattedAmount =
@@ -113,8 +115,10 @@ export const PaymentStatus: React.FC<PaymentStatusProps> = ({
         })
       : date;
 
-  const handleCopyId = () => {
-    copyToClipboard(transactionId);
+  const handleCopyId = async () => {
+    const ok = await copyToClipboard(transactionId);
+    announce(copyMessage(ok, `transaction ID ${transactionId}`));
+    if (!ok) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -145,17 +149,18 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
   // Metadata rows: one line each — label left, value right-aligned,
   // never wrapping (the value truncates first).
   const row = 'flex min-h-[44px] flex-nowrap items-center justify-between gap-x-3 whitespace-nowrap';
-  const rowLabel = 'shrink-0 text-[#b1b2b5]';
+  const rowLabel = 'shrink-0 text-[#dcd1bc]';
   const isPending = status === 'processing' || status === 'verifying';
 
   return (
     <div
       className={cn(
-        // Ore popup: #585959 title strip · #373a39 body · #585959 action strip
+        // Ore popup: #4d3b45 title strip · #2a1d24 body · #4d3b45 action strip
         'mc-popup-frame w-full max-w-md mx-auto p-0 text-left font-sans text-base leading-[20px] select-none',
         className
       )}
     >
+      {region}
       <div className="mc-popup-header flex h-[47px] items-center justify-center px-[14px]">
         <h2 className="truncate text-base leading-[20px] font-normal text-mc-50">{merchantName}</h2>
       </div>
@@ -238,7 +243,7 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
           {status === 'refunded' && 'Payment Refunded'}
         </h3>
 
-        <p className="text-base leading-[20px] text-[#b1b2b5] mt-[4px] max-w-sm">
+        <p className="text-base leading-[20px] text-[#dcd1bc] mt-[4px] max-w-sm">
           {status === 'processing' && 'Securely communicating with payment provider...'}
           {status === 'verifying' && 'Confirming token authorization and anti-fraud checks...'}
           {status === 'success' && `Your purchase with ${merchantName} is confirmed.`}
@@ -250,7 +255,7 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
 
         {/* Amount: 32px Minecraft Ten figure */}
         <div className="mt-[16px] flex flex-col items-center">
-          <span className="text-[#b1b2b5]">Total</span>
+          <span className="text-[#dcd1bc]">Total</span>
           <span className="text-2xl text-mc-50 tabular-nums">{formattedAmount}</span>
         </div>
       </div>
@@ -294,7 +299,7 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
                 <span className={rowLabel}>Method</span>
                 <span className="ml-auto flex min-w-0 items-center gap-[8px] text-mc-50">
                   {/* 16px glyph slot (dropped on phones to keep one line) */}
-                  <CreditCard className="hidden size-4 shrink-0 text-[#b1b2b5] sm:block" />
+                  <CreditCard className="hidden size-4 shrink-0 text-[#dcd1bc] sm:block" />
                   <span className="min-w-0 truncate">
                     {paymentMethod}
                     {last4 ? ` •••• ${last4}` : ''}
@@ -314,7 +319,7 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
                   className="overflow-hidden"
                 >
                   <div className="mc-slot mt-[8px] px-[12px] pt-[12px] pb-[8px] flex flex-col gap-[4px]">
-                    <p className="text-[#b1b2b5] mb-[4px]">Itemized Breakdown</p>
+                    <p className="text-[#dcd1bc] mb-[4px]">Itemized Breakdown</p>
                     {items.map((item, idx) => (
                       <div key={idx} className="flex items-baseline justify-between gap-[8px] text-mc-50">
                         <span className="min-w-0 truncate">
@@ -338,7 +343,7 @@ ${items.map((i) => `- ${i.name} (${i.quantity || 1}x): ${i.price}`).join('\n')}
       </AnimatePresence>
       </div>
 
-      {/* Action strip: one green CTA, stone secondary */}
+      {/* Action strip: one gold CTA, stone secondary */}
       <AnimatePresence initial={false}>
         {(status === 'success' || status === 'refunded') && (
           <motion.div

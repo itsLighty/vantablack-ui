@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Tailwind"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/magnetic-button",
-  "installPromptHash": "669b18039cbf878cb48603f9dc6d6a80ddca90491ab7386daf37281404faea61",
+  "installPromptHash": "fe5f2ba18e151d360e90118f21ea200fa222fc0a7f24e10edaa31e34e7be6446",
   "features": [
     "Spring physics coordinate tracking via Framer Motion",
     "Configurable pull strength and threshold",

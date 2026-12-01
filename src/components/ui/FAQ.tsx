@@ -158,8 +158,8 @@ export const FAQ: React.FC<FAQProps> = ({
       aria-controls={contentId}
       // Expanded = the Ore hover face on the header; white is focus only.
       className={cn(
-        'group flex w-full cursor-pointer items-center justify-between gap-4 text-left hover:bg-[#424444] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white focus-visible:-outline-offset-2',
-        isOpen && 'bg-[#424444]',
+        'group flex w-full cursor-pointer items-center justify-between gap-4 text-left hover:bg-[#392a32] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 focus-visible:-outline-offset-2',
+        isOpen && 'bg-[#392a32]',
         padding
       )}
     >
@@ -209,13 +209,13 @@ export const FAQ: React.FC<FAQProps> = ({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
-            className="h-full w-full min-w-0 bg-transparent text-base leading-5 text-[#ffffff] placeholder:text-mc-300 focus:outline-none"
+            className="h-full w-full min-w-0 bg-transparent text-base leading-5 text-[#fbf9de] placeholder:text-mc-300 focus:outline-none"
           />
         </div>
       )}
 
       {/* Optional Category Filter: Ore selectable-button group — joined dark
-          buttons whose outlines fuse; the current one is the sunken green face
+          buttons whose outlines fuse; the current one is the sunken gold face
           with the white indicator bar. */}
       {showCategories && categories.length > 1 && (
         <div className="scrollbar-none flex justify-center overflow-x-auto p-[2px]" role="group" aria-label="Filter by category">

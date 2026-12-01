@@ -13,11 +13,12 @@ export interface HeroSectionProps {
 
 /**
  * Home hero, laid out like Minecraft's title screen: a big title, the yellow
- * splash line as a flat Ore gold tag under it, and one wide green Ore CTA.
+ * splash line as a flat gold tag under it, and one wide gold CTA, on the
+ * #120c10 header-and-hero base.
  */
 export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onNavigateSkill }) => {
   return (
-    <section className="relative pt-14 sm:pt-16 lg:pt-20 pb-8 sm:pb-10">
+    <section className="relative bg-mc-900 pt-14 sm:pt-16 lg:pt-20 pb-8 sm:pb-10">
       <Container size="lg">
         <div className="relative flex flex-col items-center text-center max-w-3xl lg:max-w-5xl mx-auto">
           {/* Primary product description */}
@@ -35,7 +36,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onNavigateS
           </motion.h1>
 
           {/* The title screen's yellow splash line as an Ore yellow tag
-              (OreTag: #ffec72, #1e1e20 text, 32px, 6×9px padding), centred by
+              (OreTag: #ebcd92, #1e1418 text, 32px, 6×9px padding), centred by
               flex under the headline. The link itself is the 44px hit area;
               the 1-unit white focus ring goes on the tag. */}
           <a
@@ -51,10 +52,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExplore, onNavigateS
                 onNavigateSkill();
               }
             }}
-            className="group mt-6 inline-flex min-h-[44px] items-center focus-visible:outline-none"
+            className="group mt-6 inline-flex min-h-[44px] max-w-full items-center focus-visible:outline-none"
           >
-            <span className="mc-tag mc-tag-yellow whitespace-nowrap group-focus-visible:outline-2 group-focus-visible:outline-solid group-focus-visible:outline-offset-0 group-focus-visible:outline-white">
-              <span>Try the Anti-Slop UI skill</span>
+            {/* Capped to the column; the label may wrap beside the arrow when
+                text spacing is increased at narrow widths (1.4.10 / 1.4.12). */}
+            <span className="mc-tag mc-tag-gold max-w-full group-focus-visible:outline-2 group-focus-visible:outline-solid group-focus-visible:outline-offset-0 group-focus-visible:outline-mc-50">
+              <span className="min-w-0 whitespace-normal">Try the Anti-Slop UI skill</span>
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </span>
           </a>

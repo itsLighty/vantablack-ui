@@ -17,9 +17,9 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/photo-box",
-  "installPromptHash": "a0dd2bb2a67cab206226b2ed20a2fb5a8aa71cdbd6c30bea0ed395ccd854e568",
+  "installPromptHash": "d55c45b86d128536cd0149afe96a39214341c818171536c227700dd46a53742f",
   "features": [
-    "Translucent frosted glass cover with realistic backdrop-blur and warm gradient sheen",
+    "Pixel-art cover with hard-edged Ore shading over the stacked prints",
     "Sliding paper box drawer physics with spring-tuned easing and offset lip reveal",
     "Tri-slot polaroid fanning layout that expands on hover, tap, or focus",
     "Click-to-zoom polaroid inspection view with high-res framing and title captions",
@@ -86,6 +86,11 @@ const component: EasyComponentMeta = {
       "path": "src/components/ui/PhotoBox.tsx",
       "type": "registry:ui",
       "target": "components/ui/photo-box.tsx"
+    },
+    {
+      "path": "src/lib/hooks/useFocusTrap.ts",
+      "type": "registry:lib",
+      "target": "lib/hooks/useFocusTrap.ts"
     }
   ]
 };

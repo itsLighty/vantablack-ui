@@ -20,7 +20,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           initial={false}
           animate={{ opacity: isHovered ? 1 : 0 }}
           transition={{ duration: 0.2 }}
-          className="absolute inset-0 bg-black/50"
+          className="absolute inset-0 bg-mc-950/50"
         />
 
         {/* sheet sliding in from the right */}

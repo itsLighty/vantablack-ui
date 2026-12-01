@@ -6,8 +6,8 @@ import { ChevronDown, ChevronUp, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
-/* Ore UI: every input is the Ore textbox (mc-field: #313233 well, #1e1e1f
-   frame, 2-unit #242425 top shadow, white ring on focus), 52px tall with
+/* Ore UI: every input is the Ore textbox (mc-field: #1a1216 well, #120c10
+   frame, 2-unit #171014 top shadow, white ring on focus), 52px tall with
    3u/6u padding. Selects are General (light stone) dropdown triggers with a
    chevron, checkboxes are 14×14-unit Ore checkboxes, switches are the Ore
    switch, radios are Ore checkbox-style boxes with a centred pixel dot. An
@@ -15,7 +15,7 @@ import { motionTransitions } from '../../lib/motion-tokens';
    below says why. */
 
 const fieldBase =
-  'mc-field w-full text-base leading-5 text-[#ffffff] caret-[#ffffff] placeholder:text-mc-300';
+  'mc-field w-full text-base leading-5 text-[#fbf9de] caret-[#fbf9de] placeholder:text-mc-300';
 const fieldError = 'mc-field-invalid';
 const fieldDisabled = 'cursor-not-allowed';
 
@@ -44,10 +44,77 @@ export interface FormItemProps extends React.HTMLAttributes<HTMLDivElement> {
   error?: string;
 }
 
+/* A FormItem ties its control to its FormMessage: while a message shows, the
+   control is aria-invalid and aria-describedby the message, so an error is
+   never carried by the red tint alone. */
+interface FormItemContextValue {
+  /** Default ids, used when the label / message is given no `id` of its own */
+  baseLabelId: string;
+  baseMessageId: string;
+  /** Default id for the item's Input / Textarea when it is given none */
+  baseControlId: string;
+  /** The ids actually rendered (null while absent), registered by
+      FormLabel / FormMessage / Input / Textarea so a caller-supplied `id`
+      still resolves */
+  labelId: string | null;
+  messageId: string | null;
+  controlId: string | null;
+  setLabelId: (id: string | null) => void;
+  setMessageId: (id: string | null) => void;
+  setControlId: React.Dispatch<React.SetStateAction<string | null>>;
+}
+const FormItemContext = React.createContext<FormItemContextValue | null>(null);
+
+/** aria-invalid / aria-describedby for a control inside a FormItem. */
+function useFieldA11y(error: string | boolean | undefined, describedBy: string | undefined) {
+  const ctx = React.useContext(FormItemContext);
+  const linked = ctx?.messageId ?? undefined;
+  const invalid = Boolean(error) || Boolean(linked);
+  const ids = [describedBy, linked].filter(Boolean).join(' ') || undefined;
+  return { invalid, a11y: { 'aria-invalid': invalid || undefined, 'aria-describedby': ids } };
+}
+
+/** The id of an Input / Textarea inside a FormItem: the caller's `id`, else
+    the item's default. It is registered so the item's FormLabel points its
+    `htmlFor` at it, and the visible label names the control. */
+function useFieldId(id: string | undefined, fallback?: string) {
+  const ctx = React.useContext(FormItemContext);
+  const fieldId = id ?? ctx?.baseControlId ?? fallback;
+  const setControlId = ctx?.setControlId;
+  React.useEffect(() => {
+    if (!setControlId || !fieldId) return;
+    setControlId(fieldId);
+    return () => setControlId((cur) => (cur === fieldId ? null : cur));
+  }, [setControlId, fieldId]);
+  return fieldId;
+}
+
 export const FormItem = forwardRef<HTMLDivElement, FormItemProps>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('space-y-2 w-full', className)} {...props} />
-  )
+  ({ className, error: _error, ...props }, ref) => {
+    const uid = useId();
+    const [labelId, setLabelId] = React.useState<string | null>(null);
+    const [messageId, setMessageId] = React.useState<string | null>(null);
+    const [controlId, setControlId] = React.useState<string | null>(null);
+    const ctx = React.useMemo(
+      () => ({
+        baseLabelId: `${uid}-label`,
+        baseMessageId: `${uid}-message`,
+        baseControlId: `${uid}-control`,
+        labelId,
+        messageId,
+        controlId,
+        setLabelId,
+        setMessageId,
+        setControlId,
+      }),
+      [uid, labelId, messageId, controlId]
+    );
+    return (
+      <FormItemContext.Provider value={ctx}>
+        <div ref={ref} className={cn('space-y-2 w-full', className)} {...props} />
+      </FormItemContext.Provider>
+    );
+  }
 );
 FormItem.displayName = 'FormItem';
 
@@ -56,16 +123,31 @@ export interface FormLabelProps extends React.LabelHTMLAttributes<HTMLLabelEleme
 }
 
 export const FormLabel = forwardRef<HTMLLabelElement, FormLabelProps>(
-  ({ className, required, children, ...props }, ref) => (
-    <label
-      ref={ref}
-      className={cn('block select-none text-base font-normal leading-5 text-mc-50', className)}
-      {...props}
-    >
-      {children}
-      {required && <span className="ml-1 text-mc-red" aria-hidden="true">*</span>}
-    </label>
-  )
+  ({ className, required, children, id, htmlFor, ...props }, ref) => {
+    // Inside a FormItem the label registers its id, so controls that are not
+    // labelable by `htmlFor` (the Select trigger) can be aria-labelledby it,
+    // and it points `htmlFor` at the item's registered Input / Textarea.
+    const ctx = React.useContext(FormItemContext);
+    const labelId = id ?? ctx?.baseLabelId;
+    const setLabelId = ctx?.setLabelId;
+    React.useEffect(() => {
+      if (!setLabelId || !labelId) return;
+      setLabelId(labelId);
+      return () => setLabelId(null);
+    }, [setLabelId, labelId]);
+    return (
+      <label
+        ref={ref}
+        id={labelId}
+        htmlFor={htmlFor ?? ctx?.controlId ?? undefined}
+        className={cn('block select-none text-base font-normal leading-5 text-mc-50', className)}
+        {...props}
+      >
+        {children}
+        {required && <span className="ml-1 text-mc-red" aria-hidden="true">*</span>}
+      </label>
+    );
+  }
 );
 FormLabel.displayName = 'FormLabel';
 
@@ -92,8 +174,19 @@ export interface FormMessageProps extends React.HTMLAttributes<HTMLParagraphElem
 }
 
 export const FormMessage = forwardRef<HTMLParagraphElement, FormMessageProps>(
-  ({ className, error, children, ...props }, ref) => {
+  ({ className, error, children, id, ...props }, ref) => {
     const message = error || children;
+    const ctx = React.useContext(FormItemContext);
+    const shown = Boolean(message);
+    // Register the id actually rendered (a caller's `id` wins), so the
+    // control's aria-describedby always resolves to this message.
+    const renderedId = id ?? ctx?.baseMessageId;
+    const setMessageId = ctx?.setMessageId;
+    React.useEffect(() => {
+      if (!setMessageId) return;
+      setMessageId(shown && renderedId ? renderedId : null);
+      return () => setMessageId(null);
+    }, [setMessageId, shown, renderedId]);
     return (
       <AnimatePresence>
         {message ? (
@@ -104,13 +197,15 @@ export const FormMessage = forwardRef<HTMLParagraphElement, FormMessageProps>(
             transition={motionTransitions.springSnappy}
             className="overflow-hidden"
           >
+            {/* #ff8a8a on the dark surfaces: 7:1 on #2a1d24, 6.8:1 on #22171d */}
             <p
               ref={ref}
+              id={renderedId}
               role="alert"
               className={cn('flex items-center gap-2 text-base leading-5 text-mc-red', className)}
               {...props}
             >
-              <AlertCircle className="size-6 shrink-0" />
+              <AlertCircle className="size-6 shrink-0" aria-hidden="true" />
               <span>{message}</span>
             </p>
           </motion.div>
@@ -146,12 +241,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       error,
       showPasswordToggle = false,
       disabled,
+      id,
+      'aria-describedby': describedBy,
       ...props
     },
     ref
   ) => {
+    const { invalid, a11y } = useFieldA11y(error, describedBy);
+    const ownId = useId();
     const [showPassword, setShowPassword] = React.useState(false);
     const isPassword = type === 'password';
+    const hasToggle = isPassword && showPasswordToggle;
+    const inputId = useFieldId(id, hasToggle ? `${ownId}-input` : undefined);
     const computedType = isPassword && showPassword ? 'text' : type;
 
     return (
@@ -164,29 +265,36 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <input
           ref={ref}
+          id={inputId}
           type={computedType}
           disabled={disabled}
           className={cn(
             fieldBase,
             'h-[52px] px-[12px]',
             leftIcon && 'pl-12',
-            (rightIcon || (isPassword && showPasswordToggle)) && 'pr-14',
-            error && fieldError,
+            (rightIcon || hasToggle) && 'pr-14',
+            invalid && fieldError,
             disabled && fieldDisabled,
             className
           )}
+          {...a11y}
           {...props}
         />
 
-        {isPassword && showPasswordToggle ? (
+        {hasToggle ? (
+          /* A real tab stop after the field: a toggle button whose state is
+             aria-pressed, with the 1-unit ivory ring inside its 44px box. */
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            tabIndex={-1}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-            className="absolute right-[4px] z-10 flex size-11 cursor-pointer items-center justify-center text-mc-300 hover:bg-[rgb(255_255_255/0.14)] hover:text-mc-50"
+            disabled={disabled}
+            // a toggle keeps one name; its state is aria-pressed (true = shown)
+            aria-label="Show password"
+            aria-pressed={showPassword}
+            aria-controls={inputId}
+            className="absolute right-[4px] z-10 flex size-11 cursor-pointer items-center justify-center text-mc-300 outline-none hover:bg-[rgb(255_255_255/0.14)] hover:text-mc-50 focus-visible:text-mc-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-mc-50 disabled:cursor-not-allowed"
           >
-            {showPassword ? <EyeOff className="size-6" /> : <Eye className="size-6" />}
+            {showPassword ? <EyeOff className="size-6" aria-hidden /> : <Eye className="size-6" aria-hidden />}
           </button>
         ) : (
           rightIcon && (
@@ -210,18 +318,22 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, error, disabled, ...props }, ref) => {
+  ({ className, error, disabled, id, 'aria-describedby': describedBy, ...props }, ref) => {
+    const { invalid, a11y } = useFieldA11y(error, describedBy);
+    const textareaId = useFieldId(id);
     return (
       <textarea
         ref={ref}
+        id={textareaId}
         disabled={disabled}
         className={cn(
           fieldBase,
           'block min-h-28 resize-y px-[12px] py-[10px]',
-          error && fieldError,
+          invalid && fieldError,
           disabled && fieldDisabled,
           className
         )}
+        {...a11y}
         {...props}
       />
     );
@@ -277,17 +389,30 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       defaultValue,
       menuTitle,
       'aria-label': ariaLabel,
+      'aria-labelledby': labelledBy,
+      'aria-describedby': describedBy,
+      'aria-required': ariaRequired,
+      required,
       ...props
     },
     ref
   ) => {
+    const { invalid, a11y } = useFieldA11y(error, describedBy);
+    const itemCtx = React.useContext(FormItemContext);
+    // The required state belongs to the focusable trigger (a combobox, which
+    // supports aria-required); the hidden native select keeps `required` only
+    // for constraint validation.
+    const isRequired = Boolean(required) || ariaRequired === true || ariaRequired === 'true';
     const items = options.length > 0 ? options : optionsFromChildren(children);
     const uid = useId();
     const listId = `${uid}-list`;
+    const valueId = `${uid}-value`;
+    const nameId = `${uid}-name`;
     const selectRef = React.useRef<HTMLSelectElement | null>(null);
     const rootRef = React.useRef<HTMLDivElement>(null);
     const triggerRef = React.useRef<HTMLButtonElement>(null);
     const listRef = React.useRef<HTMLUListElement>(null);
+    const popupRef = React.useRef<HTMLDivElement>(null);
     const [open, setOpen] = React.useState(false);
     const [active, setActive] = React.useState(-1);
     const [current, setCurrent] = React.useState<string>(() =>
@@ -314,19 +439,37 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       return () => form.removeEventListener('reset', onReset);
     }, []);
 
+    // The popup leaves the tab order the moment it starts closing: it is
+    // inert for its whole exit animation, so neither Tab nor Shift+Tab can
+    // land on its Close button or list while it fades out.
+    const retire = () => popupRef.current?.setAttribute('inert', '');
+
     React.useEffect(() => {
       if (!open) return;
-      listRef.current?.focus({ preventScroll: true });
+      // a popup reopened mid-exit is the same node: make it live again
+      popupRef.current?.removeAttribute('inert');
+      // select-only combobox: DOM focus stays on the trigger, which points at
+      // the keyboard-active option with aria-activedescendant
       const onDown = (e: PointerEvent) => {
-        if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+        if (rootRef.current?.contains(e.target as Node)) return;
+        retire();
+        setOpen(false);
       };
       document.addEventListener('pointerdown', onDown);
       return () => document.removeEventListener('pointerdown', onDown);
     }, [open]);
 
+    // Keep the keyboard-active option inside the list's scrolled area.
+    React.useEffect(() => {
+      if (!open || active < 0) return;
+      document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' });
+    }, [open, active, listId]);
+
     const close = (refocus = true) => {
-      setOpen(false);
+      // focus first, then inert: focus never sits inside an inert subtree
       if (refocus) triggerRef.current?.focus({ preventScroll: true });
+      retire();
+      setOpen(false);
     };
 
     const openMenu = () => {
@@ -357,13 +500,39 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       }
     };
 
-    const onListKey = (e: React.KeyboardEvent) => {
-      if (e.key === 'ArrowDown') move(1);
+    const edge = (dir: 1 | -1) => {
+      const order = items.map((_, i) => i);
+      if (dir === -1) order.reverse();
+      const i = order.find((n) => !items[n].disabled);
+      if (i !== undefined) setActive(i);
+    };
+
+    // Select-only combobox keys (WAI-ARIA APG), handled on the trigger.
+    const onTriggerKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (e.altKey && e.key === 'ArrowDown' && !open) {
+        openMenu();
+      } else if (!open) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') openMenu();
+        else if (e.key === 'Home' || e.key === 'End') {
+          openMenu();
+          edge(e.key === 'Home' ? 1 : -1);
+        } else return;
+      } else if (e.altKey && e.key === 'ArrowUp') {
+        if (items[active]) pick(items[active]);
+        else close();
+      } else if (e.key === 'ArrowDown') move(1);
       else if (e.key === 'ArrowUp') move(-1);
+      else if (e.key === 'Home') edge(1);
+      else if (e.key === 'End') edge(-1);
       else if (e.key === 'Enter' || e.key === ' ') {
         if (items[active]) pick(items[active]);
-      } else if (e.key === 'Escape' || e.key === 'Tab') {
-        if (e.key === 'Tab') return close(false);
+      } else if (e.key === 'Tab') {
+        // Tab and Shift+Tab close the menu; the browser's own Tab moves on
+        // from the trigger (the popup is already inert), so Shift+Tab never
+        // lands on Close.
+        close();
+        return;
+      } else if (e.key === 'Escape') {
         close();
       } else return;
       e.preventDefault();
@@ -371,9 +540,27 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
     const currentItem = items.find((o) => o.value === current);
     const title = menuTitle ?? ariaLabel ?? 'Choose an option';
+    // The trigger's name is its field label plus its current value
+    // ("Deployment Region US East (N. Virginia)"): a caller's
+    // aria-labelledby, else its aria-label (held in a hidden span so it can
+    // be joined with the value), else the FormItem's FormLabel, then the value.
+    const nameFrom = labelledBy ?? (ariaLabel ? nameId : itemCtx?.labelId ?? undefined);
+    // with no option chosen the value span shows the title, which may be the
+    // aria-label itself: name it once
+    const triggerLabelledBy = nameFrom
+      ? currentItem || nameFrom !== nameId
+        ? `${nameFrom} ${valueId}`
+        : nameFrom
+      : undefined;
 
     return (
       <div ref={rootRef} className="relative w-full">
+        {/* an aria-label, kept as text so the trigger's name can add the value */}
+        {ariaLabel && !labelledBy ? (
+          <span id={nameId} hidden>
+            {ariaLabel}
+          </span>
+        ) : null}
         {/* the form value lives in a hidden native select */}
         <select
           ref={setRefs}
@@ -382,6 +569,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           defaultValue={value === undefined ? defaultValue ?? currentItem?.value : undefined}
           aria-hidden="true"
           tabIndex={-1}
+          required={required}
           className="sr-only"
           {...props}
         >
@@ -400,26 +588,30 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           id={id}
           type="button"
           disabled={disabled}
-          aria-label={ariaLabel}
+          // select-only combobox (a button cannot carry aria-required)
+          role="combobox"
+          aria-label={triggerLabelledBy ? undefined : ariaLabel}
+          aria-labelledby={triggerLabelledBy}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
-          aria-invalid={error ? true : undefined}
+          aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
+          aria-required={isRequired || undefined}
+          {...a11y}
           onClick={() => (open ? close(false) : openMenu())}
-          onKeyDown={(e) => {
-            if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-              e.preventDefault();
-              openMenu();
-            }
+          onKeyDown={onTriggerKey}
+          // Space activates a button on keyup: the keydown handler already acted
+          onKeyUp={(e) => {
+            if (e.key === ' ') e.preventDefault();
           }}
           className={cn(
             'mc-button mc-button-general flex h-[52px] w-full items-center justify-between gap-2 px-[16px] text-left text-base leading-5',
             open && 'mc-button-highlighted',
-            error && 'outline-2 outline-solid outline-[#ce2727]',
+            invalid && 'outline-2 outline-solid outline-[#c93636]',
             className
           )}
         >
-          <span className="truncate">{currentItem?.label ?? title}</span>
+          <span id={valueId} className="truncate">{currentItem?.label ?? title}</span>
           {/* pixel art never rotates: the chevron swaps direction */}
           {open ? <ChevronUp className="size-4 shrink-0" aria-hidden /> : <ChevronDown className="size-4 shrink-0" aria-hidden />}
         </button>
@@ -427,6 +619,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         <AnimatePresence>
           {open && (
             <motion.div
+              ref={popupRef}
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
@@ -446,8 +639,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                 role="listbox"
                 tabIndex={-1}
                 aria-label={title}
-                aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-                onKeyDown={onListKey}
+                // a pointer on an option keeps focus on the combobox
+                onMouseDown={(e) => e.preventDefault()}
                 className="flex max-h-72 flex-col overflow-y-auto outline-none"
               >
                 {items.map((opt, i) => (
@@ -463,13 +656,16 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                     className={cn(
                       // OreMenuButton: content 8px/10px inside the 1u gutter + 1u frame, min 48px
                       'mc-menu-row relative flex min-h-[52px] items-center justify-between gap-[12px] px-[14px] py-[12px] text-base leading-5',
+                      // keyboard-active / hovered row: 2px inset ivory outline over
+                      // the darker face (the face change alone is only 1.19:1)
+                      'data-[active=true]:z-[1] data-[active=true]:outline-2 data-[active=true]:outline-solid data-[active=true]:-outline-offset-2 data-[active=true]:outline-[#fbf9de]',
                       opt.disabled && 'cursor-not-allowed'
                     )}
                   >
                     {/* labels wrap rather than clip in narrow forms */}
                     <span className="min-w-0 break-words">{opt.label}</span>
                     {opt.value === current && (
-                      <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" shapeRendering="crispEdges" aria-hidden className="shrink-0 text-mc-green">
+                      <svg viewBox="0 0 7 7" width={14} height={14} fill="currentColor" shapeRendering="crispEdges" aria-hidden className="shrink-0 text-[#e1be7b]">
                         <path d={CHECK7} />
                       </svg>
                     )}
@@ -536,12 +732,12 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             }}
             aria-hidden="true"
             className={cn(
-              'mc-checkbox group relative cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-white',
-              disabled ? 'cursor-not-allowed opacity-50' : 'hover:bg-[#c4c5c9]'
+              'mc-checkbox group relative cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-mc-50',
+              disabled ? 'cursor-not-allowed opacity-50' : 'hover:bg-[#ebe3cb]'
             )}
           >
             {currentChecked && (
-              /* The checked Ore box (green + pixel check) fades in over the empty one. */
+              /* The checked Ore box (gold + pixel check) fades in over the empty one. */
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -556,7 +752,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         {(label || description) && (
           <label htmlFor={inputId} className="cursor-pointer text-left">
             {label && (
-              <div className={cn('text-base leading-5', disabled ? 'text-[#8c8d90]' : 'text-[#ffffff]')}>
+              <div className={cn('text-base leading-5', disabled ? 'text-[#aba092]' : 'text-[#fbf9de]')}>
                 {label}
               </div>
             )}
@@ -668,7 +864,7 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
           onChange={onChange}
           className="peer sr-only"
         />
-        {/* Ore radio: the box turns colored (green) when chosen and a white
+        {/* Ore radio: the box turns gold when chosen and a dark
             3×3-unit dot slides between options (layoutId). */}
         <div
           aria-hidden="true"
@@ -676,15 +872,15 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
             if (!disabled && onChange) onChange();
           }}
           className={cn(
-            'mc-checkbox flex cursor-pointer items-center justify-center peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-white',
-            checked && '![background:#387e24] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2),inset_-2px_-2px_0_#50913d]',
+            'mc-checkbox flex cursor-pointer items-center justify-center peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-mc-50',
+            checked && '![background:#e1be7b] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2),inset_-2px_-2px_0_#f0d9a6]',
             disabled && 'cursor-not-allowed opacity-50'
           )}
         >
           {checked && (
             <motion.div
               layoutId={`radio-dot-${name}`}
-              className="size-[6px] bg-mc-50"
+              className="size-[6px] bg-[#1e1418]"
               transition={motionTransitions.springSnappy}
             />
           )}
@@ -694,7 +890,7 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
       {(label || description) && (
         <label htmlFor={id} className="cursor-pointer text-left">
           {label && (
-            <div className={cn('text-base leading-5', disabled ? 'text-[#8c8d90]' : 'text-mc-50')}>
+            <div className={cn('text-base leading-5', disabled ? 'text-[#aba092]' : 'text-mc-50')}>
               {label}
             </div>
           )}
@@ -748,7 +944,7 @@ export const Switch: React.FC<SwitchProps> = ({
       {(label || description) && (
         <div className="min-w-0 cursor-pointer text-left" onClick={handleToggle}>
           {label && (
-            <div className={cn('text-base leading-5', disabled ? 'text-[#8c8d90]' : 'text-mc-50')}>
+            <div className={cn('text-base leading-5', disabled ? 'text-[#aba092]' : 'text-mc-50')}>
               {label}
             </div>
           )}
@@ -756,7 +952,7 @@ export const Switch: React.FC<SwitchProps> = ({
         </div>
       )}
 
-      {/* Ore switch: green track with "I" when on, grey with "O" when off; the
+      {/* Ore switch: gold track with "I" when on, grey with "O" when off; the
           stone handle springs across (cubic-bezier overshoot in the primitive). */}
       <button
         type="button"

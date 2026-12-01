@@ -181,7 +181,7 @@ export function BallIcon() {
     <svg viewBox="0 0 12 12" className="size-6" shapeRendering="crispEdges" aria-hidden data-ball={id}>
       {BALL_ROWS.flatMap((row, y) =>
         row.split("").map((ch, x) =>
-          ch === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={ch === "x" ? "#6d6d6e" : "#d0d1d5"} />,
+          ch === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={ch === "x" ? "#6e5c66" : "#ebe3cb"} />,
         ),
       )}
     </svg>
@@ -200,7 +200,7 @@ function Face({ src, tint }: { src: ReactNode; tint?: string }) {
       <span
         aria-hidden
         className="flex h-full w-full items-center justify-center text-base leading-none"
-        style={{ color: tint ?? "#ffffff" }}
+        style={{ color: tint ?? "#fbf9de" }}
       >
         {src}
       </span>
@@ -326,7 +326,7 @@ function Sheet({
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
         >
-          <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
+          <div className="absolute inset-0 bg-mc-950/50" onClick={onClose} aria-hidden />
           <div className="pointer-events-none absolute inset-0 flex items-end justify-center sm:items-center sm:p-4">
             <motion.div
               ref={ref}
@@ -335,7 +335,7 @@ function Sheet({
               aria-labelledby={labelId}
               tabIndex={-1}
               onKeyDown={onKeyDown}
-              // Ore popup: header strip + #373a39 body
+              // Ore popup: header strip + #2a1d24 body
               className="mc-popup-frame pointer-events-auto relative flex max-h-[94dvh] w-full flex-col overflow-hidden text-mc-50 outline-none sm:max-h-[min(88dvh,740px)] sm:max-w-[420px]"
               initial={leave}
               animate={enter}
@@ -365,7 +365,7 @@ function Sheet({
                       onClick={onClose}
                       onPointerDown={(e) => e.stopPropagation()}
                       aria-label="Close"
-                      className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+                      className="mc-cross-button focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
                     />
                   </span>
                 </div>
@@ -515,7 +515,7 @@ function TransferSheet({
         <button
           type="button"
           onClick={onClose}
-          className="mc-button mc-button-colored mt-6 h-[52px] w-full text-base leading-5 text-mc-50"
+          className="mc-button mc-button-colored mt-6 h-[52px] w-full text-base leading-5 text-mc-on-brand"
         >
           Done
         </button>
@@ -548,7 +548,7 @@ function TransferSheet({
               className={`group flex w-16 flex-col items-center gap-2 py-[6px] outline-none ${on ? "mc-selected" : ""}`}
             >
               <span
-                className={`mc-slot mc-slot-hover grid size-12 place-items-center ${on ? "" : `${contactId ? "opacity-50" : ""} group-focus-visible:outline-2 group-focus-visible:outline-solid group-focus-visible:outline-white`}`}
+                className={`mc-slot mc-slot-hover grid size-12 place-items-center ${on ? "" : `${contactId ? "opacity-50" : ""} group-focus-visible:outline-2 group-focus-visible:outline-solid group-focus-visible:outline-mc-50`}`}
               >
                 <span className="grid size-10 place-items-center overflow-hidden text-base leading-none">
                   <Face src={c.avatar} tint={c.tint} />
@@ -623,7 +623,7 @@ function TransferSheet({
         type="button"
         onClick={submit}
         disabled={!valid || status === "pending"}
-        className="mc-button mc-button-colored flex h-[52px] w-full items-center justify-center gap-2 text-base leading-5 text-mc-50 whitespace-nowrap"
+        className="mc-button mc-button-colored flex h-[52px] w-full items-center justify-center gap-2 text-base leading-5 text-mc-on-brand whitespace-nowrap"
       >
         <span className="truncate px-2">{label}</span>
       </button>
@@ -700,7 +700,7 @@ export const DEFAULT_USER = {
 export const DEFAULT_CONTACTS: Contact[] = [
   { id: "zane", name: "Zane", avatar: "Z", tint: "#9ddf77" },
   { id: "maya", name: "Maya", avatar: "M", tint: "#89afff" },
-  { id: "remy", name: "Remy", avatar: "R", tint: "#ffec72" },
+  { id: "remy", name: "Remy", avatar: "R", tint: "#ebcd92" },
   { id: "arjun", name: "Arjun", avatar: "A", tint: "#ad99e7" },
   { id: "nova", name: "Nova", avatar: "N", tint: "#89ffe1" },
 ];
@@ -784,8 +784,8 @@ export function MoneyCard({
         ...style,
       }}
     >
-      {/* The wallet is an Ore popup: header strip (user + info), #373a39 body,
-          action strip with one green CTA. */}
+      {/* The wallet is an Ore popup: header strip (user + info), #2a1d24 body,
+          action strip with one gold CTA. */}
       <section aria-label="Wallet" className="mc-popup-frame relative flex flex-col">
         <div className="mc-popup-header flex min-h-[47px] items-center justify-between gap-3 px-[14px] py-[6px]">
           <div className="flex min-w-0 items-center gap-3">
@@ -801,7 +801,7 @@ export function MoneyCard({
               onClick={() => setInfo((v) => !v)}
               aria-label="About your balance"
               aria-expanded={info}
-              className="grid size-11 -m-[6px] place-items-center text-base leading-5 text-mc-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white [-webkit-tap-highlight-color:transparent]"
+              className="grid size-11 -m-[6px] place-items-center text-base leading-5 text-mc-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 [-webkit-tap-highlight-color:transparent]"
             >
               i
             </button>
@@ -856,7 +856,7 @@ export function MoneyCard({
                 aria-label={`Send money to ${c.name}`}
                 onClick={() => show({ type: "send", contactId: c.id })}
                 transition={{ type: "spring", duration: 0.25, bounce: 0.2 }}
-                className="mc-slot mc-slot-hover grid size-11 shrink-0 place-items-center outline-none @[400px]:size-12 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white [-webkit-tap-highlight-color:transparent]"
+                className="mc-slot mc-slot-hover grid size-11 shrink-0 place-items-center outline-none @[400px]:size-12 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 [-webkit-tap-highlight-color:transparent]"
               >
                 <span className="grid size-10 place-items-center overflow-hidden text-base leading-none">
                   <Face src={c.avatar} tint={c.tint} />
@@ -873,7 +873,7 @@ export function MoneyCard({
               <button
                 type="button"
                 onClick={() => (onViewAll ? onViewAll() : show({ type: "activity" }))}
-                className="shrink-0 whitespace-nowrap text-mc-50 underline outline-none hover:text-mc-yellow focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white [-webkit-tap-highlight-color:transparent]"
+                className="shrink-0 whitespace-nowrap text-mc-50 underline outline-none hover:text-mc-yellow focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 [-webkit-tap-highlight-color:transparent]"
               >
                 View all
               </button>
@@ -942,7 +942,7 @@ export function MoneyCard({
           <button
             type="button"
             onClick={() => show({ type: "send" })}
-            className="mc-button mc-button-colored relative flex h-[52px] min-w-[96px] flex-1 items-center justify-center gap-2 px-[10px] text-base leading-5 text-mc-50 whitespace-nowrap [-webkit-tap-highlight-color:transparent]"
+            className="mc-button mc-button-colored relative flex h-[52px] min-w-[96px] flex-1 items-center justify-center gap-2 px-[10px] text-base leading-5 text-mc-on-brand whitespace-nowrap [-webkit-tap-highlight-color:transparent]"
           >
             <span className="relative">Send</span>
             <Ico d={P.up} className="relative hidden size-6 shrink-0 @[400px]:block" />

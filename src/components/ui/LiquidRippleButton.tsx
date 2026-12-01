@@ -4,11 +4,17 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Droplets } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useMotionHold } from '../../lib/motion-hold';
 
 export interface LiquidRippleButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children?: React.ReactNode;
   variant?: 'primary' | 'secondary';
   showIcon?: boolean;
+  /**
+   * Hold the water still and skip click ripples. It also holds under
+   * prefers-reduced-motion or when the page sets `data-motion-paused` on <html>.
+   */
+  paused?: boolean;
 }
 
 // A 64×8px water tile on the 2px Ore grid: 4px-wide columns whose surface
@@ -28,15 +34,15 @@ function waterTile(surface: string, body: string, phase: number): string {
 }
 
 // Monochrome water: Ore greys on the dark face (secondary), or the view's one
-// accent, Ore green with its pastel surface line (primary).
+// accent, a gold ramp with its light surface line (primary).
 const WATER = {
   primary: {
-    back: waterTile('#50913d', '#275b1a', 24),
-    front: waterTile('#9ddf77', '#387e24', 0),
+    back: waterTile('#8a6a36', '#6e5c66', 24),
+    front: waterTile('#ebcd92', '#be9a6e', 0),
   },
   secondary: {
-    back: waterTile('#6d6d6e', '#58585a', 24),
-    front: waterTile('#b1b2b5', '#6d6d6e', 0),
+    back: waterTile('#6e5c66', '#4d3b45', 24),
+    front: waterTile('#dcd1bc', '#6e5c66', 0),
   },
 };
 
@@ -70,13 +76,16 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
   children = 'Water Ripple',
   variant = 'secondary',
   showIcon = true,
+  paused = false,
   className,
   onPointerDown,
   ...props
 }) => {
   const [ripples, setRipples] = useState<WaterDropRipple[]>([]);
   const [isHovered, setIsHovered] = useState(false);
-  const reducedMotion = useReducedMotion();
+  const systemReduced = useReducedMotion();
+  const hold = useMotionHold(paused);
+  const reducedMotion = Boolean(systemReduced) || hold;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const isPrimary = variant === 'primary';
   const water = WATER[isPrimary ? 'primary' : 'secondary'];
@@ -87,8 +96,10 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
     const x = Math.round((event.clientX - rect.left - 4) / 2) * 2;
     const y = Math.round((event.clientY - rect.top - 4) / 2) * 2;
 
-    const newRippleId = Date.now() + Math.random();
-    setRipples((prev) => [...prev.slice(-3), { id: newRippleId, x, y }]);
+    if (!reducedMotion) {
+      const newRippleId = Date.now() + Math.random();
+      setRipples((prev) => [...prev.slice(-3), { id: newRippleId, x, y }]);
+    }
 
     onPointerDown?.(event);
   };
@@ -172,7 +183,7 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
                 }
                 className={cn(
                   'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 border-2',
-                  isPrimary ? 'border-mc-green' : 'border-mc-300'
+                  isPrimary ? 'border-mc-gold' : 'border-mc-300'
                 )}
                 style={{ left: ripple.x, top: ripple.y }}
               />
@@ -187,7 +198,7 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
                 // water tones, not white (white is keyboard focus only)
                 className={cn(
                   'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 border-2',
-                  isPrimary ? 'border-[#50913d]' : 'border-mc-200'
+                  isPrimary ? 'border-[#f0d9a6]' : 'border-mc-200'
                 )}
                 style={{ left: ripple.x, top: ripple.y }}
               />
@@ -204,7 +215,7 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
           <Droplets
             className={cn(
               'size-6 shrink-0',
-              isHovered && isPrimary ? 'text-mc-green' : 'text-current'
+              isHovered && isPrimary ? 'text-mc-gold' : 'text-current'
             )}
           />
         )}

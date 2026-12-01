@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useMotionHold } from "../../lib/motion-hold";
 
 /* =========================================================
    TYPES & STATES
@@ -46,7 +47,9 @@ export interface ThinkingOrbProps {
   dark?: boolean;
 
   /**
-   * Freeze animation loop
+   * Freeze animation loop. The orb also holds its current frame, live, under
+   * prefers-reduced-motion or while the host page sets data-motion-paused on
+   * <html>.
    */
   paused?: boolean;
 
@@ -227,7 +230,8 @@ export function ThinkingOrb({
   const animationRef = useRef<number | null>(null);
   const timeRef = useRef(0);
   const lastTimeRef = useRef(0);
-  const reducedMotionRef = useRef(false);
+  // paused prop, live reduced motion, or the host page's data-motion-paused
+  const hold = useMotionHold(paused);
 
   // Auto-detect theme from HTML root when `dark` prop is not explicitly passed
   const [detectedDark, setDetectedDark] = useState<boolean>(() => {
@@ -271,18 +275,6 @@ export function ThinkingOrb({
     particlesRef.current = createMinimalParticles(particleCount);
   }, [particleCount]);
 
-  // Reduced motion support
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      reducedMotionRef.current = media.matches;
-    };
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
   // Main Canvas Render Loop
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -311,8 +303,8 @@ export function ThinkingOrb({
     // Brightness ramps built only from the Minecraft GUI greys.
     // Dark: white dots on dark GUI; light: near-black dots on light panels.
     const ramp = isDark
-      ? ["#373a39", "#58585a", "#8c8d90", "#d0d1d5", "#ffffff"]
-      : ["#d0d1d5", "#8c8d90", "#58585a", "#373a39", "#1e1e1f"];
+      ? ["#2a1d24", "#4d3b45", "#aba092", "#ebe3cb", "#fbf9de"]
+      : ["#ebe3cb", "#aba092", "#4d3b45", "#2a1d24", "#120c10"];
     const shade = (alpha: number) =>
       ramp[Math.min(ramp.length - 1, Math.max(0, Math.floor(alpha * ramp.length)))];
 
@@ -335,7 +327,7 @@ export function ThinkingOrb({
       lastTimeRef.current = timestamp;
       const dt = delta / 1000;
 
-      if (!paused && !reducedMotionRef.current) {
+      if (!hold) {
         timeRef.current += dt * speed;
       }
 
@@ -512,7 +504,7 @@ export function ThinkingOrb({
         coreRadius * 2 - 1
       );
 
-      if (!isIntersecting || paused || reducedMotionRef.current) {
+      if (!isIntersecting || hold) {
         animationRef.current = null;
         return;
       }
@@ -528,7 +520,7 @@ export function ThinkingOrb({
           const visible = entry ? (entry.isIntersecting || entry.intersectionRatio > 0) : true;
           if (visible !== isIntersecting) {
             isIntersecting = visible;
-            if (isIntersecting && !paused && !reducedMotionRef.current) {
+            if (isIntersecting && !hold) {
               if (animationRef.current === null) {
                 animationRef.current = requestAnimationFrame(render);
               }
@@ -554,7 +546,7 @@ export function ThinkingOrb({
       animationRef.current = null;
       lastTimeRef.current = 0;
     };
-  }, [size, speed, isDark, paused, state, particleCount]);
+  }, [size, speed, isDark, hold, state, particleCount]);
 
   return (
     <span

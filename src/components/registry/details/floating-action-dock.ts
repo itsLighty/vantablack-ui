@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Tooltips"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/floating-action-dock",
-  "installPromptHash": "112b23351937eb61d3eae904bef48ed8526c1cd71949e91ec3c4d5cbf09ff909",
+  "installPromptHash": "b5faa666a0894778bd409463b01327bb3e35b1eae60dc34c3ec60d4cc059d37d",
   "features": [
     "Continuous distance interpolation curve",
     "Tooltips with instant spring opacity",

@@ -179,13 +179,13 @@ export function Calendar(props: CalendarProps) {
   }, [focus, view]);
 
   return (
-    <div className={cn("w-fit select-none text-white", className)}>
+    <div className={cn("w-fit select-none text-mc-50", className)}>
       {/* header: Ore nav buttons around the month title */}
       <div className="mb-3 flex h-11 items-center gap-1 sm:gap-2 min-w-[252px]">
         <NavButton label="Previous month" disabled={!canPrev} onClick={() => go(addMonths(view, -1), -1)}>
           <ChevronLeft className="size-4" />
         </NavButton>
-        <div className="relative h-5 flex-1 overflow-hidden text-center text-base leading-5 text-white">
+        <div className="relative h-5 flex-1 overflow-hidden text-center text-base leading-5 text-mc-50">
           <AnimatePresence initial={false} custom={dir}>
             <motion.span
               key={y * 12 + m}
@@ -210,14 +210,14 @@ export function Calendar(props: CalendarProps) {
       {/* weekdays */}
       <div className="flex" aria-hidden>
         {weekdays.map((w, i) => (
-          <div key={i} className="grid h-8 w-9 sm:w-11 place-items-center text-base leading-5 text-[#8c8d90]">
+          <div key={i} className="grid h-8 w-9 sm:w-11 place-items-center text-base leading-5 text-[#aba092]">
             {w}
           </div>
         ))}
       </div>
 
       {/* days: 44px Ore cells; the picked day is an Ore selectable button
-          (green face sunk into its ledge, white indicator bar) */}
+          (gold face sunk into its ledge, dark label) */}
       <div className="overflow-hidden">
         <div
           ref={gridRef}
@@ -256,7 +256,7 @@ export function Calendar(props: CalendarProps) {
                         key={col}
                         role="gridcell"
                         aria-selected={picked || inBand}
-                        className={cn("relative size-9 sm:size-11", inBand && !picked && "bg-[#275b1a]")}
+                        className={cn("relative size-9 sm:size-11", inBand && !picked && "bg-[#e1be7b]")}
                       >
                         <button
                           type="button"
@@ -269,10 +269,22 @@ export function Calendar(props: CalendarProps) {
                           onMouseEnter={() => setHover(d)}
                           className={cn(
                             "group absolute inset-0 grid place-items-center text-base leading-5 tabular-nums outline-none",
-                            "focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-white focus-visible:-outline-offset-2",
-                            picked || inBand ? "text-white" : isToday ? "text-[#9ddf77]" : "text-white",
-                            !off && !picked && "cursor-pointer hover:bg-[#424444]",
-                            off && "cursor-not-allowed text-[#8c8d90] opacity-50"
+                            // Inset keyboard ring (1.4.11): dark ink on a gold band day
+                            // (and its gold hover), ivory on a plum day, so it is at least
+                            // 3:1 against the face it sits on. A picked day (range end or
+                            // single pick) draws its ring over the Ore button instead
+                            // (below), since the button's own frame covers this edge.
+                            "focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2",
+                            picked ? "focus-visible:outline-none" : inBand ? "focus-visible:outline-[#1e1418]" : "focus-visible:outline-mc-50",
+                            // Readable in every state: dark on gold, ivory/gold on plum,
+                            // and a disabled label that stays legible (no opacity fade).
+                            picked || inBand
+                              ? off ? "text-[#45343d]" : "text-[#1e1418]"
+                              : off ? "text-[#978a90]" : isToday ? "text-[#e1be7b]" : "text-mc-50",
+                            // Ore hover: a plum day lifts to #45343d; a gold band day
+                            // (including the live preview end) lifts to gold hover.
+                            !off && !picked && (inBand ? "cursor-pointer hover:bg-[#ebcd92]" : "cursor-pointer hover:bg-[#45343d]"),
+                            off && "cursor-not-allowed"
                           )}
                         >
                           {picked && (
@@ -280,12 +292,22 @@ export function Calendar(props: CalendarProps) {
                               layoutId={isRange ? `${uid}-${isStart ? "start" : "end"}` : `${uid}-sel`}
                               transition={spring}
                               aria-hidden
-                              className="mc-button mc-button-current pointer-events-none absolute inset-0 !min-h-0 !min-w-0"
+                              className="mc-button mc-button-current pointer-events-none absolute inset-0 !min-h-0 !min-w-0 group-hover:mc-button-highlighted"
                             />
                           )}
-                          <span className={cn("relative", picked && "translate-y-[2px]")}>{d.getDate()}</span>
+                          {/* keyboard ring of a picked day: 1 unit of dark ink just
+                              inside the sunk Ore button's frame, on its bevel and
+                              stroke, so it reads against the gold face (and the gold
+                              hover face) and thickens the frame */}
+                          {picked && (
+                            <span
+                              aria-hidden
+                              className="pointer-events-none absolute inset-x-[var(--op)] bottom-[var(--op)] top-[calc(3*var(--op))] z-[3] hidden outline-solid outline-[length:var(--op)] outline-offset-[calc(-1*var(--op))] outline-[#1e1418] group-focus-visible:block"
+                            />
+                          )}
+                          <span className={cn("relative z-[2]", picked && "translate-y-[2px]")}>{d.getDate()}</span>
                           {isToday && !picked && (
-                            <span aria-hidden className="absolute bottom-[4px] sm:bottom-[6px] h-0.5 w-3 bg-[#9ddf77]" />
+                            <span aria-hidden className={cn("absolute bottom-[4px] sm:bottom-[6px] h-0.5 w-3", inBand ? "bg-[#1e1418]" : "bg-[#e1be7b]")} />
                           )}
                         </button>
                       </div>

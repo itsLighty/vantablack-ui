@@ -48,9 +48,9 @@ Declared props:
 - `asChild` (boolean); default: false — Render as child component (e.g. Next.js Link or a tag) passing through props and styles
 - `glow` (boolean); default: true — Keep the rainbow strip lit at rest; when false it lights on hover and keyboard focus only
 - `speed` (number); default: 3 — Rainbow animation cycle duration in seconds
-- `color1` (string); default: '#ce2727' — First band colour (Ore red)
-- `color2` (string); default: '#e1b922' — Second band colour (Ore gold)
-- `color3` (string); default: '#387e24' — Third band colour (Ore green)
+- `color1` (string); default: '#c93636' — First band colour (Ore red)
+- `color2` (string); default: '#d9a441' — Second band colour (Ore gold)
+- `color3` (string); default: '#e1be7b' — Third band colour (Ore green)
 - `color4` (string); default: '#2ccea6' — Fourth band colour (Ore turquoise)
 - `color5` (string); default: '#2e6be5' — Fifth band colour (Ore blue)
 - `color6` (string); default: '#7345e5' — Sixth band colour (Ore purple)

@@ -15,7 +15,7 @@ export const StepperDemo: React.FC = () => {
 
   return (
     <div className="flex flex-col items-center justify-center gap-5 p-2 sm:p-4 w-full max-w-3xl">
-      {/* Ore segmented choice (current = sunk green) */}
+      {/* Ore segmented choice (current = sunk gold) */}
       <div className="flex flex-col items-center gap-2">
         <span className="text-base leading-5 text-mc-300">Orientation</span>
         <div role="radiogroup" aria-label="Orientation" className="flex">

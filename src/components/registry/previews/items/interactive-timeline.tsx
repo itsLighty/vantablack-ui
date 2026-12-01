@@ -17,11 +17,11 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
                 <span className="ml-auto text-mc-green">48s</span>
               </motion.div>
               <motion.div animate={{ x: hovered ? 4 : 0 }} className="mc-selected flex items-center gap-2 p-1">
-                <span className="mc-slot flex size-9 shrink-0 items-center justify-center text-mc-yellow">
+                <span className="mc-slot flex size-9 shrink-0 items-center justify-center text-mc-blue">
                   {hovered ? <Check className="size-6 text-mc-green" /> : <OreSpinner cell={2} />}
                 </span>
                 <span className="truncate text-mc-50">Replication</span>
-                <span className={hovered ? 'ml-auto text-mc-green' : 'ml-auto text-mc-yellow'}>{hovered ? 'Done' : 'Active'}</span>
+                <span className={hovered ? 'ml-auto text-mc-green' : 'ml-auto text-mc-blue'}>{hovered ? 'Done' : 'Active'}</span>
               </motion.div>
             </div>
           </div>

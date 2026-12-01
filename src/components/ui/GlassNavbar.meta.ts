@@ -9,7 +9,7 @@ const meta: EasyUIComponentMeta = {
   featured: true,
   createdAt: '2026-08-19',
   features: [
-    'Subtle glassmorphic blur backdrop (bg-mc-950/85 backdrop-blur-md)',
+    'Translucent #120c10 bar over the page (bg-mc-950/85), hard pixel edges, no blur',
     'Dual layout modes: Floating pill or full-width sticky bar',
     'Shared layout spring animations for hover spotlight & active indicators',
     'Responsive mobile menu drawer with smooth Framer Motion spring transition',
@@ -24,7 +24,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'activeId', type: 'string', default: 'undefined', description: 'Explicit active item identifier or label' },
     { name: 'variant', type: "'floating' | 'full-width'", default: "'floating'", description: 'Visual style layout structure' },
     { name: 'sticky', type: 'boolean', default: 'true', description: 'Pins the navigation bar to the top of the viewport' },
-    { name: 'glass', type: 'boolean', default: 'true', description: 'Enables backdrop-blur glassmorphism background' },
+    { name: 'glass', type: 'boolean', default: 'true', description: 'Enables the translucent dark bar background' },
     { name: 'onItemSelect', type: '(item: NavItem) => void', default: 'undefined', description: 'Callback fired when any nav item is selected' },
   ],
   accessibility: [
@@ -45,7 +45,7 @@ export function Demo() {
         { label: "Pricing", href: "#pricing" },
       ]}
       cta={
-        <button className="px-3.5 py-1.5 rounded-none bg-mc-50 text-mc-950 text-xs font-medium hover:bg-white transition-colors">
+        <button className="mc-button mc-button-colored px-3.5 py-1.5 text-xs font-medium">
           Get Started
         </button>
       }

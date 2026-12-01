@@ -17,7 +17,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
               </div>
               <div className="mc-popup-actions px-2 py-2">
                 <div
-                  className="mc-button mc-button-colored h-[44px] text-base leading-5 text-mc-50 flex items-center justify-center whitespace-nowrap"
+                  className="mc-button mc-button-colored h-[44px] text-base leading-5 text-mc-on-brand flex items-center justify-center whitespace-nowrap"
                   style={hovered ? { '--_face': 'var(--_bg-h)', '--_stroke': 'var(--_st-h)', '--_light': 'var(--_lt-h)' } as import('react').CSSProperties : undefined}
                 >
                   Sign In

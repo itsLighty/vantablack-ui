@@ -107,8 +107,8 @@ export function Sidebar({
         animate={{ width: collapsed ? COLLAPSED : EXPANDED }}
         transition={spring}
         className={cn(
-          // Ore navbar rail: #313233 with a #1e1e1f edge; the current row is
-          // the Ore navbar selection (#48494a face, #2b2c2c top / #5a5b5c
+          // Ore navbar rail: #1a1216 with a #120c10 edge; the current row is
+          // the Ore navbar selection (#392a32 face, #1d1419 top / #4d3b45
           // bottom rule), counts are Ore navbar badges. White = focus only.
           "hidden h-full shrink-0 overflow-hidden border-r-2 border-mc-900 bg-mc-800 text-mc-50 md:block",
           className
@@ -122,7 +122,7 @@ export function Sidebar({
           <div key="drawer" className="fixed inset-0 z-50 md:hidden">
             <motion.div
               aria-hidden
-              className="absolute inset-0 bg-black/50"
+              className="absolute inset-0 bg-mc-950/50"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -244,18 +244,18 @@ function Panel({
           aria-expanded={hasChildren ? isOpen : undefined}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "relative flex h-11 w-full items-center gap-2 px-2 text-base text-mc-50 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff]",
-            !isActive && "hover:bg-white/[0.06]"
+            "relative flex h-11 w-full items-center gap-2 px-2 text-base text-mc-50 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#fbf9de]",
+            isActive ? "text-[#e1be7b]" : "hover:bg-white/[0.06]"
           )}
         >
           {isActive && (
             <motion.span
               layoutId={`${uid}-active`}
               transition={spring}
-              className="mc-selected absolute inset-0"
+              className="mc-selected-nav absolute inset-0"
             />
           )}
-          <span className="relative grid size-6 shrink-0 place-items-center [&>svg]:size-4">{item.icon}</span>
+          <span className={cn("relative grid size-6 shrink-0 place-items-center [&>svg]:size-4", isActive && "text-[#e1be7b]")}>{item.icon}</span>
           <motion.span
             initial={false}
             animate={{ opacity: collapsed ? 0 : 1 }}
@@ -306,15 +306,15 @@ function Panel({
                       }}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex h-10 w-full items-center gap-2 px-2 text-base outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff]",
-                        active ? "mc-selected-unfocused text-mc-50" : "text-mc-200 hover:bg-white/[0.06] hover:text-mc-50"
+                        "relative flex h-10 w-full items-center gap-2 px-2 text-base outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#fbf9de]",
+                        active ? "mc-selected-nav" : "text-mc-200 hover:bg-white/[0.06] hover:text-mc-50"
                       )}
                     >
                       {active && (
                         <motion.span
                           layoutId={`${uid}-dot`}
                           transition={spring}
-                          className="absolute -left-[16px] top-[16px] size-2 bg-mc-300"
+                          className="absolute -left-[16px] top-[16px] size-2 bg-[#e1be7b]"
                         />
                       )}
                       <span className="flex-1 truncate text-left">{c.label}</span>
@@ -383,7 +383,7 @@ function Panel({
                 }}
                 onMouseLeave={() => setTip(null)}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="relative flex h-11 w-full items-center gap-2 px-2 text-base text-mc-300 hover:bg-white/[0.06] hover:text-mc-50 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#ffffff]"
+                className="relative flex h-11 w-full items-center gap-2 px-2 text-base text-mc-300 hover:bg-white/[0.06] hover:text-mc-50 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:content-[''] focus-visible:after:shadow-[inset_0_0_0_2px_#fbf9de]"
               >
                 <span className="grid size-6 shrink-0 place-items-center">
                   <PanelLeft className="size-4" />

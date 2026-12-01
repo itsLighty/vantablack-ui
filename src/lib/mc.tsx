@@ -10,15 +10,25 @@ const RING: Array<[number, number]> = [
 /** Ore draws a 4-cell arc that steps one ring cell per frame (16 frames). */
 const ARC = 4;
 
+/**
+ * True while motion must hold still: live `prefers-reduced-motion: reduce`,
+ * or a host page that sets `data-motion-paused` on <html> (the EasyUI docs
+ * "Pause animations" setting, WCAG 2.2.2).
+ */
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (!mq) return;
-    setReduced(mq.matches);
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener?.('change', on);
-    return () => mq.removeEventListener?.('change', on);
+    const root = document.documentElement;
+    const read = () => setReduced(Boolean(mq?.matches) || root.hasAttribute('data-motion-paused'));
+    read();
+    mq?.addEventListener?.('change', read);
+    const observer = typeof MutationObserver !== 'undefined' ? new MutationObserver(read) : null;
+    observer?.observe(root, { attributes: true, attributeFilter: ['data-motion-paused'] });
+    return () => {
+      mq?.removeEventListener?.('change', read);
+      observer?.disconnect();
+    };
   }, []);
   return reduced;
 }
@@ -34,6 +44,8 @@ export interface OreSpinnerProps {
   className?: string;
   /** Accessible label; when omitted the spinner is decorative. */
   label?: string;
+  /** Hold a single frame (also automatic under reduced motion). */
+  paused?: boolean;
 }
 
 /**
@@ -41,8 +53,8 @@ export interface OreSpinnerProps {
  * stepping clockwise through 16 frames, 75 ms each. Hard pixels only; with
  * reduced motion it holds a single frame.
  */
-export function OreSpinner({ cell = 2, color = 'currentColor', className, label }: OreSpinnerProps) {
-  const reduced = usePrefersReducedMotion();
+export function OreSpinner({ cell = 2, color = 'currentColor', className, label, paused = false }: OreSpinnerProps) {
+  const reduced = usePrefersReducedMotion() || paused;
   const [frame, setFrame] = useState(0);
   useEffect(() => {
     if (reduced) return;

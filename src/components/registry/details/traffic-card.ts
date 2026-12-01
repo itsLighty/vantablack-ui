@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "SVG"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/traffic-card",
-  "installPromptHash": "5cc190d1663034b09aed017f009fa360b22e1141509dc509ed67b7bd4fc6bf5e",
+  "installPromptHash": "d2cd99245b146b9d80d925e07d5466cb468cf3d11a925cd9b048ec65b72a85fb",
   "features": [
     "Big visit count that counts up on mount and on every range change",
     "Day / Week segmented control with a spring-sliding active indicator",

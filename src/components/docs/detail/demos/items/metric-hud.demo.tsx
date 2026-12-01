@@ -22,7 +22,7 @@ return (
                 label: 'p99 API Latency',
                 value: '14.2',
                 unit: 'ms',
-                delta: { value: '-18.4%', trend: 'down', isPositiveGood: true },
+                delta: { value: '-18.4%', trend: 'down', isPositiveGood: false },
                 status: 'normal',
                 timeSeries: {
                   '1h': [18, 17, 16.5, 15, 14.8, 14.2],
@@ -50,7 +50,7 @@ return (
                 label: 'Error Rate',
                 value: '0.002',
                 unit: '%',
-                delta: { value: '-0.04%', trend: 'down', isPositiveGood: true },
+                delta: { value: '-0.04%', trend: 'down', isPositiveGood: false },
                 status: 'normal',
                 timeSeries: {
                   '1h': [0.008, 0.006, 0.005, 0.003, 0.002],

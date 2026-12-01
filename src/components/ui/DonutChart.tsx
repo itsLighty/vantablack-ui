@@ -66,9 +66,10 @@ function AnimatedNumber({ value, format, fromZero }: { value: number; format: (n
    are stepped like the game's own round sprites. The animation is unchanged:
    start / end angle and stroke width are still springs on motion values. */
 
-// Ore data palette for series without a colour: ONE accent (Ore pastel green)
-// + neutral greys; further series fall back to Ore pastels.
-const MC_SERIES = ["#9ddf77", "#e3e3e5", "#a3a4a6", "#6d6d6e", "#89afff", "#ffec72", "#ad99e7", "#89ffe1"];
+// Ore data palette for series without a colour: ONE brand accent (gold) +
+// two light neutrals, then the categorical pastels. Every arc keeps 3:1
+// against the #2a1d24 card.
+const MC_SERIES = ["#e1be7b", "#f3eed5", "#aba092", "#89afff", "#ad99e7", "#9ddf77", "#89ffe1", "#ff8a8a"];
 
 /** Snap pixel art to the page"s even-pixel grid: if the (untransformed)
  *  anchor lands on an odd CSS pixel, the art is nudged back by 1px, so its
@@ -230,25 +231,6 @@ function Arc({
   );
 }
 
-/** Static ring (the track) on the same pixel grid. */
-function Track({ centre, r, width, a0, a1, size }: { centre: { x: number; y: number }; r: number; width: number; a0: number; a1: number; size: { w: number; h: number } }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const ctx = ref.current?.getContext("2d");
-    if (ctx) paintRing(ctx, centre, r, width, a0, a1, "#1e1e1f");
-  }, [centre.x, centre.y, r, width, a0, a1, size.w, size.h]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <canvas
-      ref={ref}
-      width={size.w / 2}
-      height={size.h / 2}
-      aria-hidden
-      className="pointer-events-none absolute top-0 left-0"
-      style={{ width: size.w, height: size.h, imageRendering: "pixelated" }}
-    />
-  );
-}
-
 export function DonutChart({
   data,
   variant = "donut",
@@ -284,7 +266,7 @@ export function DonutChart({
   const total = items.reduce((s, x) => s + (x.off ? 0 : Math.max(0, x.value)), 0);
   const S = semi ? -Math.PI / 2 : 0;
   const A = semi ? Math.PI : Math.PI * 2;
-  const pad = 3.5 / r + thickness / 2 / r; // arc gap + round cap
+  const pad = 2 / r; // 4px hard gap between segments (pixel arcs have square ends, no round caps)
   let acc = 0;
   const segs = items.map((it) => {
     const f = it.off || total === 0 ? 0 : Math.max(0, it.value) / total;
@@ -309,15 +291,8 @@ export function DonutChart({
     <div ref={rootRef} className={cx("w-full", side ? "flex items-center gap-8" : "flex flex-col items-center gap-5", className)}>
       <div ref={wrapRef} className="relative shrink-0" style={{ width: D, height: H }}>
         <div role="img" aria-label={ariaLabel ?? `${semi ? "Gauge" : "Donut"} chart. Total ${formatValue(total)}`} className="absolute inset-0" style={{ transform: `translate(${snap.x}px, ${snap.y}px)` }}>
-          {/* track: a black well */}
-          <Track
-            centre={centre}
-            r={r}
-            width={thickness}
-            a0={semi ? S + pad : 0}
-            a1={semi ? S + A - pad : Math.PI * 2}
-            size={box}
-          />
+          {/* No track ring: the gaps between segments (and the gauge ends)
+              show the card surface behind the chart, never a dark well. */}
           {segs.map((sg, i) => (
             <Arc
               key={i}
@@ -351,7 +326,7 @@ export function DonutChart({
               transition={{ duration: 0.16, ease: EASE_OUT }}
             >
               <p className={`truncate text-base ${muted}`}>{act ? act.label : centerLabel}</p>
-              <p className={cx("truncate tabular-nums text-[#ffffff]", big ? "text-2xl" : "text-base")}>
+              <p className={cx("truncate tabular-nums text-[#fbf9de]", big ? "text-2xl" : "text-base")}>
                 {act ? formatValue(act.value) : <AnimatedNumber value={total} format={formatValue} fromZero={anim} />}
               </p>
               {act && <p className={`text-base tabular-nums ${muted}`}>{Math.round(act.f * 100)}%</p>}
@@ -375,17 +350,17 @@ export function DonutChart({
                 // list row: the hovered/focused series takes the Ore row hover
                 // face; white is keyboard focus only.
                 className={cx(
-                  "flex h-[44px] w-full items-center gap-3 px-[10px] text-left text-base outline-none focus-visible:shadow-[inset_0_0_0_2px_#ffffff] [-webkit-tap-highlight-color:transparent]",
-                  active === i && "bg-[#424444]",
+                  "flex h-[44px] w-full items-center gap-3 px-[10px] text-left text-base outline-none focus-visible:shadow-[inset_0_0_0_2px_#fbf9de] [-webkit-tap-highlight-color:transparent]",
+                  active === i && "bg-[#392a32]",
                 )}
               >
                 <span
-                  className="size-4 shrink-0 shadow-[0_0_0_2px_#1e1e1f]"
-                  style={{ background: sg.off ? "#48494a" : sg.color }}
+                  className="size-4 shrink-0 shadow-[0_0_0_2px_#120c10]"
+                  style={{ background: sg.off ? "#392a32" : sg.color }}
                   aria-hidden
                 />
-                <span className={cx("min-w-0 flex-1 truncate", sg.off ? "text-[#8c8d90] line-through" : "text-[#ffffff]")}>{sg.label}</span>
-                <span className={cx("tabular-nums", sg.off ? "text-[#8c8d90]" : "text-[#ffffff]")}>{formatValue(sg.value)}</span>
+                <span className={cx("min-w-0 flex-1 truncate", sg.off ? "text-[#aba092] line-through" : "text-[#fbf9de]")}>{sg.label}</span>
+                <span className={cx("tabular-nums", sg.off ? "text-[#aba092]" : "text-[#fbf9de]")}>{formatValue(sg.value)}</span>
                 <span className={`w-12 text-right text-base tabular-nums ${muted}`}>{sg.off ? "—" : `${Math.round(sg.f * 100)}%`}</span>
               </button>
             </li>

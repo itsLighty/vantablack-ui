@@ -15,7 +15,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           <span className="shrink-0 text-mc-50">$249.00</span>
         </div>
         <div className="flex flex-col gap-[4px] p-[12px]">
-          <div className="truncate text-[#b1b2b5]">Alexander Wright</div>
+          <div className="truncate text-[#dcd1bc]">Alexander Wright</div>
           <div className="text-mc-green">Succeeded</div>
         </div>
       </motion.div>

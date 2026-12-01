@@ -33,9 +33,9 @@ import {
 /*  Ore UI: popup body, selectable buttons, flat tooltip, 2px Ore grid.        */
 /* -------------------------------------------------------------------------- */
 
-// Ore data palette: one accent (pastel green) for the first channel, then the
-// neutral grey ramp, light to dark.
-export const TRAFFIC_COLORS = ["#9ddf77", "#d0d1d5", "#b1b2b5", "#8c8d90", "#6d6d6e"];
+// Ore data palette: one accent (brand gold) for the first channel, then the
+// neutral parchment-to-plum ramp, light to dark.
+export const TRAFFIC_COLORS = ["#e1be7b", "#ebe3cb", "#dcd1bc", "#aba092", "#6e5c66"];
 
 const TOOLTIP_W = 232;
 const HOVER_SPRING = { type: "spring", stiffness: 380, damping: 34 } as const;
@@ -136,7 +136,7 @@ function RangeSwitch<T extends string>({
             aria-checked={on}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.value)}
-            // Ore selectable buttons: the current choice sinks in green with
+            // Ore selectable buttons: the current choice sinks in gold with
             // the white indicator bar; neighbours fuse their outlines.
             className={cx(
               "mc-button mc-selectable relative px-[10px] text-base leading-5 whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
@@ -357,7 +357,7 @@ export function TrafficCard({
             onKeyDown={onKey}
             onBlur={() => setActive(null)}
             shapeRendering="crispEdges"
-            className="relative z-[1] block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mc-50"
+            className="relative z-[1] block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-mc-50"
           >
             {/* stacked square blocks */}
             <g key={range?.id}>
@@ -381,7 +381,7 @@ export function TrafficCard({
                           // Dim other columns the way the game shades text: a darker copy of the colour.
                           fill:
                             active !== null && active !== i
-                              ? `color-mix(in srgb, ${segment.color} 35%, #000)`
+                              ? `color-mix(in srgb, ${segment.color} 35%, #0a0709)`
                               : segment.color,
                         }}
                       />
@@ -408,7 +408,7 @@ export function TrafficCard({
         {/* Ore hover face behind the hovered stack (white is focus only) */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute left-0 top-0 z-0 bg-[#4a4c4b]"
+          className="pointer-events-none absolute left-0 top-0 z-0 bg-[#40303a]"
           style={{
             x: ringX,
             y: ringY,

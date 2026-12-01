@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { EMAIL } from '../../lib/constants';
-import { mcCrossButton, mcLink } from '../layout/mc-chrome';
+import { mcCrossButton, mcFocusRing, mcInlineLink } from '../layout/mc-chrome';
 
 export const InspirationNote: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -59,7 +59,7 @@ export const InspirationNote: React.FC = () => {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="text-base text-mc-50 hover:underline focus-visible:underline focus-visible:outline-none py-1 cursor-pointer"
+        className={`text-base text-mc-50 hover:underline focus-visible:underline py-1 cursor-pointer ${mcFocusRing}`}
       >
         A note on inspiration
       </button>
@@ -81,7 +81,7 @@ export const InspirationNote: React.FC = () => {
             aria-label="A note on inspiration"
             className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 z-50 w-[90vw] sm:w-[480px] max-w-lg origin-top-left sm:origin-top-right"
           >
-            <div className="relative bg-mc-750 text-mc-300 shadow-[0_0_0_2px_#1e1e1f]">
+            <div className="relative bg-mc-750 text-mc-300 shadow-[0_0_0_2px_#120c10]">
 
               {/* Ore popup header strip: title centred left of the seamless close */}
               <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
@@ -114,7 +114,7 @@ export const InspirationNote: React.FC = () => {
                 For credit or removal requests,{' '}
                 <a
                   href={`mailto:${EMAIL}?subject=EasyUI%20Credit%20or%20Removal%20Request`}
-                  className={mcLink}
+                  className={mcInlineLink}
                 >
                   write us
                 </a>

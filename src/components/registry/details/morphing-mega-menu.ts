@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Keyboard Nav"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-mega-menu",
-  "installPromptHash": "9695d7327e4e7cbfbc20660b269a6967a6a2f63030b1ee7ce94d713263904fa7",
+  "installPromptHash": "e8f3504bdd7cb9beb205f64d667a020ae7fb2ebf4174456cbe69b7e220360481",
   "features": [
     "Single morphing surface that smoothly animates width, height, and x-position",
     "Spring-tracked arrow indicator following pointer movement along the navigation triggers",

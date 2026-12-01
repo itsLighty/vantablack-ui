@@ -93,19 +93,19 @@ function BrandMark({ name, tile }: { name: string; tile: ReactNode }) {
 }
 
 // "S" on Ore purple
-const STRIPE_TILE = <PixelTile bg="#7345e5" fg="#ffffff" d="M2 1h4v1H2zM1 2h1v1H1zM2 3h3v1H2zM5 4h1v2H5zM1 6h4v1H1z" />;
+const STRIPE_TILE = <PixelTile bg="#7345e5" fg="#fbf9de" d="M2 1h4v1H2zM1 2h1v1H1zM2 3h3v1H2zM5 4h1v2H5zM1 6h4v1H1z" />;
 // lightning bolt on Ore pastel green
-const WISE_TILE = <PixelTile bg="#9ddf77" fg="#1e1e1f" d="M4 1h2v1H4zM3 2h2v1H3zM2 3h4v1H2zM3 4h2v1H3zM2 5h2v1H2zM2 6h1v1H2z" />;
+const WISE_TILE = <PixelTile bg="#9ddf77" fg="#120c10" d="M4 1h2v1H4zM3 2h2v1H3zM2 3h4v1H2zM3 4h2v1H3zM2 5h2v1H2zM2 6h1v1H2z" />;
 // "P" on Ore blue
-const PAYPAL_TILE = <PixelTile bg="#2e6be5" fg="#ffffff" d="M2 1h3v1H2zM2 2h1v4H2zM5 2h1v2H5zM3 4h2v1H3zM2 6h1v1H2z" />;
+const PAYPAL_TILE = <PixelTile bg="#2e6be5" fg="#fbf9de" d="M2 1h3v1H2zM2 2h1v4H2zM5 2h1v2H5zM3 4h2v1H3zM2 6h1v1H2z" />;
 
 /** Neutral Ore card face (dark control grey). */
-const CARD_FACE = "#48494a";
+const CARD_FACE = "#392a32";
 
 export const DEFAULT_ACCOUNTS: WalletAccount[] = [
-  { id: "stripe", name: "Stripe", balance: 32495, logo: <BrandMark name="Stripe" tile={STRIPE_TILE} />, background: CARD_FACE, amountColor: "#ffffff" },
-  { id: "wise", name: "Wise", balance: 45654, logo: <BrandMark name="Wise" tile={WISE_TILE} />, background: CARD_FACE, amountColor: "#ffffff" },
-  { id: "paypal", name: "PayPal", balance: 345865, logo: <BrandMark name="PayPal" tile={PAYPAL_TILE} />, background: CARD_FACE, amountColor: "#ffffff" },
+  { id: "stripe", name: "Stripe", balance: 32495, logo: <BrandMark name="Stripe" tile={STRIPE_TILE} />, background: CARD_FACE, amountColor: "#fbf9de" },
+  { id: "wise", name: "Wise", balance: 45654, logo: <BrandMark name="Wise" tile={WISE_TILE} />, background: CARD_FACE, amountColor: "#fbf9de" },
+  { id: "paypal", name: "PayPal", balance: 345865, logo: <BrandMark name="PayPal" tile={PAYPAL_TILE} />, background: CARD_FACE, amountColor: "#fbf9de" },
 ];
 
 /* ------------------------------- Small parts -------------------------------- */
@@ -271,7 +271,7 @@ export function WalletBalance({
                 </span>
                 <span
                   className="text-base"
-                  style={{ color: a.amountColor ?? "#ffffff" }}
+                  style={{ color: a.amountColor ?? "#fbf9de" }}
                 >
                   <Swap show={isVisible} value={money.format(a.balance)} />
                 </span>
@@ -282,7 +282,7 @@ export function WalletBalance({
 
         {/* Front pocket: Ore popup with a header strip */}
         <div
-          className="pointer-events-none absolute flex flex-col bg-mc-750 shadow-[0_0_0_2px_#1e1e1f]"
+          className="pointer-events-none absolute flex flex-col bg-mc-750 shadow-[0_0_0_2px_#120c10]"
           style={{ left: 20, top: POCKET_TOP, width: 280, height: POCKET_H, zIndex: 10 }}
         >
           <div

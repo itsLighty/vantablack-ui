@@ -55,7 +55,7 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
   const isSuccess = status === 'success';
   const isError = status === 'error';
 
-  // Ore hierarchy: primary = the green CTA, secondary = light stone,
+  // Ore hierarchy: primary = the gold CTA, secondary = light stone,
   // danger = red, ghost = the default dark face. The outcome re-colours the
   // face (success → green, error → red) so the morph reads at a glance.
   const variantStyles: Record<MorphingButtonVariant, string> = {
@@ -64,17 +64,35 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
     danger: 'mc-button-destructive',
     ghost: '',
   };
-  const tone = isSuccess ? 'mc-button-colored' : isError ? 'mc-button-destructive' : variantStyles[variant];
+  // Success = the semantic green fill (#9ddf77, #1e1418 label) in the same
+  // Ore construction: hover lighter, press darker, a darker green ledge.
+  const successTone =
+    '[--ore-v-bg:#9ddf77] [--ore-v-bg-h:#b0e88f] [--ore-v-bg-p:#86c962] [--ore-v-st:#86c962] [--ore-v-st-h:#95d571] ' +
+    '[--ore-v-lt:rgb(255_255_255/0.35)] [--ore-v-lt-h:rgb(255_255_255/0.45)] [--ore-v-sh:#4f8a33] [--ore-v-tx:#1e1418]';
+  const tone = isSuccess ? successTone : isError ? 'mc-button-destructive' : variantStyles[variant];
+  // Busy keeps the resting face (gold #e1be7b on primary) rather than the
+  // pale hover face the subtly-disabled state would show. Inline, so it beats
+  // the engine's own --_bg-h declaration on the same element.
+
+  // Announced from a persistent status region outside the aria-busy button,
+  // where assistive tech may hold live changes back. The visible labels stay
+  // exposed, so the button's name follows its state too.
+  const announcement = isLoading ? loadingText : isSuccess ? successText : isError ? errorText : '';
 
   return (
+    <>
+    <span className="sr-only" role="status" aria-live="polite">
+      {announcement}
+    </span>
     <motion.button
       type="button"
       disabled={disabled}
       // Busy = Ore "subtly disabled": the face stays in its colour, sinks
       // into its ledge and the label dims, instead of the stone disabled slab.
+      // Focusable while busy: aria-disabled + the click guard below.
       data-subtly-disabled={isLoading || undefined}
+      aria-disabled={(isLoading && !disabled) || undefined}
       aria-busy={isLoading || undefined}
-      aria-live="polite"
       onClick={(e) => {
         if (isLoading) {
           e.preventDefault();
@@ -98,8 +116,10 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
             exit={{ opacity: 0, y: -6 }}
             transition={motionTransitions.springSnappy}
             className="flex min-w-0 items-center gap-[8px]"
+            style={{ color: 'var(--_tx)' }}
           >
-            {/* Ore busy state: 14px pixel spinner + label, 8px gap */}
+            {/* Ore busy state: 14px pixel spinner + label, 8px gap, in the
+                variant's full label colour (#1e1418 on gold), not the 50% mix */}
             <OreSpinner cell={2} />
             <span className="truncate">{loadingText}</span>
           </motion.span>
@@ -148,5 +168,6 @@ export const MorphingButton: React.FC<MorphingButtonProps> = ({
         )}
       </AnimatePresence>
     </motion.button>
+    </>
   );
 };

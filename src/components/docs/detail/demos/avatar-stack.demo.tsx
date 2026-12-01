@@ -7,7 +7,7 @@ const SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 const OVERLAPS = ['sm', 'md', 'lg'] as const;
 const MAXES = [3, 4, 5, 6] as const;
 
-/** Ore selectable-button group: label above, joined buttons, current = green sunk face. */
+/** Ore selectable-button group: label above, joined buttons, current = gold sunk face. */
 function OreChoice<T extends string | number>({
   label,
   options,

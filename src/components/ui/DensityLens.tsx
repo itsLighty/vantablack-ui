@@ -56,7 +56,7 @@ export const DensityLens: React.FC<DensityLensProps> = ({
   };
 
   // Ore UI: the lens lives on the 2px grid. Every shape gets the Ore
-  // selection frame: a 1-unit #1e1e1f outline + a 1-unit white ring; round
+  // selection frame: a 1-unit #120c10 outline + a 1-unit white ring; round
   // shapes are stepped pixel outlines, never smooth curves.
   const size = Math.max(8, Math.round(lensSize / 2) * 2);
   const radius = lensShape === 'circle' ? size / 2 : lensShape === 'oval' ? Math.round(size / 8) * 2 + 8 : 0;
@@ -98,15 +98,15 @@ export const DensityLens: React.FC<DensityLensProps> = ({
             }}
             className="pointer-events-none absolute top-0 left-0 z-30"
           >
-            {/* pixel frame: 1-unit #1e1e1f outline + 1-unit white ring */}
+            {/* pixel frame: 1-unit #120c10 outline + 1-unit white ring */}
             {showBorder && (
               <>
-                <div className="absolute inset-0 bg-[#1e1e1f]" style={{ clipPath: clip(0) }} />
-                <div className="absolute inset-[2px] bg-[#ffffff]" style={{ clipPath: clip(2) }} />
+                <div className="absolute inset-0 bg-[#120c10]" style={{ clipPath: clip(0) }} />
+                <div className="absolute inset-[2px] bg-[#fbf9de]" style={{ clipPath: clip(2) }} />
               </>
             )}
             <div
-              className="absolute overflow-hidden bg-[#1e1e1f]"
+              className="absolute overflow-hidden bg-[#120c10]"
               style={{
                 inset: showBorder ? 4 : 0,
                 clipPath: showBorder ? clip(4) : clip(0),

@@ -59,10 +59,10 @@ export const DragToConfirmShowcase: React.FC = () => {
 
   return (
     <div className="w-full max-w-lg mx-auto py-6 sm:py-8 space-y-[20px]">
-      {/* Controls: Ore selectable buttons (current = green, sunk) */}
+      {/* Controls: Ore selectable buttons (current = gold, sunk) */}
       <div className="space-y-[12px]">
         <div className="space-y-[4px]">
-          <p className="text-base text-[#ffffff]">Action</p>
+          <p className="text-base text-[#fbf9de]">Action</p>
           <div role="radiogroup" aria-label="Action" className="flex flex-wrap">
             {ACTIONS.map((a, i) => (
               <button
@@ -85,7 +85,7 @@ export const DragToConfirmShowcase: React.FC = () => {
           </div>
         </div>
         <div className="space-y-[4px]">
-          <p className="text-base text-[#ffffff]">Handle</p>
+          <p className="text-base text-[#fbf9de]">Handle</p>
           <div role="radiogroup" aria-label="Handle size" className="flex">
             {SIZES.map((sz, i) => (
               <button
@@ -130,7 +130,7 @@ export const DragToConfirmShowcase: React.FC = () => {
             />
           </div>
 
-          <p className="text-center text-base text-[#b1b2b5]">
+          <p className="text-center text-base text-[#dcd1bc]">
             {statusText ? (
               <span className="text-[#9ddf77]">{statusText}</span>
             ) : (
@@ -139,7 +139,7 @@ export const DragToConfirmShowcase: React.FC = () => {
           </p>
         </div>
         <div className="mc-popup-actions flex items-center justify-between gap-3 px-[12px] py-[8px] text-base">
-          <span className="min-w-0 text-[#e3e3e5]">{currentPreset.desc}</span>
+          <span className="min-w-0 text-[#f3eed5]">{currentPreset.desc}</span>
           <button
             type="button"
             onClick={() => {

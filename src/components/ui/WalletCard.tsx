@@ -10,9 +10,9 @@ import {
 import { cn } from '../../lib/utils';
 
 /**
- * A "wallet" card composed as an Ore popup: a #585959 header strip with the
+ * A "wallet" card composed as an Ore popup: a #4d3b45 header strip with the
  * centred title, a body holding a dark Ore card face (balance + switch), and
- * an action strip with the one green CTA.
+ * an action strip with the one gold CTA.
  *
  * The card face responds to the pointer with a stepped-diamond glint that
  * follows the cursor on the 2px Ore grid:
@@ -98,7 +98,7 @@ export const WalletCard: React.FC<WalletCardProps> = ({
       onPointerLeave={handlePointerLeave}
       className={cn(
         'relative isolate flex w-full max-w-[458px] flex-col bg-mc-750 text-mc-50',
-        'shadow-[0_0_0_2px_#1e1e1f] select-none',
+        'shadow-[0_0_0_2px_#120c10] select-none',
         className
       )}
       {...props}
@@ -120,7 +120,7 @@ export const WalletCard: React.FC<WalletCardProps> = ({
           className="relative h-[176px] overflow-hidden border-2 border-mc-900 bg-mc-700"
           style={{
             boxShadow:
-              'inset 2px 2px 0 rgb(255 255 255 / 0.2), inset -2px -2px 0 #5a5b5c, inset 0 -6px 0 #313233',
+              'inset 2px 2px 0 rgb(255 255 255 / 0.2), inset -2px -2px 0 #4d3b45, inset 0 -6px 0 #1a1216',
           }}
         >
           {/* Pointer-driven glint — above the face colour, below the content. */}
@@ -133,8 +133,8 @@ export const WalletCard: React.FC<WalletCardProps> = ({
           {/* Card chip + network: 16px pixel glyphs */}
           <div aria-hidden="true" className="absolute left-4 top-4 flex items-center gap-2">
             <svg viewBox="0 0 8 8" width={16} height={16} shapeRendering="crispEdges">
-              <rect width="8" height="8" fill="#e1b922" />
-              <path fill="#b87919" d="M0 3h8v1H0zM3 0h1v8H3z" />
+              <rect width="8" height="8" fill="#d9a441" />
+              <path fill="#8f5f1c" d="M0 3h8v1H0zM3 0h1v8H3z" />
             </svg>
             <span className="text-base text-mc-300">{cardType}</span>
           </div>
@@ -152,7 +152,7 @@ export const WalletCard: React.FC<WalletCardProps> = ({
         </div>
       </div>
 
-      {/* Action strip — the one green CTA */}
+      {/* Action strip — the one gold CTA */}
       <div className="mc-popup-actions flex px-2 py-3">
         <motion.button
           type="button"

@@ -9,7 +9,7 @@ const meta: EasyUIComponentMeta = {
   badges: ['Button', 'Ore UI', 'Accessible'],
   createdAt: '2026-08-28',
   features: [
-    'Ore default button: #1e1e1f outline, light bevel, stroke and 2-unit extrusion',
+    'Ore default button: #120c10 outline, light bevel, stroke and 2-unit extrusion',
     'Face sinks into the extrusion on press; hover darkens the face',
     'No edge light or glow: the outer white ring only appears for keyboard focus',
   ],

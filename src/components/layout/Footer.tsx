@@ -2,7 +2,7 @@ import React from 'react';
 import { Container } from './Container';
 import { EasyUISnail } from './EasyUISnail';
 import { GITHUB_URL } from '../../lib/constants';
-import { mcButton, mcLink } from './mc-chrome';
+import { mcButton, mcInlineLink } from './mc-chrome';
 
 export interface FooterProps {
   onNavigateHome?: () => void;
@@ -64,10 +64,10 @@ export const Footer: React.FC<FooterProps> = ({
                   href="/"
                   aria-label="EasyUI home"
                   onClick={handleInternalNavigation(onNavigateHome)}
-                  className="group inline-flex items-center gap-2 focus-visible:outline-none"
+                  className="group inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 focus-visible:outline-offset-2"
                 >
-                  <EasyUISnail size={40} className="text-mc-50" />
-                  <span className="text-base text-mc-50 group-hover:underline group-focus-visible:underline">easyui</span>
+                  <EasyUISnail size={40} className="text-mc-gold" />
+                  <span className="text-base text-mc-gold group-hover:underline group-focus-visible:underline">easyui</span>
                 </a>
                 <p className="max-w-xs text-base text-mc-300">
                   Open-source, thoughtful components for modern React interfaces
@@ -88,10 +88,10 @@ export const Footer: React.FC<FooterProps> = ({
             {/* Title-screen corner text: version left, credit right */}
             <div className="mc-separator-top mt-8" aria-hidden="true" />
             <div className="mt-4 flex flex-col gap-2 text-base sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-mc-50">EasyUI {new Date().getFullYear()}</p>
-              <p className="text-mc-50">
-                © {new Date().getFullYear()} EasyUI <span className="px-2 text-mc-700">·</span> Built by{' '}
-                <a href="https://x.com/surajmaurya_m" target="_blank" rel="noopener noreferrer" className={mcLink}>Suraj</a>
+              <p className="text-mc-400">EasyUI {new Date().getFullYear()}</p>
+              <p className="text-mc-400">
+                © {new Date().getFullYear()} EasyUI <span aria-hidden="true" className="px-2">·</span> Built by{' '}
+                <a href="https://x.com/surajmaurya_m" target="_blank" rel="noopener noreferrer" className={mcInlineLink}>Suraj</a>
               </p>
             </div>
           </div>

@@ -25,10 +25,13 @@ const meta: EasyUIComponentMeta = {
     { name: 'rightIcon', type: 'React.ReactNode', default: 'undefined', description: 'Trailing icon inside input fields' },
   ],
   accessibility: [
-    'Semantic label-input association with generated IDs',
+    'Every FormLabel names its Input or Textarea: htmlFor points at the control id (generated inside a FormItem when none is given)',
+    'Password visibility toggle is a real tab stop with aria-pressed and the ivory focus ring',
+    'Required asterisks are decorative (aria-hidden): mark the control itself with aria-required="true", as in the example',
+    'Select is a select-only combobox: focus stays on the trigger (aria-expanded, aria-controls, aria-activedescendant into the listbox), and a required Select exposes aria-required on that trigger',
     'ARIA role="alert" on animated validation messages',
     'role="switch" and role="radiogroup" with proper aria-checked attributes',
-    'Sky-400 focus ring on all interactive focusable elements',
+    'Ivory focus ring on all interactive focusable elements',
   ],
   usageCode: `import { Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, Input, Button } from "@/components/ui/form";
 import { useState } from "react";
@@ -49,10 +52,12 @@ export function Demo() {
   return (
     <Form onSubmit={handleSubmit} className="max-w-sm">
       <FormItem>
-        <FormLabel required>Email Address</FormLabel>
+        <FormLabel required htmlFor="email">Email Address</FormLabel>
         <FormControl>
           <Input
+            id="email"
             type="email"
+            aria-required="true"
             placeholder="you@company.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

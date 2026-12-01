@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/prompt-input",
-  "installPromptHash": "f557cb76f7896cda35f21fede935c0bbcbaee0e0ec83ae184a6a6e2352bdbf97",
+  "installPromptHash": "33f7858fab01e377f240d5fbc8fc2f0c42f2ad4b339cc600da84c682d3ac1b6a",
   "features": [
     "Auto-growing textarea measured by a hidden mirror so it glides open and closed",
     "Send button morphs into a Stop button with an orbital progress ring while streaming",

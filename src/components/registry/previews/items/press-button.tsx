@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
-// Catalog thumbnail: green CTA over a stone secondary; on hover the CTA shows
+// Catalog thumbnail: gold CTA over a stone secondary; on hover the CTA shows
 // its hover face and the press squash (the component's signature motion).
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;

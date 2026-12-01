@@ -92,9 +92,9 @@ export const BranchingSubmenu: React.FC<BranchingSubmenuProps> = ({
     }
   };
 
-  // OreMenuButton hover face: #373a39 gutter + face inside the #999999 frame.
+  // OreMenuButton hover face: #2a1d24 gutter + face inside the #b8ad9c frame.
   // White is keyboard focus only (mc-menu-row :focus-visible ring).
-  const activeFace = 'bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]';
+  const activeFace = 'bg-[#2a1d24] shadow-[inset_0_0_0_2px_#2a1d24,inset_0_0_0_4px_#b8ad9c]';
   // content: 16px icon slot, 12px gap, 8px/10px inside the 1u gutter + 1u frame, min 48px
   const rowCls = 'mc-menu-row relative flex min-h-[52px] w-full items-center gap-[12px] px-[14px] py-[12px] text-left';
 
@@ -102,7 +102,7 @@ export const BranchingSubmenu: React.FC<BranchingSubmenuProps> = ({
     <motion.div
       layout={!reducedMotion ? 'position' : false}
       transition={motionTransitions.springGentle}
-      className={cn('grid w-full max-w-2xl grid-cols-1 items-start gap-[16px] select-none text-white sm:grid-cols-[256px_1fr]', className)}
+      className={cn('grid w-full max-w-2xl grid-cols-1 items-start gap-[16px] select-none text-mc-50 sm:grid-cols-[256px_1fr]', className)}
       role="navigation"
       aria-label={label}
       onKeyDown={handleKeyDown}
@@ -146,10 +146,10 @@ export const BranchingSubmenu: React.FC<BranchingSubmenuProps> = ({
               )}
 
               <span className="relative z-10 min-w-0">
-                <span className="block text-base leading-5 text-white">{item.label}</span>
-                {item.description && <span className="block text-base leading-5 text-[#b1b2b5]">{item.description}</span>}
+                <span className="block text-base leading-5 text-mc-50">{item.label}</span>
+                {item.description && <span className="block text-base leading-5 text-[#dcd1bc]">{item.description}</span>}
               </span>
-              <ChevronRight className="relative z-10 size-4 shrink-0 text-white" />
+              <ChevronRight className="relative z-10 size-4 shrink-0 text-mc-50" />
             </button>
           );
         })}
@@ -174,7 +174,7 @@ export const BranchingSubmenu: React.FC<BranchingSubmenuProps> = ({
             >
               <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px] text-base leading-5">
                 <span className="flex min-w-0 flex-[1_0_0] items-center justify-center gap-2">
-                  <Layers className="size-4 shrink-0 text-white" />
+                  <Layers className="size-4 shrink-0 text-mc-50" />
                   <span className="truncate">{active.label}</span>
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-[8px]">
@@ -200,8 +200,8 @@ export const BranchingSubmenu: React.FC<BranchingSubmenuProps> = ({
                   }}
                   className={cn(rowCls, 'flex-col items-start justify-center gap-0')}
                 >
-                  <span className="block text-base leading-5 text-white">{child.label}</span>
-                  {child.description && <span className="block text-base leading-5 text-[#b1b2b5]">{child.description}</span>}
+                  <span className="block text-base leading-5 text-mc-50">{child.label}</span>
+                  {child.description && <span className="block text-base leading-5 text-[#dcd1bc]">{child.description}</span>}
                 </motion.button>
               ))}
             </motion.div>

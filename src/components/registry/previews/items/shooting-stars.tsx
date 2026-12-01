@@ -8,9 +8,9 @@ export default function Preview({ isHovered = false, isInViewport = true }: Comp
         background="transparent"
         starCount={isHovered ? 80 : 50}
         interval={isHovered ? 1200 : 1800}
-        starColors={['#FFFFFF', '#e3e3e5', '#d0d1d5', '#b1b2b5']}
-        trailColor="#e3e3e5"
-        headColor="#FFFFFF"
+        starColors={['#fbf9de', '#f3eed5', '#ebe3cb', '#dcd1bc']}
+        trailColor="#f3eed5"
+        headColor="#fbf9de"
         nebula={false}
         parallax={true}
         clickToSpawn={true}

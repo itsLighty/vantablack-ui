@@ -84,8 +84,8 @@ function pushCell(rects: PixelRect[], x: number, y: number, fill: string) {
   else rects.push({ x, y, w: 1, h: 1, fill });
 }
 
-/** Bevelled pixel disc in Ore "general" stone: #d0d1d5 body, #e3e3e5 light
- *  top-left, #59595b ledge bottom-right, and a clean 1-unit outline (the
+/** Bevelled pixel disc in Ore "general" stone: #ebe3cb body, #f3eed5 light
+ *  top-left, #4d3b45 ledge bottom-right, and a clean 1-unit outline (the
  *  cells 4-adjacent to the body, so the silhouette steps one unit at a time
  *  with no doubled or broken corners). */
 function buildKnob(grid: number, radius: number, outline: string): PixelRect[] {
@@ -101,9 +101,9 @@ function buildKnob(grid: number, radius: number, outline: string): PixelRect[] {
     for (let x = 0; x < grid; x++) {
       let fill: string;
       if (body(x, y)) {
-        if (!body(x - 1, y) || !body(x, y - 1)) fill = '#e3e3e5';
-        else if (!body(x + 1, y) || !body(x, y + 1)) fill = '#59595b';
-        else fill = '#d0d1d5';
+        if (!body(x - 1, y) || !body(x, y - 1)) fill = '#f3eed5';
+        else if (!body(x + 1, y) || !body(x, y + 1)) fill = '#4d3b45';
+        else fill = '#ebe3cb';
       } else if (body(x - 1, y) || body(x + 1, y) || body(x, y - 1) || body(x, y + 1)) {
         fill = outline;
       } else continue;
@@ -308,12 +308,12 @@ export const TorqueDial: React.FC<TorqueDialProps> = ({
   const pipRadius = knobRadius - 5;
 
   const gauge = useMemo(
-    () => buildGauge(grid, ringWidth, normalizedProgress, '#9ddf77', '#1e1e1f'),
+    () => buildGauge(grid, ringWidth, normalizedProgress, '#e1be7b', '#120c10'),
     [grid, ringWidth, normalizedProgress]
   );
 
   const knob = useMemo(
-    () => buildKnob(grid, knobRadius, isDragging ? '#ffffff' : '#1e1e1f'),
+    () => buildKnob(grid, knobRadius, isDragging ? '#fbf9de' : '#120c10'),
     [grid, knobRadius, isDragging]
   );
 
@@ -352,7 +352,7 @@ export const TorqueDial: React.FC<TorqueDialProps> = ({
         onDoubleClick={handleDoubleClick}
         style={{ width: grid * 2, height: grid * 2, touchAction: 'none' }}
         className={cn(
-          'relative flex items-center justify-center cursor-grab active:cursor-grabbing outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mc-50',
+          'relative flex items-center justify-center cursor-grab active:cursor-grabbing outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-mc-50',
           disabled && 'opacity-50 cursor-not-allowed'
         )}
       >
@@ -365,7 +365,7 @@ export const TorqueDial: React.FC<TorqueDialProps> = ({
           style={{ transform: `translate(${snap.x}px, ${snap.y}px)` }}
           aria-hidden="true"
         >
-          {/* Stepped 270 deg gauge ring: lit in Ore pastel green, unlit #1e1e1f */}
+          {/* Stepped 270 deg gauge ring: lit in brand gold, unlit #120c10 */}
           {gauge.map((r, i) => (
             <rect key={`g${i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />
           ))}
@@ -376,12 +376,12 @@ export const TorqueDial: React.FC<TorqueDialProps> = ({
           ))}
 
           {/* Centre rivet */}
-          <rect x={Math.round(half) - 2} y={Math.round(half) - 2} width={4} height={4} fill="#1e1e1f" />
-          <rect x={Math.round(half) - 1} y={Math.round(half) - 1} width={2} height={2} fill="#8c8d90" />
+          <rect x={Math.round(half) - 2} y={Math.round(half) - 2} width={4} height={4} fill="#120c10" />
+          <rect x={Math.round(half) - 1} y={Math.round(half) - 1} width={2} height={2} fill="#aba092" />
 
           {/* Indicator pip */}
-          <motion.rect x={pipXo} y={pipYo} width={4} height={4} fill="#1e1e1f" />
-          <motion.rect x={pipX} y={pipY} width={2} height={2} fill="#387e24" />
+          <motion.rect x={pipXo} y={pipYo} width={4} height={4} fill="#120c10" />
+          <motion.rect x={pipX} y={pipY} width={2} height={2} fill="#e1be7b" />
         </svg>
       </div>
 

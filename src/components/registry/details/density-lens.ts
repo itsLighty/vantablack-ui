@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/density-lens",
-  "installPromptHash": "5f656b5d916f312a2f39519d8641e35770514c24565c5810b0bb284d5e9e5e3b",
+  "installPromptHash": "5dbcf3c488b2574f675a9b7f741142896a5b3098bac3c1d19146415120d7908a",
   "features": [
     "Subtle spring lag cursor tracking for realistic tactile lens momentum",
     "Automatic coordinate interpolation with 2x magnification or custom overlay renderers",
@@ -66,7 +66,7 @@ const component: EasyComponentMeta = {
     "Touch fallbacks support direct inspection"
   ],
   "createdAt": "2026-08-24",
-  "usageCode": "import { DensityLens } from \"@/components/ui/density-lens\";\n\nexport function Demo() {\n  return (\n    <DensityLens lensSize={160} zoomScale={2}>\n      <div className=\"p-8 bg-mc-900 rounded-none border-2 border-mc-750\">\n        <h3 className=\"text-sm font-semibold text-white\">System Architecture</h3>\n        <p className=\"text-xs text-[#8c8d90] mt-2\">\n          Hover pointer across surface to inspect high-resolution telemetry nodes.\n        </p>\n      </div>\n    </DensityLens>\n  );\n}",
+  "usageCode": "import { DensityLens } from \"@/components/ui/density-lens\";\n\nexport function Demo() {\n  return (\n    <DensityLens lensSize={160} zoomScale={2}>\n      <div className=\"p-8 bg-mc-900 rounded-none border-2 border-mc-750\">\n        <h3 className=\"text-sm font-semibold text-mc-50\">System Architecture</h3>\n        <p className=\"text-xs text-mc-400 mt-2\">\n          Hover pointer across surface to inspect high-resolution telemetry nodes.\n        </p>\n      </div>\n    </DensityLens>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

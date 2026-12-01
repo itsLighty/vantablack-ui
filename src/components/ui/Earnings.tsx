@@ -83,12 +83,20 @@ export interface EarningsProps {
 /*  Helpers                                                                   */
 /* ========================================================================== */
 
-// Ore series fills: the primary source is Ore green, the rest step down the
-// Ore greys (one accent per view). The trend line uses the green text pastel.
-export const SOURCE_COLORS = ["#387e24", "#d0d1d5", "#8c8d90", "#6d6d6e", "#58585a"];
-const ACCENT_TEXT = "#9ddf77";
-/** Readable label colour on a series fill (dark on the light greys). */
-const inkOn = (fill: string) => (/^#(d0d1d5|e3e3e5|b1b2b5|b1b2b6|8c8d90|ffffff)$/i.test(fill) ? "#1e1e20" : "#ffffff");
+// Ore series fills: the primary source is brand gold, then two light
+// neutrals, then categorical pastels (every fill keeps 3:1 on the card). The
+// trend line uses the same gold; up/down deltas keep green/red for meaning.
+export const SOURCE_COLORS = ["#e1be7b", "#ebe3cb", "#aba092", "#89afff", "#ad99e7"];
+const ACCENT_TEXT = "#e1be7b";
+/** Readable label colour on a series fill: whichever ink has more contrast. */
+const inkOn = (fill: string) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(fill.trim());
+  if (!m) return "#fbf9de";
+  const n = parseInt(m[1], 16);
+  const lin = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return L > 0.19 ? "#1e1418" : "#fbf9de";
+};
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
@@ -257,7 +265,7 @@ function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            // Ore segmented choice: joined light stone buttons, current = green & sunk
+            // Ore segmented choice: joined light stone buttons, current = gold & sunk
             className={cx(
               "mc-button mc-selectable min-w-[52px] px-[12px] text-base whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
               i > 0 && "-ml-[2px]",
@@ -453,14 +461,14 @@ export function Earnings({
     <section
       ref={cardRef}
       aria-label={title}
-      // Ore UI: popup frame + 47px #585959 header strip (title), 20px body
-      // (period selector on top), #585959 action strip for the payout.
+      // Ore UI: popup frame + 47px #4d3b45 header strip (title), 20px body
+      // (period selector on top), #4d3b45 action strip for the payout.
       // 16px text except the total.
       className={`mc-popup-frame w-full min-w-0 ${className}`}
     >
       {/* header strip */}
       <div className="mc-popup-header flex min-h-[47px] items-center px-[14px] py-[6px]">
-        <h3 className="truncate text-base text-[#ffffff]">{title}</h3>
+        <h3 className="truncate text-base text-[#fbf9de]">{title}</h3>
       </div>
 
       <div className="mc-popup-body">
@@ -474,7 +482,7 @@ export function Earnings({
       {/* readout */}
       <div aria-live="polite">
         <p className={`h-[18px] truncate text-base ${muted}`}>{readout.label}</p>
-        <p className="mt-1 truncate text-2xl tabular-nums text-[#ffffff] sm:text-5xl">
+        <p className="mt-1 truncate text-2xl tabular-nums text-[#fbf9de] sm:text-5xl">
           <AnimatedNumber
             value={readout.value}
             format={readout.value === total && !src && scrub === null ? money : moneyExact}
@@ -511,7 +519,7 @@ export function Earnings({
             }}
             onBlur={() => setScrub(null)}
             shapeRendering="crispEdges"
-            className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-[#ffffff]"
+            className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[#fbf9de]"
           >
             <defs>
               {/* 50% ordered dither instead of a gradient */}
@@ -543,8 +551,8 @@ export function Earnings({
             </g>
             <motion.g initial={false} animate={{ opacity: scrub === null ? 0 : 1 }} transition={{ duration: 0.12 }}>
               {/* dotted 1-GUI-px cursor line + a square marker with a black outline */}
-              <motion.rect x={curXs} y={0} width={2} height={SPARK_H} fill="#b1b2b5" opacity={0.5} />
-              <motion.rect x={markOuterX} y={curYs} width={10} height={10} fill="#1e1e1f" />
+              <motion.rect x={curXs} y={0} width={2} height={SPARK_H} fill="#dcd1bc" opacity={0.5} />
+              <motion.rect x={markOuterX} y={curYs} width={10} height={10} fill="#120c10" />
               <motion.rect x={markInnerX} y={markInnerY} width={6} height={6} fill={accent} />
             </motion.g>
           </svg>
@@ -552,7 +560,7 @@ export function Earnings({
       </div>
 
       {/* split bar: Ore progress frame holding one segment per source */}
-      <div className="mt-6 flex h-[16px] w-full gap-[2px] border-2 border-[#1e1e1f] bg-[#1e1e1f]" role="presentation">
+      <div className="mt-6 flex h-[16px] w-full gap-[2px] border-2 border-[#120c10] bg-[#120c10]" role="presentation">
         {sources.map((s, i) => {
           const share = sum ? Math.max(0, s.amount) / sum : 0;
           const dim = activeSource !== null && activeSource !== s.id;
@@ -603,7 +611,7 @@ export function Earnings({
               >
                 {/* series badge: flat Ore chip in the series fill, so the legend matches the bar */}
                 <span
-                  className="grid size-[40px] shrink-0 place-items-center border-2 border-[#1e1e1f] text-base shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]"
+                  className="grid size-[40px] shrink-0 place-items-center border-2 border-[#120c10] text-base shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]"
                   style={{ background: c, color: inkOn(c) }}
                   aria-hidden
                 >
@@ -614,11 +622,11 @@ export function Earnings({
                     (container < 360px) stack the full label, then the amount, each on
                     its own line, over bar | change+share, so nothing truncates. */}
                 <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[6px] [grid-template-areas:'label_amount'_'bar_meta'] @max-[360px]:[grid-template-areas:'label_label'_'amount_amount'_'bar_meta']">
-                  <span className="min-w-0 text-base break-words text-[#ffffff] [grid-area:label]">{s.label}</span>
-                  <span className="justify-self-end text-base tabular-nums text-[#ffffff] [grid-area:amount] @max-[360px]:justify-self-start">
+                  <span className="min-w-0 text-base break-words text-[#fbf9de] [grid-area:label]">{s.label}</span>
+                  <span className="justify-self-end text-base tabular-nums text-[#fbf9de] [grid-area:amount] @max-[360px]:justify-self-start">
                     <AnimatedNumber value={s.amount} format={moneyExact} fromZero={anim} />
                   </span>
-                  {/* Ore progress bar: #48494a track, #6d6d6e frame, fill laid over the frame */}
+                  {/* Ore progress bar: #392a32 track, #6e5c66 frame, fill laid over the frame */}
                   <span className="mc-progress block min-w-0 overflow-hidden [grid-area:bar]">
                     <motion.span
                       className="mc-progress-fill absolute! inset-y-0 left-0 block"
@@ -628,7 +636,7 @@ export function Earnings({
                       transition={anim ? { duration: 0.9, ease: EASE_OUT, delay: 0.1 + i * 0.06 } : spring}
                     />
                   </span>
-                  <span className="flex items-center justify-end gap-2 justify-self-end text-base tabular-nums text-[#b1b2b5] [grid-area:meta]">
+                  <span className="flex items-center justify-end gap-2 justify-self-end text-base tabular-nums text-[#dcd1bc] [grid-area:meta]">
                     {s.change !== undefined && s.change !== 0 && (
                       <span className={cx("inline-flex items-center gap-1", up ? "text-[#9ddf77]" : "text-[#ff8a8a]")}>
                         <PixelArrow down={!up} />
@@ -648,10 +656,10 @@ export function Earnings({
 
       {payout && (
         <div className="mc-popup-actions flex min-h-[44px] items-center justify-between gap-3 px-[20px] py-[8px] text-base">
-          <span className="min-w-0 text-[#e3e3e5]">
-            {payout.label ?? "Next payout"} · <span className="text-[#ffffff]">{payout.date}</span>
+          <span className="min-w-0 text-[#f3eed5]">
+            {payout.label ?? "Next payout"} · <span className="text-[#fbf9de]">{payout.date}</span>
           </span>
-          {payout.amount !== undefined && <span className="shrink-0 tabular-nums text-[#ffffff]">{moneyExact(payout.amount)}</span>}
+          {payout.amount !== undefined && <span className="shrink-0 tabular-nums text-[#fbf9de]">{moneyExact(payout.amount)}</span>}
         </div>
       )}
 

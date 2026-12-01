@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wallet-balance",
-  "installPromptHash": "79be94433fa81f6e8d82e8d44fda0427ae1c1eebff2489609b4fdffbd56e785f",
+  "installPromptHash": "2c49f760db129583b07d5bd2a46350c5eabcb6e9c996c65b53bffe43fdce328e",
   "features": [
     "Interactive eye-toggle button to reveal or mask balances with blur-crossfade and popLayout transitions",
     "Staggered spring animations for fanning out and tucking cards into the pouch",

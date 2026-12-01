@@ -10,7 +10,7 @@ const SPRING = { type: 'spring', stiffness: 520, damping: 40 } as const;
 /* 7×7 white pixel check (2px art pixels) */
 const CHECK = ['.......', '......X', '.....X.', 'X...X..', '.X.X...', '..X....', '.......'];
 const PixelCheck = () => (
-  <svg aria-hidden viewBox="0 0 7 7" width={14} height={14} fill="#ffffff" shapeRendering="crispEdges">
+  <svg aria-hidden viewBox="0 0 7 7" width={14} height={14} fill="#fbf9de" shapeRendering="crispEdges">
     {CHECK.flatMap((r, y) => Array.from(r).map((c, x) => (c === 'X' ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)))}
   </svg>
 );
@@ -39,14 +39,14 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
               {label === 'Next.js' && <PixelCheck />}
             </div>
           ))}
-          {/* active row = Ore menu hover face (#373a39 inside the #999999
+          {/* active row = Ore menu hover face (#2a1d24 inside the #b8ad9c
               frame), gliding between rows; white is keyboard focus only */}
           <motion.span
             aria-hidden
             initial={false}
             animate={{ y: isHovered ? ROW : 0 }}
             transition={SPRING}
-            className="absolute inset-x-0 top-0 z-[1] h-[52px] bg-[#373a39] shadow-[inset_0_0_0_2px_#373a39,inset_0_0_0_4px_#999999]"
+            className="absolute inset-x-0 top-0 z-[1] h-[52px] bg-[#2a1d24] shadow-[inset_0_0_0_2px_#2a1d24,inset_0_0_0_4px_#b8ad9c]"
           />
         </div>
       </motion.div>

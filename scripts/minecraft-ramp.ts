@@ -10,19 +10,19 @@
 
 /** Java GUI greys, darkest → lightest. Source sprite noted per step. */
 export const RAMP = {
-  950: '#1e1e1f', // Ore darkest = outline colour
-  900: '#1e1e1f', // Ore outline / --ore-bg
-  850: '#242425', // field top inner shadow
-  800: '#313233', // sunken field / slot surface
-  750: '#373a39', // popup body
-  700: '#48494a', // dark control face, progress track
-  600: '#58585a', // hover face, disabled face
-  500: '#6d6d6e', // frames, scroller
-  400: '#8c8d90', // tertiary text
-  300: '#b1b2b5', // secondary text, hints
-  200: '#d0d1d5', // general (stone) face
-  100: '#e3e3e5', // general bevel stroke
-  50: '#ffffff', // text
+  950: '#0a0709', // deepest well
+  900: '#120c10', // outline colour, header and hero base
+  850: '#171014', // field top inner shadow
+  800: '#1a1216', // inset surfaces: fields, search, slots
+  750: '#2a1d24', // cards and panels
+  700: '#392a32', // hover surface, raised control face
+  600: '#45343d', // default border
+  500: '#6e5c66', // strong frame, scroller
+  400: '#aba092', // muted text
+  300: '#dcd1bc', // secondary text
+  200: '#ebe3cb', // light parchment face
+  100: '#f3eed5', // light bevel stroke
+  50: '#fbf9de', // primary ivory text
 } as const;
 
 export type RampStep = keyof typeof RAMP;
@@ -33,15 +33,15 @@ export const MC_COLORS = {
   'dark-blue': '#2e6be5',
   'dark-green': '#387e24',
   'dark-aqua': '#2ccea6',
-  'dark-red': '#ce2727',
+  'dark-red': '#c93636',
   'dark-purple': '#7345e5',
-  gold: '#e1b922',
+  gold: '#e1be7b',
   blue: '#89afff',
   green: '#9ddf77',
   aqua: '#89ffe1',
   red: '#ff8a8a',
   'light-purple': '#ad99e7',
-  yellow: '#ffec72',
+  yellow: '#ebcd92',
 } as const;
 
 export type McColor = keyof typeof MC_COLORS;

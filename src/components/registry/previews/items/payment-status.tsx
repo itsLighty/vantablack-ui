@@ -21,7 +21,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           </div>
         </div>
         <div className="mc-separator-top" aria-hidden />
-        <div className="flex justify-between gap-2 text-[#b1b2b5]">
+        <div className="flex justify-between gap-2 text-[#dcd1bc]">
           <span className="truncate">Apple Pay</span>
           <span className="shrink-0 text-mc-50">4242</span>
         </div>

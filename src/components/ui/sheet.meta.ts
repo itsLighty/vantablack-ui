@@ -33,7 +33,7 @@ const meta: EasyUIComponentMeta = {
 } from "@/components/ui/sheet";
 
 <Sheet>
-  <SheetTrigger className="h-9 rounded-none bg-neutral-900 px-4 text-sm text-white dark:bg-white dark:text-neutral-900">
+  <SheetTrigger className="mc-button mc-button-colored h-9 px-4 text-sm">
     Open
   </SheetTrigger>
 

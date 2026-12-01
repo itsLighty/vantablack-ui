@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/draw-checkbox",
-  "installPromptHash": "2df44ffd2e1dd7be4ee112fdb0e7e5f194f1681c804e7ff4d609c8e5303423ba",
+  "installPromptHash": "d8f3446ba36e20484f25107d77b71653c7eb20385c780a9319e12c62df2e4668",
   "features": [
     "Checkmark animates via stroke-dashoffset (path length 0 -> 1) with a snappy draw curve",
     "Box scales 0.9 -> 1.04 -> 1.0 for a tiny physical overshoot, then settles",

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ComponentPreviewProps } from '../types';
 
 // October 2026, rows 2-4 (days 4-24): the picked day is an Ore selectable
-// button in its current state (green, sunk, white indicator bar) that glides
+// button in its current state (gold, sunk, dark label) that glides
 // down a column. White is keyboard focus only, so no selection frame.
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DAYS = [...Array(21)].map((_, i) => i + 4);
@@ -44,7 +44,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           {DAYS.map((d) => (
             <span
               key={d}
-              className="relative grid h-9 w-9 place-items-center text-base leading-[18px] tabular-nums text-mc-50"
+              className={`relative z-[2] grid h-9 w-9 place-items-center text-base leading-[18px] tabular-nums ${d === selected ? 'text-[#1e1418]' : 'text-mc-50'}`}
             >
               <span className={d === selected ? 'translate-y-[2px]' : undefined}>{d}</span>
             </span>

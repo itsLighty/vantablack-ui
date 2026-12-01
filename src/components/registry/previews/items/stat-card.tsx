@@ -6,7 +6,7 @@ import type { ComponentPreviewProps } from '../types';
 
 const money = (n: number) => `$${fullFmt.format(Math.round(n))}`;
 
-export default function StatCardPreview({ isHovered = false }: ComponentPreviewProps) {
+export default function StatCardPreview({ isHovered = false, motionPaused = false }: ComponentPreviewProps) {
   return (
     <div className="flex h-52 w-full items-center justify-center overflow-hidden px-3 py-2 select-none">
       <motion.div
@@ -22,6 +22,7 @@ export default function StatCardPreview({ isHovered = false }: ComponentPreviewP
           trendLabels={DASHBOARD_DAYS}
           format={money}
           period="Last 14 days"
+          paused={motionPaused}
         />
       </motion.div>
     </div>

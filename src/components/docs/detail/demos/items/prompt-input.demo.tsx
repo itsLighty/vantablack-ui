@@ -70,7 +70,7 @@ export default function ComponentDemo(props: DemoProps) {
       <div className="mc-list min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-6 sm:px-6">
         <div className="mx-auto flex max-w-3xl flex-col gap-5 pb-6">
           {messages.length === 0 && (
-            <p className="py-16 text-center text-[#b1b2b5]">
+            <p className="py-16 text-center text-[#dcd1bc]">
               Say something to start. Your message streams back a reply.
             </p>
           )}
@@ -82,7 +82,7 @@ export default function ComponentDemo(props: DemoProps) {
                     {m.files.map((f) => (
                       <span
                         key={f}
-                        className="bg-[#48494a] px-[6px] text-[#b1b2b5] shadow-[0_0_0_2px_#1e1e1f]"
+                        className="bg-[#392a32] px-[6px] text-[#dcd1bc] shadow-[0_0_0_2px_#120c10]"
                       >
                         {f}
                       </span>
@@ -90,14 +90,14 @@ export default function ComponentDemo(props: DemoProps) {
                   </div>
                 )}
                 {m.text && (
-                  <p className="whitespace-pre-wrap break-words bg-[#48494a] px-[12px] py-[8px] text-mc-50 shadow-[0_0_0_2px_#1e1e1f]">
+                  <p className="whitespace-pre-wrap break-words bg-[#392a32] px-[12px] py-[8px] text-mc-50 shadow-[0_0_0_2px_#120c10]">
                     {m.text}
                   </p>
                 )}
               </div>
             ) : (
               <p key={m.id} className="max-w-[92%] whitespace-pre-wrap break-words text-mc-50">
-                {m.text || <span className="text-[#b1b2b5]">Thinking...</span>}
+                {m.text || <span className="text-[#dcd1bc]">Thinking...</span>}
               </p>
             ),
           )}

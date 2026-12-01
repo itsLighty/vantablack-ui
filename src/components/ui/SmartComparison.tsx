@@ -137,7 +137,7 @@ export const SmartComparison: React.FC<SmartComparisonProps> = ({
   };
 
   // Ore divider: dark line with a faint light line under it.
-  const divider = 'border-b-2 border-[#1e1e1f] shadow-[0_2px_0_rgb(255_255_255/0.08)]';
+  const divider = 'border-b-2 border-[#120c10] shadow-[0_2px_0_rgb(255_255_255/0.08)]';
 
   return (
     <div
@@ -158,7 +158,7 @@ export const SmartComparison: React.FC<SmartComparisonProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter capabilities..."
                 aria-label="Filter capabilities"
-                className="w-full h-full pl-10 pr-3 bg-transparent text-base leading-5 text-[#ffffff] placeholder:text-mc-300 outline-none"
+                className="w-full h-full pl-10 pr-3 bg-transparent text-base leading-5 text-[#fbf9de] placeholder:text-mc-300 outline-none"
               />
             </div>
           )}
@@ -227,11 +227,11 @@ export const SmartComparison: React.FC<SmartComparisonProps> = ({
               key={plan.id}
               onClick={() => setSelectedPlanId(plan.id)}
               className={cn(
-                'relative min-w-0 m-[2px] cursor-pointer flex-col bg-[#313233] sm:row-span-2 sm:grid-rows-subgrid sm:grid-cols-1',
+                'relative min-w-0 m-[2px] cursor-pointer flex-col bg-[#1a1216] sm:row-span-2 sm:grid-rows-subgrid sm:grid-cols-1',
                 isMobileActive ? 'flex sm:grid' : 'hidden sm:grid',
                 plan.featured
-                  ? 'shadow-[0_0_0_2px_#1e1e1f,4px_4px_0_2px_rgb(0_0_0/0.5)]'
-                  : 'shadow-[0_0_0_2px_#1e1e1f] hover:shadow-[0_0_0_2px_#8c8d90]'
+                  ? 'shadow-[0_0_0_2px_#120c10,4px_4px_0_2px_rgb(0_0_0/0.5)]'
+                  : 'shadow-[0_0_0_2px_#120c10] hover:shadow-[0_0_0_2px_#aba092]'
               )}
             >
               {/* OrePopupHeader: title centred in the space left of the
@@ -268,7 +268,7 @@ export const SmartComparison: React.FC<SmartComparisonProps> = ({
                     }}
                     title={plan.ctaText || 'Get Started'}
                     className={cn(
-                      // one green CTA (featured plan); the rest are stone secondaries
+                      // one gold CTA (featured plan); the rest are stone secondaries
                       'mc-button block w-full h-[52px] px-2 text-base leading-5 whitespace-nowrap truncate',
                       plan.featured ? 'mc-button-colored' : 'mc-button-general'
                     )}
@@ -293,13 +293,13 @@ export const SmartComparison: React.FC<SmartComparisonProps> = ({
             const isCollapsed = collapsedCategories.has(category.id);
 
             return (
-              <div key={category.id} className="m-[2px] shadow-[0_0_0_2px_#1e1e1f]">
+              <div key={category.id} className="m-[2px] shadow-[0_0_0_2px_#120c10]">
                 {/* Category Header Accordion: Ore header strip */}
                 <button
                   type="button"
                   aria-expanded={!isCollapsed}
                   onClick={() => toggleCategory(category.id)}
-                  className="mc-popup-header w-full min-h-[47px] flex items-center justify-between gap-2 px-[14px] py-[6px] text-left cursor-pointer outline-none hover:bg-[#636365] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-0"
+                  className="mc-popup-header w-full min-h-[47px] flex items-center justify-between gap-2 px-[14px] py-[6px] text-left cursor-pointer outline-none hover:bg-[#58464f] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 focus-visible:outline-offset-0"
                 >
                   <span className="min-w-0 truncate text-base leading-5 text-mc-50">{category.title}</span>
                   {/* pixel art is never rotated: swap the arrow instead */}
@@ -316,14 +316,14 @@ export const SmartComparison: React.FC<SmartComparisonProps> = ({
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={motionTransitions.springGentle}
-                      className="overflow-hidden bg-[#313233]"
+                      className="overflow-hidden bg-[#1a1216]"
                     >
                       {category.features.map((feat, fi) => (
                         <div
                           key={feat.id}
                           className={cn(
                             'grid grid-cols-1 sm:grid-cols-[minmax(0,0.8fr)_repeat(3,minmax(0,1fr))] gap-x-3 gap-y-2 min-h-12 py-3 px-3 items-center text-base leading-5',
-                            fi > 0 && 'border-t-2 border-[#2a2b2c]'
+                            fi > 0 && 'border-t-2 border-[#1d1419]'
                           )}
                         >
                           {/* Feature Name & Info */}

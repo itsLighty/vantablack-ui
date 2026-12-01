@@ -173,7 +173,7 @@ export const LiquidToggle: React.FC<LiquidToggleProps> = ({
         } as React.CSSProperties
       }
     >
-      <span id={labelId} className="sr-only">
+      <span id={labelId} className="sr-only text-mc-on-brand">
         {stateLabel}
       </span>
 

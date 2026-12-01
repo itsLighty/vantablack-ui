@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pricing",
-  "installPromptHash": "c247444ac596a4cf28157cb3c0d7bf190340ee0b5417193a946a3fbc1232b7fd",
+  "installPromptHash": "181af951c9a28c1e2c382b82a90bfd4980ea3ea64448a7fb91920128947d0db0",
   "features": [
     "Two side-by-side pricing cards (Free + Pro) that collapse to a single column on mobile",
     "Strictly uses EasyUI design tokens — no hardcoded theme colors, automatic light / dark adaptation",

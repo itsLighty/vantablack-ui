@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/badge",
-  "installPromptHash": "388509770e8fce0224699a09ef0627432b3adc8f6e29377fb76363a225e8c466",
+  "installPromptHash": "686cec4c91977a8e4c2f68b5762f7cbc1991ba60d02b671e0501f4b45b141314",
   "features": [
     "Numbers and text roll up with spring physics when updated",
     "Optional live status dot with pulsing radar ping effect",
@@ -82,6 +82,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

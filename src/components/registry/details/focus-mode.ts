@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Overlays"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/focus-mode",
-  "installPromptHash": "35412c74049ba8c4b4924ee92ee8463f0ee25da23a04ea74ffb0f7b53c529930",
+  "installPromptHash": "db5b912525d4e6bf39414bcf4519192b33d56961782c566fd821fd1c7fcc2b6a",
   "features": [
     "Subtle background opacity dampening bringing selected components into focus",
     "Zero layout shift architecture keeping existing dashboard grid geometry intact",
@@ -74,6 +74,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/motion-tokens.ts",
       "type": "registry:lib",
       "target": "lib/motion-tokens.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

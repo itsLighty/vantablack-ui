@@ -12,7 +12,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
         className="mc-popup !border-[4px] w-full max-w-[280px] pointer-events-none flex flex-col gap-[4px] text-base leading-5"
       >
         <div>
-          <div className="flex items-center justify-between gap-2 bg-[#424444] px-3 py-3 text-mc-50">
+          <div className="flex items-center justify-between gap-2 bg-[#392a32] px-3 py-3 text-mc-50">
             <span>How to use the CLI?</span>
             <ChevronUp className="size-6 text-mc-50" />
           </div>

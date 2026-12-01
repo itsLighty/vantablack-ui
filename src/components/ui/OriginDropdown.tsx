@@ -152,7 +152,7 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
             className={cn(
               // Ore menu popup (OreDropdown): popup frame, centred title strip
               // with the seamless close, then joined OreMenuButton rows.
-              'mc-popup-frame absolute z-50 w-max min-w-[260px] max-w-[calc(100vw-2rem)] shadow-[4px_4px_0_0_rgb(0_0_0/0.5)]',
+              'mc-popup-frame absolute z-50 w-max min-w-[260px] max-w-[calc(100vw-2rem)] shadow-[4px_4px_0_0_rgb(10_7_9/0.5)]',
               sideStyles[side],
               sideOrigin[side]
             )}

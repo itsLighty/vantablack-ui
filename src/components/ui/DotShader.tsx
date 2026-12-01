@@ -1,14 +1,15 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { cn } from '../../lib/utils';
+import { useMotionHold } from '../../lib/motion-hold';
 
 export interface DotShaderProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
   className?: string;
-  /** Base idle color of dots (hex or rgba). Default: "#373a39" */
+  /** Base idle color of dots (hex or rgba). Default: "#2a1d24" */
   dotColor?: string;
-  /** Highlight color of dots illuminated by cursor proximity. Default: "#89ffe1" */
+  /** Highlight color of dots illuminated by cursor proximity. Default: "#e1be7b" */
   accentColor?: string;
   /** Base radius of each individual dot in pixels. Default: 1.5 */
   dotSize?: number;
@@ -155,8 +156,8 @@ function createShader(gl: WebGLRenderingContext, type: number, source: string): 
 export const DotShader: React.FC<DotShaderProps> = ({
   children,
   className,
-  dotColor = '#373a39',
-  accentColor = '#89ffe1',
+  dotColor = '#2a1d24',
+  accentColor = '#e1be7b',
   dotSize = 1.5,
   spacing = 22,
   cursorRadius = 180,
@@ -172,21 +173,14 @@ export const DotShader: React.FC<DotShaderProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  // Live reduced motion, or a host page's data-motion-paused on <html>:
+  // render one still frame (time 0, no waves, no cursor) and stop the loop.
+  const reducedMotion = useMotionHold();
 
   // Inertial mouse position with exponential LERP
   const mouseTargetRef = useRef({ x: -9999, y: -9999 });
   const mouseCurrentRef = useRef({ x: -9999, y: -9999 });
   const isHoveredRef = useRef(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(media.matches);
-    const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    media.addEventListener('change', listener);
-    return () => media.removeEventListener('change', listener);
-  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactive || reducedMotion) return;
@@ -356,6 +350,8 @@ export const DotShader: React.FC<DotShaderProps> = ({
         const { width: nw, height: nh } = entry.contentRect;
         if (nw > 0 && nh > 0) {
           setupGridBuffers(nw, nh);
+          // Stopped (paused / held / off-screen): repaint the still frame.
+          if (!animFrameId) render(performance.now());
         }
       }
     });

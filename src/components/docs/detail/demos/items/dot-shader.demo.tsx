@@ -7,14 +7,14 @@ export const meta = { id: 'dot-shader', aliases: ['dotshader', 'dot-matrix-shade
 export async function preload(): Promise<void> {}
 
 const COLOR_PRESETS = [
-  { label: 'White', value: '#ffffff' },
-  { label: 'Grey', value: '#b1b2b5' },
+  { label: 'Ivory', value: '#fbf9de' },
+  { label: 'Grey', value: '#dcd1bc' },
   { label: 'Turquoise', value: '#89ffe1' },
   { label: 'Green', value: '#9ddf77' },
-  { label: 'Yellow', value: '#ffec72' },
+  { label: 'Gold', value: '#e1be7b' },
 ];
 
-/** Ore slider: label + value above a raised track (green fill, stone handle). */
+/** Ore slider: label + value above a raised track (gold fill, plum handle). */
 function OreSlider({
   label,
   min,
@@ -32,14 +32,14 @@ function OreSlider({
   return (
     <label className="group flex min-w-0 flex-col gap-[4px]">
       <span className="flex items-center justify-between gap-2 text-base">
-        <span className="text-[#ffffff]">{label}</span>
-        <span className="text-[#b1b2b5] tabular-nums">{value}</span>
+        <span className="text-[#fbf9de]">{label}</span>
+        <span className="text-[#dcd1bc] tabular-nums">{value}</span>
       </span>
       <span className="relative flex h-[36px] items-center px-[16px]">
         <span className="mc-ore-slider block w-full" style={{ '--fill': pct } as CSSProperties}>
           <span
             aria-hidden
-            className="mc-ore-slider-handle group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-[#ffffff]"
+            className="mc-ore-slider-handle group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-[#fbf9de]"
           />
         </span>
         <input
@@ -58,16 +58,16 @@ function OreSlider({
 
 export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
-  const [accentColor, setAccentColor] = useState('#ffffff');
+  const [accentColor, setAccentColor] = useState('#fbf9de');
   const [spacing, setSpacing] = useState(20);
   const [cursorRadius, setCursorRadius] = useState(160);
 
   return (
     <div key={demoKey} className="flex w-full flex-col gap-[20px]">
-      {/* Controls: colour swatch tiles (current = green slot; white = focus only) + two Ore sliders */}
+      {/* Controls: colour swatch tiles (current = gold slot; ivory = focus only) + two Ore sliders */}
       <div className="flex flex-col gap-[12px] sm:flex-row sm:items-end sm:gap-[24px]">
         <div className="flex shrink-0 flex-col gap-[4px]">
-          <span className="text-base text-[#ffffff]">Accent</span>
+          <span className="text-base text-[#fbf9de]">Accent</span>
           <div className="flex items-center gap-[8px] py-[2px]" role="radiogroup" aria-label="Accent colour">
             {COLOR_PRESETS.map((preset) => {
               const on = accentColor === preset.value;
@@ -80,11 +80,11 @@ export default function ComponentDemo(props: DemoProps) {
                   aria-label={preset.label}
                   title={preset.label}
                   onClick={() => setAccentColor(preset.value)}
-                  className={`mc-slot mc-slot-hover grid size-[44px] cursor-pointer place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff] ${
-                    on ? '!bg-[#387e24] !shadow-[inset_0_2px_0_#1d4d13]' : ''
+                  className={`mc-slot mc-slot-hover grid size-[44px] cursor-pointer place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fbf9de] ${
+                    on ? '!bg-[#e1be7b] !shadow-[inset_0_2px_0_#8a6a36]' : ''
                   }`}
                 >
-                  <span className="size-[24px] shadow-[0_0_0_2px_#1e1e1f]" style={{ background: preset.value }} />
+                  <span className="size-[24px] shadow-[0_0_0_2px_#120c10]" style={{ background: preset.value }} />
                 </button>
               );
             })}
@@ -99,7 +99,7 @@ export default function ComponentDemo(props: DemoProps) {
       {/* Live canvas in a sunken Ore well */}
       <div className="mc-slot relative h-[380px] w-full overflow-hidden">
         <DotShader
-          dotColor="#373a39"
+          dotColor="#2a1d24"
           accentColor={accentColor}
           spacing={spacing}
           dotSize={1.5}
@@ -111,8 +111,8 @@ export default function ComponentDemo(props: DemoProps) {
         >
           <div className="pointer-events-none relative z-10 mx-auto flex max-w-lg flex-col items-center justify-center gap-[8px] p-6 text-center select-none">
             <span className="mc-tag mc-tag-dark text-base">Point Primitive Dot Matrix</span>
-            <h3 className="text-2xl text-[#ffffff]">Interactive Dot Shader</h3>
-            <p className="max-w-md bg-[#1e1e1f] px-[8px] py-[2px] text-base text-[#b1b2b5]">
+            <h3 className="text-2xl text-[#fbf9de]">Interactive Dot Shader</h3>
+            <p className="max-w-md bg-[#120c10] px-[8px] py-[2px] text-base text-[#dcd1bc]">
               Move your pointer across the canvas for magnetic repulsion and proximity light.
             </p>
           </div>

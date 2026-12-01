@@ -79,18 +79,18 @@ const TASK_COLORS: Record<ScheduleTaskColor, { label: string; hex: string }> = {
   violet: { label: 'Violet', hex: '#7345e5' },
   pink: { label: 'Pink', hex: '#ad99e7' },
   rose: { label: 'Red', hex: '#ff8a8a' },
-  orange: { label: 'Orange', hex: '#e1b922' },
-  amber: { label: 'Amber', hex: '#ffec72' },
+  orange: { label: 'Orange', hex: '#d9a441' },
+  amber: { label: 'Amber', hex: '#ebcd92' },
   emerald: { label: 'Green', hex: '#9ddf77' },
   teal: { label: 'Teal', hex: '#2ccea6' },
-  slate: { label: 'Gray', hex: '#8c8d90' },
+  slate: { label: 'Gray', hex: '#aba092' },
 };
 
-/** Event chip: dark Ore face, #1e1e1f outline, 1-unit coloured status marker. */
+/** Event chip: dark Ore face, #120c10 outline, 1-unit coloured status marker. */
 const EVENT_CLASS = 'border-2 border-mc-900 bg-mc-700 text-mc-50';
 const markerStyle = (color: ScheduleTaskColor | undefined, done?: boolean): React.CSSProperties => ({
   boxShadow: `inset 2px 0 0 ${TASK_COLORS[color ?? 'sky'].hex}`,
-  ...(done ? { backgroundColor: '#313233' } : null),
+  ...(done ? { backgroundColor: '#1a1216' } : null),
 });
 
 const COLOR_ORDER = Object.keys(TASK_COLORS) as ScheduleTaskColor[];
@@ -711,7 +711,7 @@ const TimeGrid: React.FC<{
                 type="button"
                 onClick={() => onSelectDate(d)}
                 className={cn(
-                  'flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 border-l-2 border-mc-900 px-2 py-2 text-left first:border-l-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white',
+                  'flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 border-l-2 border-mc-900 px-2 py-2 text-left first:border-l-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-mc-50',
                   isSelected ? 'mc-selected' : 'hover:bg-white/[0.06]'
                 )}
               >
@@ -971,7 +971,7 @@ const MonthGrid: React.FC<{
               onDoubleClick={() => onCreateAt(d, 9 * 60)}
               className={cn(
                 'min-h-24 min-w-0 cursor-pointer border-b-2 border-l-2 border-mc-900 p-1 first:border-l-0',
-                !inMonth && 'bg-mc-900 opacity-50',
+                !inMonth && 'bg-mc-900 opacity-60',
                 d === selectedDate && 'mc-selected'
               )}
             >
@@ -985,7 +985,7 @@ const MonthGrid: React.FC<{
                   className={cn(
                     'flex h-6 min-w-8 cursor-pointer items-center justify-center px-1 text-base leading-5',
                     d === today
-                      ? 'bg-[#387e24] text-mc-50'
+                      ? 'bg-[#e1be7b] text-[#1e1418]'
                       : 'text-mc-200 hover:bg-mc-600 hover:text-mc-50'
                   )}
                 >
@@ -1224,9 +1224,9 @@ const WeekOverview: React.FC<{
   const counts = useMemo(() => {
     const statuses = [
       { id: 'todo', label: 'Not started', color: 'bg-mc-400', count: 0 },
-      { id: 'doing', label: 'In progress', color: 'bg-[#2e6be5]', count: 0 },
-      { id: 'late', label: 'Overdue', color: 'bg-mc-gold', count: 0 },
-      { id: 'done', label: 'Completed', color: 'bg-[#387e24]', count: 0 },
+      { id: 'doing', label: 'In progress', color: 'bg-[#89afff]', count: 0 },
+      { id: 'late', label: 'Overdue', color: 'bg-[#ff8a8a]', count: 0 },
+      { id: 'done', label: 'Completed', color: 'bg-[#e1be7b]', count: 0 },
     ];
     for (const t of inWeek) {
       if (t.done) statuses[3].count++;
@@ -1249,7 +1249,7 @@ const WeekOverview: React.FC<{
         </div>
         <h3 className="mt-1 text-base font-normal leading-5 text-mc-300">Everything at a glance</h3>
 
-        {/* Ore progress construction: framed #48494a track, full-height flat segments */}
+        {/* Ore progress construction: framed #392a32 track, full-height flat segments */}
         <div className="mc-progress mt-3 flex gap-[2px]">
           {inWeek.length === 0 ? (
             <span className="h-full flex-1" />
@@ -1326,7 +1326,7 @@ const TaskComposerModal: React.FC<{
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-mc-950/50 p-4"
     >
       <motion.form
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -1402,7 +1402,7 @@ const TaskComposerModal: React.FC<{
               Colour <span className="text-mc-50">{TASK_COLORS[color].label}</span>
             </p>
             {/* Ore selectable buttons, joined; the chosen colour is the current
-                (sunk green) button. White is keyboard focus only. */}
+                (sunk gold) button. White is keyboard focus only. */}
             <div role="radiogroup" aria-labelledby="schedule-task-colour" className="mt-2 flex flex-wrap items-center pb-[2px] pl-[4px] pr-[2px] pt-[4px]">
               {COLOR_ORDER.map((c) => (
                 <button
@@ -1418,14 +1418,14 @@ const TaskComposerModal: React.FC<{
                     color === c ? 'mc-button-current' : 'mc-button-general'
                   )}
                 >
-                  <span className="block size-6 shadow-[0_0_0_2px_#1e1e1f]" style={{ backgroundColor: TASK_COLORS[c].hex }} />
+                  <span className="block size-6 shadow-[0_0_0_2px_#120c10]" style={{ backgroundColor: TASK_COLORS[c].hex }} />
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Ore action strip: destructive left, Cancel stone, one green Save */}
+        {/* Ore action strip: destructive left, Cancel stone, one gold Save */}
         <div className="mc-popup-actions flex flex-wrap items-center justify-between gap-2 p-2">
           {onDelete ? (
             <button

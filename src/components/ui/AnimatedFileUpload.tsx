@@ -20,7 +20,7 @@ import { motionTransitions } from '../../lib/motion-tokens';
 import { OreSpinner } from '../../lib/mc';
 
 // Ore textbox focus ring (drag-over looks focused).
-const FIELD_HIGHLIGHTED: import('react').CSSProperties = { outline: '2px solid #ffffff', outlineOffset: 0 };
+const FIELD_HIGHLIGHTED: import('react').CSSProperties = { outline: '2px solid #fbf9de', outlineOffset: 0 };
 
 export type FileUploadStatus = 'queued' | 'uploading' | 'processing' | 'complete' | 'error';
 
@@ -485,7 +485,7 @@ export const AnimatedFileUpload: React.FC<AnimatedFileUploadProps> = ({
                       </div>
                     </div>
 
-                    {/* Ore progress bar: #48494a track, #6d6d6e frame, green fill */}
+                    {/* Ore progress bar: #392a32 track, #6e5c66 frame, gold fill */}
                     {(isUploading || isProcessing) && (
                       <div className="mc-progress mt-2" aria-hidden="true">
                         <motion.div

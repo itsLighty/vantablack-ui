@@ -45,9 +45,9 @@ export const ScrollProgressNavShowcase: React.FC = () => {
 
           <div id="sec-architecture" className="space-y-1 border-2 border-mc-900 bg-mc-800 px-4 py-3">
             <span className="text-base leading-5 text-mc-400">02 Architecture</span>
-            <h4 className="text-base font-normal leading-5 text-mc-50">Neutral Dark Design Tokens</h4>
+            <h4 className="text-base font-normal leading-5 text-mc-50">Plum Design Tokens</h4>
             <p className="text-base leading-5 text-mc-300">
-              Strict grayscale elevation hierarchy using #050505 canvas, #1e1e1f surface, and calibrated 2px #58585a borders.
+              Plum elevation hierarchy using a #22171d canvas, #2a1d24 panels, and calibrated 2px #45343d borders.
             </p>
           </div>
 

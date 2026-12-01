@@ -1,4 +1,4 @@
-import { Suspense, useState, useEffect, useCallback } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ComponentDirectory } from './components/sections/ComponentDirectory';
@@ -9,6 +9,8 @@ import { useSEO } from './lib/seo';
 import { scrollToTop } from './lib/utils';
 import { AlertCircle, ArrowLeft, ArrowRight, Grid } from 'lucide-react';
 import { lazyWithPreload } from './lib/lazy-preload';
+import { claimFocusOnClose, hasOpenModal, openModalLayers } from './lib/modal-stack';
+import { focusMainHeading } from './lib/route-focus';
 
 import { HeroSection as HeroSectionComponent } from './components/sections/HeroSection';
 import { SponsoredBy } from './components/sponsors/SponsoredBy';
@@ -21,7 +23,11 @@ export const AllComponentsPage = lazyWithPreload(() => import('./components/sect
 export const SponsorsPage = lazyWithPreload(() => import('./components/sponsors/SponsorsPage'), 'SponsorsPage');
 export const SponsorSuccessPage = lazyWithPreload(() => import('./components/sponsors/SponsorSuccessPage'), 'SponsorSuccessPage');
 export const SkillPage = lazyWithPreload(() => import('./components/skills/SkillPage'), 'SkillPage');
-export const SpotlightSearch = lazyWithPreload(() => import('./components/ui/SpotlightSearch'), 'SpotlightSearch');
+// Site search is imported eagerly: a lazily loaded dialog leaves a window on
+// a cold load where Tab moves on while the chunk downloads and the dialog then
+// takes focus from wherever the user went (WCAG 2.4.3).
+export { SpotlightSearch } from './components/ui/SpotlightSearch';
+import { SpotlightSearch } from './components/ui/SpotlightSearch';
 export const HeroSection = HeroSectionComponent;
 
 // Fast route lookup uses the lightweight catalog index. Component detail metadata
@@ -261,6 +267,25 @@ export function App({ initialPath }: AppProps = {}) {
     setRouteState(parseRouteFromUrl());
   }, []);
 
+  // 2.4.3: after a client-side navigation commits, focus moves to the new
+  // page's main heading. Only SPA navigations ask for it (not the initial
+  // load), and only a change of path counts: the catalog filter re-asserts
+  // /components on every keystroke, and picking the page you are already on
+  // is no navigation (a modal then hands focus back to its opener).
+  // A navigation started from inside an open modal (search result, phone
+  // menu or drawer link) claims focus before that modal closes: the modal
+  // skips its opener, and the heading takes focus once the modal has closed
+  // and released its inert background. Route focus wins over the opener.
+  const routeFocusPending = useRef<{ waitFor: readonly object[]; release: () => void } | null>(null);
+  const lastRoutePath = useRef<string | null>(null);
+  const cancelRouteFocus = useRef<() => void>(() => {});
+  const requestRouteFocus = useCallback(() => {
+    if (window.location.pathname === lastRoutePath.current) return;
+    routeFocusPending.current?.release();
+    const waitFor = openModalLayers();
+    routeFocusPending.current = { waitFor, release: waitFor.length > 0 ? claimFocusOnClose() : () => {} };
+  }, []);
+
   const navigate = useCallback(
     (path: string, replace = false) => {
       if (replace) {
@@ -268,25 +293,53 @@ export function App({ initialPath }: AppProps = {}) {
       } else {
         window.history.pushState(null, '', path);
       }
+      requestRouteFocus();
       syncUrlState();
     },
-    [syncUrlState]
+    [syncUrlState, requestRouteFocus]
   );
 
   useEffect(() => {
     syncUrlState();
-    window.addEventListener('popstate', syncUrlState);
-    return () => {
-      window.removeEventListener('popstate', syncUrlState);
+    const onPopState = () => {
+      requestRouteFocus();
+      syncUrlState();
     };
-  }, [syncUrlState]);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [syncUrlState, requestRouteFocus]);
 
-  // Global ⌘K / Ctrl+K keyboard shortcut
+  useEffect(() => {
+    const path = window.location.pathname;
+    const changed = lastRoutePath.current !== null && lastRoutePath.current !== path;
+    lastRoutePath.current = path;
+    const pending = routeFocusPending.current;
+    routeFocusPending.current = null;
+    if (!pending) return;
+    if (!changed) {
+      pending.release();
+      return;
+    }
+    // Not cancelled by a follow-up same-path update (e.g. a page clamp), only
+    // by the next real navigation or by unmount.
+    cancelRouteFocus.current();
+    cancelRouteFocus.current = focusMainHeading({ waitFor: pending.waitFor, onDone: pending.release });
+  }, [routeState]);
+  useEffect(() => () => cancelRouteFocus.current(), []);
+
+  // Global ⌘K / Ctrl+K keyboard shortcut. It toggles search, but stands down
+  // while another modal dialog (phone menu, catalog or docs drawer, full
+  // screen preview) is open: that dialog keeps focus and Escape, and search
+  // opens with Ctrl+K once it has closed. One consistent rule, no stacking.
+  const isSearchOpenRef = useRef(isSearchOpen);
+  isSearchOpenRef.current = isSearchOpen;
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        SpotlightSearch.preload();
+        if (!isSearchOpenRef.current && hasOpenModal()) return;
         setIsSearchOpen((prev) => !prev);
       }
     };
@@ -369,7 +422,6 @@ export function App({ initialPath }: AppProps = {}) {
   );
 
   const handleOpenSearch = useCallback(() => {
-    SpotlightSearch.preload();
     setIsSearchOpen(true);
   }, []);
 
@@ -379,17 +431,16 @@ export function App({ initialPath }: AppProps = {}) {
       style={activeView === 'sponsors' || activeView === 'sponsor-success' ? { fontFamily: 'var(--font-body)' } : undefined}
     >
       {activeView === 'showcase' && isLaunchOfferVisible && (
-        <div className="relative flex min-h-11 items-center justify-center border-b-2 border-mc-900 bg-mc-800 px-12 py-2 text-center text-base text-mc-yellow">
+        <div className="relative flex min-h-11 items-center justify-center border-b-2 border-mc-divider bg-mc-900 px-12 py-2 text-center text-base text-mc-gold">
           <a
             href="/sponsors"
-            aria-label="Launch offer: Sponsor EasyUI for $49 per month"
             onClick={(event) => {
               trackSponsorCta({ placement: 'home' });
               if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               handleNavigateSponsors();
             }}
-            className="flex items-center justify-center gap-2 hover:underline focus-visible:underline focus-visible:outline-none"
+            className="flex items-center justify-center gap-2 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 focus-visible:outline-offset-2"
           >
             <span>Launch offer: Sponsor EasyUI for $49 / month</span>
             <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
@@ -411,7 +462,7 @@ export function App({ initialPath }: AppProps = {}) {
         onNavigateDocs={() => handleNavigateDocs('introduction')}
         onNavigateHome={handleNavigateHome}
         onNavigateSponsors={handleNavigateSponsors}
-        activeView={activeView === 'component-not-found' || activeView === 'route-not-found' ? 'components' : activeView}
+        activeView={activeView === 'component-not-found' ? 'components' : activeView === 'route-not-found' ? 'none' : activeView}
       />
 
       {/* Main View Router */}
@@ -460,7 +511,7 @@ export function App({ initialPath }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={handleNavigateComponents}
-                    className="mc-button mc-button-colored flex h-[52px] items-center justify-center gap-2 px-[10px] text-base text-mc-50"
+                    className="mc-button mc-button-colored flex h-[52px] items-center justify-center gap-2 px-[10px] text-base"
                   >
                     <Grid className="size-6" />
                     <span>Browse Components</span>
@@ -493,7 +544,7 @@ export function App({ initialPath }: AppProps = {}) {
                   </p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                  <button type="button" onClick={handleNavigateComponents} className="mc-button mc-button-colored flex h-[52px] items-center justify-center gap-2 px-[10px] text-base text-mc-50">
+                  <button type="button" onClick={handleNavigateComponents} className="mc-button mc-button-colored flex h-[52px] items-center justify-center gap-2 px-[10px] text-base">
                     <Grid className="size-6" />
                     <span>Browse Components</span>
                   </button>
@@ -540,14 +591,12 @@ export function App({ initialPath }: AppProps = {}) {
 
       {/* Global Spotlight Search (⌘K) */}
       {isSearchOpen && (
-        <Suspense fallback={null}>
-          <SpotlightSearch
-            open={isSearchOpen}
-            onOpenChange={setIsSearchOpen}
-            onSelectComponent={handleSelectComponentById}
-            onNavigateDocs={handleNavigateDocs}
-          />
-        </Suspense>
+        <SpotlightSearch
+          open={isSearchOpen}
+          onOpenChange={setIsSearchOpen}
+          onSelectComponent={handleSelectComponentById}
+          onNavigateDocs={handleNavigateDocs}
+        />
       )}
     </div>
   );

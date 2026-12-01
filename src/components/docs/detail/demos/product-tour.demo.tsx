@@ -28,7 +28,7 @@ export const ProductTourDemoShowcase: React.FC = () => {
       <header className="flex flex-wrap items-center gap-[8px]">
         <div
           data-tour="stage-search"
-          className="mc-field flex h-[52px] flex-1 basis-full sm:basis-0 min-w-0 items-center gap-[8px] px-[12px] pt-[4px] text-[#b1b2b5]"
+          className="mc-field flex h-[52px] flex-1 basis-full sm:basis-0 min-w-0 items-center gap-[8px] px-[12px] pt-[4px] text-[#dcd1bc]"
         >
           <PixelSearch />
           <span className="truncate">Search projects…</span>
@@ -59,7 +59,7 @@ export const ProductTourDemoShowcase: React.FC = () => {
           { label: "Growth", val: "+24.8%" },
         ].map((item) => (
           <div key={item.label} className={cardStyle}>
-            <p className="truncate text-[#b1b2b5]">{item.label}</p>
+            <p className="truncate text-[#dcd1bc]">{item.label}</p>
             <p className="mt-[4px] text-base leading-[20px] sm:text-2xl sm:leading-[36px] tabular-nums text-mc-50">
               {item.val}
             </p>
@@ -76,12 +76,12 @@ export const ProductTourDemoShowcase: React.FC = () => {
           </span>
         </div>
         <div className="mc-separator-top" aria-hidden />
-        <p className="mt-[8px] text-[#b1b2b5]">
+        <p className="mt-[8px] text-[#dcd1bc]">
           Deployed release v2.4.0 to production · 2 minutes ago
         </p>
       </div>
 
-      <p className="text-[#b1b2b5] text-center px-2">
+      <p className="text-[#dcd1bc] text-center px-2">
         Click &quot;Start tour&quot; to launch the spotlight walkthrough with spring physics and responsive card docking.
       </p>
 

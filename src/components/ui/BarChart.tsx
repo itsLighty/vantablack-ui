@@ -44,9 +44,10 @@ export interface BarChartProps {
   className?: string;
 }
 
-// Ore data palette: neutral greys + ONE Ore accent (green fill) for the lead
-// series. Pass `color` on a series to override.
-const ORE_BAR_COLORS = ["#387e24", "#b1b2b5", "#6d6d6e", "#e3e3e5", "#8c8d90", "#48494a"];
+// Ore data palette: ONE brand accent (gold) for the lead series, then
+// parchment and plum-grey neutrals, then categorical hues. Every mark keeps
+// 3:1 against the #2a1d24 card. Pass `color` on a series to override.
+const ORE_BAR_COLORS = ["#e1be7b", "#dcd1bc", "#978a90", "#89afff", "#ad99e7", "#89ffe1"];
 
 // One GUI pixel = 2px: every bar edge is snapped to the even-pixel grid.
 const snap = (v: number) => Math.round(v / 2) * 2;
@@ -85,8 +86,8 @@ function LegendChip({
       {/* 12px square swatch with the Ore outline; hollow when the series is hidden */}
       <span
         aria-hidden="true"
-        className="size-3 shrink-0 border-2 border-[#1e1e1f]"
-        style={{ background: on ? color : "transparent", boxShadow: on ? undefined : "inset 0 0 0 2px #6d6d6e" }}
+        className="size-3 shrink-0 border-2 border-[#120c10]"
+        style={{ background: on ? color : "transparent", boxShadow: on ? undefined : "inset 0 0 0 2px #6e5c66" }}
       />
       {label}
     </button>
@@ -211,15 +212,15 @@ export function BarChart({
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
           shapeRendering="crispEdges"
-          className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mc-50"
+          className="block touch-pan-y overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-mc-50"
         >
           {/* grid + y labels */}
           {ticks.map((_, t) => {
             const gy = base - (t / 4) * ih;
-            // 2px (1 unit) grid lines on the even grid: #48494a on the #373a39 popup, baseline #6d6d6e
+            // 2px (1 unit) grid lines on the even grid: #392a32 on the #2a1d24 popup, baseline #6e5c66
             return (
               <g key={t}>
-                <line x1={snap(M.left)} x2={snap(width - M.right)} y1={snap(gy) + 1} y2={snap(gy) + 1} strokeWidth={2} stroke={t === 0 ? "#6d6d6e" : "#48494a"} />
+                <line x1={snap(M.left)} x2={snap(width - M.right)} y1={snap(gy) + 1} y2={snap(gy) + 1} strokeWidth={2} stroke={t === 0 ? "#6e5c66" : "#392a32"} />
                 <motion.text
                   key={tickText[t]}
                   x={M.left - 8}
@@ -299,7 +300,7 @@ export function BarChart({
                 {visible.map((s) => (
                   <li key={s.key} className="flex items-center justify-between gap-4 text-base">
                     <span className="flex items-center gap-2 text-mc-300">
-                      <span aria-hidden="true" className="size-3 shrink-0 border-2 border-[#1e1e1f]" style={{ background: s.color }} />
+                      <span aria-hidden="true" className="size-3 shrink-0 border-2 border-[#120c10]" style={{ background: s.color }} />
                       {s.label}
                     </span>
                     <span className="tabular-nums text-mc-50">{formatValue(val(data[active], s.key))}</span>
@@ -307,7 +308,7 @@ export function BarChart({
                 ))}
               </ul>
               {stacked && visible.length > 1 && (
-                <p className="mt-1 flex justify-between gap-4 border-t-2 border-[#1e1e1f] pt-1 text-base">
+                <p className="mt-1 flex justify-between gap-4 border-t-2 border-[#120c10] pt-1 text-base">
                   <span className="text-mc-300">Total</span>
                   <span className="tabular-nums text-mc-50">
                     {formatValue(visible.reduce((s, x) => s + val(data[active], x.key), 0))}

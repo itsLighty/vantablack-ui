@@ -14,8 +14,8 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
         <div className="flex min-h-[52px] items-center gap-3 pb-[2px]">
           <Trash2 className="size-4 shrink-0 text-mc-50" />
           <div className="min-w-0 flex-1">
-            <p className="mc-toast-title truncate">Archived</p>
-            <p className="mt-[4px] truncate [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">Click to undo</p>
+            <p className="mc-toast-title">Archived</p>
+            <p className="mt-[4px] text-base leading-5 text-mc-300">Click to undo</p>
           </div>
           <span className="mc-button flex h-11 shrink-0 items-center px-[10px] font-sans text-base text-mc-50">Undo</span>
         </div>
@@ -23,7 +23,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           <motion.div
             animate={{ width: hovered ? '10%' : '75%' }}
             transition={{ duration: 1.5 }}
-            className="h-full bg-mc-dark-green"
+            className="h-full bg-[#e1be7b]"
           />
         </div>
       </motion.div>

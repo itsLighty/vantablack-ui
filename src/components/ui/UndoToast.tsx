@@ -193,7 +193,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
               startTimeRef.current = Date.now();
               remainingTimeRef.current = (progress / 100) * duration;
             }}
-            // Ore toast: #1e1e1f surface, 2u/4u padding, hard 2-unit shadow,
+            // Ore toast: #120c10 surface, 2u/4u padding, hard 2-unit shadow,
             // 16px leading icon, white title, secondary description.
             className={cn(
               'mc-toast pointer-events-auto relative w-[440px] max-w-[calc(100vw-32px)] select-none',
@@ -223,13 +223,14 @@ export const UndoToast: React.FC<UndoToastProps> = ({
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  {/* OreToast type: pixel title (mc-toast-title), Noto Sans
-                      14px body copy on an 18px line */}
-                  <p className="mc-toast-title line-clamp-2 break-words" style={isRestored ? { color: '#9ddf77' } : undefined}>
+                  {/* Toast type: 16px pixel face on a 20px line for both the
+                      title (mc-toast-title) and the secondary body copy; both
+                      wrap rather than clamp */}
+                  <p className="mc-toast-title break-words" style={isRestored ? { color: '#9ddf77' } : undefined}>
                     {isRestored ? restoredMessage : title}
                   </p>
                   {description && !isRestored && (
-                    <p className="mt-[4px] line-clamp-2 [font-family:'Noto_Sans',sans-serif] text-[14px] leading-[18px] text-mc-300">
+                    <p className="mt-[4px] break-words text-base leading-5 text-mc-300">
                       {description}
                     </p>
                   )}
@@ -260,11 +261,11 @@ export const UndoToast: React.FC<UndoToastProps> = ({
             </div>
 
             {/* Countdown: 2-unit Ore loading strip flush along the bottom edge
-                (#48494a track, green fill). */}
+                (#392a32 track, gold fill). */}
             {showProgress && !isRestored && (
               <div className="absolute -bottom-[4px] -left-[8px] -right-[8px] h-[4px] bg-mc-700">
                 <motion.div
-                  className="h-full origin-left bg-mc-dark-green"
+                  className="h-full origin-left bg-[#e1be7b]"
                   style={{ scaleX: progress / 100 }}
                 />
               </div>

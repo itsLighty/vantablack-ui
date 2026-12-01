@@ -15,7 +15,7 @@ export default function ComponentDemo(props: DemoProps) {
 
   return (
     <div className="w-full max-w-3xl min-w-0">
-      {/* Ore popup (#373a39) as the chart card, 20px padding */}
+      {/* Ore popup (#2a1d24) as the chart card, 20px padding */}
       <section key={demoKey} className="mc-popup min-w-0 p-2">
         <header className="mb-4 min-w-0">
           <h3 className="text-base font-normal text-mc-50">Requests per second</h3>

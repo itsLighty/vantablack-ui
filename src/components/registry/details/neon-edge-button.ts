@@ -15,9 +15,9 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/neon-edge-button",
-  "installPromptHash": "f8ef3d3b54118830de9022443d39e1ccc3def036dec523c5129054e4695031fd",
+  "installPromptHash": "9a9797a13007610844111cfd729be6b76f62b4f3f89282a4d70270d63f4a433a",
   "features": [
-    "Ore default button: #1e1e1f outline, light bevel, stroke and 2-unit extrusion",
+    "Ore default button: #120c10 outline, light bevel, stroke and 2-unit extrusion",
     "Face sinks into the extrusion on press; hover darkens the face",
     "No edge light or glow: the outer white ring only appears for keyboard focus"
   ],
@@ -60,6 +60,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ],
   "featured": true

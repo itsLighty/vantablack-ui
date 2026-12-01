@@ -17,7 +17,7 @@ return (
         <div className="py-12 px-4 w-full flex flex-col items-center justify-center gap-4">
           <MagneticButton key={demoKey} variant="primary" size="lg" strength={0.4}>
             <span>Magnetic Button</span>
-            <Sparkles className="size-6 shrink-0 text-mc-50" />
+            <Sparkles className="size-6 shrink-0" />
           </MagneticButton>
           <p className="text-base text-mc-300 text-center">Hover cursor around button to test magnetic pull</p>
         </div>

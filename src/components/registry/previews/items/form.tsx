@@ -11,8 +11,8 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
                 <span className="text-mc-red">*</span>
               </div>
               <div
-                className="mc-field h-[52px] px-[12px] flex items-center justify-between text-[#ffffff]"
-                style={hovered ? { outline: '2px solid #ffffff', outlineOffset: 0 } : undefined}
+                className="mc-field h-[52px] px-[12px] flex items-center justify-between text-[#fbf9de]"
+                style={hovered ? { outline: '2px solid #fbf9de', outlineOffset: 0 } : undefined}
               >
                 <span className="truncate">alex@easyui.dev</span>
                 {hovered && <span className="text-mc-50">_</span>}

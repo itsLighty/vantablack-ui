@@ -120,9 +120,9 @@ export const BatchGestureTray: React.FC<BatchGestureTrayProps> = ({
   return (
     <div className={cn('relative w-full', className)}>
       {/* Ore list: framed list area; rows are list entries with the Ore
-          selection (mc-selected: #48494a face, dark/light rules, no white —
+          selection (mc-selected: #392a32 face, dark/light rules, no white —
           white is keyboard focus only). */}
-      <div className="border-2 border-[#1e1e1f] bg-[#313233]">
+      <div className="border-2 border-[#120c10] bg-[#1a1216]">
         <div className="flex flex-col p-2 gap-1" role="group" aria-label="Selectable items list">
           {items.map((item) => {
             const isSelected = selectedIds.includes(item.id);
@@ -144,7 +144,7 @@ export const BatchGestureTray: React.FC<BatchGestureTrayProps> = ({
                   'group min-h-[64px] px-3 py-2 flex items-center gap-3 cursor-pointer select-none outline-none',
                   isSelected
                     ? 'mc-selected'
-                    : 'hover:bg-[#3c3d3e] focus-visible:shadow-[inset_0_0_0_2px_#ffffff]'
+                    : 'hover:bg-[#352730] focus-visible:shadow-[inset_0_0_0_2px_#fbf9de]'
                 )}
               >
                 {/* Ore checkbox; the checked face pops in on top. */}
@@ -163,14 +163,14 @@ export const BatchGestureTray: React.FC<BatchGestureTrayProps> = ({
                 </span>
 
                 {item.icon && (
-                  <span className="size-6 flex items-center justify-center text-[#b1b2b5] shrink-0 [&>svg]:size-6">
+                  <span className="size-6 flex items-center justify-center text-[#dcd1bc] shrink-0 [&>svg]:size-6">
                     {item.icon}
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="text-base leading-5 text-white truncate">{item.title}</p>
+                  <p className="text-base leading-5 text-mc-50 truncate">{item.title}</p>
                   {item.subtitle && (
-                    <p className="text-base leading-5 text-[#b1b2b5] truncate">{item.subtitle}</p>
+                    <p className="text-base leading-5 text-[#dcd1bc] truncate">{item.subtitle}</p>
                   )}
                 </div>
               </motion.div>
@@ -180,7 +180,7 @@ export const BatchGestureTray: React.FC<BatchGestureTrayProps> = ({
       </div>
 
       {/* Floating batch action tray: an Ore popup — count + select-all on top,
-          the action buttons in the #585959 actions strip. */}
+          the action buttons in the #4d3b45 actions strip. */}
       <AnimatePresence>
         {selectedIds.length > 0 && (
           <motion.div
@@ -200,7 +200,7 @@ export const BatchGestureTray: React.FC<BatchGestureTrayProps> = ({
                 role="checkbox"
                 aria-checked={allSelected ? true : someSelected ? 'mixed' : false}
                 onClick={handleSelectAll}
-                className="group flex min-h-11 items-center gap-3 px-1 text-base text-white cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-white"
+                className="group flex min-h-11 items-center gap-3 px-1 text-base text-mc-50 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
               >
                 <span
                   aria-hidden="true"

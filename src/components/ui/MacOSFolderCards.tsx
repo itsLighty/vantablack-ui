@@ -28,28 +28,28 @@ const defaultItems: MacOSFolderCardItem[] = [
     title: 'Registry Sync',
     description: 'Catalog files react to component source changes.',
     meta: '01',
-    icon: <Layers className="size-4 text-white" />,
+    icon: <Layers className="size-4 text-mc-50" />,
   },
   {
     id: 'audit',
     title: 'SEO Audit',
     description: 'Generated metadata is verified before release.',
     meta: '02',
-    icon: <Sparkles className="size-4 text-white" />,
+    icon: <Sparkles className="size-4 text-mc-50" />,
   },
   {
     id: 'ship',
     title: 'Component Ship',
     description: 'Consumers install source-owned UI through shadcn.',
     meta: '03',
-    icon: <Terminal className="size-4 text-white" />,
+    icon: <Terminal className="size-4 text-mc-50" />,
   },
   {
     id: 'engine',
     title: 'Motion Engine',
     description: 'Physics-calibrated spring tokens with zero jitter.',
     meta: '04',
-    icon: <Cpu className="size-4 text-white" />,
+    icon: <Cpu className="size-4 text-mc-50" />,
   },
 ];
 
@@ -121,7 +121,7 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
             role="button"
             aria-expanded={false}
             aria-label={`${folderTitle} folder. Click to reveal cards.`}
-            className="group flex flex-col items-center gap-4 cursor-pointer outline-none p-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
+            className="group flex flex-col items-center gap-4 cursor-pointer outline-none p-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50"
           >
             <motion.div
               animate={peek ? { y: -6 } : { y: 0 }}
@@ -129,16 +129,16 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
               transition={motionTransitions.springSnappy}
               className="relative h-40 w-56 select-none"
             >
-              {/* Back of the folder = one Ore popup: #373a39 body in a 1-unit
-                  frame, a #585959 header strip across its top, and the tab is
+              {/* Back of the folder = one Ore popup: #2a1d24 body in a 1-unit
+                  frame, a #4d3b45 header strip across its top, and the tab is
                   that strip continuing up (no outline between tab and body). */}
               <div className="mc-popup-frame absolute inset-x-0 bottom-0 top-[24px]" />
               <div className="mc-popup-header absolute left-[2px] right-[2px] top-[26px] h-[22px] min-h-0" />
-              <div className="absolute left-0 top-0 h-[26px] w-24 border-2 border-b-0 border-[#1e1e1f] bg-[#585959] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]" />
+              <div className="absolute left-0 top-0 h-[26px] w-24 border-2 border-b-0 border-[#120c10] bg-[#4d3b45] shadow-[inset_2px_2px_0_rgb(255_255_255/0.2)]" />
               {/* bridge: the tab face runs over the body's top edge into the strip */}
-              <div className="absolute left-[2px] top-[24px] h-[4px] w-[92px] bg-[#585959] shadow-[inset_2px_0_0_rgb(255_255_255/0.2)]" />
+              <div className="absolute left-[2px] top-[24px] h-[4px] w-[92px] bg-[#4d3b45] shadow-[inset_2px_0_0_rgb(255_255_255/0.2)]" />
 
-              {/* Peek cards: mini Ore popups (header strip on #373a39 body) */}
+              {/* Peek cards: mini Ore popups (header strip on #2a1d24 body) */}
               <div className="absolute inset-x-3 bottom-3 top-12 pointer-events-none">
                 {peekCards
                   .map((item, i) => ({ item, i }))
@@ -189,7 +189,7 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
             transformTemplate={snapTransform}
             transition={motionTransitions.springGentle}
             // One Ore popup: centred title strip (count badge + seamless close)
-            // over a #373a39 body holding the card popups.
+            // over a #2a1d24 body holding the card popups.
             className="mc-popup-frame w-full"
             onKeyDown={(e) => {
               if (e.key === 'Escape') setIsOpen(false);
@@ -204,7 +204,7 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
               </span>
             </div>
 
-            {/* Cards grid: each card is an Ore popup (#585959 strip on a #373a39 body) */}
+            {/* Cards grid: each card is an Ore popup (#4d3b45 strip on a #2a1d24 body) */}
             <div className="grid w-full gap-[16px] p-[10px] sm:grid-cols-2 sm:p-[20px]">
               {items.map((item, index) => (
                 <motion.article
@@ -219,7 +219,7 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
                     delay: index * 0.03,
                   }}
                   whileHover={reducedMotion ? undefined : { y: -2 }}
-                  className="mc-popup-frame flex cursor-pointer flex-col shadow-[4px_4px_0_0_rgb(0_0_0/0.35)]"
+                  className="mc-popup-frame flex cursor-pointer flex-col shadow-[4px_4px_0_0_rgb(10_7_9/0.35)]"
                 >
                   {/* OrePopupHeader: title centred in the space left of the badge */}
                   <div className="mc-popup-header flex min-h-[47px] items-center gap-[8px] px-[14px] py-[6px]">
@@ -230,8 +230,8 @@ export const MacOSFolderCards: React.FC<MacOSFolderCardsProps> = ({
                   </div>
                   {/* body: 16px icon slot, 12px gap, then the text */}
                   <div className="flex items-start gap-[12px] p-[20px] max-sm:p-[16px]">
-                    <span className="mt-[2px] flex size-4 shrink-0 items-center justify-center text-white [&>svg]:size-4">
-                      {item.icon || <Layers className="size-4 text-white" />}
+                    <span className="mt-[2px] flex size-4 shrink-0 items-center justify-center text-mc-50 [&>svg]:size-4">
+                      {item.icon || <Layers className="size-4 text-mc-50" />}
                     </span>
                     <p className="min-w-0 text-base text-mc-50">{item.description}</p>
                   </div>

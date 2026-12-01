@@ -78,30 +78,30 @@ const meta: EasyUIComponentMeta = {
 
 export function StickyPagesDemo() {
   return (
-    <div className="w-full bg-slate-950">
+    <div className="w-full bg-mc-page">
       {/* Intro content */}
       <div className="h-96 flex items-center justify-center">
-        <p className="text-slate-400">Scroll down to see the sticky pages stack</p>
+        <p className="text-mc-400">Scroll down to see the sticky pages stack</p>
       </div>
 
       {/* Sticky Stacking Pages */}
       <StickyPages>
-        <StickyPage className="bg-slate-900 flex items-center justify-center">
-          <h2 className="text-4xl font-bold text-white">01. Architected for Speed</h2>
+        <StickyPage className="bg-mc-750 flex items-center justify-center">
+          <h2 className="text-4xl font-bold text-mc-50">01. Architected for Speed</h2>
         </StickyPage>
 
-        <StickyPage className="bg-indigo-950 flex items-center justify-center">
-          <h2 className="text-4xl font-bold text-white">02. Modern Aesthetic System</h2>
+        <StickyPage className="bg-mc-700 flex items-center justify-center">
+          <h2 className="text-4xl font-bold text-mc-50">02. Modern Aesthetic System</h2>
         </StickyPage>
 
-        <StickyPage className="bg-sky-950 flex items-center justify-center">
-          <h2 className="text-4xl font-bold text-white">03. Production Grade Components</h2>
+        <StickyPage className="bg-mc-800 flex items-center justify-center">
+          <h2 className="text-4xl font-bold text-mc-50">03. Production Grade Components</h2>
         </StickyPage>
       </StickyPages>
 
       {/* Subsequent normal page content */}
-      <div className="h-96 flex items-center justify-center bg-black">
-        <p className="text-slate-400">Normal scroll resumes seamlessly here.</p>
+      <div className="h-96 flex items-center justify-center bg-mc-900">
+        <p className="text-mc-400">Normal scroll resumes seamlessly here.</p>
       </div>
     </div>
   );

@@ -3,9 +3,9 @@ import type { DetailPartProps, PkgManager } from '../types';
 import { cn } from '../../../../lib/utils';
 import { McCode } from '../../McCode';
 import { McCopyButton, McPanel } from './content';
-import { mcButtonActive, mcButtonSm, mcCodeWell, mcLink, mcSegment } from '../../../layout/mc-chrome';
+import { mcButtonActive, mcButtonSm, mcCodeWell, mcInlineLink, mcSegment } from '../../../layout/mc-chrome';
 
-/** Segmented choice: Ore selectable buttons fused at one unit; current = sunk green. */
+/** Segmented choice: Ore selectable buttons fused at one unit; current = sunk gold. */
 const choiceButton = (active: boolean, width = 'w-24') =>
   cn(mcButtonSm, 'mc-selectable h-[54px]', width, 'px-3', active ? mcButtonActive : 'mc-button-general');
 
@@ -91,7 +91,7 @@ export const InstallSection: React.FC<DetailPartProps> = (props) => {
 
           <p className="text-base text-mc-300 pt-1">
             2. Copy the component source code from the{' '}
-            <button onClick={() => setActiveTab('code')} className={mcLink}>
+            <button type="button" onClick={() => setActiveTab('code')} className={mcInlineLink}>
               Code tab
             </button>{' '}
             into your project at <code className="text-mc-50 break-all">components/ui/{component.id}.tsx</code>.

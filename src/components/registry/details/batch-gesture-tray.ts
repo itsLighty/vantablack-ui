@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/batch-gesture-tray",
-  "installPromptHash": "f1f347d8c26b830ff5e8d2c10012b4786241dd0665f691c8309347221a5d5778",
+  "installPromptHash": "0aa0228a73efc4791c2bc7b476d5eddf39a6bf2928da26ca31bd733699e80e51",
   "features": [
     "Spring slide-up bottom tray appearing automatically when 1 or more items are selected",
     "Integrated selection counter badge with Select-All / Deselect-All triggers",

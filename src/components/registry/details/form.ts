@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Tailwind"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/form",
-  "installPromptHash": "c186a0c5d96e5527f91498c62256417dc0f8d1eba454ac85d898c155217fc61d",
+  "installPromptHash": "7eef2228395877d0dc47cbacb71b18ed84bb1b0025f5a323b1fe7b1af2f51985",
   "features": [
     "Modular layout primitives: Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage",
     "Comprehensive controls: Input, Textarea, Select, Checkbox, RadioGroup, Switch",
@@ -64,13 +64,16 @@ const component: EasyComponentMeta = {
     }
   ],
   "accessibility": [
-    "Semantic label-input association with generated IDs",
+    "Every FormLabel names its Input or Textarea: htmlFor points at the control id (generated inside a FormItem when none is given)",
+    "Password visibility toggle is a real tab stop with aria-pressed and the ivory focus ring",
+    "Required asterisks are decorative (aria-hidden): mark the control itself with aria-required=\"true\", as in the example",
+    "Select is a select-only combobox: focus stays on the trigger (aria-expanded, aria-controls, aria-activedescendant into the listbox), and a required Select exposes aria-required on that trigger",
     "ARIA role=\"alert\" on animated validation messages",
     "role=\"switch\" and role=\"radiogroup\" with proper aria-checked attributes",
-    "Sky-400 focus ring on all interactive focusable elements"
+    "Ivory focus ring on all interactive focusable elements"
   ],
   "createdAt": "2026-08-19",
-  "usageCode": "import { Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, Input, Button } from \"@/components/ui/form\";\nimport { useState } from \"react\";\n\nexport function Demo() {\n  const [email, setEmail] = useState(\"\");\n  const [error, setError] = useState(\"\");\n\n  const handleSubmit = (e: React.FormEvent) => {\n    e.preventDefault();\n    if (!email.includes(\"@\")) {\n      setError(\"Please enter a valid email address.\");\n    } else {\n      setError(\"\");\n    }\n  };\n\n  return (\n    <Form onSubmit={handleSubmit} className=\"max-w-sm\">\n      <FormItem>\n        <FormLabel required>Email Address</FormLabel>\n        <FormControl>\n          <Input\n            type=\"email\"\n            placeholder=\"you@company.com\"\n            value={email}\n            onChange={(e) => setEmail(e.target.value)}\n            error={!!error}\n          />\n        </FormControl>\n        <FormDescription>We will never share your email.</FormDescription>\n        <FormMessage error={error} />\n      </FormItem>\n      <Button type=\"submit\" variant=\"primary\" fullWidth>\n        Submit\n      </Button>\n    </Form>\n  );\n}",
+  "usageCode": "import { Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, Input, Button } from \"@/components/ui/form\";\nimport { useState } from \"react\";\n\nexport function Demo() {\n  const [email, setEmail] = useState(\"\");\n  const [error, setError] = useState(\"\");\n\n  const handleSubmit = (e: React.FormEvent) => {\n    e.preventDefault();\n    if (!email.includes(\"@\")) {\n      setError(\"Please enter a valid email address.\");\n    } else {\n      setError(\"\");\n    }\n  };\n\n  return (\n    <Form onSubmit={handleSubmit} className=\"max-w-sm\">\n      <FormItem>\n        <FormLabel required htmlFor=\"email\">Email Address</FormLabel>\n        <FormControl>\n          <Input\n            id=\"email\"\n            type=\"email\"\n            aria-required=\"true\"\n            placeholder=\"you@company.com\"\n            value={email}\n            onChange={(e) => setEmail(e.target.value)}\n            error={!!error}\n          />\n        </FormControl>\n        <FormDescription>We will never share your email.</FormDescription>\n        <FormMessage error={error} />\n      </FormItem>\n      <Button type=\"submit\" variant=\"primary\" fullWidth>\n        Submit\n      </Button>\n    </Form>\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

@@ -20,9 +20,9 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           animate={{ z: 0, y: hovered ? 8 : 0 }}
           className="absolute flex h-[88px] w-52 flex-col mc-popup-frame"
         >
-          <span className="mc-popup-header min-h-0 px-[10px] py-[4px] text-base text-[#ffffff]">Spatial Layer</span>
-          <span className="px-[10px] py-[8px] text-base text-[#b1b2b5]">
-            <span className="text-[#9ddf77]">translateZ</span> depth
+          <span className="mc-popup-header min-h-0 px-[10px] py-[4px] text-base text-[#fbf9de]">Spatial Layer</span>
+          <span className="px-[10px] py-[8px] text-base text-[#dcd1bc]">
+            <span className="text-[#e1be7b]">translateZ</span> depth
           </span>
         </motion.div>
       </div>

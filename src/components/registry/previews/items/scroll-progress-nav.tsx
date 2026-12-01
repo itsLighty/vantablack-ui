@@ -10,7 +10,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           <span className="flex h-11 items-center gap-2 px-3 text-base text-mc-300">
             <span className="text-mc-400">01</span>Intro
           </span>
-          <span className="mc-selected flex h-11 items-center gap-2 px-3 text-base text-mc-50">
+          <span className="mc-selected-nav flex h-11 items-center gap-2 px-3 text-base">
             <span className="text-mc-300">02</span>Features
           </span>
           <span className="hidden h-11 items-center gap-2 px-3 text-base text-mc-300 sm:flex">

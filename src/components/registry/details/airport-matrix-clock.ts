@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Reduced Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/airport-matrix-clock",
-  "installPromptHash": "e45010e403a5693e3b2b4f1cb02ea36a17b424392acc3a59de77f434dc8e74b3",
+  "installPromptHash": "8827f30af7436b7d3f9240ceed7ca10cc0beb96e1857b7b930ca2a3c2fbba10c",
   "features": [
     "IANA timezone formatting handles local time and daylight-saving changes without a time service",
     "Three-city default with a five-city maximum, duplicate removal, and safe fallback for invalid input",
@@ -97,6 +97,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/motion-tokens.ts",
       "type": "registry:lib",
       "target": "lib/motion-tokens.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

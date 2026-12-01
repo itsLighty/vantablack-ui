@@ -27,23 +27,23 @@ Import path and example from component metadata:
 ```tsx
 <GlyphMatrix
   className="h-[500px] w-full rounded-none"
-  color="#9ddf77"
-  headColor="#FFFFFF"
+  color="#e1be7b"
+  headColor="#fbf9de"
   speed={1.2}
   interactive
 >
   <div className="text-center">
-    <h2 className="text-3xl font-bold text-white tracking-tight">Wake up, Neo...</h2>
-    <p className="text-emerald-400/80 text-sm mt-2 font-mono">The Matrix has you.</p>
+    <h2 className="text-3xl font-bold text-mc-50 tracking-tight">Wake up, Neo...</h2>
+    <p className="text-mc-300 text-sm mt-2 font-mono">The Matrix has you.</p>
   </div>
 </GlyphMatrix>
 ```
 
 Declared props:
 - `fontSize` (number); default: 16 — Font size in pixels for the glyph grid
-- `color` (string); default: '#9ddf77' — Primary rain stream color
-- `headColor` (string); default: '#FFFFFF' — Color of the leading head glyph in each column
-- `backgroundColor` (string); default: '#1e1e1f' — Background color used for trail fading
+- `color` (string); default: '#e1be7b' — Primary rain stream color
+- `headColor` (string); default: '#fbf9de' — Color of the leading head glyph in each column
+- `backgroundColor` (string); default: '#120c10' — Background color used for trail fading
 - `speed` (number); default: 1 — Fall speed multiplier
 - `fadeRate` (number); default: 0.06 — Decay rate per frame for phosphor trails
 - `interactive` (boolean); default: true — Whether mouse proximity disturbs and accelerates glyph streams

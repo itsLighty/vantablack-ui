@@ -85,19 +85,20 @@ const hash = (s: string) => {
 
 function inkFor(hex: string) {
   const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return "#ffffff";
+  if (!m) return "#fbf9de";
   const n = parseInt(m[1], 16);
   const lin = (c: number) => ((c / 255) <= 0.03928 ? c / 255 / 12.92 : (((c / 255) + 0.055) / 1.055) ** 2.4);
   const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  return L > 0.4 ? "#1e1e20" : "#ffffff";
+  // pick whichever ink has more contrast (crossover at L ~ 0.19)
+  return L > 0.19 ? "#1e1418" : "#fbf9de";
 }
 
 // Minecraft focus = a 1-GUI-px white frame.
-const focusRing = "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white";
+const focusRing = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-mc-50";
 
-/** Ore construction on a cover/spine: 1-unit #1e1e1f outline, light top/left
+/** Ore construction on a cover/spine: 1-unit #120c10 outline, light top/left
  *  bevel and a 2-unit darker ledge at the bottom. */
-const bevel = "inset 0 0 0 2px #1e1e1f, inset 4px 4px 0 0 rgba(255,255,255,0.2), inset 0 -6px 0 0 rgba(0,0,0,0.3)";
+const bevel = "inset 0 0 0 2px #120c10, inset 4px 4px 0 0 rgba(255,255,255,0.2), inset 0 -6px 0 0 rgba(0,0,0,0.3)";
 const bevelFlat = "inset 4px 4px 0 0 rgba(255,255,255,0.2), inset -4px -4px 0 0 rgba(0,0,0,0.3)";
 
 /** Pixel ornaments for generated covers (one GUI pixel per cell, stepped, no curves). */
@@ -187,7 +188,7 @@ const face = (w: number, h: number) =>
 
 // Page edges: hard 1-GUI-px stripes (no blending).
 const PAGES_BG =
-  "repeating-linear-gradient(90deg, #ffffff 0 2px, #d0d1d5 2px 4px)";
+  "repeating-linear-gradient(90deg, #fbf9de 0 2px, #ebe3cb 2px 4px)";
 
 function BookObject({
   book,
@@ -210,7 +211,7 @@ function BookObject({
   const ink = book.ink ?? inkFor(book.color);
   // Minecraft has one typeface; `type` is kept for API compatibility.
   const fam = "font-sans";
-  const darkInk = ink !== "#ffffff";
+  const darkInk = ink !== "#fbf9de";
   const inkShadow = darkInk ? "none" : undefined; // dark text on light covers has no shadow (like light panels)
   const orn = hash(book.id + "o") % 3;
 
@@ -267,25 +268,25 @@ function BookObject({
 
       {/* title page, revealed when the cover opens */}
       <div
-        style={{ position: "absolute", left: -W / 2 + 2, top: -H / 2 + 4, width: W - 6, height: H - 8, transform: `translateZ(${T / 2 - 2}px)`, background: "#e3e3e5", boxShadow: "inset -2px -2px 0 0 #d0d1d5", backfaceVisibility: "hidden" }}
+        style={{ position: "absolute", left: -W / 2 + 2, top: -H / 2 + 4, width: W - 6, height: H - 8, transform: `translateZ(${T / 2 - 2}px)`, background: "#f3eed5", boxShadow: "inset -2px -2px 0 0 #ebe3cb", backfaceVisibility: "hidden" }}
       >
         <motion.div
           className="mc-no-shadow flex h-full flex-col justify-between overflow-hidden text-base leading-[18px]"
-          style={{ padding: pad(10), color: "#1e1e20" }}
+          style={{ padding: pad(10), color: "#1e1418" }}
           initial={false}
           animate={{ opacity: pose === "open" ? 1 : 0 }}
           transition={{ duration: reduce ? 0 : 0.5, delay: pose === "open" ? 0.75 : 0 }}
         >
-          <p className="line-clamp-2" style={{ color: "#8c8d90" }}>
+          <p className="line-clamp-2" style={{ color: "#aba092" }}>
             {book.author}
           </p>
           <div>
             <p className={cx("font-normal line-clamp-4 [overflow-wrap:anywhere]", fam)}>
               {book.title}
             </p>
-            <span className="mt-2 block h-0.5 w-8" style={{ background: "#8c8d90" }} />
+            <span className="mt-2 block h-0.5 w-8" style={{ background: "#aba092" }} />
           </div>
-          <p style={{ color: "#8c8d90" }}>{book.year ?? ""}</p>
+          <p style={{ color: "#aba092" }}>{book.year ?? ""}</p>
         </motion.div>
       </div>
 
@@ -316,7 +317,9 @@ function BookObject({
                 </p>
                 <div>
                   <span className="mb-2 block h-0.5 w-8" style={{ background: ink, opacity: 0.5 }} />
-                  <p className="line-clamp-2" style={{ opacity: darkInk ? 0.75 : 0.7 }}>
+                  {/* full-strength ink: any fade drops ivory on the blue/red
+                      covers below 4.5:1 once the hovered book opens */}
+                  <p className="line-clamp-2">
                     {book.author}
                   </p>
                 </div>
@@ -331,7 +334,7 @@ function BookObject({
             left: 0,
             top: 0,
             transform: "rotateY(180deg)",
-            background: `color-mix(in srgb, ${book.color} 16%, #e3e3e5)`,
+            background: `color-mix(in srgb, ${book.color} 16%, #f3eed5)`,
             boxShadow: "inset -4px 0 0 0 rgba(0,0,0,0.25)",
           }}
         />
@@ -514,7 +517,7 @@ export function Bookshelf({
                   {/* shadow on the shelf */}
                   <motion.span
                     aria-hidden
-                    className="pointer-events-none absolute bottom-0 left-1/2 bg-black/70"
+                    className="pointer-events-none absolute bottom-0 left-1/2 bg-mc-950/70"
                     style={{ height: even(8 * geo.s), marginLeft: 0 }}
                     initial={false}
                     animate={{
@@ -536,7 +539,7 @@ export function Bookshelf({
           {/* the board: a raised Ore block (outline, light top bevel, 2-unit ledge) */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-2 bottom-0 h-[16px] border-2 border-[#1e1e1f] bg-[#6d6d6e] shadow-[inset_0_2px_0_0_rgba(255,255,255,0.2),inset_0_-4px_0_0_#48494a]"
+            className="pointer-events-none absolute inset-x-2 bottom-0 h-[16px] border-2 border-[#120c10] bg-[#6e5c66] shadow-[inset_0_2px_0_0_rgba(255,255,255,0.2),inset_0_-4px_0_0_#392a32]"
           />
         </div>
       </div>
@@ -560,21 +563,21 @@ export function Bookshelf({
                 className="mc-popup-frame"
               >
                 <div className="mc-popup-body">
-                  <p className="text-base text-[#b1b2b5]">
+                  <p className="text-base text-[#dcd1bc]">
                     {openBook.author}
                     {openBook.year ? ` · ${openBook.year}` : ""}
                   </p>
-                  <h3 className="mt-1 text-2xl leading-[36px] text-white break-words">{openBook.title}</h3>
+                  <h3 className="mt-1 text-2xl leading-[36px] text-mc-50 break-words">{openBook.title}</h3>
                   {(openBook.rating !== undefined || openBook.tags?.length) && (
                     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
                       {openBook.rating !== undefined && (
                         <span className="inline-flex items-center gap-2" role="img" aria-label={`Rated ${openBook.rating} out of 5`}>
                           <span className="flex gap-0.5">
                             {[1, 2, 3, 4, 5].map((n) => (
-                              <PixelBitmap key={n} rows={STAR} className={cx("h-[18px] w-[18px]", n <= Math.round(openBook.rating!) ? "text-[#ffec72]" : "text-[#58585a]")} />
+                              <PixelBitmap key={n} rows={STAR} className={cx("h-[18px] w-[18px]", n <= Math.round(openBook.rating!) ? "text-[#ebcd92]" : "text-[#4d3b45]")} />
                             ))}
                           </span>
-                          <span className="text-base tabular-nums text-[#ffec72]">{openBook.rating.toFixed(1)}</span>
+                          <span className="text-base tabular-nums text-[#ebcd92]">{openBook.rating.toFixed(1)}</span>
                         </span>
                       )}
                       {openBook.tags?.map((t) => (
@@ -584,7 +587,7 @@ export function Bookshelf({
                       ))}
                     </div>
                   )}
-                  {openBook.description && <p className="mt-3 text-base leading-5 text-[#b1b2b5]">{openBook.description}</p>}
+                  {openBook.description && <p className="mt-3 text-base leading-5 text-[#dcd1bc]">{openBook.description}</p>}
                 </div>
                 <div className="mc-popup-actions flex items-center gap-2 px-2 py-3">
                   {actions ? (
@@ -611,8 +614,8 @@ export function Bookshelf({
               </div>
             ) : activeBook ? (
               <div className="text-center" aria-hidden>
-                <p className="text-base text-white">{activeBook.title}</p>
-                <p className="text-base text-[#b1b2b5]">{activeBook.author}</p>
+                <p className="text-base text-mc-50">{activeBook.title}</p>
+                <p className="text-base text-[#dcd1bc]">{activeBook.author}</p>
               </div>
             ) : null}
           </motion.div>

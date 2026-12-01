@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Pointer Scrubbing"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/metric-hud",
-  "installPromptHash": "d8a4cb4b892a8fd9e3c5947dbc1b76f2a3988a7fd163984fb5a5662181806f28",
+  "installPromptHash": "16f2d258b619aa440360a7e3d4719e3f3003bdd7856e65a65448a1756cdca706",
   "features": [
     "Zero-dependency hardware-accelerated SVG sparkline rendering",
     "Interactive pointer crosshair scrubbing with dynamic coordinate inspection",
@@ -70,6 +70,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/use-announce.tsx",
+      "type": "registry:lib",
+      "target": "lib/use-announce.tsx"
     },
     {
       "path": "src/lib/motion-tokens.ts",

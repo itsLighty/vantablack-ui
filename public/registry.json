@@ -45,6 +45,11 @@
           "target": "components/ui/activity-heatmap.tsx"
         },
         {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
+        },
+        {
           "path": "src/lib/chart-primitives.tsx",
           "type": "registry:lib",
           "target": "lib/chart-primitives.tsx"
@@ -97,6 +102,11 @@
           "path": "src/lib/mc.tsx",
           "type": "registry:lib",
           "target": "lib/mc.tsx"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -119,6 +129,11 @@
           "path": "src/lib/mc.tsx",
           "type": "registry:lib",
           "target": "lib/mc.tsx"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -136,6 +151,11 @@
           "path": "src/components/ui/AIResponse.tsx",
           "type": "registry:ui",
           "target": "components/ui/ai-response.tsx"
+        },
+        {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
         },
         {
           "path": "src/lib/mc.tsx",
@@ -163,6 +183,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -305,6 +330,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -456,6 +486,11 @@
           "path": "src/components/ui/Butterfly.tsx",
           "type": "registry:ui",
           "target": "components/ui/butterfly.tsx"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -560,9 +595,19 @@
           "target": "lib/utils.ts"
         },
         {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
+        },
+        {
           "path": "src/lib/mc.tsx",
           "type": "registry:lib",
           "target": "lib/mc.tsx"
+        },
+        {
+          "path": "src/lib/hooks/useFocusTrap.ts",
+          "type": "registry:lib",
+          "target": "lib/hooks/useFocusTrap.ts"
         }
       ]
     },
@@ -584,6 +629,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -606,6 +656,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
         }
       ]
     },
@@ -888,6 +943,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1019,6 +1079,11 @@
           "target": "lib/utils.ts"
         },
         {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
+        },
+        {
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
@@ -1129,6 +1194,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1230,6 +1300,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1248,6 +1323,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1291,6 +1371,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1355,6 +1440,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
         },
         {
           "path": "src/lib/motion-tokens.ts",
@@ -1440,6 +1530,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1479,6 +1574,11 @@
           "target": "components/ui/live-line-chart.tsx"
         },
         {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
+        },
+        {
           "path": "src/lib/chart-primitives.tsx",
           "type": "registry:lib",
           "target": "lib/chart-primitives.tsx"
@@ -1513,6 +1613,11 @@
           "path": "src/lib/mc.tsx",
           "type": "registry:lib",
           "target": "lib/mc.tsx"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1647,6 +1752,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1669,6 +1779,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
         },
         {
           "path": "src/lib/motion-tokens.ts",
@@ -1729,6 +1844,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1850,6 +1970,11 @@
           "path": "src/lib/theme/useTheme.tsx",
           "type": "registry:lib",
           "target": "lib/theme/useTheme.tsx"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1871,6 +1996,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1908,6 +2038,11 @@
           "path": "src/components/ui/NotFound.tsx",
           "type": "registry:ui",
           "target": "components/ui/not-found.tsx"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -1983,6 +2118,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -2091,6 +2231,11 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        },
+        {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
         }
       ]
     },
@@ -2113,6 +2258,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
         },
         {
           "path": "src/lib/motion-tokens.ts",
@@ -2147,6 +2297,11 @@
           "target": "lib/utils.ts"
         },
         {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
+        },
+        {
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
@@ -2166,6 +2321,11 @@
           "path": "src/components/ui/PhotoBox.tsx",
           "type": "registry:ui",
           "target": "components/ui/photo-box.tsx"
+        },
+        {
+          "path": "src/lib/hooks/useFocusTrap.ts",
+          "type": "registry:lib",
+          "target": "lib/hooks/useFocusTrap.ts"
         }
       ]
     },
@@ -2357,6 +2517,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -2604,6 +2769,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -2816,6 +2986,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -2834,6 +3009,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:lib",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -2908,6 +3088,11 @@
           "path": "src/lib/constants.ts",
           "type": "registry:lib",
           "target": "lib/constants.ts"
+        },
+        {
+          "path": "src/lib/modal-stack.ts",
+          "type": "registry:lib",
+          "target": "lib/modal-stack.ts"
         }
       ]
     },
@@ -3010,6 +3195,11 @@
           "path": "src/lib/dashboard-chart-utils.ts",
           "type": "registry:lib",
           "target": "lib/dashboard-chart-utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },
@@ -3131,6 +3321,11 @@
           "path": "src/components/ui/ThinkingOrb.tsx",
           "type": "registry:ui",
           "target": "components/ui/thinking-orb.tsx"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
         }
       ]
     },

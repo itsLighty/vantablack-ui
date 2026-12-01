@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Forms"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/torque-dial",
-  "installPromptHash": "e3098cf2726cf16185cef99edb4bb8e7ae05580d36a592ed7a338ffa1ef9bbe0",
+  "installPromptHash": "49808404490df5820943394968aa5414cbb424d8c18bca8b0c5176f53311fcd2",
   "features": [
     "Natural angular momentum release with exponential friction deceleration decay",
     "Supports drag rotation, mouse wheel fine-tuning, keyboard arrow adjustments, and double-click centering",

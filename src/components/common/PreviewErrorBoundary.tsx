@@ -45,7 +45,7 @@ export class PreviewErrorBoundary extends Component<
           data-testid="preview-error-fallback"
           className="h-52 w-full flex flex-col items-center justify-center p-4 text-center select-none"
         >
-          <div className="mc-slot size-11 flex items-center justify-center text-mc-yellow mb-3">
+          <div className="mc-slot size-11 flex items-center justify-center text-[#d9a441] mb-3">
             <AlertCircle className="size-6" />
           </div>
           <span className="text-base text-mc-50">

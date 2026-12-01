@@ -12,7 +12,7 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
     <article className="space-y-12 animate-fade-in text-mc-300">
       {/* Header */}
       <header className="space-y-3 pb-8">
-        <span className="text-base text-mc-300">
+        <span className="text-base text-mc-heading">
           Architecture &amp; Engine · 02
         </span>
         <h1 className="text-2xl font-normal text-mc-50">
@@ -27,13 +27,13 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
       <section className="space-y-4">
         <div className="flex items-center gap-2">
           <Globe className="size-6 shrink-0 text-mc-50" />
-          <h2 className="text-2xl font-normal text-mc-50">
+          <h2 className="text-2xl font-normal text-mc-heading">
             Dynamic Head &amp; Canonical Resolution
           </h2>
         </div>
         <p className="text-base text-mc-300">
           The{' '}
-          <code className="bg-mc-800 px-1 text-mc-50">
+          <code className="bg-mc-800 px-1 text-mc-50 [overflow-wrap:anywhere]">
             useSEO()
           </code>{' '}
           hook synchronizes page titles, meta descriptions, canonical URLs, and social tags as users navigate routes, pagination pages, or modal deep links:
@@ -55,7 +55,7 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
       <section className="space-y-4">
         <div className="flex items-center gap-2">
           <FileCode className="size-6 shrink-0 text-mc-50" />
-          <h2 className="text-2xl font-normal text-mc-50">
+          <h2 className="text-2xl font-normal text-mc-heading">
             Schema.org JSON-LD Structured Data
           </h2>
         </div>
@@ -81,7 +81,7 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
             </h3>
             <p className="text-base text-mc-300">
               Generates accurate navigation trails (
-              <code className="text-mc-50">
+              <code className="text-mc-50 [overflow-wrap:anywhere]">
                 EasyUI → Components → Magnetic Button
               </code>
               ) and technical documentation timestamps.
@@ -94,27 +94,27 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
       <section className="space-y-4">
         <div className="flex items-center gap-2">
           <RefreshCw className="size-6 shrink-0 text-mc-50" />
-          <h2 className="text-2xl font-normal text-mc-50">
+          <h2 className="text-2xl font-normal text-mc-heading">
             Automated Sitemap Generation
           </h2>
         </div>
         <p className="text-base text-mc-300">
           On every build or component sync,{' '}
-          <code className="bg-mc-800 px-1 text-mc-50">
+          <code className="bg-mc-800 px-1 text-mc-50 [overflow-wrap:anywhere]">
             public/sitemap.xml
           </code>{' '}
           is automatically updated with:
         </p>
 
-        <ul className="text-base text-mc-300 space-y-1 pl-6 list-disc marker:text-mc-500">
+        <ul className="text-base text-mc-300 space-y-1 pl-6 list-disc marker:text-mc-400">
           <li>
             All component showcase pages and deep links (
-            <code className="text-mc-50">/components/magnetic-button</code>)
+            <code className="text-mc-50 [overflow-wrap:anywhere]">/components/magnetic-button</code>)
           </li>
           <li>
             All documentation topics (
-            <code className="text-mc-50">/docs/introduction</code>,{' '}
-            <code className="text-mc-50">/docs/quick-start</code>)
+            <code className="text-mc-50 [overflow-wrap:anywhere]">/docs/introduction</code>,{' '}
+            <code className="text-mc-50 [overflow-wrap:anywhere]">/docs/quick-start</code>)
           </li>
           <li>Canonical home and directory pagination pages</li>
         </ul>
@@ -124,7 +124,7 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
       <section className="space-y-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-6 shrink-0 text-mc-50" />
-          <h2 className="text-2xl font-normal text-mc-50">
+          <h2 className="text-2xl font-normal text-mc-heading">
             44-Point Automated SEO Health Audit
           </h2>
         </div>

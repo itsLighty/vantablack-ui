@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Context Preview"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/peek-card",
-  "installPromptHash": "cd5c27bd8427ec39728416a6a191108351827b501b42915ec0d229d5ae85cc5d",
+  "installPromptHash": "4349b231dd9146b9d879195beba85eacf7ea57250303638299a2678e9e759589",
   "features": [
     "Origin-anchored emergence animation feeling connected to source elements",
     "Automatic edge collision detection preventing viewport bounding overflow",
@@ -75,6 +75,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/use-announce.tsx",
+      "type": "registry:lib",
+      "target": "lib/use-announce.tsx"
     },
     {
       "path": "src/lib/motion-tokens.ts",

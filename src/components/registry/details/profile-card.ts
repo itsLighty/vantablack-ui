@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Responsive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/profile-card",
-  "installPromptHash": "9a43439b6ae51c9b0f47f36e4f2e22577b662d1b14b6475601d71a08571829c9",
+  "installPromptHash": "300dccb793242c54a8321f6a84015d2aa1dba06c1c52bb835cada3424a7d488e",
   "features": [
     "Painted blue cover-art surface built from layered radial / linear gradients — no image assets required",
     "Spring-tap response on the primary action button (0.97 scale) via framer-motion",

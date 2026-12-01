@@ -6,8 +6,8 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
     <div className="relative w-full h-full min-h-[260px] sm:min-h-[300px] overflow-hidden bg-transparent p-6 flex flex-col items-center justify-center select-none">
       <Meteors
         number={isHovered ? 24 : 16}
-        color="#e3e3e5"
-        trailColor="#6d6d6e"
+        color="#f3eed5"
+        trailColor="#6e5c66"
         tailLength={56}
         minDuration={2}
         maxDuration={6}

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Interactive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-response",
-  "installPromptHash": "59bff815b5a23f44d6d931fc09497aeefc9a3ebf58087683f6662f25fb35cec1",
+  "installPromptHash": "48bde85fe5e7227017d3960a5b3a512c2e311a5f1873773fdfb7fe98425cc384",
   "features": [
     "Progressive streaming state with typing indicator and loading skeleton",
     "Rich Markdown rendering with headings, lists, blockquotes, and tables",
@@ -93,6 +93,11 @@ const component: EasyComponentMeta = {
       "path": "src/components/ui/AIResponse.tsx",
       "type": "registry:ui",
       "target": "components/ui/ai-response.tsx"
+    },
+    {
+      "path": "src/lib/use-announce.tsx",
+      "type": "registry:lib",
+      "target": "lib/use-announce.tsx"
     },
     {
       "path": "src/lib/mc.tsx",

@@ -8,10 +8,10 @@ const DAYS = [
   { label: 'MON', num: 23, active: false },
 ];
 
-/** Ore event chip: dark face, #1e1e1f outline, 1-unit status marker. */
+/** Ore event chip: dark face, #120c10 outline, 1-unit status marker. */
 const chip = (hex: string, done = false) => ({
   boxShadow: `inset 2px 0 0 ${hex}`,
-  ...(done ? { backgroundColor: '#313233' } : null),
+  ...(done ? { backgroundColor: '#1a1216' } : null),
 });
 
 export default function SchedulePlannerPreview({ isHovered = false }: ComponentPreviewProps) {
@@ -79,7 +79,7 @@ export default function SchedulePlannerPreview({ isHovered = false }: ComponentP
                   animate={{ y: isHovered ? 16 : 6 }}
                   transition={motionTransitions.springSnappy}
                   className="border-2 border-mc-900 bg-mc-700 py-[2px] pl-[6px] pr-[2px]"
-                  style={chip('#e1b922')}
+                  style={chip('#d9a441')}
                 >
                   <span className="block truncate text-base leading-5 text-mc-50">Project</span>
                   <p className="text-base leading-5 text-mc-300">18:00</p>
@@ -111,8 +111,8 @@ export default function SchedulePlannerPreview({ isHovered = false }: ComponentP
 
             {/* Weekly overview bar: Ore progress construction */}
             <div className="mc-progress mt-auto flex gap-[2px]">
-              <span className="h-full flex-[2] bg-mc-gold" />
-              <span className="h-full flex-[6] bg-[#387e24]" />
+              <span className="h-full flex-[2] bg-[#ff8a8a]" />
+              <span className="h-full flex-[6] bg-[#e1be7b]" />
             </div>
           </div>
         </div>

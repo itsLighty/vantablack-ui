@@ -2,8 +2,8 @@
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useMotionHold } from "../../lib/motion-hold";
 import {
-  CHART_COLORS,
   clamp,
   cx,
   defaultFormat,
@@ -50,6 +50,13 @@ export interface LiveLineChartProps {
   showReadout?: boolean;
   ariaLabel?: string;
   className?: string;
+  /**
+   * Hold the chart still: no scrolling, no new points, no blinking lamp.
+   * Readings that arrive while held are dropped. The chart also holds, live,
+   * under prefers-reduced-motion or while the host page sets
+   * data-motion-paused on <html>.
+   */
+  paused?: boolean;
 }
 
 // Margins in CSS px, all even so the plot sits on the 2px GUI-pixel grid. The
@@ -73,15 +80,18 @@ export function LiveLineChart({
   intervalMs = 1000,
   windowSeconds = 60,
   height = 220,
-  color = CHART_COLORS[0],
+  color = "#e1be7b", // primary series = brand gold
   unit = "",
   formatValue = defaultFormat,
   domain,
   showReadout = true,
   ariaLabel,
   className = "",
+  paused: pausedProp = false,
 }: LiveLineChartProps) {
   const reduce = useReducedMotion();
+  // paused prop, live reduced motion, or the host page's data-motion-paused
+  const hold = useMotionHold(pausedProp);
   const uid = useId().replace(/:/g, "");
   const [rootRef, width] = useElementWidth<HTMLDivElement>(640);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -99,7 +109,9 @@ export function LiveLineChart({
   const buf = useRef<TimestampedPoint[]>([]);
   const size = useRef({ w: width, h: height });
   const live = useRef({ delay: intervalMs, win: windowSeconds * 1000, domain, reduce: !!reduce, fmt: formatValue });
-  const flags = useRef({ paused: false, hoverX: null as number | null, dirty: true });
+  const flags = useRef({ paused: false, held: false, hoverX: null as number | null, dirty: true });
+  // Newest reading that arrived while the readout was frozen (manual pause / hover).
+  const pendingLatest = useRef<number | null>(null);
   const fmtTick = useRef(defaultTick);
 
   const [latest, setLatest] = useState<number | null>(initial?.length ? initial[initial.length - 1] : null);
@@ -107,7 +119,7 @@ export function LiveLineChart({
   const [manualPause, setManualPause] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [scrub, setScrub] = useState<{ x: number; y: number; v: number; ago: number } | null>(null);
-  const paused = manualPause || hovering;
+  const paused = manualPause || hovering || hold;
 
   useDismissOutside(wrapRef, hovering, useCallback(() => {
     flags.current.hoverX = null;
@@ -120,19 +132,30 @@ export function LiveLineChart({
     live.current = { delay: reduce ? 0 : intervalMs, win: windowSeconds * 1000, domain, reduce: !!reduce, fmt: formatValue };
     size.current = { w: width, h: height };
     flags.current.paused = paused;
+    flags.current.held = hold;
     flags.current.dirty = true;
-  }, [intervalMs, windowSeconds, domain, reduce, formatValue, width, height, paused]);
+    // Resumed: show the newest reading that arrived while the readout was frozen.
+    if (!paused && pendingLatest.current !== null) {
+      setLatest(pendingLatest.current);
+      pendingLatest.current = null;
+    }
+  }, [intervalMs, windowSeconds, domain, reduce, formatValue, width, height, paused, hold]);
 
   const push = useCallback((value: number, time?: number) => {
     if (!Number.isFinite(value)) return;
+    // Held (animations paused): no automatic updates, the reading is dropped.
+    if (flags.current.held) return;
     const b = buf.current;
     let t = time ?? Date.now();
     if (b.length && t <= b[b.length - 1].t) t = b[b.length - 1].t + 1;
     b.push({ t, v: value });
     if (b.length > 6000) b.splice(0, b.length - 6000);
     flags.current.dirty = true;
-    setLatest(value);
     setFirst((f) => f ?? value);
+    // Paused by the user (button / hover): keep buffering so Resume catches up,
+    // but freeze the big readout until then.
+    if (flags.current.paused) pendingLatest.current = value;
+    else setLatest(value);
   }, []);
 
   // seed history + subscribe to the feed
@@ -197,7 +220,7 @@ export function LiveLineChart({
       const L = g.l / 2, T = g.t / 2, IW = g.iw / 2, IH = g.ih / 2;
       ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = "#58585a";
+      ctx.fillStyle = "#4d3b45";
       for (let i = 0; i < 3; i++) ctx.fillRect(L, gridY(g, i) / 2, IW, 1);
       const span = dom.hi - dom.lo || 1;
       const rowOf = (v: number) => clamp(Math.round(T + IH - ((v - dom.lo) / span) * IH), T, T + IH);
@@ -208,7 +231,7 @@ export function LiveLineChart({
         const y = rowOf(v);
         // Flat neutral Ore fill under the line; the line carries the accent.
         ctx.globalAlpha = 1;
-        ctx.fillStyle = "#48494a";
+        ctx.fillStyle = "#392a32";
         ctx.fillRect(L + c, y + 1, 1, T + IH - y);
         ctx.globalAlpha = 1;
         ctx.fillStyle = colorRef.current;
@@ -433,12 +456,12 @@ export function LiveLineChart({
               transition={paused || reduce ? { duration: 0 } : { repeat: Infinity, duration: 1.6, ease: "easeOut" }}
             />
           </g>
-          <rect ref={headEl} width={6} height={6} fill={color} stroke="#1e1e1f" strokeWidth={2} />
+          <rect ref={headEl} width={6} height={6} fill={color} stroke="#120c10" strokeWidth={2} />
 
           {/* scrubber: dashed 1-GUI-px white rule + outlined block on the line */}
           <g style={{ opacity: hovering ? 1 : 0 }} pointerEvents="none">
-            <line ref={crossLine} y1={g.t} y2={g.t + g.ih} strokeWidth={2} strokeDasharray="4 4" stroke="#ffffff" />
-            <rect ref={crossDot} width={8} height={8} fill={color} stroke="#ffffff" strokeWidth={2} />
+            <line ref={crossLine} y1={g.t} y2={g.t + g.ih} strokeWidth={2} strokeDasharray="4 4" stroke="#fbf9de" />
+            <rect ref={crossDot} width={8} height={8} fill={color} stroke="#fbf9de" strokeWidth={2} />
           </g>
 
           <rect

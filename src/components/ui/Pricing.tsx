@@ -6,9 +6,9 @@ import { Check } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
-// Ore edition: each tier is an Ore popup — #585959 header strip with the tier
-// name, #373a39 body, #585959 action strip with the CTA. The featured tier is
-// told apart by a gold Ore tag and the one green CTA; the other tier's CTA is
+// Ore edition: each tier is an Ore popup — #4d3b45 header strip with the tier
+// name, #2a1d24 body, #4d3b45 action strip with the CTA. The featured tier is
+// told apart by a gold Ore tag and the one gold CTA; the other tier's CTA is
 // the stone (general) button. No tinted fills, glows or shimmer.
 
 export interface PricingFeature {
@@ -86,7 +86,7 @@ const DEFAULT_PRO_TIER: PricingTier = {
 const TIER_BASE = 'group relative flex flex-col w-full min-w-0 mc-popup-frame text-base leading-[20px]';
 
 const PRICE_NUM = 'text-5xl leading-[54px] font-normal';
-const PRICE_CADENCE = 'text-base leading-[20px] text-[#b1b2b5]';
+const PRICE_CADENCE = 'text-base leading-[20px] text-[#dcd1bc]';
 
 function normalizeFeature(feature: string | PricingFeature): PricingFeature {
   return typeof feature === 'string' ? { label: feature } : feature;
@@ -115,13 +115,13 @@ function PricingCard({
         <h3 className="min-w-0 flex-[1_0_0] truncate text-center text-base leading-[20px] font-normal text-mc-50">{tier.name}</h3>
         {featured && (
           <span className="inline-flex shrink-0 items-center gap-[8px]">
-            <span className="mc-tag mc-tag-yellow shrink-0">Popular</span>
+            <span className="mc-tag mc-tag-gold shrink-0">Popular</span>
           </span>
         )}
       </div>
 
       <div className="mc-popup-body flex flex-1 flex-col">
-        {tier.tagline && <p className="text-[#b1b2b5]">{tier.tagline}</p>}
+        {tier.tagline && <p className="text-[#dcd1bc]">{tier.tagline}</p>}
 
         {/* Price */}
         <div className="mt-[16px] flex items-baseline gap-x-[8px] flex-wrap">
@@ -140,7 +140,7 @@ function PricingCard({
                 <Check aria-hidden="true" className="size-6 shrink-0 -my-[2px] text-mc-green" />
                 <span className="min-w-0">
                   {f.label}
-                  {f.description && <span className="block text-[#b1b2b5]">{f.description}</span>}
+                  {f.description && <span className="block text-[#dcd1bc]">{f.description}</span>}
                 </span>
               </li>
             );
@@ -148,7 +148,7 @@ function PricingCard({
         </ul>
       </div>
 
-      {/* Action strip: green CTA on the featured tier, stone on the other */}
+      {/* Action strip: gold CTA on the featured tier, stone on the other */}
       <div className="mc-popup-actions p-[12px]">
         <button
           type="button"
@@ -191,9 +191,9 @@ export const Pricing: React.FC<PricingProps> = ({
     >
       {(eyebrow || heading || subheading) && (
         <div className="mx-auto mb-8 max-w-2xl text-center text-base leading-[20px]">
-          {eyebrow && <p className="mb-[8px] text-[#b1b2b5]">{eyebrow}</p>}
+          {eyebrow && <p className="mb-[8px] text-[#dcd1bc]">{eyebrow}</p>}
           {heading && <h2 className="text-2xl leading-[36px] font-normal text-mc-50">{heading}</h2>}
-          {subheading && <p className="mt-[8px] text-[#b1b2b5]">{subheading}</p>}
+          {subheading && <p className="mt-[8px] text-[#dcd1bc]">{subheading}</p>}
         </div>
       )}
 

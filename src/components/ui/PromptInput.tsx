@@ -379,7 +379,7 @@ function ModelPicker({
                       <span className="truncate text-mc-50">{m.name}</span>
                       {m.badge && <span className="shrink-0 text-mc-yellow">{m.badge}</span>}
                     </span>
-                    {m.description && <span className="block text-[#d0d1d5]">{m.description}</span>}
+                    {m.description && <span className="block text-[#ebe3cb]">{m.description}</span>}
                   </span>
                   {on && <Check className="size-6 shrink-0" />}
                 </div>
@@ -704,7 +704,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, transition: { duration: 0.14 } }}
                       transition={{ type: "spring", duration: 0.3, bounce: 0.1 }}
-                      className="group flex h-[56px] max-w-full items-center gap-[8px] bg-[#48494a] p-[4px] shadow-[0_0_0_2px_#1e1e1f]"
+                      className="group flex h-[56px] max-w-full items-center gap-[8px] bg-[#392a32] p-[4px] shadow-[0_0_0_2px_#120c10]"
                     >
                       <span className="mc-slot grid size-12 shrink-0 place-items-center overflow-hidden text-mc-50">
                         {a.previewUrl ? (
@@ -719,7 +719,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                       </span>
                       <span className="min-w-0 pr-1">
                         <span className="block max-w-[10.5rem] truncate text-mc-50 sm:max-w-[13rem]">{a.name}</span>
-                        <span className="block text-[#b1b2b5]">{formatBytes(a.size)}</span>
+                        <span className="block text-[#dcd1bc]">{formatBytes(a.size)}</span>
                       </span>
                       <button
                         type="button"
@@ -738,7 +738,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
         </AnimatePresence>
 
         {/* textarea (with its hidden measuring twin) */}
-        {/* multi-line Ore textbox: #313233 well, #242425 top shadow, white ring while focused */}
+        {/* multi-line Ore textbox: #1a1216 well, #171014 top shadow, white ring while focused */}
         <div className="mc-field relative overflow-hidden">
           <div
             ref={mirrorRef}
@@ -818,7 +818,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
 
           <div className="flex shrink-0 items-center gap-[8px]">
             {nearLimit && (
-              <span className={cx("tabular-nums", over ? "text-mc-red" : "text-[#b1b2b5]")} aria-live="polite">
+              <span className={cx("tabular-nums", over ? "text-mc-red" : "text-[#dcd1bc]")} aria-live="polite">
                 {text.length}/{maxLength}
               </span>
             )}
@@ -858,7 +858,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
             <motion.div
               aria-hidden
               // drop target: dark veil framed by a 1-unit grey rule (white = focus only)
-              className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-black/75 shadow-[inset_0_0_0_2px_#b1b2b5]"
+              className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-mc-950/75 shadow-[inset_0_0_0_2px_#dcd1bc]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -875,7 +875,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
       <p id={`${uid}-hint`} className="sr-only">
         {enter ? "Press Enter to send, Shift and Enter for a new line." : "Press Control or Command and Enter to send."} Press Escape to stop a reply.
       </p>
-      <div className="flex min-h-[32px] items-center justify-between gap-[12px] px-[4px] pt-[8px] text-base leading-[20px] text-[#b1b2b5]">
+      <div className="flex min-h-[32px] items-center justify-between gap-[12px] px-[4px] pt-[8px] text-base leading-[20px] text-[#dcd1bc]">
         <p role="alert" aria-live="polite" className={cx("min-w-0 truncate", error && "text-mc-red")}>
           {error ??
             (streaming && (
@@ -893,7 +893,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-grid h-[24px] min-w-[24px] place-items-center bg-[#48494a] px-[6px] font-sans text-base leading-[20px] font-normal text-mc-50 shadow-[0_0_0_2px_#1e1e1f]">
+    <kbd className="inline-grid h-[24px] min-w-[24px] place-items-center bg-[#392a32] px-[6px] font-sans text-base leading-[20px] font-normal text-mc-50 shadow-[0_0_0_2px_#120c10]">
       {children}
     </kbd>
   );

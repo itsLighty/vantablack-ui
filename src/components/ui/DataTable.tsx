@@ -99,7 +99,7 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 // Minecraft GUI: everything on a 2px (1 GUI px) grid; focus = white 2px outline.
 const muted = "text-mc-300";
-const focus = "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-mc-50";
+const focus = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-mc-50";
 
 function useElementWidth<T extends HTMLElement>(initial: number) {
   const ref = useRef<T>(null);
@@ -212,8 +212,8 @@ export function Sparkline({
   );
   const dir = trend === "auto" ? (data[n - 1] >= data[0] ? "up" : "down") : trend;
   // Ore data: neutral grey line, one accent on the end marker (up green / down red).
-  const c = color ?? "#b1b2b5";
-  const accent = dir === "up" ? "#9ddf77" : dir === "down" ? "#ff8a8a" : "#ffffff";
+  const c = color ?? "#dcd1bc";
+  const accent = dir === "up" ? "#9ddf77" : dir === "down" ? "#ff8a8a" : "#fbf9de";
   const last = cells[n - 1];
 
   const svg = (
@@ -267,11 +267,13 @@ export function DeltaPill({
 }) {
   const r = Math.round(value * 10) / 10;
   const good = r === 0 ? null : goodWhen === "up" ? r > 0 : r < 0;
-  // Coloured like an item-attribute line: green good, red bad, grey flat.
+  // Coloured like an item-attribute line: green good, red bad, grey flat. The
+  // line sits in a dark inset chip (#1a1216) so it keeps >= 7:1 on any row
+  // face, including the gold one (green on gold is 1.12:1).
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-2 whitespace-nowrap text-base tabular-nums",
+        "inline-flex items-center gap-2 whitespace-nowrap bg-[#1a1216] px-[4px] text-base tabular-nums",
         good === null && "text-mc-300",
         good === true && "text-mc-green",
         good === false && "text-mc-red",
@@ -312,8 +314,8 @@ function Checkbox({
   onToggle: (e: React.MouseEvent) => void;
   label: string;
 }) {
-  // Ore checkbox: 14×14 units; checked = green with the pixel tick,
-  // "mixed" = green with the centred white bar (mc-checkbox-indeterminate).
+  // Ore checkbox: 14×14 units; checked = gold with the pixel tick,
+  // "mixed" = gold with the centred white bar (mc-checkbox-indeterminate).
   return (
     <button
       type="button"
@@ -333,12 +335,12 @@ function SortIcon({ state }: { state: "asc" | "desc" | null }) {
   // Two stacked pixel triangles; the active one is white, the rest dim grey.
   return (
     <svg viewBox="0 0 10 16" width={10} height={16} className="shrink-0" aria-hidden shapeRendering="crispEdges">
-      <g fill={state === "asc" ? "#ffffff" : "#8c8d90"}>
+      <g fill={state === "asc" ? "#fbf9de" : "#aba092"}>
         <rect x="4" y="0" width="2" height="2" />
         <rect x="2" y="2" width="6" height="2" />
         <rect x="0" y="4" width="10" height="2" />
       </g>
-      <g fill={state === "desc" ? "#ffffff" : "#8c8d90"}>
+      <g fill={state === "desc" ? "#fbf9de" : "#aba092"}>
         <rect x="0" y="10" width="10" height="2" />
         <rect x="2" y="12" width="6" height="2" />
         <rect x="4" y="14" width="2" height="2" />
@@ -471,7 +473,7 @@ export function DataTable<T extends { id: Id }>({
   const rowPad = density === "compact" ? "py-1" : "py-2";
   const rowMin = density === "compact" ? "min-h-[44px]" : "min-h-[60px]";
   // Ore list rows: 1-unit dark divider, faint hover face; selected = Ore navbar
-  // selection (#48494a, #2b2c2c top / #5a5b5c bottom rule). White = focus only.
+  // selection (#392a32, #1d1419 top / #4d3b45 bottom rule). White = focus only.
 
   /* -------------------------------- toolbar -------------------------------- */
   const selectionBar = (
@@ -483,7 +485,7 @@ export function DataTable<T extends { id: Id }>({
       transition={{ duration: 0.2, ease: EASE_OUT }}
       className="flex h-full w-full items-center justify-between gap-3"
     >
-      <p className="truncate text-base text-[#ffffff]" aria-live="polite">
+      <p className="truncate text-base text-[#fbf9de]" aria-live="polite">
         {selectedIds.length} selected
       </p>
       <div className="flex shrink-0 items-center gap-2">
@@ -506,14 +508,14 @@ export function DataTable<T extends { id: Id }>({
     >
       {searchable ? (
         <label className="mc-field flex h-[46px] min-w-0 max-w-[320px] flex-1 items-center gap-2 px-[12px] pt-[4px]">
-          <Search aria-hidden className="size-6 shrink-0 text-[#b1b2b5]" />
+          <Search aria-hidden className="size-6 shrink-0 text-[#dcd1bc]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={searchPlaceholder}
             aria-label="Search rows"
-            className="h-full min-w-0 flex-1 bg-transparent text-base text-[#ffffff] outline-none placeholder:text-[#b1b2b5] [&::-webkit-search-cancel-button]:hidden"
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-[#fbf9de] outline-none placeholder:text-[#dcd1bc] [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
       ) : (
@@ -530,19 +532,19 @@ export function DataTable<T extends { id: Id }>({
   const renderCell = (row: T, col: DataTableColumn<T>): ReactNode => {
     if (col.cell) return col.cell(row);
     const v = read(row, col);
-    return v == null ? <span className="text-[#8c8d90]">—</span> : String(v instanceof Date ? v.toLocaleDateString() : v);
+    return v == null ? <span className="text-[#aba092]">—</span> : String(v instanceof Date ? v.toLocaleDateString() : v);
   };
 
   /* ------------------------------ render: header ---------------------------- */
   const header = cards ? (
     <div className="flex items-center gap-2 pb-2">
       {selectable && <Checkbox checked={allSelected} indeterminate={!allSelected && someSelected} onToggle={toggleAll} label="Select all rows" />}
-      <label className="mc-button mc-button-general relative flex h-[52px] min-w-0 flex-1 items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#ffffff]">
+      <label className="mc-button mc-button-general relative flex h-[52px] min-w-0 flex-1 items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-[#fbf9de]">
         <span className="sr-only">Sort by</span>
         <select
           value={sort?.key ?? ""}
           onChange={(e) => setSort(e.target.value ? { key: e.target.value, dir: sort?.dir ?? "desc" } : null)}
-          className="h-full w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent pl-[10px] pr-10 text-base text-[#1e1e20] outline-none [&>option]:bg-[#313233] [&>option]:text-[#ffffff]"
+          className="h-full w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent pl-[10px] pr-10 text-base text-mc-50 outline-none [&>option]:bg-[#1a1216] [&>option]:text-[#fbf9de]"
         >
           <option value="">Sort: default</option>
           {sortable.map((c) => (
@@ -551,7 +553,7 @@ export function DataTable<T extends { id: Id }>({
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute right-[10px] size-6 text-[#1e1e20]" />
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-[10px] size-6 text-mc-50" />
       </label>
       <button
         type="button"
@@ -588,7 +590,7 @@ export function DataTable<T extends { id: Id }>({
                   className={cx(
                     "-mx-2 inline-flex h-8 min-w-0 items-center gap-[6px] px-2 [-webkit-tap-highlight-color:transparent]",
                     c.align === "right" && "flex-row-reverse",
-                    state ? "text-[#ffffff]" : "text-[#e3e3e5] [@media(hover:hover)]:hover:text-[#ffffff]",
+                    state ? "text-[#fbf9de]" : "text-[#f3eed5] [@media(hover:hover)]:hover:text-[#fbf9de]",
                     focus,
                   )}
                 >
@@ -596,7 +598,7 @@ export function DataTable<T extends { id: Id }>({
                   <SortIcon state={state} />
                 </button>
               ) : (
-                <span className="truncate text-[#e3e3e5]">{c.header}</span>
+                <span className="truncate text-[#f3eed5]">{c.header}</span>
               )}
             </div>
           );
@@ -679,7 +681,7 @@ export function DataTable<T extends { id: Id }>({
         className={cx(
           "grid items-center",
           rowMin,
-          isSel ? "mc-selected" : "shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] [@media(hover:hover)]:hover:bg-[#3e4140]",
+          isSel ? "mc-selected" : "shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] [@media(hover:hover)]:hover:bg-[#352730]",
           onRowClick && cx("cursor-pointer", focus),
         )}
         style={{ gridTemplateColumns: tracks }}
@@ -693,7 +695,7 @@ export function DataTable<T extends { id: Id }>({
           <div
             key={c.key}
             role="cell"
-            className={cx("flex min-w-0 items-center px-3 text-base", rowPad, alignClass[c.align ?? "left"], c === primary ? "text-[#ffffff]" : "text-[#e3e3e5]")}
+            className={cx("flex min-w-0 items-center px-3 text-base", rowPad, alignClass[c.align ?? "left"], c === primary ? "text-[#fbf9de]" : "text-[#f3eed5]")}
           >
             <div className="min-w-0 max-w-full">{renderCell(row, c)}</div>
           </div>
@@ -727,7 +729,7 @@ export function DataTable<T extends { id: Id }>({
         </AnimatePresence>
       </div>
 
-      {/* Ore popup body: #373a39 with a 1-unit outline; header + footer strips */}
+      {/* Ore popup body: #2a1d24 with a 1-unit outline; header + footer strips */}
       <div className={cx(!cards && "mc-popup-frame")}>
         {cards && header}
         <motion.div
@@ -757,7 +759,7 @@ export function DataTable<T extends { id: Id }>({
         {processed.length > limit && (
           <>
             <div className={cx("flex items-center justify-between gap-3 text-base", cards ? "pt-[12px]" : "mc-popup-actions px-[12px] py-[8px]")}>
-              <span className={cx("truncate tabular-nums", cards ? muted : "text-[#e3e3e5]")}>
+              <span className={cx("truncate tabular-nums", cards ? muted : "text-[#f3eed5]")}>
                 Showing {visible.length} of {processed.length}
               </span>
               <button type="button" onClick={() => setLimit((l) => l + pageSize)} className="mc-button mc-button-general h-[52px] shrink-0 px-[10px] text-base">
@@ -839,7 +841,7 @@ const DEMO_COLUMNS: DataTableColumn<Product>[] = [
     cell: (r) => (
       <span className="flex min-w-0 flex-col">
         <span className="truncate">{r.name}</span>
-        <span className="truncate text-base text-[#b1b2b5]">{r.category}</span>
+        <span className="truncate text-base text-[#dcd1bc]">{r.category}</span>
       </span>
     ),
   },

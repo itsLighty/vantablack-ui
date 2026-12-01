@@ -123,7 +123,7 @@ export const TypewriterButton: React.FC<TypewriterButtonProps> = ({
     if (onClick) onClick();
   };
 
-  // Ore button hierarchy: primary = green CTA, secondary = light stone
+  // Ore button hierarchy: primary = gold CTA, secondary = light stone
   // (general), outline = default dark face.
   const variantClasses = {
     primary: 'mc-button mc-button-colored',

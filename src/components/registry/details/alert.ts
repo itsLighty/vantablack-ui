@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/alert",
-  "installPromptHash": "efc786a0f07c74ea399cd886bd3bf6d5df13de5c74b2bdc7ed0a9c899221212a",
+  "installPromptHash": "2c68a30dd2b20d52232c5485b84973124f33e8cfb3ca8bb2e43173cb765a1018",
   "features": [
     "Dismissing collapses height and fades out smoothly without sudden content jumps",
     "Supports 5 semantic tones: neutral, info, success, warning, and danger",

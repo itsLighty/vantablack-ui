@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Copy } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
+import { copyMessage, useAnnounce } from '../../lib/use-announce';
 import { motionTransitions } from '../../lib/motion-tokens';
 
 export interface PeekCardData {
@@ -64,6 +65,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const { announce, region } = useAnnounce();
   const [calculatedPlacement, setCalculatedPlacement] = useState<'top' | 'bottom'>('top');
   const triggerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<number | null>(null);
@@ -103,9 +105,11 @@ export const PeekCard: React.FC<PeekCardProps> = ({
     setIsOpen(!isOpen);
   };
 
-  const handleCopyEmail = (email?: string) => {
+  const handleCopyEmail = async (email?: string) => {
     if (!email) return;
-    copyToClipboard(email);
+    const ok = await copyToClipboard(email);
+    announce(copyMessage(ok, `customer email ${email}`));
+    if (!ok) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -136,6 +140,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
     >
       {/* Anchor Trigger Component */}
       {children}
+      {region}
 
       {/* Floating Connected Peek Card */}
       <AnimatePresence>
@@ -158,22 +163,22 @@ export const PeekCard: React.FC<PeekCardProps> = ({
             )}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Ore popup card: #585959 header strip (title + amount) over #373a39 body */}
+            {/* Ore popup card: #4d3b45 header strip (title + amount) over #2a1d24 body */}
             <div className="mc-popup-frame">
             {renderContent ? (
               <div className="p-[16px]">{renderContent()}</div>
             ) : isLoading ? (
               <div className="flex flex-col gap-[8px] p-[16px]" aria-busy="true">
-                <div className="h-[20px] w-2/3 bg-[#48494a]" />
+                <div className="h-[20px] w-2/3 bg-[#392a32]" />
                 <div className="mc-slot h-[44px]" />
-                <div className="h-[20px] w-1/2 bg-[#48494a]" />
+                <div className="h-[20px] w-1/2 bg-[#392a32]" />
               </div>
             ) : (
               <>
                 <div className="mc-popup-header flex items-start justify-between gap-[12px] px-[14px] py-[10px]">
                   <div className="min-w-0">
                     <p className="truncate text-mc-50">{data.title}</p>
-                    {data.subtitle && <p className="truncate text-[#b1b2b5]">{data.subtitle}</p>}
+                    {data.subtitle && <p className="truncate text-[#dcd1bc]">{data.subtitle}</p>}
                   </div>
                   {data.amount && <span className="shrink-0 text-mc-50 tabular-nums">{data.amount}</span>}
                 </div>
@@ -188,7 +193,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-mc-50">{data.customer.name}</p>
-                          <p className="truncate text-[#b1b2b5]">{data.customer.email}</p>
+                          <p className="truncate text-[#dcd1bc]">{data.customer.email}</p>
                         </div>
                       </div>
 
@@ -210,7 +215,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
                       <div className="mc-separator-top mb-[8px]" aria-hidden />
                       {data.metadata.map((item, idx) => (
                         <div key={idx} className="flex min-h-[28px] flex-wrap items-center justify-between gap-x-[12px]">
-                          <span className="text-[#b1b2b5]">{item.label}</span>
+                          <span className="text-[#dcd1bc]">{item.label}</span>
                           <span className="ml-auto text-mc-50">{item.value}</span>
                         </div>
                       ))}
@@ -220,7 +225,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
                   {/* Footer */}
                   {data.timestamp && (
                     <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
-                      <span className="text-[#8c8d90]">{data.timestamp}</span>
+                      <span className="text-[#aba092]">{data.timestamp}</span>
                       <span className="ml-auto flex items-center gap-[8px] text-mc-green">
                         <span className="size-2 bg-mc-green" />
                         {data.status || 'Active'}

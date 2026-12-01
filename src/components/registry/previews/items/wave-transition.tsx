@@ -9,7 +9,7 @@ const DETAILS = [
 export default function Preview(_props: ComponentPreviewProps) {
   return (
     <div aria-hidden="true" className="relative flex h-52 w-full items-center justify-center overflow-hidden p-2">
-      <div className="flex w-[232px] flex-col bg-mc-750 text-mc-50 shadow-[0_0_0_2px_#1e1e1f]">
+      <div className="flex w-[232px] flex-col bg-mc-750 text-mc-50 shadow-[0_0_0_2px_#120c10]">
         <div className="mc-popup-header flex h-9 min-h-0 items-center justify-center text-base">Confirm Purchase</div>
         <div className="flex flex-col items-center px-3 py-2">
           <div className="mc-slot flex w-full flex-col px-2 pt-[4px]">

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stepper",
-  "installPromptHash": "e79bc98a4c3edeff8c5012ef9f3fbe1a9788599c3b00aed74d4ae341d79c9582",
+  "installPromptHash": "431cffdd49731fc2985e7f8aa1b93cf03b39d9976b19cba0a542a07fc1b02ad3",
   "features": [
     "Connector line fills smoothly as you advance through steps",
     "A single active indicator ring glides between steps using Framer Motion layoutId",

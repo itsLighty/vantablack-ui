@@ -15,7 +15,7 @@ const component: EasyComponentMeta = {
     "Layered Motion"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/nimbu-mirchi",
-  "installPromptHash": "a26a9c9d75750fbbcd75f2cb06555d5e47f14e77287b40cdbb90ba2e5069d877",
+  "installPromptHash": "edae9c0c6eaf8b15b2b71d380ace079f646128d1cb5c0d123942b85d9b1c03de",
   "features": [
     "Pointer position drives a normalized MotionValue pipeline (no React renders per frame)",
     "Layered secondary motion — chillies, lemon, and trailing strings each swing independently",

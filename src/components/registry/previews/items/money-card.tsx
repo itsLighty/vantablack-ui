@@ -22,7 +22,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
         <div className="mc-popup-actions flex gap-2 px-2 py-2">
           <span className="mc-button mc-button-general flex h-[44px] flex-1 items-center justify-center text-base">Receive</span>
           <span
-            className="mc-button mc-button-colored flex h-[44px] flex-1 items-center justify-center text-base text-mc-50"
+            className="mc-button mc-button-colored flex h-[44px] flex-1 items-center justify-center text-base text-mc-on-brand"
             style={isHovered ? { '--_face': 'var(--_bg-h)', '--_stroke': 'var(--_st-h)', '--_light': 'var(--_lt-h)' } as import('react').CSSProperties : undefined}
           >
             Send

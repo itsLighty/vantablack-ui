@@ -26,7 +26,7 @@ interface NavSection {
   items: NavItem[];
 }
 
-/** Docs topics as an Ore nav rail: grouped 40px rows, current page on #48494a. */
+/** Docs topics as an Ore nav rail: grouped 40px rows, current page on #392a32. */
 export const DocSidebar: React.FC<DocSidebarProps> = ({
   activeTopic,
   onSelectTopic,
@@ -51,7 +51,7 @@ export const DocSidebar: React.FC<DocSidebarProps> = ({
 
   return (
     <aside className="w-full lg:w-72 shrink-0 flex flex-col select-none">
-      <span className="text-base text-mc-300 mb-3">Documentation</span>
+      <span className="text-base text-mc-heading mb-3">Documentation</span>
 
       <nav aria-label="Documentation topics" className={mcRail}>
         {docNavSections.map((section) => (
@@ -68,7 +68,7 @@ export const DocSidebar: React.FC<DocSidebarProps> = ({
                   className={cn(mcRow, isActive && mcRowSelected)}
                 >
                   <Icon className="size-6 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{item.label}</span>
                 </button>
               );
             })}

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "New"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/rainbow-button",
-  "installPromptHash": "602278d6fddc67825a7d2426b1b185aeb46f0c7c250e5d1099fb3a03bb60563d",
+  "installPromptHash": "e9c70b54d9a2b97f9146c5feb6c357fc5c3281b5d681dd21b36e2c4b54323d52",
   "features": [
     "1-unit stepped strip of six hard Ore colour bands (red, gold, green, turquoise, blue, purple; no gradient) marching in 2px steps",
     "Strip follows the face when the button is pressed into its ledge",
@@ -59,19 +59,19 @@ const component: EasyComponentMeta = {
     {
       "name": "color1",
       "type": "string",
-      "default": "'#ce2727'",
+      "default": "'#c93636'",
       "description": "First band colour (Ore red)"
     },
     {
       "name": "color2",
       "type": "string",
-      "default": "'#e1b922'",
+      "default": "'#d9a441'",
       "description": "Second band colour (Ore gold)"
     },
     {
       "name": "color3",
       "type": "string",
-      "default": "'#387e24'",
+      "default": "'#e1be7b'",
       "description": "Third band colour (Ore green)"
     },
     {
@@ -116,6 +116,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

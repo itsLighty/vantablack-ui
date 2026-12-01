@@ -17,7 +17,7 @@ const component: EasyComponentMeta = {
     "Accessible"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/intro-loader",
-  "installPromptHash": "7c5e7f220f5cf6d3986b55da2001dc49af76c9e248c85714b168c2e0c8f82622",
+  "installPromptHash": "eb701acaade5b26b3383fa1f0f7ff603beb572eefe1639a24c84c766318184f2",
   "features": [
     "Rapid multilingual greeting cycling inspired by Apple OS welcome splash",
     "Short slide + fade entry transitions on the inner content; the stage never blanks",

@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Responsive"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/book-call-button",
-  "installPromptHash": "ff587d604537603d23e66a1a590d841a513f1307089a30ad29869f0f653cba9b",
+  "installPromptHash": "17da38e96d711a4accd41b507e0c7dee1e4eaf9f4c541d3806b67fa56ef43edb",
   "features": [
     "Three independently-timed motion layers: expanding capsule, label/arrow, and phone icon",
     "Capsule grows from \"left center\" so the expansion feels directional, not scale-from-middle",

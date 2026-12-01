@@ -18,7 +18,7 @@ const INTENSITIES: GlitchIntensity[] = ['low', 'medium', 'high'];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Ore selectable-button group: joined dark buttons (outlines fused by a
- *  1-unit overlap); the current choice is the sunken green face with the
+ *  1-unit overlap); the current choice is the sunken gold face with the
  *  white indicator bar. */
 function Segmented<T extends string>({
   label,
@@ -77,7 +77,7 @@ function GlitchTextShowcase() {
           onChange={(e) => setText(e.target.value)}
           placeholder="Type text to animate..."
           aria-label="Glitch text"
-          className="mc-field h-[52px] min-w-0 flex-1 px-[12px] text-base leading-5 text-[#ffffff] placeholder:text-mc-300"
+          className="mc-field h-[52px] min-w-0 flex-1 px-[12px] text-base leading-5 text-[#fbf9de] placeholder:text-mc-300"
         />
         <button
           type="button"
@@ -95,7 +95,7 @@ function GlitchTextShowcase() {
         <div className="mc-popup-header flex min-h-[47px] items-center justify-center px-[14px] text-center text-base leading-5 text-mc-50">
           {variant} · {trigger} · {intensity}
         </div>
-        <div className="flex min-h-[260px] w-full select-none flex-col items-center justify-center gap-4 overflow-hidden bg-[#313233] p-5 text-center shadow-[inset_0_4px_0_#242425] sm:p-8">
+        <div className="flex min-h-[260px] w-full select-none flex-col items-center justify-center gap-4 overflow-hidden bg-[#1a1216] p-5 text-center shadow-[inset_0_4px_0_#171014] sm:p-8">
           <GlitchText
             key={`${key}-${variant}-${trigger}-${intensity}`}
             as="h2"

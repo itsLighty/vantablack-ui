@@ -44,7 +44,7 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   return (
-    <div className="w-full max-w-2xl rounded-none bg-white p-5 dark:bg-neutral-950">
+    <div className="w-full max-w-2xl rounded-none border-2 border-mc-600 bg-mc-750 p-5">
       <LiveLineChart
         initial={[1240, 1280, 1235, 1310, 1290]}
         unit="req/s"

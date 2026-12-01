@@ -16,9 +16,9 @@ import {
 /*  Deps: react 19, framer-motion, tailwindcss.                                */
 /*                                                                            */
 /*  Ore UI edition: the line is a stair-stepped run of 2px Ore units, the     */
-/*  area is an Ore-green 2px dither (no alpha, no gradient), markers are      */
+/*  area is a gold 2px dither (no alpha, no gradient), markers are      */
 /*  squares, the tooltip is the Ore tooltip and the range switch is an Ore    */
-/*  selectable-button group (sunken green current choice).                    */
+/*  selectable-button group (sunken gold current choice).                    */
 /* -------------------------------------------------------------------------- */
 
 export type ChartPoint = { date: number; value: number }; // date = UTC ms
@@ -38,10 +38,10 @@ const TIP_W = 168; // Ore tooltip width
 const GP = 2; // one GUI pixel
 const COL = 2 * GP; // the line is sampled every 2 GUI px
 const snap = (v: number) => Math.round(v / GP) * GP;
-const LINE = "#9ddf77";
-const FILL = "#387e24";
-const GRID = "#373a39";
-const MUTED = "#b1b2b5";
+const LINE = "#ebcd92";
+const FILL = "#be9a6e";
+const GRID = "#2a1d24";
+const MUTED = "#dcd1bc";
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
 
@@ -335,7 +335,7 @@ export function InteractiveAreaChart({
               tabIndex={0}
               aria-label={`${title}, last ${range}: from ${fmtFull.format(m.pts[0].value)} to ${fmtFull.format(m.pts[len - 1].value)}. Use left and right arrow keys to inspect values.`}
               shapeRendering="crispEdges"
-              className="block select-none text-base outline-none"
+              className="block select-none text-base outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-mc-50"
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                   e.preventDefault();
@@ -345,7 +345,7 @@ export function InteractiveAreaChart({
               onBlur={() => setHover(null)}
             >
               <defs>
-                {/* 2px checkerboard dither (Ore green) instead of a translucent gradient */}
+                {/* 2px checkerboard dither (gold ramp) instead of a translucent gradient */}
                 <pattern id={`${uid}-fill`} width={2 * GP} height={2 * GP} patternUnits="userSpaceOnUse">
                   <rect x={0} y={0} width={GP} height={GP} fill={FILL} />
                   <rect x={GP} y={GP} width={GP} height={GP} fill={FILL} />
@@ -409,7 +409,7 @@ export function InteractiveAreaChart({
                 />
               </g>
               {/* leading "pen" while the line draws in: a 3×3 GUI px square */}
-              <motion.rect x={leadX} y={leadY} width={3 * GP} height={3 * GP} fill="#ffffff" style={{ opacity: leadO }} />
+              <motion.rect x={leadX} y={leadY} width={3 * GP} height={3 * GP} fill="#fbf9de" style={{ opacity: leadO }} />
 
               {/* Crosshair + dot */}
               <motion.g
@@ -423,16 +423,16 @@ export function InteractiveAreaChart({
                   y={PAD.t - 6}
                   width={GP}
                   height={bottom - PAD.t + 6}
-                  fill="#6d6d6e"
+                  fill="#6e5c66"
                 />
-                {/* marker: #1e1e1f 4×4-unit square with a white 1-unit frame */}
+                {/* marker: #120c10 4×4-unit square with a white 1-unit frame */}
                 <motion.rect
                   x={dotX}
                   y={dotY}
                   width={4 * GP}
                   height={4 * GP}
-                  fill="#1e1e1f"
-                  stroke="#ffffff"
+                  fill="#120c10"
+                  stroke="#fbf9de"
                   strokeWidth={GP}
                 />
               </motion.g>

@@ -95,8 +95,8 @@ export const Login: React.FC<LoginProps> = ({
   return (
     <div
       className={cn(
-        // Ore popup: 1-unit #1e1e1f outline, #585959 title strip, #373a39
-        // body with 20px padding, #585959 action strip with the buttons.
+        // Ore popup: 1-unit #120c10 outline, #4d3b45 title strip, #2a1d24
+        // body with 20px padding, #4d3b45 action strip with the buttons.
         'mc-popup-frame w-full max-w-md mx-auto relative flex flex-col',
         className
       )}
@@ -130,7 +130,7 @@ export const Login: React.FC<LoginProps> = ({
               <div
                 role="alert"
                 className="mc-message flex items-start gap-2 text-base leading-5"
-                style={{ '--msg': '#ce2727', '--msg-text': '#ffffff' } as React.CSSProperties}
+                style={{ '--msg': '#c93636', '--msg-text': '#fbf9de' } as React.CSSProperties}
               >
                 <span aria-hidden="true" className="flex h-5 w-4 shrink-0 items-center justify-center">
                   {/* 8×8-unit Ore "!" glyph: exactly fills the 16px slot */}
@@ -199,6 +199,7 @@ export const Login: React.FC<LoginProps> = ({
                 type="email"
                 placeholder="name@company.com"
                 autoComplete="email"
+                aria-required="true"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -233,6 +234,7 @@ export const Login: React.FC<LoginProps> = ({
                 type="password"
                 placeholder="••••••••"
                 autoComplete="current-password"
+                aria-required="true"
                 showPasswordToggle
                 value={password}
                 onChange={(e) => {
@@ -260,7 +262,7 @@ export const Login: React.FC<LoginProps> = ({
         </Form>
       </div>
 
-      {/* Action strip: one green CTA, stone secondary */}
+      {/* Action strip: one gold CTA, stone secondary */}
       <div className="mc-popup-actions flex flex-col gap-2 px-2 py-3">
         <Button
           type="submit"

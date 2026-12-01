@@ -18,15 +18,15 @@
   --mc-px: var(--op);
 
   /* Surfaces */
-  --bg: #262627;
-  --surface: #373a39; /* Ore popup body */
-  --surface-hover: #48494a;
-  --surface-raised: #48494a;
+  --bg: #22171d;
+  --surface: #2a1d24; /* Ore popup body */
+  --surface-hover: #392a32;
+  --surface-raised: #392a32;
 
   /* Borders: the GUI outlines in black, frames in #555 (§8) */
-  --border: #1e1e1f; /* Ore outline */
-  --border-hover: #ffffff; /* focus ring */
-  --border-subtle: #313233;
+  --border: #45343d; /* default border */
+  --border-hover: #fbf9de; /* focus ring */
+  --border-subtle: #352730; /* subtle divider */
 
   /* Typography */
   --font-pixel: 'Minecraft', ui-monospace, monospace;
@@ -39,43 +39,43 @@
   --tracking-snug: 0em;
   --tracking-body: 0em;
 
-  /* Text: §f white, §7 gray, disabled #A0A0A0, §8 dark gray */
-  --text-primary: #ffffff;
-  --text-secondary: #bfbfbf; /* Ore secondary (75% white) */
-  --text-muted: #b1b2b5;
-  --text-subtle: #8c8d90; /* Ore tertiary */
+  /* Text: §f white, §7 gray, disabled #b8ad9c, §8 dark gray */
+  --text-primary: #fbf9de;
+  --text-secondary: #dcd1bc;
+  --text-muted: #aba092;
+  --text-subtle: #aba092; /* Ore tertiary */
 
   /* Accent: white highlight, §e yellow for emphasis */
-  --accent: #ffffff;
+  --accent: #e1be7b;
   --accent-subtle: rgba(255, 255, 255, 0.08);
   --accent-glow: rgba(255, 255, 255, 0.12);
-  --accent-ring: #ffffff;
-  --indicator-active: #387e24;
+  --accent-ring: #fbf9de;
+  --indicator-active: #e1be7b;
 
   /* Ore UI colours (semantic use). Vibrant = fills, pastel = text on dark. */
-  --mc-black: #1e1e1f;
+  --mc-black: #120c10;
   --mc-dark-blue: #2e6be5;
-  --mc-dark-green: #387e24;
+  --mc-dark-green: #e1be7b;
   --mc-dark-aqua: #2ccea6;
-  --mc-dark-red: #ce2727;
+  --mc-dark-red: #c93636;
   --mc-dark-purple: #7345e5;
-  --mc-gold: #e1b922;
-  --mc-gray: #b1b2b5;
-  --mc-dark-gray: #6d6d6e;
+  --mc-gold: #e1be7b;
+  --mc-gray: #dcd1bc;
+  --mc-dark-gray: #6e5c66;
   --mc-blue: #89afff;
   --mc-green: #9ddf77;
   --mc-aqua: #89ffe1;
   --mc-red: #ff8a8a;
   --mc-light-purple: #ad99e7;
-  --mc-yellow: #ffec72;
-  --mc-white: #ffffff;
+  --mc-yellow: #ebcd92;
+  --mc-white: #fbf9de;
 
   /* Navbar pill (read live by Framer Motion in Navbar) */
-  --pill-bg-scrolled: rgba(0, 0, 0, 0.75);
+  --pill-bg-scrolled: rgba(18, 12, 16, 0.85);
   --pill-bg-idle: rgba(0, 0, 0, 0);
-  --pill-border-scrolled: rgba(85, 85, 85, 1);
-  --pill-border-idle: rgba(85, 85, 85, 0);
-  --pill-shadow-scrolled: 0 2px 0 0 rgba(0, 0, 0, 1);
+  --pill-border-scrolled: rgba(69, 52, 61, 1);
+  --pill-border-idle: rgba(69, 52, 61, 0);
+  --pill-shadow-scrolled: 0 2px 0 0 rgba(18, 12, 16, 1);
   --pill-shadow-idle: 0 0 0 0 rgba(0, 0, 0, 0);
 
   /* Radius: none, anywhere */

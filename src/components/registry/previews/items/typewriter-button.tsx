@@ -6,7 +6,7 @@ export default function Preview({ isHovered = false, isInViewport = true }: Comp
   return (
           <div className="h-52 flex items-center justify-center p-4">
             <motion.div
-              className={`mc-button mc-button-colored h-[52px] px-[10px] text-base text-mc-50 flex items-center pointer-events-none whitespace-nowrap ${hovered ? "mc-button-highlighted" : ''}`}
+              className={`mc-button mc-button-colored h-[52px] px-[10px] text-base text-[#1e1418] flex items-center pointer-events-none whitespace-nowrap ${hovered ? "mc-button-highlighted" : ''}`}
             >
               <span>{hovered ? 'npx easyui add' : 'easyui deploy'}</span>
               <motion.span

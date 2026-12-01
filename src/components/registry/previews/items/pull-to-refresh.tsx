@@ -31,18 +31,18 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           transition={{ type: 'spring', stiffness: 350, damping: 26 }}
           className="mc-toast absolute -top-12 z-20 flex h-10 items-center gap-[8px] px-[4px] text-mc-50"
         >
-          <ArrowDown className="size-4 text-[#b1b2b5]" />
+          <ArrowDown className="size-4 text-[#dcd1bc]" />
           <span>Pull down</span>
         </motion.div>
 
         <div className="mc-popup w-full">
           <div className="flex items-baseline">
             <span className="text-2xl leading-[36px] text-mc-50">{hovered ? '$42,712' : '$43,128'}</span>
-            <span className="text-2xl leading-[36px] text-[#8c8d90]">{hovered ? '.18' : '.40'}</span>
+            <span className="text-2xl leading-[36px] text-[#aba092]">{hovered ? '.18' : '.40'}</span>
           </div>
           <div className="flex gap-2">
             <span className={hovered ? 'text-mc-red' : 'text-mc-green'}>{hovered ? '-416.22' : '+982.55'}</span>
-            <span className="text-[#b1b2b5]">today</span>
+            <span className="text-[#dcd1bc]">today</span>
           </div>
 
           <svg viewBox="0 0 280 34" className="mt-2 h-[34px] w-full" shapeRendering="crispEdges" aria-hidden>

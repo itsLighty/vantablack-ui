@@ -106,12 +106,12 @@ export const RecoveryLedger: React.FC<RecoveryLedgerProps> = ({
               transition={{ delay: idx * 0.05 }}
               className={cn('relative', variant === 'timeline' && 'pl-10')}
             >
-              {/* Timeline marker: 6-unit Ore block, green when it is the head */}
+              {/* Timeline marker: 6-unit Ore block, gold when it is the head */}
               {variant === 'timeline' && (
                 <div
                   className={cn(
                     'absolute left-[18px] top-[16px] size-3 border-2 border-mc-900',
-                    isCurrent ? 'bg-[#387e24]' : 'bg-mc-800'
+                    isCurrent ? 'bg-[#e1be7b]' : 'bg-mc-800'
                   )}
                   aria-hidden="true"
                 />
@@ -131,7 +131,7 @@ export const RecoveryLedger: React.FC<RecoveryLedgerProps> = ({
                   }
                 }}
                 className={cn(
-                  'cursor-pointer px-3 py-3 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
+                  'cursor-pointer px-3 py-3 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50',
                   isExpanded ? 'mc-selected' : 'hover:bg-mc-700/60'
                 )}
               >
@@ -140,7 +140,7 @@ export const RecoveryLedger: React.FC<RecoveryLedgerProps> = ({
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-base font-normal leading-5 text-mc-50">{entry.action}</span>
                       {isCurrent && (
-                        <span className="mc-tag mc-tag-green text-base">Current</span>
+                        <span className="mc-tag mc-tag-gold text-base">Current</span>
                       )}
                     </div>
                     <p className="mt-1 text-base leading-5 text-mc-300">
@@ -203,7 +203,7 @@ export const RecoveryLedger: React.FC<RecoveryLedgerProps> = ({
                                       ? 'text-mc-green'
                                       : line.startsWith('-')
                                       ? 'text-mc-red'
-                                      : 'text-[#ffffff]'
+                                      : 'text-[#fbf9de]'
                                   )}
                                 >
                                   {line}

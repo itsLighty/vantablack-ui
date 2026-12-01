@@ -21,7 +21,7 @@ const SHAPES: Shape[] = ['circle', 'star', 'cross', 'mixed'];
 const CURSOR_MODES: CursorMode[] = ['repulse', 'attract', 'sparkle', 'none'];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Ore controls: labelled segmented groups (current = sunk green) and a raised
+// Ore controls: labelled segmented groups (current = sunk gold) and a raised
 // Ore slider with its label above the track.
 function Segmented<T extends string>({
   label,
@@ -79,7 +79,7 @@ function DensitySlider({ value, onChange }: { value: number; onChange: (v: numbe
           />
           <span
             aria-hidden
-            className="mc-ore-slider-handle pointer-events-none peer-focus-visible:outline-2 peer-focus-visible:outline-white"
+            className="mc-ore-slider-handle pointer-events-none peer-focus-visible:outline-2 peer-focus-visible:outline-mc-50"
           />
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function ComponentDemo(props: DemoProps) {
           particleShape={shape}
           cursorMode={cursorMode}
           twinkleSpeed={1}
-          particleColors={['#FFFFFF', '#e3e3e5', '#d0d1d5', '#b1b2b5', '#8c8d90']}
+          particleColors={['#fbf9de', '#f3eed5', '#ebe3cb', '#dcd1bc', '#aba092']}
           className="w-full h-full"
         >
           <div className="relative z-10 flex flex-col items-center justify-center gap-2 h-full px-4 text-center pointer-events-none max-w-lg mx-auto">

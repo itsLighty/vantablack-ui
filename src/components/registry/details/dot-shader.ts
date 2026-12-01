@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Background"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dot-shader",
-  "installPromptHash": "66ae5b90e6cbb854aea4b3c3335ca26c7df6273ce8541b92b368c191092780bc",
+  "installPromptHash": "34fa1cf4c32f31d76ed19f8ecf6f61c503e13e716b90ef0c55787d6dbf190846",
   "features": [
     "Hardware-accelerated WebGL point primitive vertex & fragment shader with Canvas 2D fallback",
     "Interactive cursor proximity illumination transitioning smoothly to accent color",
@@ -42,7 +42,7 @@ const component: EasyComponentMeta = {
     {
       "name": "accentColor",
       "type": "string",
-      "default": "'#89ffe1'",
+      "default": "'#e1be7b'",
       "description": "Luminous highlight color of dots illuminated by cursor proximity"
     },
     {
@@ -111,7 +111,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion automatically disables wave animations and repulsion displacement, preserving calm static dots"
   ],
   "createdAt": "2026-09-20",
-  "usageCode": "import { DotShader } from \"@/components/ui/dot-shader\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative w-full min-h-[500px] rounded-none overflow-hidden bg-background border-2 border-border\">\n      <DotShader\n        dotColor=\"rgba(255, 255, 255, 0.15)\"\n        accentColor=\"#89ffe1\"\n        spacing={24}\n        dotSize={1.5}\n        cursorRadius={200}\n        distortionStrength={0.4}\n        maxScale={2.5}\n      >\n        <div className=\"min-h-[500px] flex flex-col items-center justify-center text-center p-8\">\n          <span className=\"text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2\">\n            GPU WebGL Shader\n          </span>\n          <h2 className=\"text-3xl sm:text-5xl font-bold tracking-tight text-text-primary\">\n            Interactive Dot Matrix\n          </h2>\n          <p className=\"mt-3 text-xs sm:text-sm text-text-secondary max-w-md\">\n            Move your cursor across the canvas to experience magnetic repulsion and proximity illumination.\n          </p>\n        </div>\n      </DotShader>\n    </div>\n  );\n}",
+  "usageCode": "import { DotShader } from \"@/components/ui/dot-shader\";\n\nexport function Demo() {\n  return (\n    <div className=\"relative w-full min-h-[500px] rounded-none overflow-hidden bg-background border-2 border-border\">\n      <DotShader\n        dotColor=\"rgba(255, 255, 255, 0.15)\"\n        accentColor=\"#e1be7b\"\n        spacing={24}\n        dotSize={1.5}\n        cursorRadius={200}\n        distortionStrength={0.4}\n        maxScale={2.5}\n      >\n        <div className=\"min-h-[500px] flex flex-col items-center justify-center text-center p-8\">\n          <span className=\"text-xs font-mono uppercase tracking-widest text-mc-gold mb-2\">\n            GPU WebGL Shader\n          </span>\n          <h2 className=\"text-3xl sm:text-5xl font-bold tracking-tight text-text-primary\">\n            Interactive Dot Matrix\n          </h2>\n          <p className=\"mt-3 text-xs sm:text-sm text-text-secondary max-w-md\">\n            Move your cursor across the canvas to experience magnetic repulsion and proximity illumination.\n          </p>\n        </div>\n      </DotShader>\n    </div>\n  );\n}",
   "dependencies": [],
   "files": [
     {
@@ -123,6 +123,11 @@ const component: EasyComponentMeta = {
       "path": "src/lib/utils.ts",
       "type": "registry:lib",
       "target": "lib/utils.ts"
+    },
+    {
+      "path": "src/lib/motion-hold.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-hold.ts"
     }
   ]
 };

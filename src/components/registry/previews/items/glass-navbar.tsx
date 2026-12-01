@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import type { ComponentPreviewProps } from '../types';
 
 // Mini Ore navbar: popup bar, slot logo, an Ore horizontal-navbar tab pair
-// (joined at one unit, the current tab sunk into #373a39 with the white
-// line), one green CTA.
+// (joined at one unit, the current tab sunk into #2a1d24 with the white
+// line), one gold CTA.
 export default function Preview({ isHovered = false }: ComponentPreviewProps) {
   const hovered = isHovered;
   return (
