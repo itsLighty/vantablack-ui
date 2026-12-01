@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "gooey-menu",
   "name": "Gooey Menu",
   "tagline": "Liquid gooey spring dropdown menu with SVG filter physics",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Metaball",
     "Spring Physics"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/gooey-menu",
-  "installPromptHash": "b6bcd614726e1d1955a6753e67516b3df2a3e860c1f2a982b5153161aae6f056",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/gooey-menu.json",
+  "installPromptHash": "1d6d91f874fc62646869a521b2d042d2dca86199bb7e07c40c01896ec2540a9e",
   "features": [
     "Real-time SVG color-matrix metaball fusion filter creates organic liquid stretch and tear dynamics",
     "Choreographed staggered dropdown items with fast exit transitions",

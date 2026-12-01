@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "thinking-orb",
   "name": "Thinking Orb",
   "tagline": "Minimalist monochrome particle vortex for AI interfaces",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Reduced Motion",
     "AI Indicator"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/thinking-orb",
-  "installPromptHash": "b377dfb668282a65735eacbfae9e91cfabc3fdba7586c135b37a913e8ad308a1",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/thinking-orb.json",
+  "installPromptHash": "66506020bcd8242a78d9433ba3d06da3782d2283f85601846fdd0dfedc5db41b",
   "features": [
     "Pure monochrome aesthetic (clean white/silver on dark, deep obsidian on light) with zero colors",
     "9 unique cognitive states: working, searching, solving, listening, connecting, weaving, composing, breathing, and shaping",

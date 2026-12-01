@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Butterfly',
   description: 'A split-medium butterfly with fine SVG line-art wings on one side and live frame-rasterized ASCII character wings on the other, driven by a natural flap, glide, and perch flight cycle.',
   category: 'Motion',

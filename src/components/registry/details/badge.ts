@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "badge",
   "name": "Badge",
   "tagline": "Rolling number animation & live status pulse",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Removable Chip",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/badge",
-  "installPromptHash": "686cec4c91977a8e4c2f68b5762f7cbc1991ba60d02b671e0501f4b45b141314",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/badge.json",
+  "installPromptHash": "a3a786f6d53c4e7061f603792422554857e9479e8c5ee65d2aef0bd6b13b6c2a",
   "features": [
     "Numbers and text roll up with spring physics when updated",
     "Optional live status dot with pulsing radar ping effect",

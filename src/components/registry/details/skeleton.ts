@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "skeleton",
   "name": "Skeleton",
   "tagline": "Subtle shimmer sweep and smooth content reveal",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Avatar & Text",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/skeleton",
-  "installPromptHash": "bfb93d1803e845bb950a0c2fd90ed7b0a83594d40c83aeaa00c5621bf99cd3d6",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/skeleton.json",
+  "installPromptHash": "2c696f6a22f202cc54dfd91d0e894378e2e06492e4f3545d6743c9a542645128",
   "features": [
     "Quiet shimmer blocks with smooth gradient light sweep animation",
     "SkeletonReveal transitions seamlessly to live content using fade, subtle rise, and un-blur",

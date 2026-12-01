@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'PressButton',
   description: 'A button that compresses slightly on press and settles with a tiny natural overshoot for a tactile, physical feel.',
   category: 'Buttons',

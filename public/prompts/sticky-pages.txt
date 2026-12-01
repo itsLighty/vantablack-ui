@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Sticky Pages component into my project.
+Install and integrate the Vantablack UI Sticky Pages component into my project.
 
 A pure static full-page sticky stacking scroll component where pages slide up and stack cleanly one over another without any tilting or distortion, before releasing smoothly into natural page scrolling.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/sticky-pages
+npx shadcn add https://ui.vantablack4.com/r/sticky-pages.json
 
 No additional package dependencies were detected by the registry sync.
 
@@ -72,7 +72,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/sticky-pages.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/sticky-pages.json
 
 ## Rules for you (the agent)
 

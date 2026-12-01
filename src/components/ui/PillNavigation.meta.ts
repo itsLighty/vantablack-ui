@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Pill Navigation',
   description: 'A restrained segmented navigation control with shared pill layout morphing and nested submenu dropdown support.',
   category: 'Navigation',

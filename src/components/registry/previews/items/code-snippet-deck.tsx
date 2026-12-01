@@ -18,7 +18,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
                   <span className="mc-tab -ml-[2px] h-[54px] px-3 flex items-center text-mc-50">cURL</span>
                 </div>
                 <div className="-mt-[2px] border-2 border-[#120c10] bg-[#1a1216] shadow-[inset_0_4px_0_0_#171014] px-2 pt-2 pb-1 text-mc-50">
-                  <div className="truncate">import &#123; EasyUI &#125; from "@easyui/sdk";</div>
+                  <div className="truncate">import &#123; Vantablack &#125; from "@vantablack/sdk";</div>
                   <div className={hovered ? 'text-[#9ddf77] truncate' : 'text-[#aba092] truncate'}>
                     {hovered ? '// Connected to cluster' : '// Instant completions API'}
                   </div>

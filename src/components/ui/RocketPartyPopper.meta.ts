@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Rocket Party Popper',
   description: 'An interactive black rocket launch that blasts into a colorful party popper confetti shower to reveal celebratory milestones.',
   category: 'Feedback',

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Hamburger Menu',
   description: 'An iconic three-line menu toggle that transforms smoothly into a symmetrical close symbol.',
   category: 'Navigation',

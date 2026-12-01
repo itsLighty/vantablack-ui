@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "airport-matrix-clock",
   "name": "Airport Matrix Clock",
   "tagline": "World time, one rolling matrix character at a time",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Dot Matrix",
     "Reduced Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/airport-matrix-clock",
-  "installPromptHash": "8827f30af7436b7d3f9240ceed7ca10cc0beb96e1857b7b930ca2a3c2fbba10c",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/airport-matrix-clock.json",
+  "installPromptHash": "957beceaf8e145402603d042f437564288f1958cfa1fd393f38e341a26acedd5",
   "features": [
     "IANA timezone formatting handles local time and daylight-saving changes without a time service",
     "Three-city default with a five-city maximum, duplicate removal, and safe fallback for invalid input",

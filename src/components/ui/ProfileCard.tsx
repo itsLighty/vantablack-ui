@@ -105,7 +105,7 @@ const CoverArtwork: React.FC = () => (
   </div>
 );
 
-/** The EasyUI mark as an 8×8 pixel logo (light tile, black blocks). */
+/** A sample 8×8 pixel avatar logo (light tile, dark blocks). */
 const AvatarLogo: React.FC = () => (
   <svg width="64" height="64" viewBox="0 0 8 8" {...px}>
     <rect width="8" height="8" fill="#f3eed5" />
@@ -116,10 +116,10 @@ const AvatarLogo: React.FC = () => (
 export const ProfileCard: React.FC<ProfileCardProps> = ({
   name = 'Suraj',
   username = '@surajmaurya_m',
-  description = 'Building EasyUI. Engineer.',
+  description = 'Building Vantablack UI. Engineer.',
   followers = '200K',
   posts = '72',
-  website = 'easyui.site',
+  website = 'ui.vantablack4.com',
   actionLabel = 'Follow',
   onAction,
   className,

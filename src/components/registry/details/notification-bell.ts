@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "notification-bell",
   "name": "Notification Bell",
   "tagline": "Adaptive notification badge & animated alert drawer",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Feedback",
     "Overlays"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/notification-bell",
-  "installPromptHash": "4b48256cf9836d39df6f04e745d9b6642a56284e37301c32db557a9393b1025e",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/notification-bell.json",
+  "installPromptHash": "ac889ee307eb505ff811a2004b26890719f51cbafa82684e0f1df441fb447301",
   "features": [
     "Subtle rotational bell shake when new unread notifications arrive",
     "Spring-animated counter badge with overflow truncation (99+)",

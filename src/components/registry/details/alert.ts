@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "alert",
   "name": "Alert",
   "tagline": "Smooth height collapse on dismissal with tone styling",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible Roles",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/alert",
-  "installPromptHash": "2c68a30dd2b20d52232c5485b84973124f33e8cfb3ca8bb2e43173cb765a1018",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/alert.json",
+  "installPromptHash": "1683f759d32ad4f3762d40aba450d72d78c218709d17d01c1afa75a66f29e411",
   "features": [
     "Dismissing collapses height and fades out smoothly without sudden content jumps",
     "Supports 5 semantic tones: neutral, info, success, warning, and danger",

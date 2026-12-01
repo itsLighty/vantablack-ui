@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Dot Field',
   description: 'High-performance lightweight static Canvas dot matrix background with dynamic gradient coloring and responsive density scaling.',
   category: 'Motion',

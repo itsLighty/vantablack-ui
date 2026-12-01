@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Donut Chart component into my project.
+Install and integrate the Vantablack UI Donut Chart component into my project.
 
 A hand-written SVG donut and half-ring gauge with animated arcs, a live center readout, hover highlighting, and a legend that filters slices without collapsing the ring.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/donut-chart
+npx shadcn add https://ui.vantablack4.com/r/donut-chart.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -61,7 +61,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/donut-chart.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/donut-chart.json
 
 ## Rules for you (the agent)
 

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Magnetic Button',
   description: 'A responsive button with subtle proximity-based physics that pulls towards the cursor on hover and snaps back on departure.',
   category: 'Buttons',

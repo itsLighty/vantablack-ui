@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Notification Stack',
   description: 'A stacked notification card system with physical spring stacking elevation, swipe-to-dismiss drag, and simulation triggers.',
   category: 'Feedback',

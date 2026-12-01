@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "car-smoke-page-transition",
   "name": "Car Smoke Page Transition",
   "tagline": "Cinematic automotive page transition",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Motion Physics",
     "Reduced Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/car-smoke-page-transition",
-  "installPromptHash": "3e1b26103b17ce0b8878b5b9be5470d45deed9af3c7ae2243ab3ec286474d5f9",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/car-smoke-page-transition.json",
+  "installPromptHash": "322a90395885a4ee47e65167ca13fc913b6ceefc9d13fa2286264b25211f0329",
   "features": [
     "Hardware-accelerated Canvas particle drift smoke physics and realistic skid marks",
     "Choreographed multi-axis Ferrari drift movement, wheel spin, and speed lines",
@@ -106,7 +106,7 @@ const component: EasyComponentMeta = {
   "accessibility": [
     "The trigger is keyboard accessible via Enter and Space keys",
     "Reduced motion preference automatically disables the fast car animation and smoke effects",
-    "The overlay background respects the current EasyUI theme (light/dark)"
+    "The overlay background respects the current Vantablack UI theme (light/dark)"
   ],
   "createdAt": "2026-09-08",
   "usageCode": "import { CarSmokePageTransition } from \"@/components/ui/car-smoke-page-transition\";\n\nexport function Demo() {\n  return (\n    <CarSmokePageTransition\n      onTransitionComplete={() => {\n        // Navigate to new page after animation completes\n        window.location.href = \"/about\";\n      }}\n    >\n      <button className=\"mc-button mc-button-colored px-4 py-2 font-medium\">\n        Start Journey\n      </button>\n    </CarSmokePageTransition>\n  );\n}",

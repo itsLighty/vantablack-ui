@@ -1,8 +1,8 @@
 import type { ComponentType } from 'react';
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
 export interface DemoProps {
-  component: EasyComponentMeta;
+  component: VantablackComponentEntry;
   demoKey: number;
   inlineDemos: InlineDemoComponents;
 }
@@ -11,7 +11,7 @@ export interface DemoProps {
 export type InlineDemoComponents = Record<string, ComponentType<any>>;
 
 export interface DemoRenderArgs {
-  component: EasyComponentMeta;
+  component: VantablackComponentEntry;
   demoKey: number;
   inlineDemos: InlineDemoComponents;
 }

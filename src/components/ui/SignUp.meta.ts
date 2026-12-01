@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Sign Up',
   description: 'A comprehensive registration card with live password strength metrics, password confirmation matching, terms validation, and social onboarding.',
   category: 'Auth',
@@ -19,7 +19,7 @@ const meta: EasyUIComponentMeta = {
   ],
   props: [
     { name: 'title', type: 'string', default: "'Create an account'", description: 'Primary card title text' },
-    { name: 'description', type: 'string', default: "'Join EasyUI to access components and templates'", description: 'Subtitle description below the title' },
+    { name: 'description', type: 'string', default: "'Join Vantablack UI to access components and templates'", description: 'Subtitle description below the title' },
     { name: 'logo', type: 'React.ReactNode', default: '<SparklesIcon />', description: 'Brand badge or logo displayed at the top' },
     { name: 'error', type: 'string | null', default: 'null', description: 'Server-side registration error banner message' },
     { name: 'isLoading', type: 'boolean', default: 'false', description: 'Submitting state displaying loader on submit button' },

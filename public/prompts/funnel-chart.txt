@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Funnel Chart component into my project.
+Install and integrate the Vantablack UI Funnel Chart component into my project.
 
 A conversion funnel with per-stage widths, curved drop-off bridges, and a loss chip between every stage. An optional summary line reports overall conversion and the single biggest drop-off, all in hand-written SVG.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/funnel-chart
+npx shadcn add https://ui.vantablack4.com/r/funnel-chart.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -53,7 +53,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/funnel-chart.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/funnel-chart.json
 
 ## Rules for you (the agent)
 

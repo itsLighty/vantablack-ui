@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "recovery-ledger",
   "name": "Recovery Ledger",
   "tagline": "Version history timeline & state recovery ledger",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Audit Log",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/recovery-ledger",
-  "installPromptHash": "c9fc74889723e60fcb2ea4aa93f99c8cb63e1d594dafcceccc83af203068107e",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/recovery-ledger.json",
+  "installPromptHash": "946b52965854d664b43f502c9a8585c71b863440c4281368754925af9059447c",
   "features": [
     "Chronological version ledger with vertical timeline rail and active head marker",
     "One-click state rollback action with loading animation feedback",

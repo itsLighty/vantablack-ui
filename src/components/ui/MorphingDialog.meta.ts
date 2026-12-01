@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Morphing Dialog',
   description: 'An expandable card trigger that fluidly morphs into a centered dialog without jarring popup animations.',
   category: 'Overlays',

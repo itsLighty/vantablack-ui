@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "stat-card",
   "name": "Stat Card",
   "tagline": "KPI tile with count-up, delta pill, and scrubable sparkline",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Interactive",
     "SVG"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stat-card",
-  "installPromptHash": "b2c00c6aba478707486865a3bd5325d6592d226d4cd8755aa1ffcf9aff288c6c",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stat-card.json",
+  "installPromptHash": "8089537239bdd494f3ca2fc9ca73d47929252b3e052abd4261e93ff201d9201e",
   "features": [
     "Count-up headline number on mount that follows the sparkline while scrubbing",
     "Delta pill computes change from a previous value or accepts an explicit percentage",

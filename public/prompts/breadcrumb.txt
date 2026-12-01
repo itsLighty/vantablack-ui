@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Breadcrumb component into my project.
+Install and integrate the Vantablack UI Breadcrumb component into my project.
 
 A navigation trail with a gliding hover pill, smooth expansion for collapsed trails with automatic focus transfer, and light/dark theme adaptation.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/breadcrumb
+npx shadcn add https://ui.vantablack4.com/r/breadcrumb.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -34,8 +34,8 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
   items={[
     { label: "Home", href: "/", icon: <Home className="size-4" /> },
     { label: "Projects", href: "/projects" },
-    { label: "EasyUI", href: "/projects/easyui" },
-    { label: "Components", href: "/projects/easyui/components" },
+    { label: "Vantablack UI", href: "/projects/vantablack" },
+    { label: "Components", href: "/projects/vantablack/components" },
     { label: "Breadcrumb" }, // Current page (no href needed)
   ]}
 />
@@ -50,7 +50,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/breadcrumb.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/breadcrumb.json
 
 ## Rules for you (the agent)
 

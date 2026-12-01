@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Skeleton component into my project.
+Install and integrate the Vantablack UI Skeleton component into my project.
 
 Placeholder blocks with a subtle light sweep, text/avatar presets, and a SkeletonReveal container that eases real content in with a gentle rise and un-blur.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/skeleton
+npx shadcn add https://ui.vantablack4.com/r/skeleton.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -52,7 +52,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/skeleton.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/skeleton.json
 
 ## Rules for you (the agent)
 

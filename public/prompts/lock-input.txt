@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI LockInput component into my project.
+Install and integrate the Vantablack UI LockInput component into my project.
 
 A text input whose focus state subtly "locks" into place — a focus ring scales in from the center and the border tweens to active, giving the impression that the input snaps closed on itself.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/lock-input
+npx shadcn add https://ui.vantablack4.com/r/lock-input.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -58,7 +58,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/lock-input.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/lock-input.json
 
 ## Rules for you (the agent)
 

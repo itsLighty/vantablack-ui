@@ -12,7 +12,7 @@ const ARC = 4;
 
 /**
  * True while motion must hold still: live `prefers-reduced-motion: reduce`,
- * or a host page that sets `data-motion-paused` on <html> (the EasyUI docs
+ * or a host page that sets `data-motion-paused` on <html> (the Vantablack UI docs
  * "Pause animations" setting, WCAG 2.2.2).
  */
 function usePrefersReducedMotion() {

@@ -52,7 +52,7 @@ export const BranchingSubmenu: React.FC<BranchingSubmenuProps> = ({
   const [isKeyboardInteracting, setIsKeyboardInteracting] = useState(false);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const reducedMotion = useReducedMotion();
-  const pillId = `easyui-branching-active-${useId()}`;
+  const pillId = `vantablack-branching-active-${useId()}`;
   const active = items.find((item) => item.id === activeId) || items[0];
 
   useEffect(() => {

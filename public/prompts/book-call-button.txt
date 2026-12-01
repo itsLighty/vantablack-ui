@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Book Call Button component into my project.
+Install and integrate the Vantablack UI Book Call Button component into my project.
 
 A premium "Book a call" pill with a green expanding capsule. At rest, a 36% accent capsule holds a dotted arrow + label; on hover, the capsule fills the pill, the label slides out, and a phone icon with ringing lines fades in centered.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/book-call-button
+npx shadcn add https://ui.vantablack4.com/r/book-call-button.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -44,7 +44,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/book-call-button.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/book-call-button.json
 
 ## Rules for you (the agent)
 

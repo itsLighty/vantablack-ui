@@ -49,7 +49,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
       <div className="mc-slot flex size-11 items-center justify-center text-base leading-5 text-mc-50">
         E
       </div>
-      <span className="text-base leading-5 text-mc-50">EasyUI</span>
+      <span className="text-base leading-5 text-mc-50">Vantablack UI</span>
     </div>
   ),
   brandHref = '/',

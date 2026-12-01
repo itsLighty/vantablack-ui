@@ -78,7 +78,7 @@ export interface PullToRefreshProps extends React.HTMLAttributes<HTMLDivElement>
   disabled?: boolean;
   /** Custom indicator renderer */
   pullIndicator?: (state: PullState) => React.ReactNode;
-  /** Show the built-in minimal EasyUI indicator (default: true) */
+  /** Show the built-in minimal Vantablack UI indicator (default: true) */
   showDefaultIndicator?: boolean;
   /** Child content to be pulled. If omitted, renders the default financial statistics card */
   children?: React.ReactNode;
@@ -579,7 +579,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
         await new Promise((resolve) => setTimeout(resolve, 1100));
         // Fluctuate prices realistically. The sign of the change drives the
         // chart's semantic coloring — red (`#ff8a8a`) on a downtick, monochrome
-        // (`#f3eed5`) on an uptick — matching EasyUI's directional convention.
+        // (`#f3eed5`) on an uptick — matching Vantablack UI's directional convention.
         setDemoValues((prev) => {
           const deltaMultiplier = Math.random() * 0.035 - 0.018;
           const base1D = prev['1D'].value * (1 + deltaMultiplier);

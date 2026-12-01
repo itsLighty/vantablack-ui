@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "morphing-dialog",
   "name": "Morphing Dialog",
   "tagline": "Seamless shared layoutId card to modal transition",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Spring Physics",
     "Zero Layout Shift"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-dialog",
-  "installPromptHash": "57faad86789a5a69ee6de03bc3edc4ff9ea7e6f5936e35db9063b0dc5f415e3e",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-dialog.json",
+  "installPromptHash": "813532e42c5bf2eb846097f541a21da2b489b3325fe413d8b582a9b4a1b4fa27",
   "features": [
     "Framer Motion layoutId continuous surface expansion",
     "Esc key dismissal and backdrop click support",

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Not Found',
   description:
     'A minimal, production-ready 404 / route error component featuring floating spring-physics proximity displacement on individual glyphs, clear typography hierarchy, and accessible recovery actions.',
@@ -13,7 +13,7 @@ const meta: EasyUIComponentMeta = {
     'Pure floating spring-physics entities for each character with custom mass and damping',
     'Continuous pointer proximity repulsion without React state re-renders (zero-jank 60fps)',
     'Mobile-first tactile tap impulse feedback for touch screens',
-    'Strictly adheres to EasyUI dark neutral palette and Sky-400 focus ring',
+    'Strictly adheres to Vantablack UI dark neutral palette and Sky-400 focus ring',
     'Full accessibility support with screen reader announcements and semantic heading hierarchy',
     'Seamless prefers-reduced-motion fallback disabling continuous movement',
   ],

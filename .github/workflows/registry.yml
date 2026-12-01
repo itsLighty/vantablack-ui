@@ -2,9 +2,9 @@ name: Registry CI
 
 on:
   push:
-    branches: [main, suraj/dev0]
+    branches: [main]
   pull_request:
-    branches: [main, suraj/dev0]
+    branches: [main]
 
 jobs:
   validate:
@@ -32,6 +32,7 @@ jobs:
           generated_paths=(
             registry.json
             public/registry.json
+            public/r
             public/source
             public/prompts
             public/sitemap.xml

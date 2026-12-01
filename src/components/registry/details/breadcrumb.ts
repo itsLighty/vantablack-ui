@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "breadcrumb",
   "name": "Breadcrumb",
   "tagline": "Gliding hover pill with animated trail expansion",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Focus Transfer",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/breadcrumb",
-  "installPromptHash": "f31113ab0e3baa3e1ea88f06c5a0f654ac4b54ae852b7413d4a3c105a620f5d0",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/breadcrumb.json",
+  "installPromptHash": "7a2df20d417a719ea1fdfc17b23f6207d10fc5e0a708f663bfcb9963ec75ab0f",
   "features": [
     "Hover pill smoothly glides between links using Framer Motion layoutId",
     "Long trails collapse the middle items into an ellipsis trigger button",
@@ -63,7 +63,7 @@ const component: EasyComponentMeta = {
     "Full keyboard focus indicators and focus rings for accessibility"
   ],
   "createdAt": "2026-10-11",
-  "usageCode": "import Link from \"next/link\";\nimport { Home } from \"lucide-react\";\nimport { Breadcrumb } from \"@/components/ui/breadcrumb\";\n\n<Breadcrumb\n  as={Link}\n  items={[\n    { label: \"Home\", href: \"/\", icon: <Home className=\"size-4\" /> },\n    { label: \"Projects\", href: \"/projects\" },\n    { label: \"EasyUI\", href: \"/projects/easyui\" },\n    { label: \"Components\", href: \"/projects/easyui/components\" },\n    { label: \"Breadcrumb\" }, // Current page (no href needed)\n  ]}\n/>",
+  "usageCode": "import Link from \"next/link\";\nimport { Home } from \"lucide-react\";\nimport { Breadcrumb } from \"@/components/ui/breadcrumb\";\n\n<Breadcrumb\n  as={Link}\n  items={[\n    { label: \"Home\", href: \"/\", icon: <Home className=\"size-4\" /> },\n    { label: \"Projects\", href: \"/projects\" },\n    { label: \"Vantablack UI\", href: \"/projects/vantablack\" },\n    { label: \"Components\", href: \"/projects/vantablack/components\" },\n    { label: \"Breadcrumb\" }, // Current page (no href needed)\n  ]}\n/>",
   "dependencies": [
     "framer-motion",
     "lucide-react"

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Stack Unfold Panel',
   description: 'A vertically stacked card deck that unfolds progressively with spring physics, shifting adjacent panels with zero layout jank.',
   category: 'Feedback',

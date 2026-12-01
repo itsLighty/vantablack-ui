@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Notification Bell',
   description: 'An interactive notification trigger with animated badge counter, arrival shake feedback, and dropdown panel.',
   category: 'Feedback',

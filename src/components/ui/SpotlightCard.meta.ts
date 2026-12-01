@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Spotlight Card',
   description: 'A dark elevated surface that illuminates border and inner surfaces dynamically based on mouse pointer coordinates.',
   category: 'Motion',

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'AI Response',
   description: 'A production-ready, accessible AI response component supporting streaming markdown, syntax-styled code blocks, citations, feedback actions, and tool execution status.',
   category: 'Feedback',
@@ -39,9 +39,9 @@ export function Demo() {
     <AIResponse
       status="complete"
       modelName="Claude 3.7 Sonnet"
-      content="Here is a verified solution using **EasyUI** motion tokens:\\n\\n\`\`\`typescript\\nimport { motionTransitions } from '@/lib/motion-tokens';\\n\\nexport const config = motionTransitions.springSnappy;\\n\`\`\`"
+      content="Here is a verified solution using **Vantablack UI** motion tokens:\\n\\n\`\`\`typescript\\nimport { motionTransitions } from '@/lib/motion-tokens';\\n\\nexport const config = motionTransitions.springSnappy;\\n\`\`\`"
       sources={[
-        { id: 1, title: "EasyUI Motion Tokens", url: "https://easyui.pro/docs" },
+        { id: 1, title: "Vantablack UI Motion Tokens", url: "https://ui.vantablack4.com/docs" },
         { id: 2, title: "Framer Motion Spring Spec", url: "https://www.framer.com/motion/" }
       ]}
       onRegenerate={() => console.log('Regenerating...')}

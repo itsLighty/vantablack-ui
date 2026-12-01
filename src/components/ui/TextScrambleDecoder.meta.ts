@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Text Scramble Decoder',
   description: 'A controlled text reveal that resolves scrambled glyphs into readable copy without changing the text semantics.',
   category: 'Motion',
@@ -27,7 +27,7 @@ const meta: EasyUIComponentMeta = {
 export function Demo() {
   return (
     <TextScrambleDecoder
-      text="EASYUI.REGISTRY.SYNCED"
+      text="VANTABLACK.REGISTRY.SYNCED"
       trigger="manual"
       duration={1000}
     />

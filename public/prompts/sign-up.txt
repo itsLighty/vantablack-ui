@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Sign Up component into my project.
+Install and integrate the Vantablack UI Sign Up component into my project.
 
 A comprehensive registration card with live password strength metrics, password confirmation matching, terms validation, and social onboarding.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/sign-up
+npx shadcn add https://ui.vantablack4.com/r/sign-up.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -45,7 +45,7 @@ export function Demo() {
 
 Declared props:
 - `title` (string); default: 'Create an account' — Primary card title text
-- `description` (string); default: 'Join EasyUI to access components and templates' — Subtitle description below the title
+- `description` (string); default: 'Join Vantablack UI to access components and templates' — Subtitle description below the title
 - `logo` (React.ReactNode); default: <SparklesIcon /> — Brand badge or logo displayed at the top
 - `error` (string | null); default: null — Server-side registration error banner message
 - `isLoading` (boolean); default: false — Submitting state displaying loader on submit button
@@ -57,7 +57,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/sign-up.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/sign-up.json
 
 ## Rules for you (the agent)
 

@@ -1,13 +1,13 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "pricing",
   "name": "Pricing",
-  "tagline": "Minimal two-tier pricing that belongs in EasyUI",
-  "description": "A minimal two-tier pricing component for EasyUI. Native to the existing design system, fully theme-aware, with a quiet Free tier and a slightly more attractive Pro tier — without resorting to SaaS marketing tropes.",
+  "tagline": "Minimal two-tier pricing that belongs in Vantablack UI",
+  "description": "A minimal two-tier pricing component for Vantablack UI. Native to the existing design system, fully theme-aware, with a quiet Free tier and a slightly more attractive Pro tier — without resorting to SaaS marketing tropes.",
   "category": "Motion",
   "badges": [
     "Light + Dark",
@@ -16,14 +16,14 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Reduced Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pricing",
-  "installPromptHash": "181af951c9a28c1e2c382b82a90bfd4980ea3ea64448a7fb91920128947d0db0",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/pricing.json",
+  "installPromptHash": "0b6ba42a5a911fc58f889f9ca67cbb94227ee7fdf40af820486b51e4e3c46398",
   "features": [
     "Two side-by-side pricing cards (Free + Pro) that collapse to a single column on mobile",
-    "Strictly uses EasyUI design tokens — no hardcoded theme colors, automatic light / dark adaptation",
+    "Strictly uses Vantablack UI design tokens — no hardcoded theme colors, automatic light / dark adaptation",
     "Typography and hierarchy communicate the tier difference; no badges, countdowns, or \"best value\" stamps",
     "Pro card receives a subtle surface elevation in light mode and a brighter surface in dark mode",
-    "Pro CTA uses an animated gradient base that drifts on hover (3.6s ease-in-out, background-position slide) plus a one-pass shimmer beam (1.6s) and a subtle scale lift (1.015) — same EasyUI gradient vocabulary as the existing Button.tsx \"gradient\" variant",
+    "Pro CTA uses an animated gradient base that drifts on hover (3.6s ease-in-out, background-position slide) plus a one-pass shimmer beam (1.6s) and a subtle scale lift (1.015) — same Vantablack UI gradient vocabulary as the existing Button.tsx \"gradient\" variant",
     "Free CTA mirrors the secondary/outline button tone for clear hierarchy",
     "Subtle border-color hover, spring enter animation, and focus-visible ring",
     "Respects prefers-reduced-motion by disabling non-essential motion"
@@ -32,14 +32,14 @@ const component: EasyComponentMeta = {
     {
       "name": "freeTier",
       "type": "PricingTier",
-      "default": "EasyUI defaults",
-      "description": "Configuration object for the Free tier — { name, tagline, price, cadence, features, ctaLabel, onCtaClick }. Optional: the component ships with sensible EasyUI defaults."
+      "default": "Vantablack UI defaults",
+      "description": "Configuration object for the Free tier — { name, tagline, price, cadence, features, ctaLabel, onCtaClick }. Optional: the component ships with sensible Vantablack UI defaults."
     },
     {
       "name": "proTier",
       "type": "PricingTier",
-      "default": "EasyUI defaults",
-      "description": "Configuration object for the Pro tier — same shape as freeTier. Optional: defaults to the EasyUI Pro tier ($29, one-time payment)."
+      "default": "Vantablack UI defaults",
+      "description": "Configuration object for the Pro tier — same shape as freeTier. Optional: defaults to the Vantablack Pro tier ($29, one-time payment)."
     },
     {
       "name": "reverse",
@@ -80,7 +80,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion disables enter, hover, and y-translation motion"
   ],
   "createdAt": "2026-09-03",
-  "usageCode": "import { Pricing } from \"@/components/ui/pricing\";\n\nexport function Demo() {\n  // Renders the EasyUI default Free + Pro pair out of the box.\n  return <Pricing />;\n}",
+  "usageCode": "import { Pricing } from \"@/components/ui/pricing\";\n\nexport function Demo() {\n  // Renders the Vantablack UI default Free + Pro pair out of the box.\n  return <Pricing />;\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

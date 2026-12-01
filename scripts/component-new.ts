@@ -75,9 +75,9 @@ export const ${componentName}: React.FC<${componentName}Props> = ({
 };
 `;
 
-  const metaTemplate = `import type { EasyUIComponentMeta } from '../../types/component';
+  const metaTemplate = `import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: '${title}',
   description: 'A responsive, accessible ${title.toLowerCase()} component for React applications built with Tailwind CSS and Framer Motion.',
   category: 'Motion',

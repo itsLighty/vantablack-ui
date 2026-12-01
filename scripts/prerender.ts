@@ -12,8 +12,6 @@ import {
   AllComponentsPage,
   DocsPage,
   ComponentDetailPage,
-  SponsorsPage,
-  SponsorSuccessPage,
   SkillPage,
 } from '../src/App';
 import { preloadComponentDemo } from '../src/components/docs/ComponentDetailPage';
@@ -26,8 +24,6 @@ import {
   getComponentSEO,
   getDocTopicSEO,
   getSkillPageSEO,
-  getSponsorSuccessSEO,
-  getSponsorsPageSEO,
 } from '../src/lib/seo/helpers';
 import {
   generateWebSiteSchema,
@@ -137,9 +133,9 @@ function buildHtml(
   // Replace JSON-LD script tag
   if (route.structuredData) {
     const jsonLdString = JSON.stringify(route.structuredData, null, 2);
-    const jsonLdTag = `<script id="easyui-seo-jsonld" type="application/ld+json">\n${jsonLdString}\n    </script>`;
-    if (html.includes('id="easyui-seo-jsonld"')) {
-      html = html.replace(/<script\s+id="easyui-seo-jsonld"[^>]*>[\s\S]*?<\/script>/i, jsonLdTag);
+    const jsonLdTag = `<script id="vantablack-seo-jsonld" type="application/ld+json">\n${jsonLdString}\n    </script>`;
+    if (html.includes('id="vantablack-seo-jsonld"')) {
+      html = html.replace(/<script\s+id="vantablack-seo-jsonld"[^>]*>[\s\S]*?<\/script>/i, jsonLdTag);
     } else {
       html = html.replace('</head>', `    ${jsonLdTag}\n  </head>`);
     }
@@ -167,7 +163,7 @@ function buildHtml(
 
 export async function prerenderAllRoutes(): Promise<void> {
   console.log('\n========================================================');
-  console.log('       EASYUI HYDRATION-SAFE STATIC PRE-RENDERER       ');
+  console.log('       VANTABLACK UI HYDRATION-SAFE STATIC PRE-RENDERER       ');
   console.log('========================================================\n');
 
   if (!fs.existsSync(TEMPLATE_PATH)) {
@@ -183,8 +179,6 @@ export async function prerenderAllRoutes(): Promise<void> {
     AllComponentsPage.preload(),
     DocsPage.preload(),
     ComponentDetailPage.preload(),
-    SponsorsPage.preload(),
-    SponsorSuccessPage.preload(),
     SkillPage.preload(),
     ...CATALOG_INDEX.map((comp) => preloadComponentDemo(comp.id)),
     componentDetailsPromise,
@@ -242,10 +236,10 @@ export async function prerenderAllRoutes(): Promise<void> {
     routes.push({
       path: '/docs',
       outputPath: path.join(DIST_DIR, 'docs', 'index.html'),
-      title: 'Documentation — EasyUI',
-      description: 'Comprehensive documentation and guides for EasyUI components, architecture, and SEO.',
+      title: 'Documentation — Vantablack UI',
+      description: 'Comprehensive documentation and guides for Vantablack UI components, architecture, and SEO.',
       canonical: docsCanonical,
-      structuredData: generateDocArticleSchema({ id: 'introduction', title: 'Documentation — EasyUI', description: 'Comprehensive documentation and guides for EasyUI.' }),
+      structuredData: generateDocArticleSchema({ id: 'introduction', title: 'Documentation — Vantablack UI', description: 'Comprehensive documentation and guides for Vantablack UI.' }),
       element: docsElement,
     });
     // Legacy documentation aliases are redirected in public/_redirects. Only
@@ -271,18 +265,7 @@ export async function prerenderAllRoutes(): Promise<void> {
       });
     }
 
-    // 4. Sponsorship pages
-    const sponsorsSEO = getSponsorsPageSEO();
-    routes.push({
-      path: '/sponsors',
-      outputPath: path.join(DIST_DIR, 'sponsors', 'index.html'),
-      title: sponsorsSEO.title,
-      description: sponsorsSEO.description,
-      canonical: sponsorsSEO.canonical,
-      keywords: sponsorsSEO.keywords,
-      element: makePrerenderElement('/sponsors'),
-    });
-
+    // 4. Anti-Slop UI skill page
     const skillSEO = getSkillPageSEO();
     routes.push({
       path: '/skill',
@@ -294,17 +277,6 @@ export async function prerenderAllRoutes(): Promise<void> {
       element: makePrerenderElement('/skill'),
     });
 
-    const sponsorSuccessSEO = getSponsorSuccessSEO();
-    routes.push({
-      path: '/sponsor/success',
-      outputPath: path.join(DIST_DIR, 'sponsor', 'success', 'index.html'),
-      title: sponsorSuccessSEO.title,
-      description: sponsorSuccessSEO.description,
-      canonical: sponsorSuccessSEO.canonical,
-      noindex: true,
-      element: makePrerenderElement('/sponsor/success'),
-    });
-
     // Each catalog page gets one canonical directory output. Keeping the
     // pagination routes explicit prevents the server from serving page 1's
     // HTML for every page number.
@@ -314,7 +286,7 @@ export async function prerenderAllRoutes(): Promise<void> {
       routes.push({
         path: routePath,
         outputPath: path.join(DIST_DIR, 'components', 'page', String(page), 'index.html'),
-        title: `React UI Components (Page ${page}) — EasyUI Component Library`,
+        title: `React UI Components (Page ${page}) — Vantablack UI Component Library`,
         description: SEO_CONFIG.componentsDescription,
         canonical: getCanonicalUrl(`components/page/${page}`),
         structuredData: generateComponentCatalogSchema(CATALOG_INDEX, page),
@@ -377,8 +349,6 @@ export async function prerenderAllRoutes(): Promise<void> {
   console.log(`  - ${totalComponentPages} Components catalog pages (/components[/page/*])`);
   console.log(`  - ${docTopicIds.length} Documentation topics (/docs/*)`);
   console.log(`  - 1 Anti-Slop UI skill page (/skill)`);
-  console.log(`  - 1 Sponsors page (/sponsors)`);
-  console.log(`  - 1 Sponsor success page (/sponsor/success, noindex)`);
   console.log(`  - ${componentDetails.length} Component detail pages (/components/*)`);
   console.log('========================================================\n');
 }

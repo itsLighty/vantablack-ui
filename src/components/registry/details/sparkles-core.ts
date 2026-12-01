@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "sparkles-core",
   "name": "Sparkles Core",
   "tagline": "Zero-dependency GPU canvas particle sparkles with celestial stars, organic twinkle, and cursor reactions",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Interactive",
     "Background"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sparkles-core",
-  "installPromptHash": "c3a478ed1a970f3e1440e001a465411c645b2285c3d4022c0e6a814fa46fe390",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sparkles-core.json",
+  "installPromptHash": "10d41cd8bf1e571d467e2b4220b19ed76416fddd42fb2ae76065b9358e0a9dc3",
   "features": [
     "Zero external particle dependencies: 100% native HTML5 Canvas 2D with sub-pixel DPR scaling",
     "Full backward compatibility with Aceternity SparklesCore props signature",

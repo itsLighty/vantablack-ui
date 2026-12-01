@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Model Picker',
   description: 'A searchable AI model selector that adapts from a desktop popover to a mobile bottom sheet.',
   category: 'Forms',

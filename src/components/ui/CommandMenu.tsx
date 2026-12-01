@@ -111,7 +111,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         icon: <Terminal className="size-4" />,
         shortcut: '⌘C',
         onSelect: () => {
-          copyToClipboard('npx shadcn@latest add Surajmaurya1/easyui/magnetic-button');
+          copyToClipboard('npx shadcn add https://ui.vantablack4.com/r/magnetic-button.json');
           onClose();
         },
       },

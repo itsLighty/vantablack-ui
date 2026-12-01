@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "rainbow-button",
   "name": "Rainbow Button",
   "tagline": "Ore button with a marching inset rainbow strip",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Interactive",
     "New"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/rainbow-button",
-  "installPromptHash": "e9c70b54d9a2b97f9146c5feb6c357fc5c3281b5d681dd21b36e2c4b54323d52",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/rainbow-button.json",
+  "installPromptHash": "546080e50f2a439aefde0405212921fc276370e24eefb73464dcdd10ac03b269",
   "features": [
     "1-unit stepped strip of six hard Ore colour bands (red, gold, green, turquoise, blue, purple; no gradient) marching in 2px steps",
     "Strip follows the face when the button is pressed into its ledge",

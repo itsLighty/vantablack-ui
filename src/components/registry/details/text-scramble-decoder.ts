@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "text-scramble-decoder",
   "name": "Text Scramble Decoder",
   "tagline": "Controlled technical typography reveal",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Reduced Motion",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/text-scramble-decoder",
-  "installPromptHash": "125a7ba81eada9e0511f32298e8c90479f91c2e59ea8b162db979ae1b80a3705",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/text-scramble-decoder.json",
+  "installPromptHash": "7630b751fce16d1ecdebac22cab81f16bcfc59763618c03ffbc2e676bc9b88be",
   "features": [
     "Position-staged character resolution with a stable final state",
     "Mount, hover, and manual replay trigger modes",
@@ -51,7 +51,7 @@ const component: EasyComponentMeta = {
     "Reduced motion renders the final text immediately"
   ],
   "createdAt": "2026-08-28",
-  "usageCode": "import { TextScrambleDecoder } from \"@/components/ui/text-scramble-decoder\";\n\nexport function Demo() {\n  return (\n    <TextScrambleDecoder\n      text=\"EASYUI.REGISTRY.SYNCED\"\n      trigger=\"manual\"\n      duration={1000}\n    />\n  );\n}",
+  "usageCode": "import { TextScrambleDecoder } from \"@/components/ui/text-scramble-decoder\";\n\nexport function Demo() {\n  return (\n    <TextScrambleDecoder\n      text=\"VANTABLACK.REGISTRY.SYNCED\"\n      trigger=\"manual\"\n      duration={1000}\n    />\n  );\n}",
   "dependencies": [
     "lucide-react"
   ],

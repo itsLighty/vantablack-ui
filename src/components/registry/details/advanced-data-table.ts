@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "advanced-data-table",
   "name": "Advanced Data Table",
   "tagline": "Enterprise-grade data table with sorting, filtering, selection, and expandable rows",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Enterprise",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/advanced-data-table",
-  "installPromptHash": "78aed5c083a7618a4396cc1ed50cfdc5875f2087dd3abac2a6aef4424cb6f8a2",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/advanced-data-table.json",
+  "installPromptHash": "11ce7d2c2a68293fec2be1c2aa412ba08053a9363dd56886935a4f8fa67c1997",
   "features": [
     "Multi-state column sorting with clean directional indicator icons",
     "Global live search with instant filtering across all data fields",

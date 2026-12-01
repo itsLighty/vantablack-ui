@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "butterfly",
   "name": "Butterfly",
   "tagline": "Half line-art, half live ASCII butterfly with natural wing physics",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Reduced Motion",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/butterfly",
-  "installPromptHash": "6d00e2d3eca1dc2e8b6c9f59e6396c1ae2968e23a4a3a7b3682310b4e20724a3",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/butterfly.json",
+  "installPromptHash": "e34a7e66ec5643d923c1b04cd5be0f9b02521215f8d507fbebbc55678517147e",
   "features": [
     "Vector line-art and live-rasterized ASCII wings computed from the same Catmull-Rom wing geometry",
     "Natural flight state machine alternating between flapping bursts, open glides, and slow perches",

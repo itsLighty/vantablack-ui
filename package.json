@@ -1,5 +1,6 @@
 {
-  "name": "easyui",
+  "name": "vantablack-ui",
+  "description": "Vantablack UI: open-source Minecraft Ore UI components for React and Tailwind, in a plum and gold palette.",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,7 +10,8 @@
     "prerender": "tsx scripts/prerender-bootstrap.ts",
     "registry:generate": "tsx scripts/generate-registry.ts",
     "registry:validate": "tsx scripts/validate-registry.ts",
-    "component:sync": "tsx scripts/generate-registry.ts && tsx scripts/validate-registry.ts",
+    "component:sync": "tsx scripts/generate-registry.ts && tsx scripts/validate-registry.ts && npm run registry:build",
+    "registry:build": "shadcn build registry.json --output public/r",
     "component:new": "tsx scripts/component-new.ts",
     "seo:sitemap": "tsx scripts/generate-sitemap.ts",
     "seo:llms": "tsx scripts/generate-llms.ts",

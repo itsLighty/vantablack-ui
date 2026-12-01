@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Neon Edge Button',
   description: 'A plain Ore UI button (dark face, 1-unit outline, bevel and extrusion) with a 16px icon slot; the white ring outside the outline is kept for keyboard focus.',
   category: 'Buttons',

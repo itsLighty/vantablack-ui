@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "undo-toast",
   "name": "Undo Toast",
   "tagline": "Refined undo notification with real-time countdown progress and reversal animation",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Feedback",
     "Timer Physics"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/undo-toast",
-  "installPromptHash": "22fa924d91da02aae38f3a201da412622cbede321841d476e634ef7d782260f9",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/undo-toast.json",
+  "installPromptHash": "b185c328e0279a1d74f8f22af1a3e43d69d05bcc5143055b8695a457f154c927",
   "features": [
     "Real-time smooth countdown progress bar illustrating time window remaining",
     "Intelligent pause-on-hover physics so users never miss undo deadlines",

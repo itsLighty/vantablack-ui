@@ -19,7 +19,7 @@ export const DocArchitecture: React.FC<DocArchitectureProps> = ({ onNavigateSect
           Registry Architecture
         </h1>
         <p className="text-base text-mc-300 max-w-2xl">
-          EasyUI eliminates manual registry maintenance. Automated scripts scan TypeScript AST imports, parse prop definitions, package dependencies, and synchronize the shadcn registry and website catalog in real time.
+          Vantablack UI eliminates manual registry maintenance. Automated scripts scan TypeScript AST imports, parse prop definitions, package dependencies, and synchronize the shadcn registry and website catalog in real time.
         </p>
       </header>
 

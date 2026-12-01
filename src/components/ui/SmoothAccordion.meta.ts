@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Smooth Accordion',
   description: 'An accordion component with physics height transition, rotating chevron indicators, and accessible keyboard toggles.',
   category: 'Feedback',

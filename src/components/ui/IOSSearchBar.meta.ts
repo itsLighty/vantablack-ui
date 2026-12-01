@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'iOS-style Search Bar',
   description: 'A minimalist search pill that smoothly expands on focus and reveals quick-clear controls with spring animation.',
   category: 'Navigation',

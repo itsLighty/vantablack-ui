@@ -14,7 +14,7 @@ export function generateWebSiteSchema(): Record<string, any> {
     description: SEO_CONFIG.defaultDescription,
     inLanguage: 'en-US',
     author: {
-      '@type': 'Person',
+      '@type': 'Organization',
       name: SEO_CONFIG.author,
       url: SEO_CONFIG.repository,
     },
@@ -39,7 +39,7 @@ export function generateWebSiteSchema(): Record<string, any> {
 }
 
 /**
- * Organization schema for EasyUI.
+ * Organization schema for Vantablack UI.
  */
 export function generateOrganizationSchema(): Record<string, any> {
   return {
@@ -48,11 +48,7 @@ export function generateOrganizationSchema(): Record<string, any> {
     name: SEO_CONFIG.siteName,
     url: SEO_CONFIG.siteUrl,
     logo: `${SEO_CONFIG.siteUrl}/logo.png`,
-    sameAs: [SEO_CONFIG.repository, 'https://twitter.com/easyui'],
-    founder: {
-      '@type': 'Person',
-      name: SEO_CONFIG.author,
-    },
+    sameAs: [SEO_CONFIG.repository],
   };
 }
 
@@ -75,14 +71,14 @@ export function generateBreadcrumbSchema(
 }
 
 /**
- * SoftwareApplication & ItemPage schema for individual EasyUI components.
+ * SoftwareApplication & ItemPage schema for individual Vantablack UI components.
  * Accepts the lightweight ComponentCatalogIndex type so that schema can be
  * generated without loading the full component catalog into the initial bundle.
  */
 export function generateComponentSchema(component: ComponentCatalogIndex): Record<string, any> {
   const canonical = getCanonicalUrl(`components/${component.id}`);
   const breadcrumbList = generateBreadcrumbSchema([
-    { name: 'EasyUI', item: SEO_CONFIG.siteUrl },
+    { name: 'Vantablack UI', item: SEO_CONFIG.siteUrl },
     { name: 'Components', item: getCanonicalUrl('components') },
     { name: component.name, item: canonical },
   ]);
@@ -103,7 +99,7 @@ export function generateComponentSchema(component: ComponentCatalogIndex): Recor
         programmingLanguage: 'TypeScript',
         softwareRequirements: 'React >= 18, Tailwind CSS, Framer Motion',
         author: {
-          '@type': 'Person',
+          '@type': 'Organization',
           name: SEO_CONFIG.author,
           url: SEO_CONFIG.repository,
         },
@@ -117,7 +113,7 @@ export function generateComponentSchema(component: ComponentCatalogIndex): Recor
       {
         '@type': 'TechArticle',
         '@id': `${canonical}#article`,
-        headline: `${component.name} Component for React — EasyUI`,
+        headline: `${component.name} Component for React — Vantablack UI`,
         description: component.description,
         url: canonical,
         datePublished: component.createdAt
@@ -127,7 +123,7 @@ export function generateComponentSchema(component: ComponentCatalogIndex): Recor
           : '2026-08-01T00:00:00Z',
         dateModified: new Date().toISOString(),
         author: {
-          '@type': 'Person',
+          '@type': 'Organization',
           name: SEO_CONFIG.author,
         },
         publisher: {
@@ -155,7 +151,7 @@ export function generateDocArticleSchema(topic: {
 }): Record<string, any> {
   const canonical = getCanonicalUrl(`docs/${topic.id}`);
   const breadcrumbs = generateBreadcrumbSchema([
-    { name: 'EasyUI', item: SEO_CONFIG.siteUrl },
+    { name: 'Vantablack UI', item: SEO_CONFIG.siteUrl },
     { name: 'Documentation', item: getCanonicalUrl('docs') },
     { name: topic.title.split('—')[0].trim(), item: canonical },
   ]);
@@ -172,7 +168,7 @@ export function generateDocArticleSchema(topic: {
         url: canonical,
         inLanguage: 'en-US',
         author: {
-          '@type': 'Person',
+          '@type': 'Organization',
           name: SEO_CONFIG.author,
           url: SEO_CONFIG.repository,
         },
@@ -200,7 +196,7 @@ export function generateComponentCatalogSchema(
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'EasyUI Component Library',
+    name: 'Vantablack UI Component Library',
     description: 'A curated collection of animated, accessible React components built with Tailwind CSS and Framer Motion.',
     url: canonical,
     numberOfItems: components.length,

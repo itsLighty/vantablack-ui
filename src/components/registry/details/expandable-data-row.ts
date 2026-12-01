@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "expandable-data-row",
   "name": "Expandable Data Row",
   "tagline": "Smooth unfolding table row with deep metadata and responsive mobile conversion",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Accordion Motion",
     "Responsive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/expandable-data-row",
-  "installPromptHash": "9677753cc49045779be2a2fd5c92549eaef52aebe60b68bfd428222afaeb96eb",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/expandable-data-row.json",
+  "installPromptHash": "c84f5568d7a5d4b82f9c07b13977f61890f0b257038667b853c171135ca488e7",
   "features": [
     "Soft accordion expansion unfolding details directly beneath rows without modals",
     "Single or multi-row simultaneous expansion modes",

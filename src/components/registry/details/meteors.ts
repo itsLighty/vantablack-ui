@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "meteors",
   "name": "Meteors",
   "tagline": "Luminous diagonal meteor trails streaming across cards and hero containers",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Card Effect",
     "New"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/meteors",
-  "installPromptHash": "368ca9cfd03af734b8770e70ce206cc068d521f19e4478318dd08e807a30b159",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/meteors.json",
+  "installPromptHash": "6c30676f4a677d12fc89d0e3b1fd0ddde8b663116f5dadd3af97702d5a1a9f30",
   "features": [
     "Super lightweight pure CSS keyframe hardware-accelerated animations",
     "Configurable trajectory angle (default 215° diagonal down-left)",

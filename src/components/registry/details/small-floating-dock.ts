@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "small-floating-dock",
   "name": "Small Floating Dock",
   "tagline": "Hover proximity scale & tactile action pills",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Navigation",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/small-floating-dock",
-  "installPromptHash": "ac7d2b01b1f702a75b87a71760ff420758dcde502e6e300c165998d13d46d227",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/small-floating-dock.json",
+  "installPromptHash": "53fe0557f40ad785110340b239a9ea7abd04b3f14689a0daf57acf94e13952e2",
   "features": [
     "Proximity-aware hover scale with elastic spring snap-back physics",
     "Supports 3 to 5 actions with numeric unread badges and contextual tooltips",

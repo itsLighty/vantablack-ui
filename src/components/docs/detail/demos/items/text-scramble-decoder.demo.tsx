@@ -14,7 +14,7 @@ export default function ComponentDemo(props: DemoProps) {
   const { demoKey } = props;
 return (
         <div className="py-12 px-4 flex flex-col items-center gap-4">
-          <TextScrambleDecoder key={demoKey} text="EASYUI.REGISTRY.SYNCED" trigger="manual" duration={1000} />
+          <TextScrambleDecoder key={demoKey} text="VANTABLACK.REGISTRY.SYNCED" trigger="manual" duration={1000} />
           <p className="text-base text-mc-300 text-center">Replay the controlled decode sequence.</p>
         </div>
       );

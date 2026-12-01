@@ -1,5 +1,5 @@
 /**
- * minecraftify — converts EasyUI component source to the Ore Dark (Minecraft)
+ * minecraftify — converts upstream component source to the Ore Dark (Minecraft)
  * look without touching layout, responsiveness or motion.
  *
  * What it changes (style only):

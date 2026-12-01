@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "shooting-stars",
   "name": "Shooting Stars",
   "tagline": "Deep space canvas cosmos with glowing shooting stars, radiant twinkling starfield, and interactive stardust",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Interactive",
     "Background"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/shooting-stars",
-  "installPromptHash": "dff62d6d5548db0507c52e4b5d4a334bdec1d30ba7ec4c3220fd021a15a104fa",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/shooting-stars.json",
+  "installPromptHash": "cfa1a549d6134b09bb737b97b045f4cbf4486bdf226a26f45efd12e4c62e54b8",
   "features": [
     "Zero external runtime dependencies: 100% native HTML5 Canvas 2D with sub-pixel DPR scaling",
     "Multi-depth twinkling starfield with radiant 4-point celestial cross-sparkles and soft halo blooms",

@@ -5,7 +5,7 @@ const { Badge } = DEMO_COMPONENTS;
 
 export const BadgeDemo: React.FC = () => {
   const [count, setCount] = useState(3);
-  const [tags, setTags] = useState(['Next.js', 'Framer Motion', 'Tailwind', 'EasyUI']);
+  const [tags, setTags] = useState(['Next.js', 'Framer Motion', 'Tailwind', 'Vantablack UI']);
 
   return (
     <div className="flex flex-col items-center justify-center gap-5 p-4 w-full max-w-xl">
@@ -56,7 +56,7 @@ export const BadgeDemo: React.FC = () => {
         {tags.length === 0 && (
           <button
             type="button"
-            onClick={() => setTags(['Next.js', 'Framer Motion', 'Tailwind', 'EasyUI'])}
+            onClick={() => setTags(['Next.js', 'Framer Motion', 'Tailwind', 'Vantablack UI'])}
             className="mc-button mc-button-general h-[44px] px-3 text-base"
           >
             Reset tags

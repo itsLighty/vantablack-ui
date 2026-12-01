@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "photo-box",
   "name": "Photo Box",
   "tagline": "Frosted paper box with fanning polaroids and tactile zoom inspection",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Motion",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/photo-box",
-  "installPromptHash": "d55c45b86d128536cd0149afe96a39214341c818171536c227700dd46a53742f",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/photo-box.json",
+  "installPromptHash": "4f7fac2f7eb2f62762180770036ef21914f63165cca8cd2139417a598574c0f0",
   "features": [
     "Pixel-art cover with hard-edged Ore shading over the stacked prints",
     "Sliding paper box drawer physics with spring-tuned easing and offset lip reveal",

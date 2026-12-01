@@ -16,11 +16,11 @@ return (
         <div className="py-4 w-full flex justify-center">
           <PaymentReceiptPrinter
             key={demoKey}
-            merchant="EasyUI Store"
+            merchant="Vantablack Store"
             merchantSubtext="Official Component Registry"
             orderNumber="#4821"
             items={[
-              { name: 'EasyUI Pro License', price: '$200.00', quantity: 1, tag: 'Annual' },
+              { name: 'Vantablack Pro License', price: '$200.00', quantity: 1, tag: 'Annual' },
               { name: 'Framer Motion Pack', price: '$20.00', quantity: 1, description: 'Micro-interactions & physics' },
             ]}
             subtotal="$220.00"

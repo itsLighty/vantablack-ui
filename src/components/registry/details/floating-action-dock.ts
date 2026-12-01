@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "floating-action-dock",
   "name": "Floating Action Dock",
   "tagline": "Magnification curve with physical spring feedback",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Magnification Curve",
     "Tooltips"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/floating-action-dock",
-  "installPromptHash": "b5faa666a0894778bd409463b01327bb3e35b1eae60dc34c3ec60d4cc059d37d",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/floating-action-dock.json",
+  "installPromptHash": "8303ffc8fff2d998cf1cfe77d9fb49f6953cbaf98b04b1d162aba4044315a4cc",
   "features": [
     "Continuous distance interpolation curve",
     "Tooltips with instant spring opacity",

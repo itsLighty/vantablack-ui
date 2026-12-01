@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'macOS Folder Cards',
   description: 'An authentic porcelain-white macOS Finder folder icon that unrolls interactive cards with fluid Apple spring physics.',
   category: 'Motion',
@@ -11,7 +11,7 @@ const meta: EasyUIComponentMeta = {
     'Porcelain-white macOS folder silhouette with 3D flap hinge and cards peeking from pocket',
     'Interactive hover parallax lifts cards and tilts folder flap in 3D perspective',
     'Opens into a minimal, seamless card grid with Apple fluid spring easing',
-    'Crisp pure white icons and EasyUI dark surface harmony',
+    'Crisp pure white icons and Vantablack UI dark surface harmony',
   ],
   props: [
     { name: 'folderTitle', type: 'string', default: "'Components'", description: 'Title label of the folder icon' },

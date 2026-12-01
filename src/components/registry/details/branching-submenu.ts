@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "branching-submenu",
   "name": "Branching Submenu",
   "tagline": "Animated tree navigation with keyboard support",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Keyboard Friendly",
     "Reduced Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/branching-submenu",
-  "installPromptHash": "1ac7320897119e6ae93f9d4bb4f9ed60c53928ea40656f54296317cc71a77e72",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/branching-submenu.json",
+  "installPromptHash": "e52051d71aa82dca3146cff254fb30514a8c6c4fd6ecb99f086fca9d8d76434a",
   "features": [
     "Parent and child panels communicate hierarchy through position and stagger",
     "Arrow keys, Enter, and Escape support menu exploration",

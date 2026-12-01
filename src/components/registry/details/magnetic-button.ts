@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "magnetic-button",
   "name": "Magnetic Button",
   "tagline": "Cursor-aware spring translation physics",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Micro-interaction",
     "Tailwind"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/magnetic-button",
-  "installPromptHash": "fe5f2ba18e151d360e90118f21ea200fa222fc0a7f24e10edaa31e34e7be6446",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/magnetic-button.json",
+  "installPromptHash": "edf5bd3b7ca83f200b9f52b8ecc8b7dc326eb64b9d7ef975fa76ef0dd4b27bcb",
   "features": [
     "Spring physics coordinate tracking via Framer Motion",
     "Configurable pull strength and threshold",

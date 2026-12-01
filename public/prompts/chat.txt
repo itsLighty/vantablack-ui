@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Chat component into my project.
+Install and integrate the Vantablack UI Chat component into my project.
 
 A production-grade conversational chat component with thread history sidebar, rich message rendering, status indicators, file attachments, and auto-expanding composer.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/chat
+npx shadcn add https://ui.vantablack4.com/r/chat.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -29,8 +29,8 @@ import { Chat, type ChatMessageItem } from "@/components/ui/chat";
 
 export function Demo() {
   const messages: ChatMessageItem[] = [
-    { id: '1', role: 'user', content: 'Can you show me how to style EasyUI tables?', timestamp: '10:40 AM' },
-    { id: '2', role: 'assistant', content: 'Certainly! EasyUI tables use the semantic --border and --surface tokens.', timestamp: '10:41 AM' },
+    { id: '1', role: 'user', content: 'Can you show me how to style Vantablack UI tables?', timestamp: '10:40 AM' },
+    { id: '2', role: 'assistant', content: 'Certainly! Vantablack UI tables use the semantic --border and --surface tokens.', timestamp: '10:41 AM' },
   ];
 
   return (
@@ -55,7 +55,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/chat.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/chat.json
 
 ## Rules for you (the agent)
 

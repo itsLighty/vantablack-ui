@@ -297,7 +297,7 @@ McStage.displayName = 'McStage';
 
 const SAMPLE_RESPONSE_MARKDOWN = `# Component Analysis & Optimization
 
-Based on the verified codebase audit, here is the recommended architecture for **EasyUI** motion integration:
+Based on the verified codebase audit, here is the recommended architecture for **Vantablack UI** motion integration:
 
 > All spring transitions must be imported directly from the unified motion tokens file to maintain 60fps hardware acceleration and physical consistency.
 
@@ -371,15 +371,15 @@ export const AIResponseLiveShowcase: React.FC = () => {
   const sampleSources = [
     {
       id: 1,
-      title: 'EasyUI Motion System Documentation',
-      url: 'https://github.com/Surajmaurya1/easyui',
+      title: 'Vantablack UI Motion System Documentation',
+      url: 'https://github.com/itsLighty/vantablack-ui',
       snippet: 'Specifications for springSnappy, springGentle, and hardware-accelerated physics.',
       sourceType: 'doc',
     },
     {
       id: 2,
       title: 'tokens.css — Color Token Architecture',
-      url: 'https://github.com/Surajmaurya1/easyui',
+      url: 'https://github.com/itsLighty/vantablack-ui',
       snippet: 'Theme-agnostic CSS variables: --bg, --surface, --border, --text-primary.',
       sourceType: 'github',
     },
@@ -463,7 +463,7 @@ const SAMPLE_COMPONENTS_DATA: ComponentRecord[] = [
     downloads: '14,280',
     bundleSize: '3.4 KB',
     rating: 4.9,
-    author: 'EasyUI Core',
+    author: 'Vantablack Core',
     dependencies: ['framer-motion', 'lucide-react'],
   },
   {
@@ -474,7 +474,7 @@ const SAMPLE_COMPONENTS_DATA: ComponentRecord[] = [
     downloads: '18,920',
     bundleSize: '4.8 KB',
     rating: 5.0,
-    author: 'EasyUI Core',
+    author: 'Vantablack Core',
     dependencies: ['framer-motion', 'lucide-react'],
   },
   {
@@ -485,7 +485,7 @@ const SAMPLE_COMPONENTS_DATA: ComponentRecord[] = [
     downloads: '12,450',
     bundleSize: '4.1 KB',
     rating: 4.9,
-    author: 'EasyUI Core',
+    author: 'Vantablack Core',
     dependencies: ['framer-motion', 'lucide-react'],
   },
   {
@@ -496,7 +496,7 @@ const SAMPLE_COMPONENTS_DATA: ComponentRecord[] = [
     downloads: '9,830',
     bundleSize: '3.1 KB',
     rating: 4.8,
-    author: 'EasyUI Core',
+    author: 'Vantablack Core',
     dependencies: ['framer-motion', 'lucide-react'],
   },
   {
@@ -529,7 +529,7 @@ const SAMPLE_COMPONENTS_DATA: ComponentRecord[] = [
     downloads: '29,300',
     bundleSize: '2.6 KB',
     rating: 4.9,
-    author: 'EasyUI Core',
+    author: 'Vantablack Core',
     dependencies: ['framer-motion', 'lucide-react'],
   },
   {
@@ -551,7 +551,7 @@ const SAMPLE_COMPONENTS_DATA: ComponentRecord[] = [
     downloads: '51,200',
     bundleSize: '1.4 KB',
     rating: 5.0,
-    author: 'EasyUI Core',
+    author: 'Vantablack Core',
     dependencies: ['framer-motion'],
   },
   {
@@ -734,7 +734,7 @@ const INITIAL_CHAT_MESSAGES: ChatMessageItem[] = [
   {
     id: 'msg-1',
     role: 'user',
-    content: 'Can you show me how to compose an accessible data table in EasyUI?',
+    content: 'Can you show me how to compose an accessible data table in Vantablack UI?',
     author: 'Alex',
     timestamp: '10:41 AM',
     status: 'delivered',
@@ -742,7 +742,7 @@ const INITIAL_CHAT_MESSAGES: ChatMessageItem[] = [
   {
     id: 'msg-2',
     role: 'assistant',
-    content: `Certainly! EasyUI provides a fully compound \`<DataTable>\` component with sorting, searching, selection, and responsive pagination:
+    content: `Certainly! Vantablack UI provides a fully compound \`<DataTable>\` component with sorting, searching, selection, and responsive pagination:
 
 \`\`\`tsx
 <DataTable data={users} columns={columns}>
@@ -791,7 +791,7 @@ export const ChatLiveShowcase: React.FC = () => {
       const botMsg: ChatMessageItem = {
         id: `msg-${Date.now() + 1}`,
         role: 'assistant',
-        content: `Acknowledged! I received your instruction regarding: "${text.slice(0, 40)}${text.length > 40 ? '...' : ''}". The EasyUI component library has synchronized these updates with zero breaking changes.`,
+        content: `Acknowledged! I received your instruction regarding: "${text.slice(0, 40)}${text.length > 40 ? '...' : ''}". The Vantablack UI component library has synchronized these updates with zero breaking changes.`,
         author: 'EasyAI Assistant',
         timestamp: 'Just now',
         status: 'delivered',
@@ -815,7 +815,7 @@ export const ChatLiveShowcase: React.FC = () => {
       {
         id: `welcome-${Date.now()}`,
         role: 'assistant',
-        content: 'Hello! I am your EasyUI assistant. How can I assist you with your component design today?',
+        content: 'Hello! I am your Vantablack UI assistant. How can I assist you with your component design today?',
         timestamp: 'Just now',
       },
     ]);
@@ -1104,12 +1104,12 @@ export const CrossComponentLiveShowcase: React.FC = () => {
           content={
             pipelineState === 'executing'
               ? ''
-              : `I have completed the system audit across the **4 new EasyUI components**. All components adhere to the monochromatic design tokens and feature 0 third-party styling lock-ins.
+              : `I have completed the system audit across the **4 new Vantablack UI components**. All components adhere to the monochromatic design tokens and feature 0 third-party styling lock-ins.
 
 ### Component Telemetry Overview`
           }
           sources={[
-            { id: 1, title: 'EasyUI Component Catalog', url: 'https://github.com/Surajmaurya1/easyui' },
+            { id: 1, title: 'Vantablack UI Component Catalog', url: 'https://github.com/itsLighty/vantablack-ui' },
             { id: 2, title: 'Bundlephobia Web Audit', url: 'https://bundlephobia.com' },
           ]}
         >
@@ -1130,7 +1130,7 @@ export const CrossComponentLiveShowcase: React.FC = () => {
 
           <AIResponseSources
             sources={[
-              { id: 1, title: 'EasyUI Component Catalog', url: 'https://github.com/Surajmaurya1/easyui' },
+              { id: 1, title: 'Vantablack UI Component Catalog', url: 'https://github.com/itsLighty/vantablack-ui' },
               { id: 2, title: 'Bundlephobia Web Audit', url: 'https://bundlephobia.com' },
             ]}
           />
@@ -1218,7 +1218,7 @@ export const GlitchTextLiveShowcase: React.FC = () => {
   const [variant, setVariant] = useState<GlitchVariant>('rgb-split');
   const [trigger, setTrigger] = useState<GlitchTrigger>('continuous');
   const [intensity, setIntensity] = useState<GlitchIntensity>('medium');
-  const [text, setText] = useState('EASYUI KINETIC MOTION');
+  const [text, setText] = useState('VANTABLACK KINETIC MOTION');
   const [key, setKey] = useState(0);
 
   const variants: GlitchVariant[] = ['rgb-split', 'slice', 'vhs', 'scramble', 'pulse'];
@@ -1273,7 +1273,7 @@ export const GlitchTextLiveShowcase: React.FC = () => {
           <GlitchText
             key={`${key}-${variant}-${trigger}-${intensity}`}
             as="h2"
-            text={text || 'EASYUI KINETIC MOTION'}
+            text={text || 'VANTABLACK KINETIC MOTION'}
             variant={variant}
             trigger={trigger}
             intensity={intensity}

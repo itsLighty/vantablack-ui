@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "scrollvelocitytext",
   "name": "Scroll Velocity Text",
   "tagline": "Direction-aware kinetic text that expands and contracts with scroll",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessibility",
     "Zero Overhead"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/scrollvelocitytext",
-  "installPromptHash": "d2a5d8fdac410861bcaab47efcfc96e713263d3f7fc2f580e473bfb0e6d0b4b9",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/scrollvelocitytext.json",
+  "installPromptHash": "0aeab833395b7393d31ac3fb43bab3fe3a7005ca01cfd0e9aaddf7502a5df417",
   "features": [
     "Direction-aware scroll physics: expands on downward scroll, winds back on upward scroll, and holds position on idle",
     "Zero per-frame React re-renders: progress is written directly to the DOM via requestAnimationFrame batching",

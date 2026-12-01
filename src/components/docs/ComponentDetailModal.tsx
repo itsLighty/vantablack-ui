@@ -20,7 +20,7 @@ import {
   Lock,
   Unlock,
 } from 'lucide-react';
-import type { EasyComponentMeta } from '../../types/component';
+import type { VantablackComponentEntry } from '../../types/component';
 import { motionTransitions } from '../../lib/motion-tokens';
 import { cn, copyToClipboard } from '../../lib/utils';
 import { useComponentSource } from '../../lib/source-loader';
@@ -109,7 +109,7 @@ import {
 } from './sections/NewComponentsShowcase';
 
 export interface ComponentDetailModalProps {
-  component: EasyComponentMeta | null;
+  component: VantablackComponentEntry | null;
   onClose: () => void;
   onSelectComponent?: (id: string) => void;
 }
@@ -650,7 +650,7 @@ const ScrollProgressNavShowcase: React.FC = () => {
             <span className="text-[16px] font-mono text-[#aba092] uppercase">01 Overview</span>
             <h4 className="text-sm font-normal text-mc-50">Edge First Motion Architecture</h4>
             <p className="text-xs text-mc-300 leading-relaxed">
-              EasyUI is engineered from the ground up for minimal latency, zero-jank spring physics, and Apple-grade micro interactions.
+              Vantablack UI is engineered from the ground up for minimal latency, zero-jank spring physics, and Apple-grade micro interactions.
             </p>
           </div>
 
@@ -1191,7 +1191,7 @@ export const ComponentDetailModal: React.FC<ComponentDetailModalProps> = ({
                   duration: '380ms',
                   traceId: 'trc_98fa20',
                   description: 'All 32 edge clusters updated. Zero errors encountered.',
-                  actor: { name: 'CI Pipeline', email: 'ci@easyui.dev' },
+                  actor: { name: 'CI Pipeline', email: 'ci@vantablack4.com' },
                   payload: { version: '2.4.0', sha: '8f3b2a', regions: ['iad1', 'sfo1', 'fra1'] },
                 },
                 {
@@ -1295,10 +1295,10 @@ export const ComponentDetailModal: React.FC<ComponentDetailModalProps> = ({
                   label: 'TypeScript',
                   filename: 'client.ts',
                   highlightLines: [4, 5],
-                  code: (p) => `import { EasyClient } from "@easyui/sdk";
+                  code: (p) => `import { VantablackClient } from "@vantablack/sdk";
 
 // Initialize resilient client
-const client = new EasyClient({
+const client = new VantablackClient({
   apiKey: "${p.apiKey || 'sk_live_9981'}",
   environment: "${p.env || 'production'}",
   streaming: ${p.stream ? 'true' : 'false'},
@@ -1315,7 +1315,7 @@ const completion = await client.completions.create({
                   label: 'cURL',
                   filename: 'stream.sh',
                   highlightLines: [2],
-                  code: (p) => `curl -X POST https://api.easyui.dev/v1/completions \\
+                  code: (p) => `curl -X POST https://api.vantablack4.com/v1/completions \\
   -H "Authorization: Bearer ${p.apiKey || 'sk_live_9981'}" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -1329,9 +1329,9 @@ const completion = await client.completions.create({
                   label: 'Python',
                   filename: 'app.py',
                   highlightLines: [3, 4],
-                  code: (p) => `from easyui import EasyClient
+                  code: (p) => `from vantablack import VantablackClient
 
-client = EasyClient(
+client = VantablackClient(
     api_key="${p.apiKey || 'sk_live_9981'}",
     environment="${p.env || 'production'}"
 )
@@ -1353,12 +1353,12 @@ for chunk in stream:
 import (
     "context"
     "fmt"
-    "github.com/easyui/sdk-go"
+    "github.com/vantablack/sdk-go"
 )
 
 func main() {
-    client := easyui.NewClient("${p.apiKey || 'sk_live_9981'}")
-    resp, err := client.Completions.Create(context.Background(), &easyui.CompletionParams{
+    client := vantablack.NewClient("${p.apiKey || 'sk_live_9981'}")
+    resp, err := client.Completions.Create(context.Background(), &vantablack.CompletionParams{
         Model:  "easy-4o",
         Stream: ${p.stream ? 'true' : 'false'},
     })
@@ -1637,7 +1637,7 @@ func main() {
                 <FormItem>
                   <FormLabel required>Project Name</FormLabel>
                   <FormControl>
-                    <Input defaultValue="EasyUI Studio" placeholder="Enter project name" />
+                    <Input defaultValue="Vantablack Studio" placeholder="Enter project name" />
                   </FormControl>
                   <FormDescription>Visible across your team members.</FormDescription>
                 </FormItem>
@@ -1703,22 +1703,22 @@ func main() {
               items={[
                 {
                   id: 'faq-1',
-                  question: 'How do I add EasyUI components to my existing project?',
-                  answer: 'You can install any component directly using the official shadcn CLI: "npx shadcn@latest add Surajmaurya1/easyui/<component-name>". The source code and required dependencies are added directly to your repository.',
+                  question: 'How do I add Vantablack UI components to my existing project?',
+                  answer: 'You can install any component directly using the official shadcn CLI: "npx shadcn add https://ui.vantablack4.com/r/<component-name>.json". The source code and required dependencies are added directly to your repository.',
                   category: 'Installation',
                   badge: 'CLI',
                 },
                 {
                   id: 'faq-2',
-                  question: 'What makes EasyUI animations feel natural?',
-                  answer: 'EasyUI uses physical spring simulations rather than standard CSS bezier ease curves. Transitions are configured with calibrated mass, damping, and stiffness tokens defined in "lib/motion-tokens.ts".',
+                  question: 'What makes Vantablack UI animations feel natural?',
+                  answer: 'Vantablack UI uses physical spring simulations rather than standard CSS bezier ease curves. Transitions are configured with calibrated mass, damping, and stiffness tokens defined in "lib/motion-tokens.ts".',
                   category: 'Animation',
                   badge: 'Physics',
                 },
                 {
                   id: 'faq-3',
-                  question: 'Is EasyUI compatible with React 19 and Tailwind CSS?',
-                  answer: 'Yes! EasyUI components are built natively with React 19, TypeScript, and modern Tailwind CSS utility classes.',
+                  question: 'Is Vantablack UI compatible with React 19 and Tailwind CSS?',
+                  answer: 'Yes! Vantablack UI components are built natively with React 19, TypeScript, and modern Tailwind CSS utility classes.',
                   category: 'Stack',
                 },
               ]}
@@ -1729,11 +1729,11 @@ func main() {
         return (
           <div className="py-4 w-full flex justify-center">
             <PaymentReceiptPrinter
-              merchant="EasyUI Store"
+              merchant="Vantablack Store"
               merchantSubtext="Official Component Registry"
               orderNumber="#4821"
               items={[
-                { name: 'EasyUI Pro License', price: '$200.00', quantity: 1, tag: 'Annual' },
+                { name: 'Vantablack Pro License', price: '$200.00', quantity: 1, tag: 'Annual' },
                 { name: 'Framer Motion Pack', price: '$20.00', quantity: 1, description: 'Micro-interactions & physics' },
               ]}
               subtotal="$220.00"
@@ -1867,7 +1867,7 @@ func main() {
       case 'text-scramble-decoder':
         return (
           <div className="py-12 flex flex-col items-center gap-4">
-            <TextScrambleDecoder text="EASYUI.REGISTRY.SYNCED" trigger="manual" duration={1000} />
+            <TextScrambleDecoder text="VANTABLACK.REGISTRY.SYNCED" trigger="manual" duration={1000} />
             <p className="text-xs text-mc-500">Replay the controlled decode sequence.</p>
           </div>
         );
@@ -2068,7 +2068,7 @@ func main() {
             <div className="min-w-0">
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 mb-1 text-[16px] font-mono text-mc-500">
-                <span>easyui</span>
+                <span>vantablack-ui</span>
                 <span>/</span>
                 <span className="text-mc-300 font-normal truncate">{component.id}</span>
               </div>
@@ -2458,8 +2458,8 @@ func main() {
 
           {/* Minimal Footer */}
           <div className="px-5 sm:px-6 py-3 bg-mc-900 border-t-2 border-mc-800 flex items-center justify-between text-xs text-mc-500 shrink-0">
-            <span className="hidden sm:inline">EasyUI Component Documentation</span>
-            <span className="sm:hidden font-mono text-[16px]">easyui/{component.id}</span>
+            <span className="hidden sm:inline">Vantablack UI Component Documentation</span>
+            <span className="sm:hidden font-mono text-[16px]">vantablack-ui/{component.id}</span>
             <button
               type="button"
               onClick={onClose}

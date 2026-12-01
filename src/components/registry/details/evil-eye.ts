@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "evil-eye",
   "name": "Evil Eye",
   "tagline": "Pointer-driven hanging amulet with layered spring physics",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Layered Motion",
     "Painted SVG"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/evil-eye",
-  "installPromptHash": "eff81525aea147ca8ee9533979e6f5020f29574ad1efb17e0fb9f449f783bbb9",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/evil-eye.json",
+  "installPromptHash": "4eeb29970d42b394d30d776abb4692f9d99d03182a925b3cf448e04280a17ee7",
   "features": [
     "Pointer position drives a normalized MotionValue pipeline (no React renders per frame)",
     "Layered secondary motion — braided cord, metallic cap, and amulet disc each swing independently",

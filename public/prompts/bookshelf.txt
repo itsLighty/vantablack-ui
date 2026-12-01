@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Bookshelf component into my project.
+Install and integrate the Vantablack UI Bookshelf component into my project.
 
 An interactive 3D bookshelf with animated book covers, keyboard navigation, and expandable reading details.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/bookshelf
+npx shadcn add https://ui.vantablack4.com/r/bookshelf.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -47,7 +47,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/bookshelf.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/bookshelf.json
 
 ## Rules for you (the agent)
 

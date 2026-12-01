@@ -972,7 +972,7 @@ export default AIResponse;
 
 const DEMO = `## Shipping a safer UI
 
-Model output is **untrusted input**, so every link is checked before it renders. Here are three links in the same sentence: [a normal one](https://easyui.site/docs), [a script link](javascript:alert(document.cookie)) and [an obfuscated one](java\tscript:alert(1)).
+Model output is **untrusted input**, so every link is checked before it renders. Here are three links in the same sentence: [a normal one](https://ui.vantablack4.com/docs), [a script link](javascript:alert(document.cookie)) and [an obfuscated one](java\tscript:alert(1)).
 
 - Only \`http\`, \`https\` and \`mailto\` become links
 - Credentials like \`https://good.com@evil.com\` are rejected
@@ -982,7 +982,7 @@ Model output is **untrusted input**, so every link is checked before it renders.
 import { safeHref } from "./ai-response";
 
 safeHref("javascript:alert(1)"); // null
-safeHref("https://easyui.site"); // "https://easyui.site/"
+safeHref("https://ui.vantablack4.com"); // "https://ui.vantablack4.com/"
 \`\`\`
 
 | Scheme | Allowed |
@@ -1033,7 +1033,7 @@ export function AIResponseDemo() {
           status={status}
           onRegenerate={start}
           sources={[
-            { id: 1, title: "EasyUI documentation", url: "https://easyui.site/docs", snippet: "Components, tokens and registry" },
+            { id: 1, title: "Vantablack UI documentation", url: "https://ui.vantablack4.com/docs", snippet: "Components, tokens and registry" },
             { id: 2, title: "Blocked example", url: "javascript:alert(1)", snippet: "This link never renders as a link" },
           ]}
         />

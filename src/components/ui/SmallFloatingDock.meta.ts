@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Small Floating Dock',
   description: 'A minimal, gesture-responsive floating dock for quick access to 3-5 primary actions.',
   category: 'Navigation',

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "live-line-chart",
   "name": "Live Line Chart",
   "tagline": "Scrolling real-time line chart with pause, scrub, and live readout",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Data Visualization",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/live-line-chart",
-  "installPromptHash": "6d936a2c5daf53fe5560d7811e1864f644b8c9dcdc6363a5d5f1beeb99c6ecf5",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/live-line-chart.json",
+  "installPromptHash": "c2d1e3bac63dc6f3a991d5bbc7bd040e2e5c59ff9bad7f3e69e0ebca4904e57b",
   "features": [
     "Subscribes to any push-based source such as a WebSocket, SSE stream, or interval",
     "Draws directly into the DOM at 60fps without React re-renders on every frame",

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "ai-response",
   "name": "AI Response",
   "tagline": "Production-ready streaming AI response with sources and actions",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Markdown",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-response",
-  "installPromptHash": "48bde85fe5e7227017d3960a5b3a512c2e311a5f1873773fdfb7fe98425cc384",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/ai-response.json",
+  "installPromptHash": "e48164833e12d614ff82610fedce6e0eea2ad595f6bbadf9e1cf3b2f56f37bfa",
   "features": [
     "Progressive streaming state with typing indicator and loading skeleton",
     "Rich Markdown rendering with headings, lists, blockquotes, and tables",
@@ -83,7 +83,7 @@ const component: EasyComponentMeta = {
     "Respects reduced motion preferences through soft, non-intrusive physics springs"
   ],
   "createdAt": "2026-09-21",
-  "usageCode": "import { AIResponse, AIResponseHeader, AIResponseContent, AIResponseSources, AIResponseActions } from \"@/components/ui/ai-response\";\n\nexport function Demo() {\n  return (\n    <AIResponse\n      status=\"complete\"\n      modelName=\"Claude 3.7 Sonnet\"\n      content=\"Here is a verified solution using **EasyUI** motion tokens:\\n\\n```typescript\\nimport { motionTransitions } from '@/lib/motion-tokens';\\n\\nexport const config = motionTransitions.springSnappy;\\n```\"\n      sources={[\n        { id: 1, title: \"EasyUI Motion Tokens\", url: \"https://easyui.pro/docs\" },\n        { id: 2, title: \"Framer Motion Spring Spec\", url: \"https://www.framer.com/motion/\" }\n      ]}\n      onRegenerate={() => console.log('Regenerating...')}\n    />\n  );\n}",
+  "usageCode": "import { AIResponse, AIResponseHeader, AIResponseContent, AIResponseSources, AIResponseActions } from \"@/components/ui/ai-response\";\n\nexport function Demo() {\n  return (\n    <AIResponse\n      status=\"complete\"\n      modelName=\"Claude 3.7 Sonnet\"\n      content=\"Here is a verified solution using **Vantablack UI** motion tokens:\\n\\n```typescript\\nimport { motionTransitions } from '@/lib/motion-tokens';\\n\\nexport const config = motionTransitions.springSnappy;\\n```\"\n      sources={[\n        { id: 1, title: \"Vantablack UI Motion Tokens\", url: \"https://ui.vantablack4.com/docs\" },\n        { id: 2, title: \"Framer Motion Spring Spec\", url: \"https://www.framer.com/motion/\" }\n      ]}\n      onRegenerate={() => console.log('Regenerating...')}\n    />\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

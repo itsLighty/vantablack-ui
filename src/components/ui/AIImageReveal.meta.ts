@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'AI Image Reveal',
   description: 'A particle cloud gathers into a finished image, then resolves from a noisy mosaic into a sharp result.',
   category: 'Motion',

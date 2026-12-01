@@ -6,14 +6,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-const SITE_URL = 'https://easyui.site';
+const SITE_URL = 'https://ui.vantablack4.com';
 const REGISTRY_PATH = path.join(ROOT_DIR, 'registry.json');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
 const ROBOTS_PATH = path.join(ROOT_DIR, 'public', 'robots.txt');
 const MANIFEST_PATH = path.join(ROOT_DIR, 'public', 'site.webmanifest');
 const INDEX_HTML_PATH = path.join(ROOT_DIR, 'index.html');
 const LOGO_PATH = path.join(ROOT_DIR, 'public', 'logo.png');
-const OG_IMAGE_PATH = path.join(ROOT_DIR, 'public', 'og-image.webp');
+const OG_IMAGE_PATH = path.join(ROOT_DIR, 'public', 'vantablack-ui-og.webp');
 const UI_DIR = path.join(ROOT_DIR, 'src', 'components', 'ui');
 
 export type IssueSeverity = 'CRITICAL' | 'WARNING' | 'INFO' | 'PASS';
@@ -127,7 +127,7 @@ export function runSEOAudit(): AuditReport {
 
   if (indexExists) {
     const indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf-8');
-    check('Metadata', indexHtml.includes('<title>EasyUI'), 'CRITICAL', 'index.html has valid document title', 'index.html missing <title>', 'index.html');
+    check('Metadata', indexHtml.includes('<title>Vantablack UI'), 'CRITICAL', 'index.html has valid document title', 'index.html missing <title>', 'index.html');
     check('Metadata', indexHtml.includes('name="description"'), 'CRITICAL', 'index.html has meta description', 'index.html missing meta description', 'index.html');
     check('Metadata', indexHtml.includes('rel="canonical"'), 'CRITICAL', 'index.html has canonical URL link', 'index.html missing canonical URL link', 'index.html');
     check('Metadata', indexHtml.includes('rel="describedby"'), 'WARNING', 'index.html declares describedby relation to /llms.txt', 'index.html missing link rel="describedby" href="/llms.txt"', 'index.html');
@@ -225,14 +225,18 @@ export function runSEOAudit(): AuditReport {
   check('Images', logoExists, 'WARNING', 'Brand logo asset exists in public/logo.png', 'public/logo.png is missing', 'public/logo.png');
 
   const ogImgExists = fs.existsSync(OG_IMAGE_PATH);
-  check('Images', ogImgExists, 'WARNING', 'Open Graph social card image exists in public/og-image.webp', 'public/og-image.webp is missing', 'public/og-image.webp');
+  check('Images', ogImgExists, 'WARNING', 'Open Graph social card image exists in public/vantablack-ui-og.webp', 'public/vantablack-ui-og.webp is missing', 'public/vantablack-ui-og.webp');
 
   const faviconIcoExists = fs.existsSync(path.join(ROOT_DIR, 'public', 'favicon.ico'));
   check('Images', faviconIcoExists || logoExists, 'INFO', 'Favicon brand asset exists (public/logo.png & public/favicon.ico)', 'Favicon asset is missing', 'public/logo.png');
 
   if (ogImgExists) {
+    // A lossless pixel-art card compresses to about 1 KB, so check the WebP
+    // container header instead of guessing a minimum byte size.
     const stat = fs.statSync(OG_IMAGE_PATH);
-    check('Images', stat.size > 1000, 'INFO', `OG image is non-empty (${(stat.size / 1024).toFixed(1)} KB)`, 'public/og-image.webp is empty or corrupt', 'public/og-image.webp');
+    const header = fs.readFileSync(OG_IMAGE_PATH).subarray(0, 12);
+    const isWebp = header.toString('ascii', 0, 4) === 'RIFF' && header.toString('ascii', 8, 12) === 'WEBP';
+    check('Images', isWebp && stat.size > 100, 'INFO', `OG image is a valid WebP (${(stat.size / 1024).toFixed(1)} KB)`, 'public/vantablack-ui-og.webp is empty or corrupt', 'public/vantablack-ui-og.webp');
   }
 
   // ==========================================
@@ -270,9 +274,9 @@ export function runSEOAudit(): AuditReport {
 
   if (llmsExists) {
     const llmsContent = fs.readFileSync(llmsPath, 'utf-8');
-    check('AI & LLM Discoverability', llmsContent.startsWith('# EasyUI'), 'CRITICAL', '/llms.txt contains standard H1 title (# EasyUI)', 'public/llms.txt missing standard # EasyUI header', 'public/llms.txt');
+    check('AI & LLM Discoverability', llmsContent.startsWith('# Vantablack UI'), 'CRITICAL', '/llms.txt contains standard H1 title (# Vantablack UI)', 'public/llms.txt missing standard # Vantablack UI header', 'public/llms.txt');
     check('AI & LLM Discoverability', llmsContent.includes('## Documentation') && llmsContent.includes('## Components'), 'WARNING', '/llms.txt includes curated sections for Documentation and Components', 'public/llms.txt missing required sections', 'public/llms.txt');
-    check('AI & LLM Discoverability', llmsContent.includes('https://easyui.site/'), 'WARNING', '/llms.txt uses absolute URLs for all authoritative resources', 'public/llms.txt missing absolute URLs', 'public/llms.txt');
+    check('AI & LLM Discoverability', llmsContent.includes('https://ui.vantablack4.com/'), 'WARNING', '/llms.txt uses absolute URLs for all authoritative resources', 'public/llms.txt missing absolute URLs', 'public/llms.txt');
   }
 
   // ==========================================
@@ -315,7 +319,7 @@ export function runSEOAudit(): AuditReport {
     if (fs.existsSync(distCompAdv)) {
       const advContent = fs.readFileSync(distCompAdv, 'utf-8');
       check('Metadata', advContent.includes('<title>Advanced Data Table'), 'CRITICAL', 'Pre-rendered Advanced Data Table route has route-specific title', 'dist/components/advanced-data-table/index.html missing specific title', 'dist/components/advanced-data-table/index.html');
-      check('Metadata', advContent.includes('rel="canonical" href="https://easyui.site/components/advanced-data-table"'), 'CRITICAL', 'Pre-rendered Advanced Data Table has exact canonical URL', 'dist/components/advanced-data-table/index.html missing canonical URL', 'dist/components/advanced-data-table/index.html');
+      check('Metadata', advContent.includes('rel="canonical" href="https://ui.vantablack4.com/components/advanced-data-table"'), 'CRITICAL', 'Pre-rendered Advanced Data Table has exact canonical URL', 'dist/components/advanced-data-table/index.html missing canonical URL', 'dist/components/advanced-data-table/index.html');
       check('Content', advContent.includes('Advanced Data Table') && advContent.includes('API Reference'), 'CRITICAL', 'Pre-rendered component page exposes H1, description, and API reference in initial HTML', 'dist/components/advanced-data-table/index.html missing initial content', 'dist/components/advanced-data-table/index.html');
     }
 
@@ -407,7 +411,7 @@ export function runSEOAudit(): AuditReport {
 
 export function printAuditReport(): void {
   console.log('\n========================================================');
-  console.log('            EASYUI AUTOMATED SEO AUDIT REPORT           ');
+  console.log('            VANTABLACK UI AUTOMATED SEO AUDIT REPORT           ');
   console.log('========================================================\n');
 
   const { overallScore, categories, issues, discoveredComponents } = runSEOAudit();
@@ -462,7 +466,7 @@ export function printAuditReport(): void {
     console.log('❌ SEO Build Guard failed due to critical SEO errors.\n');
     process.exit(1);
   } else {
-    console.log('✨ EasyUI passed all essential SEO audit criteria successfully!\n');
+    console.log('✨ Vantablack UI passed all essential SEO audit criteria successfully!\n');
   }
 }
 

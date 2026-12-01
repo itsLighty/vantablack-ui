@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI SettleModal component into my project.
+Install and integrate the Vantablack UI SettleModal component into my project.
 
 A modal whose content has a tiny scale/settle instead of a generic fade. The panel scales 0.94 -> 1.02 -> 1.0 with a small y travel, then the inner content layers its own gentle settle on top.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/settle-modal
+npx shadcn add https://ui.vantablack4.com/r/settle-modal.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -68,7 +68,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/settle-modal.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/settle-modal.json
 
 ## Rules for you (the agent)
 

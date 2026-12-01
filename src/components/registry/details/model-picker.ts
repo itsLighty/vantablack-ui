@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "model-picker",
   "name": "Model Picker",
   "tagline": "A responsive, keyboard-friendly AI model selector",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Responsive",
     "Framer Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/model-picker",
-  "installPromptHash": "40fdec31d2c75b51b5d5c2b513cd5469d0376a9165c3a9f677a1b0169e6bbef0",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/model-picker.json",
+  "installPromptHash": "bf374b6cc6621c9fe75ce05de3c4bb967eb422477c94ff0d353d95bf58c9cf61",
   "features": [
     "Desktop popover and mobile bottom sheet layouts",
     "Provider grouping, model search, tags, and capability indicators",

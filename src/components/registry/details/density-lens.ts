@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "density-lens",
   "name": "Density Lens",
   "tagline": "Cursor-tracking magnification & detail inspection lens",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Inspection",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/density-lens",
-  "installPromptHash": "5dbcf3c488b2574f675a9b7f741142896a5b3098bac3c1d19146415120d7908a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/density-lens.json",
+  "installPromptHash": "43b75f6c0dc9e62eac21e037417309959af92fb4b7d58b37b8a2ec3fbe510fd8",
   "features": [
     "Subtle spring lag cursor tracking for realistic tactile lens momentum",
     "Automatic coordinate interpolation with 2x magnification or custom overlay renderers",

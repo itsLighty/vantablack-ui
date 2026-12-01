@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI SpringSelect component into my project.
+Install and integrate the Vantablack UI SpringSelect component into my project.
 
 A select dropdown whose menu follows the trigger with a tiny spring. The chevron rotates a hair past 180° before settling, and the panel slides down with a subtle overshoot.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/spring-select
+npx shadcn add https://ui.vantablack4.com/r/spring-select.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -58,7 +58,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/spring-select.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/spring-select.json
 
 ## Rules for you (the agent)
 

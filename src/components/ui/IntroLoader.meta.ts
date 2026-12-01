@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Intro Loader',
   description: 'An Apple-inspired multilingual welcome splash and intro loader that rapidly cycles Latin-script greetings (Minecraft fonts) with stepped slide transitions, an Ore loading bar, and accessible skip controls.',
   category: 'Overlays',

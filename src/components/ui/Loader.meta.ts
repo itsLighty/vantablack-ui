@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Loader',
   description: 'A minimal, purpose-driven loading indicator with 4 calm, non-anxious motion variants.',
   category: 'Feedback',

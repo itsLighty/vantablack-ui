@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Button',
   description: 'A versatile, production-ready button system with 8 visual variants, 4 sizes, an Ore pixel-spinner loading state, icon slots, and spring tap feedback.',
   category: 'Buttons',

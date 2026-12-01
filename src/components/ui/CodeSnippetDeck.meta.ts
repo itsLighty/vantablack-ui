@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Code Snippet Deck',
   description: 'An interactive multi-runtime developer code snippet deck with runtime switching (cURL, TypeScript, Python, Go, Rust), live dynamic parameter customizations, and line highlighting.',
   category: 'Buttons',
@@ -35,9 +35,9 @@ const snippets = [
     label: "TypeScript",
     filename: "client.ts",
     highlightLines: [4, 5],
-    code: (p: any) => \`import { EasyClient } from "@easyui/sdk";
+    code: (p: any) => \`import { VantablackClient } from "@vantablack/sdk";
 
-const client = new EasyClient({
+const client = new VantablackClient({
   apiKey: "\${p.apiKey || "sk_live_9981"}",
   streaming: \${p.stream ? "true" : "false"},
 });
@@ -51,7 +51,7 @@ const response = await client.completions.create({
     language: "curl",
     label: "cURL",
     filename: "request.sh",
-    code: (p: any) => \`curl https://api.easyui.dev/v1/completions \\
+    code: (p: any) => \`curl https://api.vantablack4.com/v1/completions \\
   -H "Authorization: Bearer \${p.apiKey || "sk_live_9981"}" \\
   -H "Content-Type: application/json" \\
   -d '{"model": "easy-4o", "stream": \${p.stream ? "true" : "false"}}'\`,

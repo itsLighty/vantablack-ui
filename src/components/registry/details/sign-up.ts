@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "sign-up",
   "name": "Sign Up",
   "tagline": "Multi-step capable user registration with strength telemetry",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Password Strength",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sign-up",
-  "installPromptHash": "6e9b4952a1443ce2c5bdb38a2c231120d566f08b5bf80a25d0ff4f9824bc487b",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sign-up.json",
+  "installPromptHash": "d89b36f53b999c111e3c35337c6b88ed036714080fa65f5ae12f4f3edba85329",
   "features": [
     "Integrated live 4-tier password strength indicator bar",
     "Password confirmation matching validation",
@@ -36,7 +36,7 @@ const component: EasyComponentMeta = {
     {
       "name": "description",
       "type": "string",
-      "default": "'Join EasyUI to access components and templates'",
+      "default": "'Join Vantablack UI to access components and templates'",
       "description": "Subtitle description below the title"
     },
     {

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Chat',
   description: 'A production-grade conversational chat component with thread history sidebar, rich message rendering, status indicators, file attachments, and auto-expanding composer.',
   category: 'Feedback',
@@ -36,8 +36,8 @@ const meta: EasyUIComponentMeta = {
 
 export function Demo() {
   const messages: ChatMessageItem[] = [
-    { id: '1', role: 'user', content: 'Can you show me how to style EasyUI tables?', timestamp: '10:40 AM' },
-    { id: '2', role: 'assistant', content: 'Certainly! EasyUI tables use the semantic --border and --surface tokens.', timestamp: '10:41 AM' },
+    { id: '1', role: 'user', content: 'Can you show me how to style Vantablack UI tables?', timestamp: '10:40 AM' },
+    { id: '2', role: 'assistant', content: 'Certainly! Vantablack UI tables use the semantic --border and --surface tokens.', timestamp: '10:41 AM' },
   ];
 
   return (

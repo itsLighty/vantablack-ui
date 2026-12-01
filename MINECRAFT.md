@@ -1,9 +1,10 @@
-# EasyUI — Minecraft · Ore UI edition
+# Vantablack UI — Minecraft · Ore UI edition
 
-This fork ports every EasyUI component to **Ore UI**, the interface style of
+Vantablack UI ports every component of its upstream library (see the
+attribution in README.md) to **Ore UI**, the interface style of
 current Minecraft (Bedrock), as specified by the community
-*Minecraft – Ore UI Style* Figma file. It uses the dark, monochrome take on
-Ore UI, with Ore's colour sets for meaning. Components keep their props,
+*Minecraft – Ore UI Style* Figma file. It uses a dark take on Ore UI with a
+plum and gold palette, and Ore's colour sets for meaning. Components keep their props,
 behaviour, responsive layout and Framer Motion animation.
 
 The construction follows ore-ui-react (MIT), a 1:1 implementation of that

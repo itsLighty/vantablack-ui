@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "typewriter-button",
   "name": "Typewriter Button",
   "tagline": "Character-by-character reveal with mechanical sound feedback",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Tactile Audio",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/typewriter-button",
-  "installPromptHash": "721d99bde5436cf3bbbc8324e5b1f9b074087779cd19b2fbc293a1b3e23a3e43",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/typewriter-button.json",
+  "installPromptHash": "87ada36e590ce98ae66a410ea3b49655b51d2475ac39161dfe602b690219d803",
   "features": [
     "Progressive character-by-character typewriter reveal with blinking cursor",
     "Synthesized mechanical click sound generated dynamically via Web Audio API (zero audio file assets)",
@@ -72,7 +72,7 @@ const component: EasyComponentMeta = {
     "Interactive <button> element with standard keyboard activation"
   ],
   "createdAt": "2026-08-24",
-  "usageCode": "import { TypewriterButton } from \"@/components/ui/typewriter-button\";\n\nexport function Demo() {\n  return (\n    <div className=\"flex items-center gap-4\">\n      <TypewriterButton soundEnabled variant=\"primary\">\n        npm install @easyui/react\n      </TypewriterButton>\n    </div>\n  );\n}",
+  "usageCode": "import { TypewriterButton } from \"@/components/ui/typewriter-button\";\n\nexport function Demo() {\n  return (\n    <div className=\"flex items-center gap-4\">\n      <TypewriterButton soundEnabled variant=\"primary\">\n        npm install @vantablack/react\n      </TypewriterButton>\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion"
   ],

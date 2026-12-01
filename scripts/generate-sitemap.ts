@@ -9,7 +9,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
 const REGISTRY_PATH = path.join(ROOT_DIR, 'registry.json');
 
-const SITE_URL = 'https://easyui.site';
+const SITE_URL = 'https://ui.vantablack4.com';
 
 interface SitemapEntry {
   loc: string;
@@ -47,12 +47,6 @@ export function generateSitemap(): void {
       lastmod: today,
       changefreq: 'monthly',
       priority: '0.80',
-    },
-    {
-      loc: `${SITE_URL}/sponsors`,
-      lastmod: today,
-      changefreq: 'monthly',
-      priority: '0.70',
     },
     // 3. Documentation Topics
     {
@@ -147,7 +141,7 @@ ${entries
 
 // Allow direct CLI invocation
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  console.log('🗺️ EasyUI Dynamic Sitemap Generator');
+  console.log('🗺️ Vantablack UI Dynamic Sitemap Generator');
   console.log('------------------------------------');
   generateSitemap();
   console.log('✨ Sitemap generation completed!');

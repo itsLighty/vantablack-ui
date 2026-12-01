@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "notification-stack",
   "name": "Notification Stack",
   "tagline": "Physics swipe-to-dismiss toast stack",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Elevation Stacking",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/notification-stack",
-  "installPromptHash": "14e8058b9ad9866b59561f4af92fc53c9b3a6663ad1de71e4c0b7eba0e009b47",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/notification-stack.json",
+  "installPromptHash": "8f172d5037a04f42eff5ac6649fa1bbdb792f560cd98e06cbf873dc7d2fe975d",
   "features": [
     "Interactive drag-to-dismiss with spring rebound",
     "Dynamic stacking elevation offset and scale",

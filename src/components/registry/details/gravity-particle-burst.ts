@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "gravity-particle-burst",
   "name": "Gravity Particle Burst",
   "tagline": "Pointer-driven gravity particle feedback",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Pointer Physics",
     "Reduced Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/gravity-particle-burst",
-  "installPromptHash": "bee22e76d72d5023bff75e407e8ba607c6786b80a06321998f65666e7fc911c9",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/gravity-particle-burst.json",
+  "installPromptHash": "edd86c18d0a13b70cfab747394e6f350a9d07715a7a67ff6b262190aef16a749",
   "features": [
     "Particles inherit a shared origin from the pointer location",
     "Canvas rendering keeps the effect performant without many DOM nodes",

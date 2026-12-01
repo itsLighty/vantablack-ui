@@ -5,8 +5,6 @@ import {
   getComponentSEO,
   getDocTopicSEO,
   getSkillPageSEO,
-  getSponsorSuccessSEO,
-  getSponsorsPageSEO,
   type PageSEOMeta,
 } from './helpers';
 import {
@@ -28,8 +26,6 @@ interface UseSEOProps {
     | 'component-detail'
     | 'component-not-found'
     | 'route-not-found'
-    | 'sponsors'
-    | 'sponsor-success'
     | 'skill';
   componentPage?: number;
   activeDocTopic?: string;
@@ -53,25 +49,14 @@ export function useSEO({
 
     if (activeView === 'component-not-found' || activeView === 'route-not-found') {
       updatePageMetadata({
-        title: 'Page Not Found — EasyUI',
-        description: 'The requested EasyUI page could not be found.',
+        title: 'Page Not Found — Vantablack UI',
+        description: 'The requested Vantablack UI page could not be found.',
         canonical: getCanonicalUrl('/'),
-        ogTitle: 'Page Not Found — EasyUI',
-        ogDescription: 'The requested EasyUI page could not be found.',
+        ogTitle: 'Page Not Found — Vantablack UI',
+        ogDescription: 'The requested Vantablack UI page could not be found.',
         ogType: 'website',
         noindex: true,
       });
-      return;
-    }
-
-    // 1. Sponsorship pages
-    if (activeView === 'sponsors') {
-      updatePageMetadata(getSponsorsPageSEO());
-      return;
-    }
-
-    if (activeView === 'sponsor-success') {
-      updatePageMetadata(getSponsorSuccessSEO());
       return;
     }
 
@@ -112,7 +97,7 @@ export function useSEO({
     if (activeView === 'components') {
       const pageTitle =
         componentPage > 1
-          ? `React UI Components (Page ${componentPage}) — EasyUI Component Library`
+          ? `React UI Components (Page ${componentPage}) — Vantablack UI Component Library`
           : SEO_CONFIG.componentsTitle;
       // Query-driven catalog views are filtered/paginated variants of the
       // directory, so keep them out of the canonical URL space. Clean
@@ -138,7 +123,7 @@ export function useSEO({
           ...SEO_CONFIG.keywords,
         ],
         breadcrumbs: [
-          { name: 'EasyUI', item: SEO_CONFIG.siteUrl },
+          { name: 'Vantablack UI', item: SEO_CONFIG.siteUrl },
           { name: 'Components', item: canonical },
         ],
         structuredData: generateComponentCatalogSchema(CATALOG_INDEX, componentPage),
@@ -159,7 +144,7 @@ export function useSEO({
       ogDescription: SEO_CONFIG.defaultDescription,
       ogType: 'website',
       keywords: [...SEO_CONFIG.keywords],
-      breadcrumbs: [{ name: 'EasyUI', item: homeCanonical }],
+      breadcrumbs: [{ name: 'Vantablack UI', item: homeCanonical }],
       structuredData: {
         '@context': 'https://schema.org',
         '@graph': [websiteSchema, orgSchema],

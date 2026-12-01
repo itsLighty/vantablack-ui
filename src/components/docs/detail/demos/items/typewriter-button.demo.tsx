@@ -21,7 +21,7 @@ return (
               variant="primary"
               charDuration={65}
             >
-              npx easyui add button
+              npx vantablack add button
             </TypewriterButton>
             <TypewriterButton
               key={`${demoKey}-sec`}

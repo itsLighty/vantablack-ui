@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import type { EasyUIComponentMeta } from '../src/types/component';
+import type { VantablackComponentMeta } from '../src/types/component';
 import { generateSitemap } from './generate-sitemap';
 import { generateLlmsTxt } from './generate-llms';
 import { generatePrompt, promptInputHash, type PromptData } from './generate-prompt';
@@ -19,7 +19,13 @@ const SOURCE_DIR = path.join(ROOT_DIR, 'public', 'source');
 const PROMPTS_DIR = path.join(ROOT_DIR, 'public', 'prompts');
 const PACKAGE_JSON_PATH = path.join(ROOT_DIR, 'package.json');
 
-const REPO_SLUG = 'Surajmaurya1/easyui';
+const REGISTRY_NAME = 'vantablack-ui';
+const SITE_URL = 'https://ui.vantablack4.com';
+
+/** shadcn CLI install command for one component, served from our own registry. */
+function installCommand(slug: string): string {
+  return `npx shadcn add ${SITE_URL}/r/${slug}.json`;
+}
 
 interface DiscoveredComponent {
   componentName: string;
@@ -27,7 +33,7 @@ interface DiscoveredComponent {
   primaryFilePath: string;
   metaFilePath: string;
   additionalFiles: string[];
-  meta: EasyUIComponentMeta;
+  meta: VantablackComponentMeta;
   dependencies: string[];
   registryDependencies: string[];
   registryFiles: Array<{
@@ -219,7 +225,7 @@ async function discoverComponents(): Promise<DiscoveredComponent[]> {
     // Load metadata file dynamically
     const metaUrl = pathToFileURL(metaFilePath).href + `?t=${Date.now()}`;
     const importedMetaModule = await import(metaUrl);
-    const meta: EasyUIComponentMeta = importedMetaModule.default || importedMetaModule;
+    const meta: VantablackComponentMeta = importedMetaModule.default || importedMetaModule;
 
     if (!meta.title || !meta.description) {
       throw new Error(`Component "${componentName}" metadata must define at least "title" and "description".`);
@@ -346,8 +352,8 @@ function generateRegistryJson(components: DiscoveredComponent[]): void {
 
   const registry = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
-    name: 'easyui',
-    homepage: 'https://easyui.site',
+    name: REGISTRY_NAME,
+    homepage: SITE_URL,
     items,
   };
 
@@ -379,7 +385,7 @@ function generateComponentDetails(components: DiscoveredComponent[]): void {
 
   const detailLoaders: string[] = [];
   components.forEach((comp) => {
-    const cliCommand = `npx shadcn@latest add ${REPO_SLUG}/${comp.slug}`;
+    const cliCommand = installCommand(comp.slug);
     const category = comp.meta.category || 'Motion';
     const badges = comp.meta.badges || [category];
     const tagline = comp.meta.tagline || comp.meta.description;
@@ -388,7 +394,7 @@ function generateComponentDetails(components: DiscoveredComponent[]): void {
     const accessibility = comp.meta.accessibility || [];
     const createdAt = comp.meta.createdAt || '2026-08-01';
     const usageCode = comp.meta.usageCode || `import { ${comp.componentName} } from "@/components/ui/${comp.slug}";\n\nexport function Demo() {\n  return <${comp.componentName} />;\n}`;
-    const install = `npx shadcn@latest add ${REPO_SLUG}/${comp.slug}`;
+    const install = installCommand(comp.slug);
     const promptData: PromptData = {
       name: comp.meta.title,
       slug: comp.slug,
@@ -396,7 +402,7 @@ function generateComponentDetails(components: DiscoveredComponent[]): void {
       category,
       install,
       dependencies: comp.dependencies,
-      registryUrl: `https://easyui.site/r/${comp.slug}.json`,
+      registryUrl: `${SITE_URL}/r/${comp.slug}.json`,
       usageCode: comp.meta.usageCode,
       props: comp.meta.props,
       sourceCode: [comp.sourceCode, ...comp.additionalFiles.map((file) => fs.readFileSync(file, 'utf-8').replace(/\r\n/g, '\n'))].join('\n'),
@@ -428,7 +434,7 @@ function generateComponentDetails(components: DiscoveredComponent[]): void {
     }
 
     const detailPath = path.join(COMPONENT_DETAILS_DIR, `${comp.slug}.ts`);
-    const detailContent = `// AUTO-GENERATED — DO NOT EDIT MANUALLY.\n// Run "npm run component:sync" to regenerate this file.\n\nimport type { EasyComponentMeta } from '../../../types/component';\n\nconst component: EasyComponentMeta = ${JSON.stringify(entry, null, 2)};\n\nexport default component;\n`;
+    const detailContent = `// AUTO-GENERATED — DO NOT EDIT MANUALLY.\n// Run "npm run component:sync" to regenerate this file.\n\nimport type { VantablackComponentEntry } from '../../../types/component';\n\nconst component: VantablackComponentEntry = ${JSON.stringify(entry, null, 2)};\n\nexport default component;\n`;
     fs.writeFileSync(detailPath, detailContent, 'utf-8');
     detailLoaders.push(`  ${JSON.stringify(comp.slug)}: () => import('./details/${comp.slug}'),`);
   });
@@ -437,6 +443,12 @@ function generateComponentDetails(components: DiscoveredComponent[]): void {
   for (const fileName of fs.readdirSync(COMPONENT_DETAILS_DIR)) {
     if (fileName.endsWith('.ts') && !currentDetailFiles.has(fileName)) {
       fs.rmSync(path.join(COMPONENT_DETAILS_DIR, fileName));
+    }
+  }
+  const currentSourceFiles = new Set(components.map((comp) => `${comp.slug}.json`));
+  for (const fileName of fs.readdirSync(SOURCE_DIR)) {
+    if (fileName.endsWith('.json') && !currentSourceFiles.has(fileName)) {
+      fs.rmSync(path.join(SOURCE_DIR, fileName));
     }
   }
   const currentPromptFiles = new Set(components.map((comp) => `${comp.slug}.txt`));
@@ -451,19 +463,19 @@ function generateComponentDetails(components: DiscoveredComponent[]): void {
 // Run "npm run component:sync" to regenerate this file.
 
 import { use } from 'react';
-import type { EasyComponentMeta } from '../../types/component';
+import type { VantablackComponentEntry } from '../../types/component';
 
-type ComponentDetailModule = { default: EasyComponentMeta };
+type ComponentDetailModule = { default: VantablackComponentEntry };
 type ComponentDetailLoader = () => Promise<ComponentDetailModule>;
 
 const componentDetailLoaders: Record<string, ComponentDetailLoader> = {
 ${detailLoaders.join('\n')}
 };
 
-const componentDetailCache = new Map<string, Promise<EasyComponentMeta | undefined>>();
-const resolvedComponentDetails = new Map<string, EasyComponentMeta>();
+const componentDetailCache = new Map<string, Promise<VantablackComponentEntry | undefined>>();
+const resolvedComponentDetails = new Map<string, VantablackComponentEntry>();
 
-export function preloadComponentMeta(id: string): Promise<EasyComponentMeta | undefined> {
+export function preloadComponentMeta(id: string): Promise<VantablackComponentEntry | undefined> {
   const loader = componentDetailLoaders[id];
   if (!loader) return Promise.resolve(undefined);
 
@@ -478,7 +490,7 @@ export function preloadComponentMeta(id: string): Promise<EasyComponentMeta | un
   return detailPromise;
 }
 
-export function useComponentMeta(id: string): EasyComponentMeta | undefined {
+export function useComponentMeta(id: string): VantablackComponentEntry | undefined {
   const resolvedDetail = resolvedComponentDetails.get(id);
   if (resolvedDetail) return resolvedDetail;
   return use(preloadComponentMeta(id));
@@ -500,7 +512,7 @@ export function useComponentMeta(id: string): EasyComponentMeta | undefined {
  */
 function generateCatalogIndex(components: DiscoveredComponent[]): void {
   const entries = components.map((comp) => {
-    const cliCommand = `npx shadcn@latest add ${REPO_SLUG}/${comp.slug}`;
+    const cliCommand = installCommand(comp.slug);
     const category = comp.meta.category || 'Motion';
     const badges = comp.meta.badges || [category];
     const tagline = comp.meta.tagline || comp.meta.description;
@@ -539,7 +551,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = ${JSON.stringify(entries, 
 }
 
 async function main() {
-  console.log('🚀 EasyUI Registry & Catalog Generator');
+  console.log('🚀 Vantablack UI Registry & Catalog Generator');
   console.log('----------------------------------------');
   try {
     const components = await discoverComponents();

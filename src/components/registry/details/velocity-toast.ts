@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "velocity-toast",
   "name": "VelocityToast",
   "tagline": "Enters with velocity, settles naturally",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/velocity-toast",
-  "installPromptHash": "0000d851686ae112012b37ffec06dbb724d02347ef846bba91dc038f2bc5f5da",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/velocity-toast.json",
+  "installPromptHash": "8927ad44eeace47859b3d5e8ad39117052a190261922979f1d7881bbbcdaaccb",
   "features": [
     "Entry animation starts further out (y: 22px) for higher perceived velocity, then springs to rest",
     "Progress indicator uses a slight ease-in (pow 1.05) so the final 10% feels decisive",
@@ -80,7 +80,7 @@ const component: EasyComponentMeta = {
     "Visual close button is keyboard-reachable with focus-ring"
   ],
   "createdAt": "2026-09-03",
-  "usageCode": "import { useState } from \"react\";\nimport { VelocityToast } from \"@/components/ui/velocity-toast\";\nimport { PressButton } from \"@/components/ui/press-button\";\n\nexport function Demo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <PressButton onClick={() => setOpen(true)}>Show toast</PressButton>\n      <VelocityToast\n        open={open}\n        onDismiss={() => setOpen(false)}\n        title=\"File uploaded\"\n        description=\"easyui-2026-09.zip is ready.\"\n        variant=\"success\"\n        position=\"bottom-right\"\n      />\n    </>\n  );\n}",
+  "usageCode": "import { useState } from \"react\";\nimport { VelocityToast } from \"@/components/ui/velocity-toast\";\nimport { PressButton } from \"@/components/ui/press-button\";\n\nexport function Demo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <PressButton onClick={() => setOpen(true)}>Show toast</PressButton>\n      <VelocityToast\n        open={open}\n        onDismiss={() => setOpen(false)}\n        title=\"File uploaded\"\n        description=\"vantablack-2026-09.zip is ready.\"\n        variant=\"success\"\n        position=\"bottom-right\"\n      />\n    </>\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

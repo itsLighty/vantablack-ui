@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Airport Matrix Clock',
   description: 'A live world clock that renders local times and city names as crisp dot-matrix characters with restrained, character-level rolling transitions.',
   category: 'Motion',

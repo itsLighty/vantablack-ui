@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "lock-input",
   "name": "LockInput",
   "tagline": "Focus state that \"locks\" into place",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/lock-input",
-  "installPromptHash": "eaa5b73f376675ffbe98c5f91c12266dd7985321d9b39849291b0044447a28d2",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/lock-input.json",
+  "installPromptHash": "71dac73c2f041b8c7cd8621bde49c796b6f228a5539e4f033ffbad4a5f5cdd2a",
   "features": [
     "Focus ring scales in from 0.94 to 1.0 with a snappy spring, producing a physical \"lock\" feel",
     "Inset border ring fades in alongside the outer focus halo for a layered lock effect",

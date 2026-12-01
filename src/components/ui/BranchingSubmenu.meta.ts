@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Branching Submenu',
   description: 'A spatial submenu that connects parent options to child actions with staged branch motion.',
   category: 'Navigation',

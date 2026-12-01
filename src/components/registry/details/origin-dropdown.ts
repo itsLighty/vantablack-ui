@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "origin-dropdown",
   "name": "OriginDropdown",
   "tagline": "Origin-aware expansion",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/origin-dropdown",
-  "installPromptHash": "627592760948827961a3bae74d54dc63b4af36634cbfd4bf38e6d36359d432bd",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/origin-dropdown.json",
+  "installPromptHash": "0eb6f220ddb04faac085f1ae723ab92274c38247f1ddf3bc2e08843af0dd8321",
   "features": [
     "Menu expansion originates from one of four sides (top/right/bottom/left)",
     "Snappy spring (springSnappy) with origin-based transform-origin per side",

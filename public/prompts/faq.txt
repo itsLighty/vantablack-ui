@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI FAQ component into my project.
+Install and integrate the Vantablack UI FAQ component into my project.
 
 An expandable accordion FAQ component with smooth spring height calculation, single/multi-open modes, category filtering, search, and full ARIA keyboard accessibility.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/faq
+npx shadcn add https://ui.vantablack4.com/r/faq.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -35,8 +35,8 @@ export function Demo() {
       items={[
         {
           id: "1",
-          question: "What makes EasyUI different?",
-          answer: "EasyUI is distributed directly into your codebase via the official shadcn CLI, powered by spring physics rather than rigid ease-in-out transitions."
+          question: "What makes Vantablack UI different?",
+          answer: "Vantablack UI is distributed directly into your codebase via the official shadcn CLI, powered by spring physics rather than rigid ease-in-out transitions."
         },
         {
           id: "2",
@@ -62,7 +62,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/faq.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/faq.json
 
 ## Rules for you (the agent)
 

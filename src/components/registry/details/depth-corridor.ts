@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "depth-corridor",
   "name": "Depth Corridor",
   "tagline": "CSS 3D perspective tunnel with progressive depth blur",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Parallax",
     "Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/depth-corridor",
-  "installPromptHash": "5dafa86a9da52c1bc12db0c1f002e96f29ff17cb921edef167c63575ff70718a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/depth-corridor.json",
+  "installPromptHash": "86471dbf86dcd0258d961c34a2b07ab03ad745cd3b5c81e98cb87d2df5c9036b",
   "features": [
     "True 3D perspective translation (translateZ) and multi-layered receding depth geometry",
     "Progressive depth-of-field focal blurring and subtle mouse tracking parallax",

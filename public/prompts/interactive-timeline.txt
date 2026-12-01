@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Interactive Timeline component into my project.
+Install and integrate the Vantablack UI Interactive Timeline component into my project.
 
 A developer-focused milestone and deployment timeline featuring dynamic progress lines, pulsating status nodes, expandable telemetry cards, and commit hash copy.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/interactive-timeline
+npx shadcn add https://ui.vantablack4.com/r/interactive-timeline.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -68,7 +68,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/interactive-timeline.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/interactive-timeline.json
 
 ## Rules for you (the agent)
 

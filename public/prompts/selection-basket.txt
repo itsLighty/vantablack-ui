@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Selection Basket component into my project.
+Install and integrate the Vantablack UI Selection Basket component into my project.
 
 A floating bulk-action toolbar that smoothly rises from the bottom of the screen when multiple dataset items are selected, supporting batch operations, horizontal scrolling, and clear triggers.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/selection-basket
+npx shadcn add https://ui.vantablack4.com/r/selection-basket.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -53,7 +53,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/selection-basket.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/selection-basket.json
 
 ## Rules for you (the agent)
 

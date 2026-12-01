@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "reveal-card",
   "name": "Reveal Card",
   "tagline": "3D cursor physics tilt with interactive glare reveal",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Dynamic Glare",
     "Micro-interaction"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/reveal-card",
-  "installPromptHash": "dd3c300ff99f514146d79622bfa45edc1307699586be34c6c29e71f92ae3d228",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/reveal-card.json",
+  "installPromptHash": "dbcb5727834d5b643875ede5daba48a9df6e88803d444f4e2f7fe2157a981af8",
   "features": [
     "Cursor-aware 3D perspective rotation springs",
     "Dynamic radial glare reflection overlay",

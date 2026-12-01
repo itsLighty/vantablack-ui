@@ -19,7 +19,7 @@ export const DocCollaboration: React.FC<DocCollaborationProps> = ({ onNavigateSe
           Contributing Guide
         </h1>
         <p className="text-base text-mc-300 max-w-2xl">
-          Learn how to add new components and contribute to EasyUI. Because of our automated single source of truth engine, adding a component takes just two files and a few minutes.
+          Learn how to add new components and contribute to Vantablack UI. Because of our automated single source of truth engine, adding a component takes just two files and a few minutes.
         </p>
       </header>
 
@@ -134,15 +134,15 @@ export const TiltCard: React.FC<TiltCardProps> = ({
         </p>
 
         <DocCodeBlock
-          code={`import type { EasyComponentMeta } from '../../types/component';
+          code={`import type { VantablackComponentEntry } from '../../types/component';
 
-export const TiltCardMeta: EasyComponentMeta = {
+export const TiltCardMeta: VantablackComponentEntry = {
   id: 'tilt-card',
   name: 'Tilt Card',
   category: 'Motion',
   description: 'Tactile 3D perspective tilt card that tracks pointer momentum with springs.',
   badges: ['Framer Motion', '3D Perspective'],
-  cliCommand: 'npx shadcn@latest add Surajmaurya1/easyui/tilt-card',
+  cliCommand: 'npx shadcn add https://ui.vantablack4.com/r/tilt-card.json',
   dependencies: ['framer-motion', 'clsx', 'tailwind-merge'],
   files: ['src/components/ui/TiltCard.tsx'],
   props: [

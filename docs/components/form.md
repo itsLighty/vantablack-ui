@@ -14,7 +14,7 @@ A modular, composable form system with accessible inputs, textareas, custom sele
 ## Installation
 
 ```bash
-npx shadcn@latest add Surajmaurya1/easyui/form
+npx shadcn add https://ui.vantablack4.com/r/form.json
 ```
 
 ## Basic Usage

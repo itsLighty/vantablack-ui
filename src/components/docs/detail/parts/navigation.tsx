@@ -7,11 +7,11 @@ import { restoreOpenerFocus } from '../../../../lib/modal-stack';
 import { isComponentNew } from '../../../../lib/components';
 import { NewBadge } from '../../../common/NewBadge';
 import { mcIconButton, mcLink, mcRail, mcRow, mcRowHeader, mcRowSelected, mcSearchField } from '../../../layout/mc-chrome';
-import type { ComponentCatalogIndex, EasyComponentMeta } from '../../../../types/component';
+import type { ComponentCatalogIndex, VantablackComponentEntry } from '../../../../types/component';
 import type { ComponentDetailPageProps } from '../types';
 
 type NavigationProps = Pick<ComponentDetailPageProps, 'onSelectComponent' | 'onNavigateHome' | 'onNavigateComponents' | 'onNavigateDocs'> & {
-  component: EasyComponentMeta;
+  component: VantablackComponentEntry;
   isDesktopSidebarOpen: boolean;
   setIsDesktopSidebarOpen: Dispatch<SetStateAction<boolean>>;
   mobileSidebarOpen: boolean;

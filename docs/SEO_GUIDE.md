@@ -1,12 +1,12 @@
-# EasyUI — Production SEO & SEO Audit Documentation
+# Vantablack UI — Production SEO & SEO Audit Documentation
 
-This document describes the SEO architecture, dynamic metadata pipeline, structured data (JSON-LD) generation, sitemap automation, and CLI audit tooling for EasyUI.
+This document describes the SEO architecture, dynamic metadata pipeline, structured data (JSON-LD) generation, sitemap automation, and CLI audit tooling for Vantablack UI.
 
 ---
 
 ## 1. Architecture Overview
 
-EasyUI utilizes a centralized, modular SEO system located at `src/lib/seo/`:
+Vantablack UI utilizes a centralized, modular SEO system located at `src/lib/seo/`:
 
 ```text
 src/lib/seo/
@@ -30,9 +30,9 @@ src/lib/seo/
 When a developer scaffolds a new component via `npm run component:new <ComponentName>`, a paired `<ComponentName>.meta.ts` file is generated:
 
 ```ts
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Aurora Card',
   description: 'A responsive, animated card component with glowing auroral gradients and spring physics.',
   category: 'Motion',
@@ -79,7 +79,7 @@ Running `npm run component:sync` performs:
 
 ## 4. Structured Data (JSON-LD) Implementation
 
-EasyUI embeds valid JSON-LD schemas compliant with Google Search recommendations:
+Vantablack UI embeds valid JSON-LD schemas compliant with Google Search recommendations:
 
 ### A. WebSite & Organization
 - Embedded on the homepage and root `index.html`.
@@ -92,8 +92,8 @@ EasyUI embeds valid JSON-LD schemas compliant with Google Search recommendations
 ### C. BreadcrumbList
 - Generated for every component and documentation topic:
   ```text
-  EasyUI → Components → Magnetic Button
-  EasyUI → Documentation → Motion System & Animation Tokens
+  Vantablack UI → Components → Magnetic Button
+  Vantablack UI → Documentation → Motion System & Animation Tokens
   ```
 
 ### D. TechArticle
@@ -103,7 +103,7 @@ EasyUI embeds valid JSON-LD schemas compliant with Google Search recommendations
 
 ## 5. Internal Linking & Related Components
 
-EasyUI features an automated contextual component recommender (`getRelatedComponents`):
+Vantablack UI features an automated contextual component recommender (`getRelatedComponents`):
 - Pairs complementary categories (e.g. Buttons with Forms & Overlays; Navigation with Tabs & Docks).
 - Embedded within the Component Detail Modal to maximize organic crawl depth and internal link equity without altering existing page layout.
 
@@ -121,7 +121,7 @@ npm run seo:audit
 
 ```text
 ========================================================
-            EASYUI AUTOMATED SEO AUDIT REPORT           
+            VANTABLACK UI AUTOMATED SEO AUDIT REPORT           
 ========================================================
 
 Overall SEO Score: 100/100
@@ -139,7 +139,7 @@ Category Breakdown:
 
 ✓ Passed Checks: 38
 ========================================================
-EasyUI passed all essential SEO audit criteria successfully!
+Vantablack UI passed all essential SEO audit criteria successfully!
 ```
 
 ---

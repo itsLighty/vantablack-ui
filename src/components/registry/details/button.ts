@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "button",
   "name": "Button",
   "tagline": "Multi-variant button system with tactile physics",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Micro-interactions",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/button",
-  "installPromptHash": "3c3648a01244b607d23a5acc051a4058ccc44adb2f38a4f3e98119ab1aebfc40",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/button.json",
+  "installPromptHash": "6daaa01d693949622a1f5e7e01a657f1892069ac211f7352853e1b3557d43c8f",
   "features": [
     "8 visual variants: Primary (the green CTA), Secondary (stone), Outline (dark), Ghost, Destructive, Success (dark face, green label), Link, Gradient",
     "4 sizes, all at least 44px tall: Small 44px, Medium 52px, Large 64px (104px minimum width), and a 52px square Icon",

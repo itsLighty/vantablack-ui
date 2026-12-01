@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "wallet-card",
   "name": "Wallet Card",
   "tagline": "Dark wallet card with pointer-driven cyan shine",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Spring Tap",
     "Painted Surface"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wallet-card",
-  "installPromptHash": "8ec931c843e6ca50867691ca25b69867bf83439b90818d7936700aed1b60a5d6",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/wallet-card.json",
+  "installPromptHash": "94a6e8dba15ca2ddfee7cb956a0a1d2766dc93df213572fd103178a1bdb43cfe",
   "features": [
     "Live balance figure with iOS-style toggle and primary action button",
     "Painted blue radial-gradient surface with diagonal specular sweep and outer glow",

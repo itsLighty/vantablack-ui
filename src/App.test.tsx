@@ -11,7 +11,7 @@ describe('App Routing and Navigation', () => {
   it('renders homepage showcase by default on root path', async () => {
     render(<App />);
 
-    expect(screen.getAllByText('easyui').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('vantablack ui').length).toBeGreaterThan(0);
     expect(screen.getByRole('navigation', { name: 'Main Navigation' })).toBeInTheDocument();
   });
 
@@ -76,14 +76,14 @@ describe('App Routing and Navigation', () => {
     });
   });
 
-  it('parses the sponsorship routes', () => {
+  it('treats the retired sponsorship routes as unknown pages', () => {
     expect(parseRouteFromUrl('/sponsors')).toMatchObject({
-      activeView: 'sponsors',
-      invalidRoutePath: null,
+      activeView: 'route-not-found',
+      invalidRoutePath: '/sponsors',
     });
     expect(parseRouteFromUrl('/sponsor/success')).toMatchObject({
-      activeView: 'sponsor-success',
-      invalidRoutePath: null,
+      activeView: 'route-not-found',
+      invalidRoutePath: '/sponsor/success',
     });
   });
 });

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "calendar",
   "name": "Calendar",
   "tagline": "Gliding selection pill & directional month slides",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Light & Dark",
     "Zero Dependencies"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/calendar",
-  "installPromptHash": "f5fbf120e5e08660477d4a6ebcafaf10ecec98b2cb2510869fa0f64825401cf0",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/calendar.json",
+  "installPromptHash": "d50f08e514f97382abc438b8d76b7ed6f6e940468f573b569c45c469419b6bf3",
   "features": [
     "Selected day is one pill that springs between dates; range mode glides start and end pills separately",
     "Live hover preview band while picking a range",

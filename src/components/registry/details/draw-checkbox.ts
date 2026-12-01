@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "draw-checkbox",
   "name": "DrawCheckbox",
   "tagline": "Checkmark draws itself, then settles",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Indeterminate",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/draw-checkbox",
-  "installPromptHash": "d8f3446ba36e20484f25107d77b71653c7eb20385c780a9319e12c62df2e4668",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/draw-checkbox.json",
+  "installPromptHash": "2d10e9fd3550f7ee52cb73e7e8e3fbf10f1e1b7f6c26a5efdf806d8fee6e8fb1",
   "features": [
     "Checkmark animates via stroke-dashoffset (path length 0 -> 1) with a snappy draw curve",
     "Box scales 0.9 -> 1.04 -> 1.0 for a tiny physical overshoot, then settles",

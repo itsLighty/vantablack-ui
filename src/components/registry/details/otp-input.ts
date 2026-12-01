@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "otp-input",
   "name": "OTP Input",
   "tagline": "Auto-advancing digit boxes with pop feedback",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Tailwind",
     "Forms"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/otp-input",
-  "installPromptHash": "4d5ceb998fc16a88d260400219e1616ba8edd645567961613d0e1b34ceb1306d",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/otp-input.json",
+  "installPromptHash": "992ecf3a6c4d833adb6341dfcccfc86d2e6fad654f8f93491c7e91dd9fd3bee8",
   "features": [
     "Auto-advances focus to the next box as each digit is entered",
     "Backspace clears the current digit or steps back into the previous box",

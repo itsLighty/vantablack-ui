@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "package-box",
   "name": "Package Box",
   "tagline": "Interactive 3D package box with flap folding and rising document motion",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Motion",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/package-box",
-  "installPromptHash": "ba470178ef291534f0a9fdb2c02cb647561bda2ebadaf1193c6a1bf06d4a02c1",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/package-box.json",
+  "installPromptHash": "3c8f610c09e942cb773929a98bf4c0706ddf848ada3fa763032c397cdd00c9a6",
   "features": [
     "Pure CSS 3D cardboard box geometry with authentic grain texture and lighting gradients",
     "Choreographed master timeline: seam tape cut, sequential flap folding, and smooth paper rise",

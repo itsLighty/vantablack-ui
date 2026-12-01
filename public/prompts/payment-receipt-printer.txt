@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Payment Receipt Printer component into my project.
+Install and integrate the Vantablack UI Payment Receipt Printer component into my project.
 
 An animated payment and order receipt printer component for React featuring realistic thermal paper extrusion, chassis micro-vibration, customizable receipt itemization, and replay controls.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/payment-receipt-printer
+npx shadcn add https://ui.vantablack4.com/r/payment-receipt-printer.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -30,10 +30,10 @@ import { PaymentReceiptPrinter } from "@/components/ui/payment-receipt-printer";
 export function Demo() {
   return (
     <PaymentReceiptPrinter
-      merchant="EasyUI Store"
+      merchant="Vantablack Store"
       orderNumber="#4821"
       items={[
-        { name: "EasyUI Pro License", price: "$200.00", quantity: 1 },
+        { name: "Vantablack Pro License", price: "$200.00", quantity: 1 },
         { name: "Framer Motion Pack", price: "$20.00", quantity: 1 },
       ]}
       subtotal="$220.00"
@@ -47,7 +47,7 @@ export function Demo() {
 
 Declared props:
 - `status` ('idle' | 'printing' | 'completed' | 'success'); default: 'idle' — Current lifecycle state of payment and printing
-- `merchant` (string); default: 'EasyUI Store' — Store or company name on receipt header
+- `merchant` (string); default: 'Vantablack Store' — Store or company name on receipt header
 - `merchantSubtext` (string); default: 'Official Component Registry' — Location or subtitle below merchant name
 - `merchantLogo` (ReactNode); default: undefined — Custom logo icon rendered in receipt header
 - `orderNumber` (string); default: '#4821' — Unique order or invoice tracking reference
@@ -77,7 +77,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/payment-receipt-printer.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/payment-receipt-printer.json
 
 ## Rules for you (the agent)
 

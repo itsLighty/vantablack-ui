@@ -137,12 +137,12 @@ export const OrbitalLoadingRing: React.FC<OrbitalLoadingRingProps> = ({
       {...props}
     >
       <style>{`
-        @keyframes easyui-orbit-core-blink {
+        @keyframes vantablack-orbit-core-blink {
           0%, 49.99% { fill: #fbf9de; }
           50%, 100% { fill: #dcd1bc; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .easyui-orbit-core-pulse { animation: none !important; }
+          .vantablack-orbit-core-pulse { animation: none !important; }
         }
       `}</style>
       <span className="sr-only">{label}</span>
@@ -167,13 +167,13 @@ export const OrbitalLoadingRing: React.FC<OrbitalLoadingRingProps> = ({
 
         {/* Blinking core */}
         <rect
-          className="easyui-orbit-core-pulse"
+          className="vantablack-orbit-core-pulse"
           x={corePos}
           y={corePos}
           width={core}
           height={core}
           fill="#fbf9de"
-          style={reduce ? undefined : { animation: `easyui-orbit-core-blink ${durationCore} steps(1, end) infinite` }}
+          style={reduce ? undefined : { animation: `vantablack-orbit-core-blink ${durationCore} steps(1, end) infinite` }}
         />
       </svg>
     </div>

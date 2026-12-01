@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "dependency-trace",
   "name": "Dependency Trace",
   "tagline": "Interactive SVG node relationship & dependency tracer",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Graph Visualization",
     "Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dependency-trace",
-  "installPromptHash": "0dc8315c1ab8f8d5293bd9797e09abafba259d1a97b7d404f50bef741dc8da73",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/dependency-trace.json",
+  "installPromptHash": "f3892362dbb505301a862e2dbda0ca7c37a04ef104e265969ac9bde427109102",
   "features": [
     "Interactive bezier curve paths with animated glow pulses on hover",
     "Automatic dimming of unrelated network branches and nodes",

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Badge',
   description: 'An animated status badge where numbers and strings roll on value change, with live status pulse dot, removable chip actions, and rich tone variants.',
   category: 'Feedback',

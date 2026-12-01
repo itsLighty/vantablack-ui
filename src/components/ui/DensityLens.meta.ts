@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Density Lens',
   description: 'An interactive floating lens that tracks pointer movement to reveal high-density data, magnified details, or alternative views.',
   category: 'Motion',

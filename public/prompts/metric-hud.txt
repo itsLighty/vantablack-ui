@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Metric HUD component into my project.
+Install and integrate the Vantablack UI Metric HUD component into my project.
 
 An interactive developer telemetry card featuring hardware-accelerated SVG sparklines, pointer-scrubbing point inspection, spring-animated time range morphing, and delta indicators.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/metric-hud
+npx shadcn add https://ui.vantablack4.com/r/metric-hud.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -69,7 +69,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/metric-hud.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/metric-hud.json
 
 ## Rules for you (the agent)
 

@@ -1,6 +1,6 @@
-# EasyUI Architecture & Automatic Registry System
+# Vantablack UI Architecture & Automatic Registry System
 
-EasyUI is built on a **Single Source of Truth** architecture. Developers never manually maintain JSON registry files, copy-paste code into catalog arrays, or maintain hardcoded install commands in multiple files.
+Vantablack UI is built on a **Single Source of Truth** architecture. Developers never manually maintain JSON registry files, copy-paste code into catalog arrays, or maintain hardcoded install commands in multiple files.
 
 ```text
 Component Source (.tsx) + Component Metadata (.meta.ts)
@@ -12,7 +12,7 @@ Component Source (.tsx) + Component Metadata (.meta.ts)
   │ • src/components/registry/catalog-index.ts (small index)│
   │ • src/components/registry/details/<slug>.ts (lazy data) │
   │ • public/prompts/<slug>.txt (on-demand install prompts) │
-  │ • CLI command generation (Surajmaurya1/easyui/<slug>)   │
+  │ • CLI command generation (https://ui.vantablack4.com/r/<slug>.json)   │
   │ • Dependency & local utility auto-detection             │
   │ • Raw source extraction directly from source files      │
   └─────────────────────────────────────────────────────────┘
@@ -45,7 +45,7 @@ Component Source (.tsx) + Component Metadata (.meta.ts)
 
 ## Multi-File Component Support
 
-EasyUI supports complex components split across multiple files. You can create a dedicated folder inside `src/components/ui/`:
+Vantablack UI supports complex components split across multiple files. You can create a dedicated folder inside `src/components/ui/`:
 
 ```text
 src/components/ui/my-complex-widget/
@@ -58,14 +58,14 @@ src/components/ui/my-complex-widget/
 The generator will automatically:
 1. Discover the directory and identify the primary component.
 2. Read `meta.ts`.
-3. Include all source files in the registry manifest so that `npx shadcn@latest add Surajmaurya1/easyui/my-complex-widget` downloads all companion files.
+3. Include all source files in the registry manifest so that `npx shadcn add https://ui.vantablack4.com/r/my-complex-widget.json` downloads all companion files.
 
 ---
 
 ## Directory Structure Overview
 
 ```text
-easyui/
+vantablack-ui/
 ├── .github/
 │   └── workflows/
 │       └── registry.yml                   # CI validation & build workflow

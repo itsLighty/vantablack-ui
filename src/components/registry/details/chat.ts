@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "chat",
   "name": "Chat",
   "tagline": "Production-ready conversation interface with history sidebar and composer",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Messaging",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/chat",
-  "installPromptHash": "d9c9c0b4cc4bd8fb3330adc1739cca1d03031c87de144cfdcb9ec345754176ca",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/chat.json",
+  "installPromptHash": "deb7f1270ed3e5a36a3cd5b9b605b13388ac49bb69b8b9e67aaede3270a94855",
   "features": [
     "Complete conversational layout with optional historical threads sidebar and responsive mobile drawer",
     "Rich message components supporting user, assistant, and system roles with timestamps and avatars",
@@ -88,7 +88,7 @@ const component: EasyComponentMeta = {
     "Action buttons include aria-label descriptors for screen reader compatibility"
   ],
   "createdAt": "2026-09-21",
-  "usageCode": "import { Chat, type ChatMessageItem } from \"@/components/ui/chat\";\n\nexport function Demo() {\n  const messages: ChatMessageItem[] = [\n    { id: '1', role: 'user', content: 'Can you show me how to style EasyUI tables?', timestamp: '10:40 AM' },\n    { id: '2', role: 'assistant', content: 'Certainly! EasyUI tables use the semantic --border and --surface tokens.', timestamp: '10:41 AM' },\n  ];\n\n  return (\n    <Chat\n      messages={messages}\n      onSendMessage={(text) => console.log('Send:', text)}\n    />\n  );\n}",
+  "usageCode": "import { Chat, type ChatMessageItem } from \"@/components/ui/chat\";\n\nexport function Demo() {\n  const messages: ChatMessageItem[] = [\n    { id: '1', role: 'user', content: 'Can you show me how to style Vantablack UI tables?', timestamp: '10:40 AM' },\n    { id: '2', role: 'assistant', content: 'Certainly! Vantablack UI tables use the semantic --border and --surface tokens.', timestamp: '10:41 AM' },\n  ];\n\n  return (\n    <Chat\n      messages={messages}\n      onSendMessage={(text) => console.log('Send:', text)}\n    />\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

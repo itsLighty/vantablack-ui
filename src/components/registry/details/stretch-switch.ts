@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "stretch-switch",
   "name": "StretchSwitch",
   "tagline": "Thumb stretches on press, then snaps",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stretch-switch",
-  "installPromptHash": "0341ea6f52ffa936a550793377f56cef90cae4d6b41323b4cae6b7d0af91e325",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stretch-switch.json",
+  "installPromptHash": "fe125a5e80e9db5c03d0f29fdf2c7e39dac6b4296676f9e44c28a825f4f649a1",
   "features": [
     "Ore switch (mc-switch): the stone handle grows 2 units wider and 2 units shorter while the pointer is held",
     "Snappy spring (springSnappy) drives the snap to the new x position on release",

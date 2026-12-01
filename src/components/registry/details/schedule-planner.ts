@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "schedule-planner",
   "name": "Schedule Planner",
   "tagline": "Interactive calendar scheduler with drag-and-drop time blocks & agenda",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Tailwind",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/schedule-planner",
-  "installPromptHash": "810bbf444eb939d5bb57cb4737b23b5429ed53a565e4890fefa133d3c6471045",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/schedule-planner.json",
+  "installPromptHash": "d19bd5eb4a82e54a131c393ed283372fc6b75f285188efc6a2d3739ecf1d1d9b",
   "features": [
     "Day, Week, and Month views with animated spring tab transitions",
     "Drag-and-drop event repositioning and bottom-edge duration resizing",

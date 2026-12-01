@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Torque Dial',
   description: 'A rotational control dial with realistic physical angular momentum, velocity tracking, and exponential friction deceleration.',
   category: 'Motion',

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Typewriter Button',
   description: 'An interactive button that reveals its label character-by-character with optional synthesized mechanical audio feedback.',
   category: 'Buttons',
@@ -33,7 +33,7 @@ export function Demo() {
   return (
     <div className="flex items-center gap-4">
       <TypewriterButton soundEnabled variant="primary">
-        npm install @easyui/react
+        npm install @vantablack/react
       </TypewriterButton>
     </div>
   );

@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI DrawCheckbox component into my project.
+Install and integrate the Vantablack UI DrawCheckbox component into my project.
 
 A checkbox whose checkmark draws itself (path length animation) and settles with a tiny overshoot. The box scales from 0.9 -> 1.04 -> 1.0 for a tactile snap feel.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/draw-checkbox
+npx shadcn add https://ui.vantablack4.com/r/draw-checkbox.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -48,7 +48,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/draw-checkbox.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/draw-checkbox.json
 
 ## Rules for you (the agent)
 

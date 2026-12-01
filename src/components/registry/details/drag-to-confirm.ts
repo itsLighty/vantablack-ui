@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "drag-to-confirm",
   "name": "Drag to Confirm",
   "tagline": "Spring-resistant slider for confirming destructive or critical operations",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Safety Controls",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/drag-to-confirm",
-  "installPromptHash": "93ea74c365122939219be2047e818889b3f11a4dc7584930f904f0b6ca4bae5a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/drag-to-confirm.json",
+  "installPromptHash": "d25c8de6f88df41c23c2f8220eae3e3170fbbf034b83b91296dbea6787daaa59",
   "features": [
     "Clean minimalist pill geometry with seamless light and dark mode theme compatibility",
     "Dynamic progressive track fill that physically tracks the handle as you drag",

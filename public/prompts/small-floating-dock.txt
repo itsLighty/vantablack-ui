@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Small Floating Dock component into my project.
+Install and integrate the Vantablack UI Small Floating Dock component into my project.
 
 A minimal, gesture-responsive floating dock for quick access to 3-5 primary actions.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/small-floating-dock
+npx shadcn add https://ui.vantablack4.com/r/small-floating-dock.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -53,7 +53,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/small-floating-dock.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/small-floating-dock.json
 
 ## Rules for you (the agent)
 

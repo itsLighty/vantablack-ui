@@ -1,6 +1,6 @@
 # Accessibility follow-up (WCAG 2.2 AA)
 
-The plum and gold reskin passed council review. These items come from the exhaustive accessibility sweep (council round 36, Sol). They are behaviour issues in individual components, and nearly all of them come from the original EasyUI components rather than from the reskin.
+The plum and gold reskin passed council review. These items come from the exhaustive accessibility sweep (council round 36, Sol). They are behaviour issues in individual components, and nearly all of them come from the original upstream components rather than from the reskin.
 
 **Already fixed (shared pass):**
 - the Pause animations toggle (`src/lib/motion-pause.tsx`, `src/lib/motion-hold.ts`);
@@ -25,7 +25,7 @@ The navbar, `navigation.tsx` and `SpotlightSearch` now follow a shared modal pat
 | MorphingDialog, SettleModal, Sidebar (mobile) | Move focus inside on open, make the background inert, contain Tab, and restore the opener on close. |
 | NotificationBell, NotificationStack | Bell: close on Escape and return focus to the bell. Stack: when a card is removed, move focus to the next Dismiss button or to the stack trigger. Announce new notifications and unread-count changes (4.1.3). |
 | FocusMode | Make the dimmed cards inert. Keep Exit in the focus order, and announce the active card. |
-| GlassNavbar | Include "EasyUI" in the home link's name (2.5.3). Escape from a mobile link should restore the menu button. |
+| GlassNavbar | Include "Vantablack UI" in the home link's name (2.5.3). Escape from a mobile link should restore the menu button. |
 | PeekCard | Use a native disclosure with `aria-expanded`/`aria-controls` and a visible focus ring. Add a hover bridge, and make Escape dismiss it and return focus (1.4.13). |
 
 ## Keyboard and pointer alternatives (2.1.1, 2.5.7)

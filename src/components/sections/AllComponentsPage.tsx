@@ -146,7 +146,7 @@ export const AllComponentsPage: React.FC<AllComponentsPageProps> = ({
             onClick={onNavigateHome}
             className={mcLink}
           >
-            EasyUI
+            Vantablack UI
           </button>
           <span aria-hidden className="text-mc-400">/</span>
           <span className="text-mc-50">All components</span>

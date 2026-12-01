@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "payment-status",
   "name": "Payment Status",
   "tagline": "Refined transaction status card with self-drawing checkmark and receipt actions",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Feedback",
     "SVG Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/payment-status",
-  "installPromptHash": "89b1b1e03b0e229c446b5680e1e2f0aca0701a80cdde83c0f685bdc52cced1dd",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/payment-status.json",
+  "installPromptHash": "3b47b28ba92a8722d7f85b1e936d337cee4ae89de4e7ec1ed33e57ee0a385a2d",
   "features": [
     "5 clear lifecycle states: Processing, Verifying, Success, Failed, and Refunded",
     "Self-drawing SVG stroke checkmark animation upon payment confirmation",
@@ -76,7 +76,7 @@ const component: EasyComponentMeta = {
     {
       "name": "merchantName",
       "type": "string",
-      "default": "'EasyUI Cloud'",
+      "default": "'Vantablack Cloud'",
       "description": "Merchant or brand organization name"
     },
     {

@@ -53,7 +53,7 @@ export default function Preview({ isHovered = false, motionPaused = false }: Com
             >
               <div className="mc-slot grid size-10 shrink-0 place-items-center text-base text-mc-50">EU</div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-base text-mc-50">EasyUI Studio</p>
+                <p className="truncate text-base text-mc-50">Vantablack Studio</p>
                 <p className="truncate text-base text-mc-300">Active designer</p>
               </div>
             </motion.div>

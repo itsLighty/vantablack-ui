@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { EMAIL } from '../../lib/constants';
+import { GITHUB_URL } from '../../lib/constants';
 import { mcCrossButton, mcFocusRing, mcInlineLink } from '../layout/mc-chrome';
 
 export const InspirationNote: React.FC = () => {
@@ -102,28 +102,30 @@ export const InspirationNote: React.FC = () => {
 
               {/* Full Inspiration & Attribution Note */}
               <p className="text-base text-mc-300">
-                The components on EasyUI are built from scratch and are inspired by designs, interactions, and ideas found across the internet. They are created for learning, experimentation, and the UI community, and are not intended to intentionally copy or claim ownership of anyone else’s work.
+                The components on Vantablack UI are built from scratch and are inspired by designs, interactions, and ideas found across the internet. They are created for learning, experimentation, and the UI community, and are not intended to intentionally copy or claim ownership of anyone else’s work.
               </p>
 
               <p className="text-base text-mc-300">
-                If you believe a component, image, design, or other material on EasyUI belongs to you and has been used without proper credit, please reach out to us. We’re happy to review the concern and, where appropriate, provide proper attribution or remove the material.
+                If you believe a component, image, design, or other material on Vantablack UI belongs to you and has been used without proper credit, please reach out to us. We’re happy to review the concern and, where appropriate, provide proper attribution or remove the material.
               </p>
 
               {/* Minimal inline write us redirection */}
               <p className="text-base text-mc-300">
                 For credit or removal requests,{' '}
                 <a
-                  href={`mailto:${EMAIL}?subject=EasyUI%20Credit%20or%20Removal%20Request`}
+                  href={`${GITHUB_URL}/issues/new?title=Credit%20or%20removal%20request`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={mcInlineLink}
                 >
-                  write us
+                  open an issue
                 </a>
                 .
               </p>
 
               {/* Respect Footer Note */}
               <p className="text-base text-mc-300">
-                We respect the work of designers and developers and want EasyUI to be a place for sharing and building, not taking credit for someone else’s work.
+                We respect the work of designers and developers and want Vantablack UI to be a place for sharing and building, not taking credit for someone else’s work.
               </p>
               </div>
             </div>

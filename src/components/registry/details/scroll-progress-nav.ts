@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "scroll-progress-nav",
   "name": "Scroll Progress Navigation",
   "tagline": "Floating progress navigation pill tracking scroll depth and active document headings",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Scroll Physics",
     "Floating"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/scroll-progress-nav",
-  "installPromptHash": "0ad605a394d3887ec6a5f3e7a8c592e22c77ea9719d89636e347f00b276f4d77",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/scroll-progress-nav.json",
+  "installPromptHash": "ee15af660fa930c1a84be82ee4916fd02d8ab3464ce389241e15117576c19ae5",
   "features": [
     "Real-time document scroll progress bar integrated along the pill boundary",
     "Shared layout pill indicator smoothly moving between active headings",

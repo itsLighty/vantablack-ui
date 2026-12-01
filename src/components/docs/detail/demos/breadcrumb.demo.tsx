@@ -9,7 +9,7 @@ export const BreadcrumbDemo: React.FC = () => {
     { label: 'Home', href: '#', icon: <Home className="size-4" /> },
     { label: 'Components', href: '#' },
     { label: 'Navigation', href: '#' },
-    { label: 'EasyUI', href: '#' },
+    { label: 'Vantablack UI', href: '#' },
     { label: 'Breadcrumb' },
   ];
 

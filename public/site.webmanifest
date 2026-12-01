@@ -1,11 +1,11 @@
 {
-  "name": "EasyUI — Beautiful UI. Made easy.",
-  "short_name": "EasyUI",
-  "description": "Production-ready, beautifully crafted animated UI components built with React, Tailwind CSS, and Framer Motion.",
+  "name": "Vantablack UI",
+  "short_name": "Vantablack",
+  "description": "Open-source Minecraft Ore UI components for React and Tailwind, in a plum and gold palette.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#120c10",
+  "theme_color": "#120c10",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -28,10 +28,20 @@
     },
     {
       "src": "/logo.png",
-      "sizes": "50x50",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     }
   ],
-  "categories": ["developer-tools", "productivity", "utilities"]
+  "categories": [
+    "developer-tools",
+    "productivity",
+    "utilities"
+  ]
 }

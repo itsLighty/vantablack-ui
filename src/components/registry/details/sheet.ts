@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "sheet",
   "name": "Sheet",
   "tagline": "Drag-to-dismiss sheet with spring physics",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sheet",
-  "installPromptHash": "2671dd4940d71951cbe04e0e960ffc37e4d498acb54d368c6e9700e68df307cd",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sheet.json",
+  "installPromptHash": "2e552aed9688e5173594350d332ec47a83f3d8e0b1f4a93bdb4bfeb9e384720f",
   "features": [
     "Four sides: right, left, top, bottom with directional drag-to-dismiss",
     "Touch: swipe left/right sheets anywhere; top/bottom sheets use the grab handle",

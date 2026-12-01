@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "donut-chart",
   "name": "Donut Chart",
   "tagline": "Animated SVG donut and gauge chart with a live center value",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Data Visualization",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/donut-chart",
-  "installPromptHash": "58a31edd275eb1c2215cc899c23e000c48045cab2ea7077355b1582756aa5ec4",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/donut-chart.json",
+  "installPromptHash": "e561c88c816294ea32c882fa2e430332ecc701304e0d2cafe48661dd5330497f",
   "features": [
     "Full donut and semi-circle gauge variants from the same component",
     "Spring-animated arcs that grow in on mount and stretch on hover or focus",

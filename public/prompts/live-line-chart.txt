@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Live Line Chart component into my project.
+Install and integrate the Vantablack UI Live Line Chart component into my project.
 
 A real-time line chart that scrolls right-to-left, with a large current-value readout, a live delta, and a pause control. Hover or touch the chart to freeze the stream and scrub it with a crosshair tooltip.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/live-line-chart
+npx shadcn add https://ui.vantablack4.com/r/live-line-chart.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -60,7 +60,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/live-line-chart.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/live-line-chart.json
 
 ## Rules for you (the agent)
 

@@ -9,5 +9,5 @@ Disallow: /private/
 Disallow: /internal/
 
 # Host & Sitemap
-Host: https://easyui.site
-Sitemap: https://easyui.site/sitemap.xml
+Host: https://ui.vantablack4.com
+Sitemap: https://ui.vantablack4.com/sitemap.xml

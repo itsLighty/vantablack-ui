@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "interactive-area-chart",
   "name": "Interactive Area Chart",
   "tagline": "Zero-dependency interactive SVG area chart with range morphing and scrubbing",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Data Visualization",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/interactive-area-chart",
-  "installPromptHash": "127a65fea0c2b0b2a1ae14a037366e77a079e7db90e4c5b73a9534342203e74a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/interactive-area-chart.json",
+  "installPromptHash": "9747fd0b2e9f1b708d88e49d50061fb2a7e41b7d6b28a2bfea4981f6ed72ea2e",
   "features": [
     "Hand-crafted SVG path generation with zero charting library dependencies",
     "Interruptible dataset morphing transition between date ranges (7D, 30D, 1Y)",

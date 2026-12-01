@@ -1,10 +1,10 @@
 import React from 'react';
-import type { ComponentCatalogIndex, EasyComponentMeta } from '../../../types/component';
+import type { ComponentCatalogIndex, VantablackComponentEntry } from '../../../types/component';
 
 export type PreviewType = 'interactive' | 'lightweight' | 'static' | 'deferred';
 
 export interface ComponentPreviewProps {
-  component: ComponentCatalogIndex | EasyComponentMeta;
+  component: ComponentCatalogIndex | VantablackComponentEntry;
   isHovered?: boolean;
   isInViewport?: boolean;
   /**

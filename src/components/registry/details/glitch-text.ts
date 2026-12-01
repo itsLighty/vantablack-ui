@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "glitch-text",
   "name": "Glitch Text",
   "tagline": "Cybernetic glitch typography with 5 distinct kinetic animation modes",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Kinetic Typography",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glitch-text",
-  "installPromptHash": "322949b5ebeef43e92091bc87b263ff91eaf27cd7a00e3876b86899d7ad1faaa",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/glitch-text.json",
+  "installPromptHash": "00950d83ef5801cb075676420bf4919d11c1906168cd92ae9bdccfe41395f108",
   "features": [
     "5 distinct visual glitch modes: 'rgb-split', 'slice', 'vhs', 'scramble', and 'pulse'",
     "Interactive trigger options: 'continuous' periodic looping, on 'hover', or interactive 'click' burst",

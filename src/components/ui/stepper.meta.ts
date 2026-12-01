@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Stepper',
   description: 'A multi-step progress indicator with line fills, gliding active rings, drawing checkmarks, and direction-aware sliding step panels.',
   category: 'Navigation',

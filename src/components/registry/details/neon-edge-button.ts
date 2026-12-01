@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "neon-edge-button",
   "name": "Neon Edge Button",
   "tagline": "Plain Ore construction button",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Ore UI",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/neon-edge-button",
-  "installPromptHash": "9a9797a13007610844111cfd729be6b76f62b4f3f89282a4d70270d63f4a433a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/neon-edge-button.json",
+  "installPromptHash": "6a330dee0aa7e81724029efc18ff9b10f3d532521beab790c2dc5bb99f53fc73",
   "features": [
     "Ore default button: #120c10 outline, light bevel, stroke and 2-unit extrusion",
     "Face sinks into the extrusion on press; hover darkens the face",

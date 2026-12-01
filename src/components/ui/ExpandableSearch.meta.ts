@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Expandable Search',
   description: 'A compact search pill that smoothly widens on focus with shortcut hint pills and clear button.',
   category: 'Navigation',

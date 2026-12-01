@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "pill-navigation",
   "name": "Pill Navigation",
   "tagline": "Minimal shared-pill navigation continuity with fluid submenus",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Minimal"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pill-navigation",
-  "installPromptHash": "217994b2f9b273dc86e9869e0dce8191cf3b764da5461f119be196ef4d45796c",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/pill-navigation.json",
+  "installPromptHash": "034375c430d839811190bd0b1a402daa6dad0eb5d3fe17c49bcf1a14b3d31024",
   "features": [
     "Single shared indicator preserves spatial continuity",
     "Interactive nested submenu with fluid spring entrance and layout morphing",

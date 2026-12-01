@@ -2,9 +2,9 @@
 // Run "npm run component:sync" to regenerate this file.
 
 import { use } from 'react';
-import type { EasyComponentMeta } from '../../types/component';
+import type { VantablackComponentEntry } from '../../types/component';
 
-type ComponentDetailModule = { default: EasyComponentMeta };
+type ComponentDetailModule = { default: VantablackComponentEntry };
 type ComponentDetailLoader = () => Promise<ComponentDetailModule>;
 
 const componentDetailLoaders: Record<string, ComponentDetailLoader> = {
@@ -151,10 +151,10 @@ const componentDetailLoaders: Record<string, ComponentDetailLoader> = {
   "wave-transition": () => import('./details/wave-transition'),
 };
 
-const componentDetailCache = new Map<string, Promise<EasyComponentMeta | undefined>>();
-const resolvedComponentDetails = new Map<string, EasyComponentMeta>();
+const componentDetailCache = new Map<string, Promise<VantablackComponentEntry | undefined>>();
+const resolvedComponentDetails = new Map<string, VantablackComponentEntry>();
 
-export function preloadComponentMeta(id: string): Promise<EasyComponentMeta | undefined> {
+export function preloadComponentMeta(id: string): Promise<VantablackComponentEntry | undefined> {
   const loader = componentDetailLoaders[id];
   if (!loader) return Promise.resolve(undefined);
 
@@ -169,7 +169,7 @@ export function preloadComponentMeta(id: string): Promise<EasyComponentMeta | un
   return detailPromise;
 }
 
-export function useComponentMeta(id: string): EasyComponentMeta | undefined {
+export function useComponentMeta(id: string): VantablackComponentEntry | undefined {
   const resolvedDetail = resolvedComponentDetails.get(id);
   if (resolvedDetail) return resolvedDetail;
   return use(preloadComponentMeta(id));

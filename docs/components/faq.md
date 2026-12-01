@@ -14,7 +14,7 @@ An expandable accordion FAQ component with smooth spring height calculation, sin
 ## Installation
 
 ```bash
-npx shadcn@latest add Surajmaurya1/easyui/faq
+npx shadcn add https://ui.vantablack4.com/r/faq.json
 ```
 
 ## Basic Usage
@@ -31,13 +31,13 @@ export function FAQSection() {
       items={[
         {
           id: '1',
-          question: 'What is EasyUI?',
-          answer: 'EasyUI is an open-source collection of micro-animated, tactile React components distributed via the official shadcn GitHub Registry.',
+          question: 'What is Vantablack UI?',
+          answer: 'Vantablack UI is an open-source collection of micro-animated, tactile React components distributed via the official shadcn GitHub Registry.',
         },
         {
           id: '2',
           question: 'How do I install components?',
-          answer: 'You can install components directly into your codebase using standard CLI commands like "npx shadcn@latest add Surajmaurya1/easyui/<component-name>".',
+          answer: 'You can install components directly into your codebase using standard CLI commands like "npx shadcn add https://ui.vantablack4.com/r/<component-name>.json".',
         },
         {
           id: '3',
@@ -69,5 +69,5 @@ export function FAQSection() {
 - Semantic buttons with `aria-expanded` and `aria-controls`.
 - Accordion content panels have `role="region"` and `aria-labelledby`.
 - Space and Enter keys expand and collapse items.
-- Focus outline follows EasyUI's Sky-400 focus ring standard.
+- Focus outline follows Vantablack UI's Sky-400 focus ring standard.
 - Respects `prefers-reduced-motion`.

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "earnings",
   "name": "Earnings",
   "tagline": "Earnings summary card with count-up total, scrubable trend, and source breakdown",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Split Bar",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/earnings",
-  "installPromptHash": "ca402d4a4e60601a20daa23345dd1cb0207d2dfde6bcd3bc42e46f0dbd8cf7a0",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/earnings.json",
+  "installPromptHash": "90864c0434123cb306155e19b563e6b353cf3f493a5391e503a80746cb7e9f35",
   "features": [
     "Count-up headline total with a direction-aware delta pill against the previous period",
     "Hand-drawn monotone cubic trend line that resamples and morphs smoothly between periods",

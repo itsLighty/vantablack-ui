@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Dependency Trace',
   description: 'An interactive SVG node graph that maps and dynamically traces relationship connections with directional bezier curves.',
   category: 'Motion',

@@ -8,7 +8,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const LLMS_PATH = path.join(ROOT_DIR, 'public', 'llms.txt');
 const REGISTRY_PATH = path.join(ROOT_DIR, 'registry.json');
 
-const SITE_URL = 'https://easyui.site';
+const SITE_URL = 'https://ui.vantablack4.com';
 
 export function generateLlmsTxt(): void {
   let componentCount = 96;
@@ -30,7 +30,7 @@ export function generateLlmsTxt(): void {
     }
   }
 
-  const content = `# EasyUI
+  const content = `# Vantablack UI
 
 > Production-ready, beautifully crafted animated UI components built with React, Tailwind CSS, and Framer Motion for modern web applications. Open source, copy-paste ownership with zero configuration via shadcn CLI.
 
@@ -52,8 +52,8 @@ ${componentList}
 
 ## Resources
 
-- [EasyUI Website](${SITE_URL}/): Official website and interactive live demos.
-- [GitHub Repository](https://github.com/Surajmaurya1/easyui): Source code, issues, and contributions.
+- [Vantablack UI Website](${SITE_URL}/): Official website and interactive live demos.
+- [GitHub Repository](https://github.com/itsLighty/vantablack-ui): Source code, issues, and contributions.
 - [Component Registry](${SITE_URL}/registry.json): Standard shadcn/ui compatible registry definition.
 - [Sitemap](${SITE_URL}/sitemap.xml): Search engine and crawler index of all public URLs.
 `;

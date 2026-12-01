@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "morphing-shape-loader",
   "name": "Morphing Shape Loader",
   "tagline": "Continuously morphing SVG shape loader",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Configurable",
     "Loop"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-shape-loader",
-  "installPromptHash": "417b65c4ce74d631783a8dd142358c5e7a3d1460d82ed1822ef68f962e5489b7",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-shape-loader.json",
+  "installPromptHash": "34bf25e7c2b56edd8fb094ff84f6ce0f85c7fb8eb428b0fc51334b0b88766aa5",
   "features": [
     "Continuous morph between matched-control-point shapes",
     "Configurable shape list, duration, hold time, and loop behavior",

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "selection-basket",
   "name": "Selection Basket",
   "tagline": "Floating bulk-action toolbar for multi-item batch operations and export flows",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Toolbars",
     "Overlays"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/selection-basket",
-  "installPromptHash": "02143b8e64a178ac410cd0421eb7294a6f6083487fcdfd388e754e2dcc6d341e",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/selection-basket.json",
+  "installPromptHash": "656d7872a9d7d7da4772d18028e07c08d553de8c71e4b917fa721928d9b57a02",
   "features": [
     "Appears naturally with spring rise physics as soon as selected count > 0",
     "Responsive horizontal scrolling action container preventing mobile cutoff",

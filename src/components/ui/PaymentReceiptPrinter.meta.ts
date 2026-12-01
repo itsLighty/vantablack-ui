@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Payment Receipt Printer',
   description: 'An animated payment and order receipt printer component for React featuring realistic thermal paper extrusion, chassis micro-vibration, customizable receipt itemization, and replay controls.',
   category: 'Feedback',
@@ -18,7 +18,7 @@ const meta: EasyUIComponentMeta = {
   ],
   props: [
     { name: 'status', type: "'idle' | 'printing' | 'completed' | 'success'", default: "'idle'", description: 'Current lifecycle state of payment and printing' },
-    { name: 'merchant', type: 'string', default: "'EasyUI Store'", description: 'Store or company name on receipt header' },
+    { name: 'merchant', type: 'string', default: "'Vantablack Store'", description: 'Store or company name on receipt header' },
     { name: 'merchantSubtext', type: 'string', default: "'Official Component Registry'", description: 'Location or subtitle below merchant name' },
     { name: 'merchantLogo', type: 'ReactNode', default: 'undefined', description: 'Custom logo icon rendered in receipt header' },
     { name: 'orderNumber', type: 'string', default: "'#4821'", description: 'Unique order or invoice tracking reference' },
@@ -57,10 +57,10 @@ const meta: EasyUIComponentMeta = {
 export function Demo() {
   return (
     <PaymentReceiptPrinter
-      merchant="EasyUI Store"
+      merchant="Vantablack Store"
       orderNumber="#4821"
       items={[
-        { name: "EasyUI Pro License", price: "$200.00", quantity: 1 },
+        { name: "Vantablack Pro License", price: "$200.00", quantity: 1 },
         { name: "Framer Motion Pack", price: "$20.00", quantity: 1 },
       ]}
       subtotal="$220.00"

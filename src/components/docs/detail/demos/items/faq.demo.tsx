@@ -23,17 +23,17 @@ return (
             items={[
               {
                 id: 'faq-1',
-                question: 'How do I add EasyUI components to my existing project?',
+                question: 'How do I add Vantablack UI components to my existing project?',
                 answer:
-                  'You can install any component directly using the official shadcn CLI: "npx shadcn@latest add Surajmaurya1/easyui/<component-name>".',
+                  'You can install any component directly using the official shadcn CLI: "npx shadcn add https://ui.vantablack4.com/r/<component-name>.json".',
                 category: 'Installation',
                 badge: 'CLI',
               },
               {
                 id: 'faq-2',
-                question: 'What makes EasyUI animations feel natural?',
+                question: 'What makes Vantablack UI animations feel natural?',
                 answer:
-                  'EasyUI uses physical spring simulations rather than standard CSS bezier ease curves.',
+                  'Vantablack UI uses physical spring simulations rather than standard CSS bezier ease curves.',
                 category: 'Animation',
                 badge: 'Physics',
               },

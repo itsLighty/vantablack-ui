@@ -69,7 +69,7 @@ export const NeonEdgeButton: React.FC<NeonEdgeButtonProps> = ({
 
   const run: React.CSSProperties = {
     strokeDasharray: `${SEGMENT} ${Math.max(0, perimeter - SEGMENT)}`,
-    animation: `easyui-neon-run ${duration}s steps(${steps}) infinite`,
+    animation: `vantablack-neon-run ${duration}s steps(${steps}) infinite`,
     animationPlayState: hold ? 'paused' : 'running',
     ['--neon-run' as string]: `${-perimeter}px`,
   };
@@ -85,7 +85,7 @@ export const NeonEdgeButton: React.FC<NeonEdgeButtonProps> = ({
         className
       )}
     >
-      <style>{'@keyframes easyui-neon-run { from { stroke-dashoffset: 0px; } to { stroke-dashoffset: var(--neon-run); } }'}</style>
+      <style>{'@keyframes vantablack-neon-run { from { stroke-dashoffset: 0px; } to { stroke-dashoffset: var(--neon-run); } }'}</style>
 
       {/* Travelling light: under the button, so the focus ring covers the
           core while the flare stays visible outside it. */}

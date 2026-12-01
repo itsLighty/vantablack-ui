@@ -43,7 +43,7 @@ export interface LoginProps {
 
 export const Login: React.FC<LoginProps> = ({
   title = 'Welcome back',
-  description = 'Sign in to access your EasyUI workspace',
+  description = 'Sign in to access your Vantablack UI workspace',
   logo = (
     <div className="mc-slot size-9 flex items-center justify-center text-mc-50">
       <Sparkles className="size-6 text-mc-50" />

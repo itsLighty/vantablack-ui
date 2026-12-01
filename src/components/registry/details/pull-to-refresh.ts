@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "pull-to-refresh",
   "name": "Pull to Refresh",
   "tagline": "Elastic pull gesture with smooth interactive line charts and async lifecycle feedback",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Light & Dark",
     "Touch & Pointer"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pull-to-refresh",
-  "installPromptHash": "fc8309b8a0b91c918ae810429853c0ef652f1581ca397f3229db8ff39b0ae5a0",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/pull-to-refresh.json",
+  "installPromptHash": "8cfbf5a6852348a38e6ec4583b9dff2603e0428bd569657767e5e3633adbd16f",
   "features": [
     "Seamless Light and Dark mode theming with tuned contrast and crisp aesthetics",
     "Physical logarithmic spring resistance matching iOS and native touch physics",

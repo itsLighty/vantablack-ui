@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Animated Tabs',
   description: 'A tabbed switcher with physical pill indicator sliding smoothly between active items with content cross-fades.',
   category: 'Navigation',

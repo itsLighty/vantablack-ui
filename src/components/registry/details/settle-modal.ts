@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "settle-modal",
   "name": "SettleModal",
   "tagline": "Content scales and settles, never fades",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/settle-modal",
-  "installPromptHash": "dd86aba16b1f2d18481e269ace7216c69323223988510a0bca6f213fa2b71d04",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/settle-modal.json",
+  "installPromptHash": "25ef91f92781fcfa725467474ac1b444fb9901a5556f34b201cb5e60692d63ad",
   "features": [
     "Panel animates scale 0.94 -> 1.02 -> 1.0 with ease-soft curve for a tactile \"settle\"",
     "Inner content has its own layered scale-up (0.98 -> 1.0) for a nested feel",

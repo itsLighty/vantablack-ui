@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Payment Status',
   description: 'A calm, Apple-grade payment confirmation card with animated SVG path checkmark drawing, staged verification lifecycle transitions, receipt inspection, and failure recovery.',
   category: 'Feedback',
@@ -24,7 +24,7 @@ const meta: EasyUIComponentMeta = {
     { name: 'paymentMethod', type: 'string', default: "'Apple Pay'", description: 'Payment gateway or card provider' },
     { name: 'last4', type: 'string', default: "'4242'", description: 'Last 4 digits of card or account' },
     { name: 'items', type: 'PaymentReceiptItem[]', default: '[...]', description: 'Itemized purchase items for detailed receipt view' },
-    { name: 'merchantName', type: 'string', default: "'EasyUI Cloud'", description: 'Merchant or brand organization name' },
+    { name: 'merchantName', type: 'string', default: "'Vantablack Cloud'", description: 'Merchant or brand organization name' },
     { name: 'onRetry', type: '() => void', default: 'undefined', description: 'Callback fired when user clicks Try Again' },
     { name: 'onChangePaymentMethod', type: '() => void', default: 'undefined', description: 'Callback fired when user changes card method' },
   ],

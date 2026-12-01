@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "circular-orbit",
   "name": "Circular Orbit",
   "tagline": "Continuous circular orbit gallery with depth-aware tiles",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Depth Field",
     "Gallery"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/circular-orbit",
-  "installPromptHash": "4753953f003e92e19e88b7cdb26a8a9fa55109acbe4f7d9bc86b910e4ac3546d",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/circular-orbit.json",
+  "installPromptHash": "4f5c8bbd931f2c645c38c0773ab7ba6f0509c8d61161cc8c80f4cca7f6497edb",
   "features": [
     "Single shared rotation MotionValue drives every tile — no React state per frame",
     "True circular orbit: x and y use the same radius so tiles trace a perfect circle",

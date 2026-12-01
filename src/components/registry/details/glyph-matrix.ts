@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "glyph-matrix",
   "name": "Glyph Matrix",
   "tagline": "Canvas-driven Matrix digital rain background with glowing phosphor trails.",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Background Effect",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glyph-matrix",
-  "installPromptHash": "86f2258a024b110f918626873b0f4f202dfc40cdc4b68f736a72150cf3696f7c",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/glyph-matrix.json",
+  "installPromptHash": "2f503645d56ed195466c99fce4603bd1f3f101e370fd076f8aa9dc61eef35120",
   "features": [
     "GPU-friendly HTML5 Canvas implementation running at silky 60fps",
     "Phosphor decay trails rendered via progressive alpha blending",

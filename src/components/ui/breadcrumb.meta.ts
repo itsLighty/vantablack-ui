@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Breadcrumb',
   description: 'A navigation trail with a gliding hover pill, smooth expansion for collapsed trails with automatic focus transfer, and light/dark theme adaptation.',
   category: 'Navigation',
@@ -36,8 +36,8 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
   items={[
     { label: "Home", href: "/", icon: <Home className="size-4" /> },
     { label: "Projects", href: "/projects" },
-    { label: "EasyUI", href: "/projects/easyui" },
-    { label: "Components", href: "/projects/easyui/components" },
+    { label: "Vantablack UI", href: "/projects/vantablack" },
+    { label: "Components", href: "/projects/vantablack/components" },
     { label: "Breadcrumb" }, // Current page (no href needed)
   ]}
 />`,

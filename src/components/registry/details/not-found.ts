@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "not-found",
   "name": "Not Found",
   "tagline": "Minimal spring-displaced 404 error experience with tactile proximity physics",
@@ -16,13 +16,13 @@ const component: EasyComponentMeta = {
     "Micro-interactions",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/not-found",
-  "installPromptHash": "12d93d7540598910f282b78acb10fe29a70d9235e82aa17cadfd0f2217db1147",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/not-found.json",
+  "installPromptHash": "277722870f26a18cb7e8b6e7899942464861294d6ff99782abe9e3e4870c9cee",
   "features": [
     "Pure floating spring-physics entities for each character with custom mass and damping",
     "Continuous pointer proximity repulsion without React state re-renders (zero-jank 60fps)",
     "Mobile-first tactile tap impulse feedback for touch screens",
-    "Strictly adheres to EasyUI dark neutral palette and Sky-400 focus ring",
+    "Strictly adheres to Vantablack UI dark neutral palette and Sky-400 focus ring",
     "Full accessibility support with screen reader announcements and semantic heading hierarchy",
     "Seamless prefers-reduced-motion fallback disabling continuous movement"
   ],

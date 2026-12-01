@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-export const GlyphMatrixMeta: EasyUIComponentMeta = {
+export const GlyphMatrixMeta: VantablackComponentMeta = {
 
   title: 'Glyph Matrix',
   tagline: 'Canvas-driven Matrix digital rain background with glowing phosphor trails.',

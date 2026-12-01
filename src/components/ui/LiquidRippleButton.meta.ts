@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Liquid Ripple Button',
   description: 'A tactile button whose pointer-origin ripple and subtle wave layer make press feedback feel fluid.',
   category: 'Buttons',

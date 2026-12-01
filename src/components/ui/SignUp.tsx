@@ -47,7 +47,7 @@ export interface SignUpProps {
 
 export const SignUp: React.FC<SignUpProps> = ({
   title = 'Create an account',
-  description = 'Join EasyUI to access components and templates',
+  description = 'Join Vantablack UI to access components and templates',
   logo = (
     <div className="mc-slot flex size-11 items-center justify-center">
       <Sparkles className="size-4 text-mc-50" />

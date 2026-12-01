@@ -19,7 +19,7 @@ export const DocQuickStart: React.FC<DocQuickStartProps> = ({ onNavigateSection 
           Quick Start
         </h1>
         <p className="text-base text-mc-300 max-w-2xl">
-          Get started with EasyUI in under 2 minutes. Install components directly into any React project using the shadcn CLI or copy the raw source code.
+          Get started with Vantablack UI in under 2 minutes. Install components directly into any React project using the shadcn CLI or copy the raw source code.
         </p>
       </header>
 
@@ -52,13 +52,13 @@ export const DocQuickStart: React.FC<DocQuickStartProps> = ({ onNavigateSection 
         </p>
         <DocCodeBlock
           code={`# Install Magnetic Button
-npx shadcn@latest add Surajmaurya1/easyui/magnetic-button
+npx shadcn add https://ui.vantablack4.com/r/magnetic-button.json
 
 # Install Spotlight Card
-npx shadcn@latest add Surajmaurya1/easyui/spotlight-card
+npx shadcn add https://ui.vantablack4.com/r/spotlight-card.json
 
 # Install Animated Tabs
-npx shadcn@latest add Surajmaurya1/easyui/animated-tabs`}
+npx shadcn add https://ui.vantablack4.com/r/animated-tabs.json`}
           language="bash"
           isTerminal={true}
           title="Terminal"

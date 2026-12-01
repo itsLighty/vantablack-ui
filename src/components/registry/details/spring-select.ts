@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "spring-select",
   "name": "SpringSelect",
   "tagline": "Menu follows the trigger with a tiny spring",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spring-select",
-  "installPromptHash": "c5a1b6924ae0571292fbe27a0c0bdd6a46bd7dd5722cd89efb33759309c3b126",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/spring-select.json",
+  "installPromptHash": "8e87eba75122b6cac7a233d9dc0e94b3d4dcda773e374d14410374c2e2637708",
   "features": [
     "Dropdown panel springs from the trigger with a subtle scale: 0.98 -> 1 overshoot",
     "Chevron rotates to 192° (slightly past 180°) and settles back via snappy spring",

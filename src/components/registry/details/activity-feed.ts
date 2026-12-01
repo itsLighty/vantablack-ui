@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "activity-feed",
   "name": "Activity Feed",
   "tagline": "Real-time telemetry event stream with expandable audit payloads",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Live Stream",
     "JSON Inspector"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/activity-feed",
-  "installPromptHash": "ec128a1f45f2802b71d285bd82103ea3ffbab4ad40cfbea21ceb59a458859544",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/activity-feed.json",
+  "installPromptHash": "e03ce51a1f1174be20426bb20cd5f2d02d075ef358393887049ed7bf38ec0a17",
   "features": [
     "Real-time simulation toggle streaming live webhook/deploy events",
     "Framer Motion layout and AnimatePresence entry transitions",

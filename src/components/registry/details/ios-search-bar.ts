@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "ios-search-bar",
   "name": "iOS-style Search Bar",
   "tagline": "Spring expanding search pill & tactile clear button",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Search",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ios-search-bar",
-  "installPromptHash": "d8ba52652443b676c09eaf5a481c4929bbd2c40cd2e7fb0781cfc47d646df2ef",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/ios-search-bar.json",
+  "installPromptHash": "89b0e4bf6006db33801d9a54c60e540deb655056a14b0b416bf26692566aec72",
   "features": [
     "Smooth spring width expansion on input focus and auto-collapse on blur",
     "Conditional quick-clear button with spring scale entrance and exit",

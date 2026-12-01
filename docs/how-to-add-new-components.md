@@ -1,4 +1,4 @@
-# How to add new EasyUI components
+# How to add new Vantablack UI components
 
 This guide describes the current workflow after the `ComponentDetailPage` refactor. Follow it when adding a component, especially when an AI agent is making the change. Keep the component page's public API and existing UI behavior intact.
 

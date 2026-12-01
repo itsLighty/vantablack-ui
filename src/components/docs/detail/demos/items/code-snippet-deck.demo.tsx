@@ -22,10 +22,10 @@ return (
                 label: 'TypeScript',
                 filename: 'client.ts',
                 highlightLines: [4, 5],
-                code: (p: { apiKey?: string; env?: string; stream?: boolean }) => `import { EasyClient } from "@easyui/sdk";
+                code: (p: { apiKey?: string; env?: string; stream?: boolean }) => `import { VantablackClient } from "@vantablack/sdk";
 
 // Initialize resilient client
-const client = new EasyClient({
+const client = new VantablackClient({
   apiKey: "${p.apiKey || 'sk_live_9981'}",
   environment: "${p.env || 'production'}",
   streaming: ${p.stream ? 'true' : 'false'},
@@ -42,7 +42,7 @@ const completion = await client.completions.create({
                 label: 'cURL',
                 filename: 'stream.sh',
                 highlightLines: [2],
-                code: (p: { apiKey?: string; env?: string; stream?: boolean }) => `curl -X POST https://api.easyui.dev/v1/completions \\
+                code: (p: { apiKey?: string; env?: string; stream?: boolean }) => `curl -X POST https://api.vantablack4.com/v1/completions \\
   -H "Authorization: Bearer ${p.apiKey || 'sk_live_9981'}" \\
   -H "Content-Type: application/json" \\
   -d '{

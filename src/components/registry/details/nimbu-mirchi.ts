@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "nimbu-mirchi",
   "name": "Nimbu Mirchi",
   "tagline": "Pointer-driven hanging charm with layered spring physics",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Pointer Tracking",
     "Layered Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/nimbu-mirchi",
-  "installPromptHash": "edae9c0c6eaf8b15b2b71d380ace079f646128d1cb5c0d123942b85d9b1c03de",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/nimbu-mirchi.json",
+  "installPromptHash": "9a05bed556f188f3183b9eeab8ce7f4f181a9975cb14789c137e821d52988719",
   "features": [
     "Pointer position drives a normalized MotionValue pipeline (no React renders per frame)",
     "Layered secondary motion — chillies, lemon, and trailing strings each swing independently",

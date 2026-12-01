@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "data-table",
   "name": "Data Table",
   "tagline": "Sortable, searchable table that becomes stacked cards on mobile",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Responsive",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/data-table",
-  "installPromptHash": "83fc11333619c1c77382cee826959cf6d268aae409dd08e5822c05b61f066d86",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/data-table.json",
+  "installPromptHash": "5b89a6fe0fdf778959a22965040aeeb891802e99a6e248fb44b7299c32a1736a",
   "features": [
     "Three-state column sorting (ascending, descending, off) with natural string comparison and nulls last",
     "Sticky header with a subtle elevation shadow once the table is scrolled",

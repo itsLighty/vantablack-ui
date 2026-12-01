@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "loader",
   "name": "Loader",
   "tagline": "Calm, continuous feedback states with zero visual stress",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Zero Deps",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/loader",
-  "installPromptHash": "2fc40c096d11847ea2f05951a2314a3c47c25f6fb6ed645a6418282b81a6d7aa",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/loader.json",
+  "installPromptHash": "8ad0b1140324a18a0817dbc96b8bc356baa39edede40e4d5501264bb03aff18d",
   "features": [
     "4 Ore pixel variants: the 7×7 Ore spinner (4-cell arc, 16 frames), stepped dots, the framed Ore loading bar sweep, and stepping square rings",
     "Configurable dimensions and stroke colors with seamless dark mode support",

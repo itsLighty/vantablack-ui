@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Profile Card',
   description: 'A premium dark social profile card with a painted blue cover-art panel, action row, and a detail panel with avatar, verified name, bio, follower stats, and outbound website link.',
   category: 'Motion',
@@ -19,10 +19,10 @@ const meta: EasyUIComponentMeta = {
   props: [
     { name: 'name', type: 'string', default: "'Suraj'", description: 'Display name shown in the detail panel header' },
     { name: 'username', type: 'string', default: "'@surajmaurya_m'", description: 'Handle rendered as the small caption under the name' },
-    { name: 'description', type: 'string', default: "'Building EasyUI. Engineer.'", description: 'Biographical text shown under the name' },
+    { name: 'description', type: 'string', default: "'Building Vantablack UI. Engineer.'", description: 'Biographical text shown under the name' },
     { name: 'followers', type: 'string', default: "'200K'", description: 'Pre-formatted follower count' },
     { name: 'posts', type: 'string', default: "'72'", description: 'Pre-formatted post count' },
-    { name: 'website', type: 'string', default: "'easyui.site'", description: 'Website domain — link href is auto-prefixed with https://' },
+    { name: 'website', type: 'string', default: "'ui.vantablack4.com'", description: 'Website domain — link href is auto-prefixed with https://' },
     { name: 'actionLabel', type: 'string', default: "'Follow'", description: 'Label for the primary action button' },
     { name: 'onAction', type: '() => void', default: 'undefined', description: 'Click handler for the primary action button' },
     { name: 'className', type: 'string', default: 'undefined', description: 'Additional Tailwind classes merged into the card root' },
@@ -43,10 +43,10 @@ export function Demo() {
       <ProfileCard
         name="Suraj"
         username="@surajmaurya_m"
-        description="Building EasyUI. Engineer."
+        description="Building Vantablack UI. Engineer."
         followers="200K"
         posts="72"
-        website="easyui.site"
+        website="ui.vantablack4.com"
         onAction={() => console.log('Follow clicked')}
       />
     </div>

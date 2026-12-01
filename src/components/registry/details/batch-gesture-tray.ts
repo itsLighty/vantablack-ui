@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "batch-gesture-tray",
   "name": "Batch Gesture Tray",
   "tagline": "Spring floating tray with multi-select batch actions",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Batch Actions",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/batch-gesture-tray",
-  "installPromptHash": "0aa0228a73efc4791c2bc7b476d5eddf39a6bf2928da26ca31bd733699e80e51",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/batch-gesture-tray.json",
+  "installPromptHash": "2a5af683fae999cf1687bfee35704aa5729ef0b52b0ffa985e0f6f0ba4dd87b0",
   "features": [
     "Spring slide-up bottom tray appearing automatically when 1 or more items are selected",
     "Integrated selection counter badge with Select-All / Deselect-All triggers",

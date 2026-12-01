@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "product-tour",
   "name": "Product Tour",
   "tagline": "Interactive walkthrough with spring spotlight cutout and responsive docking",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Keyboard Nav",
     "Portal"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/product-tour",
-  "installPromptHash": "92bce4f97e56b2ea667a693dc059490f4e20a27ca4096bf540bdd670755b3c58",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/product-tour.json",
+  "installPromptHash": "8d118da8448201cebde866e8bb1bb49181ced32a6610ba324ec88d3a0d12aed4",
   "features": [
     "Spring-animated SVG mask spotlight that smoothly transitions between target elements",
     "Automatic scroll-into-view with scroll settlement detection before positioning",

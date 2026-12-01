@@ -1,5 +1,5 @@
 /* -----------------------------------------------------------------------------
-   Minecraft · Ore UI layer for EasyUI (plum + gold default palette).
+   Minecraft · Ore UI layer for Vantablack UI (plum + gold default palette).
 
    Built to the "Minecraft – Ore UI Style" Figma construction (as implemented
    1:1 by ore-ui-react, MIT):
@@ -404,8 +404,10 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 /* Current choice in a group (Ore selectable button): colored face sunk two
    units into its ledge (no extrusion) with a short ivory underline. */
 @utility mc-button-current {
-  --ore-v-p: calc(2 * var(--op));
-  --ore-v-s: 0px;
+  /* owner decision: the selected option is a full, raised gold face (no 2u
+     sink, so no gap above it), with its ledge and the ivory underline */
+  --ore-v-p: 0px;
+  --ore-v-s: calc(2 * var(--op));
   --ore-v-ind: #fbf9de;
   --ore-v-bg: #e1be7b;
   --ore-v-bg-h: #ebcd92;
@@ -518,7 +520,9 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
     linear-gradient(#171014, #171014) left 0 top 0 / 100% var(--op) no-repeat,
     #1a1216;
   cursor: pointer;
-  &:hover:not(:disabled):not([aria-disabled='true']):not([data-disabled]) {
+  /* hover lightens only the empty well; checked/mixed boxes keep their gold
+     face (their own hover darkens the gold instead) */
+  &:hover:not(:disabled):not([aria-disabled='true']):not([data-disabled]):not(.mc-checkbox-checked):not(.mc-checkbox-indeterminate) {
     background-color: #2a1d24;
   }
   &:focus-visible {
@@ -676,8 +680,9 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
 }
 
 @utility mc-tab-selected {
-  --ore-v-p: calc(2 * var(--op));
-  --ore-v-s: 0px;
+  /* owner decision: the selected tab fills its full height (no sink) */
+  --ore-v-p: 0px;
+  --ore-v-s: calc(2 * var(--op));
   --ore-v-ind: #e1be7b; /* active navigation = gold */
   --ore-v-tx: #e1be7b;
   --ore-v-bg: #2a1d24;
@@ -1423,7 +1428,7 @@ svg :is(path, line, polyline, polygon, circle, ellipse, rect) {
    keeps its 2u sink on the disabled plum face with a #978a90 label; a tan
    #be9a6e underline still marks the selection (Ore's opacity: .5 → opaque mix, see COLR note). */
 .mc-selectable.mc-button.mc-button-current:is(:disabled, [aria-disabled='true']) {
-  --_p: calc(2 * var(--op));
+  --_p: 0px;
   --_ol: #352730;
   --_face: #231920;
   --_stroke: #231920;

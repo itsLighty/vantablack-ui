@@ -1,7 +1,7 @@
 import type { Transition } from "framer-motion";
 
 /**
- * EasyUI Motion Design Tokens
+ * Vantablack UI Motion Design Tokens
  * Philosophy: Soft + physical + immediate + controlled
  *
  * Tuning philosophy (Apple HIG-inspired):

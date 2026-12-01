@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "prompt-input",
   "name": "Prompt Input",
   "tagline": "Chat composer with streaming stop, attachments, model picker, and prompt history",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Attachments",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/prompt-input",
-  "installPromptHash": "33f7858fab01e377f240d5fbc8fc2f0c42f2ad4b339cc600da84c682d3ac1b6a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/prompt-input.json",
+  "installPromptHash": "f6bfd8bc3475a48a9d0a4146659916e7d70da2f345ef932db5e62dd4f2622df7",
   "features": [
     "Auto-growing textarea measured by a hidden mirror so it glides open and closed",
     "Send button morphs into a Stop button with an orbital progress ring while streaming",

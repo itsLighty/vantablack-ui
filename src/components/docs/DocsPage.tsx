@@ -117,7 +117,7 @@ export const DocsPage: React.FC<DocsPageProps> = ({
                 onClick={onNavigateHome}
                 className={cn(mcLink, 'shrink-0 hidden sm:inline')}
               >
-                EasyUI
+                Vantablack UI
               </button>
               <span className="text-mc-400 hidden sm:inline">/</span>
               <button

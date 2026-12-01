@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "profile-card",
   "name": "Profile Card",
   "tagline": "Dark social profile card with painted blue cover art",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Painted Artwork",
     "Responsive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/profile-card",
-  "installPromptHash": "300dccb793242c54a8321f6a84015d2aa1dba06c1c52bb835cada3424a7d488e",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/profile-card.json",
+  "installPromptHash": "0fa59fd919ad535417b63410832b308426567f2923bd6401dee65817327b2724",
   "features": [
     "Painted blue cover-art surface built from layered radial / linear gradients — no image assets required",
     "Spring-tap response on the primary action button (0.97 scale) via framer-motion",
@@ -42,7 +42,7 @@ const component: EasyComponentMeta = {
     {
       "name": "description",
       "type": "string",
-      "default": "'Building EasyUI. Engineer.'",
+      "default": "'Building Vantablack UI. Engineer.'",
       "description": "Biographical text shown under the name"
     },
     {
@@ -60,7 +60,7 @@ const component: EasyComponentMeta = {
     {
       "name": "website",
       "type": "string",
-      "default": "'easyui.site'",
+      "default": "'ui.vantablack4.com'",
       "description": "Website domain — link href is auto-prefixed with https://"
     },
     {
@@ -91,7 +91,7 @@ const component: EasyComponentMeta = {
     "prefers-reduced-motion fallback: spring tap on the action button is disabled"
   ],
   "createdAt": "2026-08-31",
-  "usageCode": "import { ProfileCard } from \"@/components/ui/profile-card\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-md mx-auto\">\n      <ProfileCard\n        name=\"Suraj\"\n        username=\"@surajmaurya_m\"\n        description=\"Building EasyUI. Engineer.\"\n        followers=\"200K\"\n        posts=\"72\"\n        website=\"easyui.site\"\n        onAction={() => console.log('Follow clicked')}\n      />\n    </div>\n  );\n}",
+  "usageCode": "import { ProfileCard } from \"@/components/ui/profile-card\";\n\nexport function Demo() {\n  return (\n    <div className=\"w-full max-w-md mx-auto\">\n      <ProfileCard\n        name=\"Suraj\"\n        username=\"@surajmaurya_m\"\n        description=\"Building Vantablack UI. Engineer.\"\n        followers=\"200K\"\n        posts=\"72\"\n        website=\"ui.vantablack4.com\"\n        onAction={() => console.log('Follow clicked')}\n      />\n    </div>\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

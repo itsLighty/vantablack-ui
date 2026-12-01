@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "spotlight-search",
   "name": "Spotlight Search",
   "tagline": "Global ⌘K search overlay with moving highlight spring physics",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Search",
     "Overlays"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spotlight-search",
-  "installPromptHash": "deb4e030736aaee07ac280c23bda70bcc2b383b2187cae9ded20c62625f5844f",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/spotlight-search.json",
+  "installPromptHash": "a8fb8863a6f80d84a1cbcc68d010ea1924dab383ea45265d3c979ebddf4964dd",
   "features": [
     "Global keyboard listener for ⌘K / Ctrl+K and Escape dismissal",
     "Animated active highlight tracking item selection with layoutId spring physics",

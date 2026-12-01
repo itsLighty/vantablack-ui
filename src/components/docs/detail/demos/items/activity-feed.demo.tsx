@@ -26,7 +26,7 @@ return (
                 duration: '380ms',
                 traceId: 'trc_98fa20',
                 description: 'All 32 edge clusters updated. Zero errors encountered.',
-                actor: { name: 'CI Pipeline', email: 'ci@easyui.dev' },
+                actor: { name: 'CI Pipeline', email: 'ci@vantablack4.com' },
                 payload: { version: '2.4.0', sha: '8f3b2a', regions: ['iad1', 'sfo1', 'fra1'] },
               },
               {

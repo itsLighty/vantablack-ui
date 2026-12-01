@@ -7,7 +7,7 @@ import { motionTransitions } from '../../lib/motion-tokens';
 import { cn } from '../../lib/utils';
 import { useModal } from '../../lib/hooks/useModal';
 import { restoreOpenerFocus } from '../../lib/modal-stack';
-import { EasyUISnail } from './EasyUISnail';
+import { VantablackMark } from './VantablackMark';
 import { mcIconButton, mcRow, mcRowSelected } from './mc-chrome';
 
 export interface NavbarProps {
@@ -15,9 +15,8 @@ export interface NavbarProps {
   onNavigateComponents: () => void;
   onNavigateDocs: () => void;
   onNavigateHome?: () => void;
-  onNavigateSponsors?: () => void;
   /** 'none' (e.g. an unknown URL) leaves every tab unselected. */
-  activeView?: 'showcase' | 'components' | 'docs' | 'component-detail' | 'sponsors' | 'sponsor-success' | 'skill' | 'none';
+  activeView?: 'showcase' | 'components' | 'docs' | 'component-detail' | 'skill' | 'none';
 }
 
 /**
@@ -33,7 +32,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigateComponents,
   onNavigateDocs,
   onNavigateHome,
-  onNavigateSponsors,
   activeView = 'showcase',
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -121,7 +119,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const isHome = activeView === 'showcase';
   const isComponents = activeView === 'components' || activeView === 'component-detail';
-  const isSponsors = activeView === 'sponsors';
 
   const tabClass = (active: boolean, first = false) =>
     cn(
@@ -134,7 +131,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     { href: '/', label: 'Home', active: isHome, action: onNavigateHome || onNavigateComponents },
     { href: '/components', label: 'Components', active: isComponents, action: onNavigateComponents },
     { href: '/docs/introduction', label: 'Docs', active: activeView === 'docs', action: onNavigateDocs },
-    { href: '/sponsors', label: 'Sponsors', active: isSponsors, action: onNavigateSponsors },
     { href: GITHUB_URL, label: 'GitHub', active: false, external: true },
   ];
 
@@ -146,13 +142,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           href="/"
           onClick={(e) => handleLinkClick(e, onNavigateHome || onNavigateComponents)}
           className="group flex items-center gap-2 self-center py-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-mc-50 focus-visible:outline-offset-2"
-          aria-label="EasyUI Home"
+          aria-label="Vantablack UI Home"
         >
-          <EasyUISnail size={40} className="text-mc-gold" />
-          <span className="text-base text-mc-gold group-hover:underline group-focus-visible:underline">easyui</span>
+          <VantablackMark size={32} />
+          <span className="text-base text-mc-gold group-hover:underline group-focus-visible:underline">vantablack ui</span>
         </a>
 
-        {/* Tabs: Home / Components / Sponsors */}
+        {/* Tabs: Home / Components */}
         <nav
           aria-label="Main Navigation"
           className="absolute bottom-1 left-1/2 hidden -translate-x-1/2 items-end md:flex"
@@ -172,14 +168,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={tabClass(isComponents)}
           >
             Components
-          </a>
-          <a
-            href="/sponsors"
-            onClick={(e) => handleLinkClick(e, onNavigateSponsors)}
-            aria-current={isSponsors ? 'page' : undefined}
-            className={tabClass(isSponsors)}
-          >
-            Sponsors
           </a>
         </nav>
 

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Floating Action Dock',
   description: 'A floating quick-action toolbar inspired by macOS dock physics with smooth magnification and subtle tooltips.',
   category: 'Navigation',

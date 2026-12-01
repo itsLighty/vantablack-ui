@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "sidebar",
   "name": "Sidebar",
   "tagline": "Cursor-following hover pill & gliding active indicator",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Light & Dark",
     "Mobile Drawer"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sidebar",
-  "installPromptHash": "81e89a0da21a1a8cd2f3a95ac53ea08ceeffa27aaa000cefc75c875d577599e8",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sidebar.json",
+  "installPromptHash": "a14f0a6e23ae460dc7fafd605d0609bcb88b08dd88764c066093cb88eaa97fc9",
   "features": [
     "Hover pill tracks the cursor; active pill glides between items with a shared layout spring",
     "Nested items with animated expand/collapse and active dot indicator",

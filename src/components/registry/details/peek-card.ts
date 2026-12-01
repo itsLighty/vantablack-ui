@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "peek-card",
   "name": "Peek Card",
   "tagline": "Origin-anchored contextual preview card with edge-aware collision detection",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Overlays",
     "Context Preview"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/peek-card",
-  "installPromptHash": "4349b231dd9146b9d879195beba85eacf7ea57250303638299a2678e9e759589",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/peek-card.json",
+  "installPromptHash": "6bcaac46f0e61b60bf0e07e9d0c3c0895a96c18883f644e705e86e26b913fcc4",
   "features": [
     "Origin-anchored emergence animation feeling connected to source elements",
     "Automatic edge collision detection preventing viewport bounding overflow",

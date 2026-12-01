@@ -118,7 +118,7 @@ export const GooeyMenu: React.FC<GooeyMenuProps> = ({
   const hasCustomTrigger = trigger !== undefined;
   const reducedMotion = useReducedMotion();
   const id = useId().replace(/:/g, '');
-  const listId = `easyui-goo-list-${id}`;
+  const listId = `vantablack-goo-list-${id}`;
   const isControlledOpen = controlledOpen !== undefined;
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
   const open = isControlledOpen ? controlledOpen : internalOpen;

@@ -32,7 +32,7 @@ export const NotificationStack: React.FC<NotificationStackProps> = ({
     {
       id: '2',
       title: 'Component Synced',
-      description: 'magnetic-button synced from EasyUI GitHub registry.',
+      description: 'magnetic-button synced from Vantablack UI GitHub registry.',
       type: 'info',
       time: '2m ago',
     },

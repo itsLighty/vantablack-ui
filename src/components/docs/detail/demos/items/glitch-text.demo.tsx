@@ -58,7 +58,7 @@ function GlitchTextShowcase() {
   const [variant, setVariant] = useState<GlitchVariant>('rgb-split');
   const [trigger, setTrigger] = useState<GlitchTrigger>('continuous');
   const [intensity, setIntensity] = useState<GlitchIntensity>('medium');
-  const [text, setText] = useState('EASYUI KINETIC MOTION');
+  const [text, setText] = useState('VANTABLACK KINETIC MOTION');
   const [key, setKey] = useState(0);
 
   return (
@@ -99,7 +99,7 @@ function GlitchTextShowcase() {
           <GlitchText
             key={`${key}-${variant}-${trigger}-${intensity}`}
             as="h2"
-            text={text || 'EASYUI KINETIC MOTION'}
+            text={text || 'VANTABLACK KINETIC MOTION'}
             variant={variant}
             trigger={trigger}
             intensity={intensity}

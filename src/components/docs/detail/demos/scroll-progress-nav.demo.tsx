@@ -39,7 +39,7 @@ export const ScrollProgressNavShowcase: React.FC = () => {
             <span className="text-base leading-5 text-mc-400">01 Overview</span>
             <h4 className="text-base font-normal leading-5 text-mc-50">Edge First Motion Architecture</h4>
             <p className="text-base leading-5 text-mc-300">
-              EasyUI is engineered from the ground up for minimal latency, zero-jank spring physics, and Apple-grade micro interactions.
+              Vantablack UI is engineered from the ground up for minimal latency, zero-jank spring physics, and Apple-grade micro interactions.
             </p>
           </div>
 

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "animated-tabs",
   "name": "Animated Tabs",
   "tagline": "Layout-spring sliding active pill indicator",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Keyboard Friendly"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/animated-tabs",
-  "installPromptHash": "a0a65baad654801f77edeee0edc0bfd290de2e123f7567aafc63f8e32288d82f",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/animated-tabs.json",
+  "installPromptHash": "1838cc242f78d7e01e42fdd4d02d7ecbb9e37175b7d5dba2519b1dde72f39952",
   "features": [
     "Shared layout active pill with spring easing",
     "Independent content animation cross-fade",

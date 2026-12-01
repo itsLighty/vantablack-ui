@@ -26,7 +26,7 @@ export const SheetDemo: React.FC = () => (
           <label className="block space-y-2 text-base leading-5 text-mc-300">
             <span className="block">Email</span>
             <input
-              defaultValue="suraj@easyui.site"
+              defaultValue="suraj@vantablack4.com"
               className="mc-field h-[46px] w-full px-3 text-base text-mc-50 outline-none"
             />
           </label>

@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Stepper component into my project.
+Install and integrate the Vantablack UI Stepper component into my project.
 
 A multi-step progress indicator with line fills, gliding active rings, drawing checkmarks, and direction-aware sliding step panels.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/stepper
+npx shadcn add https://ui.vantablack4.com/r/stepper.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -54,7 +54,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/stepper.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/stepper.json
 
 ## Rules for you (the agent)
 

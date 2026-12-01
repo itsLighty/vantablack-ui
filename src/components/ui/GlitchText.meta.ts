@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from "../../types/component";
+import type { VantablackComponentMeta } from "../../types/component";
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: "Glitch Text",
   description:
     "A multi-modal cybernetic glitch typography component featuring 5 distinct animation variants (RGB split chromatic aberration, cyberpunk clip-slicing, analog VHS tracking loss, matrix rune scramble decode, and electrical voltage surge).",

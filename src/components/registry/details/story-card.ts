@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "story-card",
   "name": "Story Cards",
   "tagline": "Responsive interactive story cards carousel",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Tailwind",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/story-card",
-  "installPromptHash": "ab9ee52b015b30d640f4f99816e9d01085d4029aa17f2ac9ca15054c3b76eef6",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/story-card.json",
+  "installPromptHash": "1ebefc99df90dce65c8ac357d5f8dbb938593a86ca37e4bae19e2bdcf9afcfaf",
   "features": [
     "Infinite loop carousel with continuous smooth transitions",
     "Responsive horizontal story card layout",

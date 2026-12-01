@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Activity Feed component into my project.
+Install and integrate the Vantablack UI Activity Feed component into my project.
 
 A developer telemetry and audit log stream featuring category filtering, live real-time event simulation with Framer Motion slide insertions, and expandable JSON payloads.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/activity-feed
+npx shadcn add https://ui.vantablack4.com/r/activity-feed.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -66,7 +66,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/activity-feed.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/activity-feed.json
 
 ## Rules for you (the agent)
 

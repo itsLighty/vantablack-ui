@@ -12,7 +12,7 @@ const STEPS = [
     number: '01',
     title: 'Pick a component',
     description: 'Preview animations live, then copy the install command.',
-    code: 'npx shadcn add easyui/magnetic-button',
+    code: 'npx shadcn add https://ui.vantablack4.com/r/magnetic-button.json',
     label: 'CLI',
   },
   {

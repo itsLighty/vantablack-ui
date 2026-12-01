@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "stack-unfold-panel",
   "name": "Stack Unfold Panel",
   "tagline": "Progressive disclosure card stack with spring height animation",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accordion",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stack-unfold-panel",
-  "installPromptHash": "c90d021aaf8640263d57047d7fcafdb873ccbdc79c730d6b4d1c7ad5b7861804",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stack-unfold-panel.json",
+  "installPromptHash": "6cdacacb8c5a59fbdeac0f68b122ce214b993fb24361844d17882fd8aaf68184",
   "features": [
     "Progressive vertical expansion with GPU-accelerated height calculation",
     "Automatic single-card accordion mode or multi-card unfolding",

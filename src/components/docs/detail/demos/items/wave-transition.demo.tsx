@@ -53,9 +53,9 @@ export default function ComponentDemo(props: DemoProps) {
             <div className="flex min-h-[352px] flex-col items-center bg-mc-750 p-5 text-mc-50">
               {recipient}
               <p className="mt-4 text-base text-mc-green">Payment complete</p>
-              <p className="mt-1 text-base text-mc-300">EasyUI sponsorship</p>
+              <p className="mt-1 text-base text-mc-300">Vantablack Pro plan</p>
               <span className="mt-2 text-2xl">$49.00</span>
-              <DetailRows rows={[['Plan', 'EasyUI Sponsor'], ['Duration', '1 month']]} />
+              <DetailRows rows={[['Plan', 'Vantablack Pro'], ['Duration', '1 month']]} />
             </div>
           )}
           type="center"
@@ -67,14 +67,14 @@ export default function ComponentDemo(props: DemoProps) {
           <div className="flex min-h-[352px] flex-col items-center bg-mc-750 p-5 text-mc-50">
             {recipient}
             <p className="mt-4 text-center text-base text-mc-300">
-              Purchasing <span className="text-mc-50">EasyUI Sponsor</span>
+              Purchasing <span className="text-mc-50">Vantablack Pro</span>
             </p>
             <span className="mt-2 text-2xl">$49.00</span>
             <DetailRows
               rows={[
                 ['From', 'Everyday ·· 4821'],
                 ['Duration', '1 month'],
-                ['Plan', 'EasyUI Sponsor'],
+                ['Plan', 'Vantablack Pro'],
                 ['Fee', 'Free'],
               ]}
             />

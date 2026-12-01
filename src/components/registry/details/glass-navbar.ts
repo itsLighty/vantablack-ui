@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "glass-navbar",
   "name": "Glass Navbar",
   "tagline": "Refined glass navigation with spring physics",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Spring Physics",
     "Tailwind"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glass-navbar",
-  "installPromptHash": "62585e6a9c8412790bc8364182a6d4734e8bdaa1dfbdb1538e3c23fcd44a2227",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/glass-navbar.json",
+  "installPromptHash": "52baf3a6004453788c4609d3154e08553572708967b4df42ec7fdc169ad65b03",
   "features": [
     "Translucent #120c10 bar over the page (bg-mc-950/85), hard pixel edges, no blur",
     "Dual layout modes: Floating pill or full-width sticky bar",
@@ -29,7 +29,7 @@ const component: EasyComponentMeta = {
     {
       "name": "brand",
       "type": "React.ReactNode",
-      "default": "<EasyUILogo />",
+      "default": "<Vantablack UILogo />",
       "description": "Brand / Logo element or text component"
     },
     {

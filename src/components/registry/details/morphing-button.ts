@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "morphing-button",
   "name": "Morphing Button",
   "tagline": "Dimension-preserving state morphing button with fluid icon transitions",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Micro-interactions",
     "State Morphing"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-button",
-  "installPromptHash": "9e348452ec70d3a6dce971cc5f5feae1ea1f79a195beb1664190eb9b0d2ea46b",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-button.json",
+  "installPromptHash": "4603cf4c64f48bc82301a184cf64fa5e8abad547f8fe9128493c78e693cccfe1",
   "features": [
     "Zero layout shift architecture preserving natural bounding dimensions across states",
     "Icon morphing with spring-based scale and translation transitions",
@@ -63,7 +63,7 @@ const component: EasyComponentMeta = {
   ],
   "accessibility": [
     "ARIA live role=\"button\" with dynamic aria-busy during loading",
-    "Focus-visible ring conforming to EasyUI accessibility tokens",
+    "Focus-visible ring conforming to Vantablack UI accessibility tokens",
     "Screen readers announce state changes without losing focus target"
   ],
   "createdAt": "2026-08-21",

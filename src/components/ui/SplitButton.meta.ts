@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-export const SplitButtonMeta: EasyUIComponentMeta = {
+export const SplitButtonMeta: VantablackComponentMeta = {
   title: 'Split Button',
   tagline: 'A primary action with a chevron trigger for related actions.',
   description: 'A primary action fused with a chevron trigger that reveals related actions in a spring-timed dropdown, sharing a single pill silhouette.',

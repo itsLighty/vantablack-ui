@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "combobox",
   "name": "Combobox",
   "tagline": "Gliding highlight & type-to-match underline",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Searchable",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/combobox",
-  "installPromptHash": "c94891f2fcc45dbf2594728e509ae7d7f1baf961a6dec91adfc5d3fd385191de",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/combobox.json",
+  "installPromptHash": "5209497833fdd0fcd6f6b8e77de0688437beff064579924ec6651bfc2550f15f",
   "features": [
     "Single measured highlight glides to the active row and survives scrolling",
     "Fuzzy-free substring search across labels, descriptions, and keywords with match underline",

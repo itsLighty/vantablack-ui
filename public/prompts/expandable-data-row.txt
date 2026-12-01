@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Expandable Data Row component into my project.
+Install and integrate the Vantablack UI Expandable Data Row component into my project.
 
 A polished table component with fluid accordion row unfolding, revealing deep metadata, audit activity feeds, and quick actions, with automatic card restructuring on mobile viewports.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/expandable-data-row
+npx shadcn add https://ui.vantablack4.com/r/expandable-data-row.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -54,7 +54,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/expandable-data-row.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/expandable-data-row.json
 
 ## Rules for you (the agent)
 

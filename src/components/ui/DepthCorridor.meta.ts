@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Depth Corridor',
   description: 'A 3D spatial layer stack with receding perspective depth, progressive focal blurs, and pointer parallax motion.',
   category: 'Motion',

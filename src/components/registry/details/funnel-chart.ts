@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "funnel-chart",
   "name": "Funnel Chart",
   "tagline": "Conversion funnel with per-stage drop-off and a loss summary",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Conversion",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/funnel-chart",
-  "installPromptHash": "11cb9a781fafba1f95683486d616c08cbe2c4f2b62ebd2a557317ca0750c7d99",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/funnel-chart.json",
+  "installPromptHash": "31b12d9b17d9a1c3ef212096f4423f495dae15655aa36c549e0df0ea96ee66c9",
   "features": [
     "Proportional stage bars with rounded ends and a color ramp from first to last stage",
     "Curved bridges show the users lost between each pair of stages",

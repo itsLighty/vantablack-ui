@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "ai-image-reveal",
   "name": "AI Image Reveal",
   "tagline": "Reveal generated images through a particle mosaic",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Reduced Motion",
     "AI UI"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-image-reveal",
-  "installPromptHash": "b84fd928da15741b6d62e2bcacc3d9a89a405190bd226186122c7beed0cd1407",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/ai-image-reveal.json",
+  "installPromptHash": "4fcdc72f12ca9e063d64fee5a9790d3495ee342b19578a5759a17da017c51ba1",
   "features": [
     "Animated idle particles while an image is generating",
     "Particles gather into image colors before the image resolves",

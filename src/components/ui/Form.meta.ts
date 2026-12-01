@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Form',
   description: 'A modular, composable form system with accessible inputs, textareas, custom selects, checkboxes, radio groups, switches, and animated validation messages.',
   category: 'Forms',
@@ -14,7 +14,7 @@ const meta: EasyUIComponentMeta = {
     'Spring-animated validation errors and password visibility toggle',
     'Tactile check, radio dot, and toggle switch spring physics',
     'Accessible ARIA semantics, required asterisks, and keyboard navigation',
-    'Strict monochrome dark styling matching EasyUI surface elevation tokens',
+    'Strict monochrome dark styling matching Vantablack UI surface elevation tokens',
   ],
   props: [
     { name: 'onSubmit', type: '(e: FormEvent) => void', default: 'undefined', description: 'Form submission handler' },

@@ -1,12 +1,14 @@
 import { createTracwell, type TracwellClient } from 'tracwell'
 
-const PROJECT_KEY = 'tw_live_c883c90c593d407dadb0543701499557'
+// The upstream project key was removed with the rebrand. Analytics stay off
+// unless this deployment sets its own key at build time.
+const PROJECT_KEY: string = (import.meta.env?.VITE_TRACWELL_PROJECT_KEY ?? '').trim()
 
 let analytics: TracwellClient | undefined
 
 export function initializeTracwell(): void {
   // Keep analytics out of local development, matching the app's production-only insights.
-  if (!import.meta.env.PROD) return
+  if (!import.meta.env.PROD || !PROJECT_KEY) return
 
   try {
     analytics ??= createTracwell({

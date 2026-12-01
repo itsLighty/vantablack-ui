@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "smart-comparison",
   "name": "Smart Comparison",
   "tagline": "Interactive tier comparison matrix with difference filtering",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "SaaS Pricing",
     "Diff Filter"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/smart-comparison",
-  "installPromptHash": "33e43868434f8c548a944ecea58e6fdad3228a29d30f50adb1671350d46ceae0",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/smart-comparison.json",
+  "installPromptHash": "8abca4812252dd697528b9f3688b4ea8e65240a55e80bcc0aa0507dd59e86190",
   "features": [
     "Live \"Differences Only\" filter to instantly surface plan divergence",
     "Integrated feature keyword search with real-time row matching",

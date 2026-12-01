@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "slide-pagination",
   "name": "SlidePagination",
   "tagline": "Active indicator slides between pages",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/slide-pagination",
-  "installPromptHash": "4cca782617f104fbcf023d53714ae6271b83638768ff602f0e2e6a6be6ab160b",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/slide-pagination.json",
+  "installPromptHash": "4c5212a0f6d79c1499d74351cbd55f48349b126a6d7925ac482eede17becbc75",
   "features": [
     "Active background uses framer-motion shared layoutId for visible travel between pages",
     "Snappy spring (springSnappy) drives the indicator for a precise, physical feel",

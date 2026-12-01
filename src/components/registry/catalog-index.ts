@@ -17,7 +17,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Live Stream",
       "JSON Inspector"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/activity-feed",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/activity-feed.json",
     "createdAt": "2026-08-19"
   },
   {
@@ -33,7 +33,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Calendar",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/activity-heatmap",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/activity-heatmap.json",
     "createdAt": "2026-10-23"
   },
   {
@@ -48,7 +48,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Enterprise",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/advanced-data-table",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/advanced-data-table.json",
     "createdAt": "2026-09-21"
   },
   {
@@ -63,7 +63,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Timeline",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-agent-activity",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/ai-agent-activity.json",
     "createdAt": "2026-09-21"
   },
   {
@@ -78,7 +78,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Reduced Motion",
       "AI UI"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-image-reveal",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/ai-image-reveal.json",
     "createdAt": "2026-11-20"
   },
   {
@@ -93,7 +93,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Markdown",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-response",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/ai-response.json",
     "createdAt": "2026-09-21"
   },
   {
@@ -107,7 +107,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Dot Matrix",
       "Reduced Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/airport-matrix-clock",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/airport-matrix-clock.json",
     "createdAt": "2026-10-05"
   },
   {
@@ -122,7 +122,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible Roles",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/alert",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/alert.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -136,7 +136,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Forms",
       "Spring Physics"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/animated-file-upload",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/animated-file-upload.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -150,7 +150,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Motion Physics",
       "Typography"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/animated-number",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/animated-number.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -164,7 +164,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Keyboard Friendly"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/animated-tabs",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/animated-tabs.json",
     "createdAt": "2026-08-10"
   },
   {
@@ -178,7 +178,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive",
       "Micro-interactions"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/avatar-stack",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/avatar-stack.json",
     "createdAt": "2026-09-16"
   },
   {
@@ -193,7 +193,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Removable Chip",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/badge",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/badge.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -208,7 +208,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Data Visualization",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/bar-chart",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/bar-chart.json",
     "createdAt": "2026-10-23"
   },
   {
@@ -223,7 +223,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Batch Actions",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/batch-gesture-tray",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/batch-gesture-tray.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -238,7 +238,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Reduced Motion",
       "Responsive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/book-call-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/book-call-button.json",
     "createdAt": "2026-08-31"
   },
   {
@@ -253,7 +253,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Reduced Motion",
       "Responsive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/bookshelf",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/bookshelf.json",
     "createdAt": "2026-11-25"
   },
   {
@@ -267,7 +267,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Keyboard Friendly",
       "Reduced Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/branching-submenu",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/branching-submenu.json",
     "createdAt": "2026-08-28"
   },
   {
@@ -282,7 +282,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Focus Transfer",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/breadcrumb",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/breadcrumb.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -297,7 +297,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Reduced Motion",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/butterfly",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/butterfly.json",
     "createdAt": "2026-11-26"
   },
   {
@@ -312,7 +312,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Micro-interactions",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/button.json",
     "createdAt": "2026-08-19",
     "featured": true
   },
@@ -328,7 +328,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Light & Dark",
       "Zero Dependencies"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/calendar",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/calendar.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -342,7 +342,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Motion Physics",
       "Reduced Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/car-smoke-page-transition",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/car-smoke-page-transition.json",
     "createdAt": "2026-09-08"
   },
   {
@@ -357,7 +357,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Messaging",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/chat",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/chat.json",
     "createdAt": "2026-09-21"
   },
   {
@@ -372,7 +372,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Depth Field",
       "Gallery"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/circular-orbit",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/circular-orbit.json",
     "createdAt": "2026-08-31"
   },
   {
@@ -386,7 +386,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Multi-Runtime",
       "Live Customizer"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/code-snippet-deck",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/code-snippet-deck.json",
     "createdAt": "2026-08-19"
   },
   {
@@ -401,7 +401,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Searchable",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/combobox",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/combobox.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -415,7 +415,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "⌘K / Ctrl+K",
       "Fuzzy Filtering"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/command-menu",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/command-menu.json",
     "createdAt": "2026-08-01"
   },
   {
@@ -430,7 +430,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive",
       "Micro-Animation"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/cursor-follower",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/cursor-follower.json",
     "createdAt": "2026-09-09"
   },
   {
@@ -445,7 +445,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Responsive",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/data-table",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/data-table.json",
     "createdAt": "2026-11-11"
   },
   {
@@ -460,7 +460,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Keyboard Friendly",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/date-picker",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/date-picker.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -475,7 +475,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Inspection",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/density-lens",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/density-lens.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -490,7 +490,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Graph Visualization",
       "Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dependency-trace",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/dependency-trace.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -505,7 +505,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Parallax",
       "Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/depth-corridor",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/depth-corridor.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -520,7 +520,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/directional-tooltip",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/directional-tooltip.json",
     "createdAt": "2026-09-03"
   },
   {
@@ -536,7 +536,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Data Visualization",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/donut-chart",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/donut-chart.json",
     "createdAt": "2026-10-23"
   },
   {
@@ -550,7 +550,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Static Visual",
       "Zero Overhead"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dot-field",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/dot-field.json",
     "createdAt": "2026-08-08"
   },
   {
@@ -565,7 +565,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive",
       "Background"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dot-shader",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/dot-shader.json",
     "createdAt": "2026-09-20"
   },
   {
@@ -580,7 +580,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Safety Controls",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/drag-to-confirm",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/drag-to-confirm.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -595,7 +595,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Indeterminate",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/draw-checkbox",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/draw-checkbox.json",
     "createdAt": "2026-09-03"
   },
   {
@@ -610,7 +610,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Spring Physics",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dynamic-island",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/dynamic-island.json",
     "createdAt": "2026-10-05"
   },
   {
@@ -626,7 +626,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Split Bar",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/earnings",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/earnings.json",
     "createdAt": "2026-11-02"
   },
   {
@@ -641,7 +641,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Layered Motion",
       "Painted SVG"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/evil-eye",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/evil-eye.json",
     "createdAt": "2026-08-31"
   },
   {
@@ -655,7 +655,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accordion Motion",
       "Responsive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/expandable-data-row",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/expandable-data-row.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -669,7 +669,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Shortcuts",
       "Compact"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/expandable-search",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/expandable-search.json",
     "createdAt": "2026-08-02"
   },
   {
@@ -685,7 +685,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Searchable",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/faq",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/faq.json",
     "createdAt": "2026-08-19",
     "featured": true
   },
@@ -700,7 +700,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Magnification Curve",
       "Tooltips"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/floating-action-dock",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/floating-action-dock.json",
     "createdAt": "2026-08-12"
   },
   {
@@ -714,7 +714,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Motion Physics",
       "Overlays"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/focus-mode",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/focus-mode.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -729,7 +729,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Spring Motion",
       "Tailwind"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/form",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/form.json",
     "createdAt": "2026-08-19",
     "featured": true
   },
@@ -746,7 +746,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Conversion",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/funnel-chart",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/funnel-chart.json",
     "createdAt": "2026-10-23"
   },
   {
@@ -761,7 +761,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Spring Physics",
       "Tailwind"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glass-navbar",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/glass-navbar.json",
     "createdAt": "2026-08-19",
     "featured": true
   },
@@ -777,7 +777,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Kinetic Typography",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glitch-text",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/glitch-text.json",
     "createdAt": "2026-09-20"
   },
   {
@@ -791,7 +791,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Background Effect",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/glyph-matrix",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/glyph-matrix.json",
     "createdAt": "2026-09-16"
   },
   {
@@ -806,7 +806,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Metaball",
       "Spring Physics"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/gooey-menu",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/gooey-menu.json",
     "createdAt": "2026-08-31",
     "featured": true
   },
@@ -821,7 +821,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Pointer Physics",
       "Reduced Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/gravity-particle-burst",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/gravity-particle-burst.json",
     "createdAt": "2026-08-28"
   },
   {
@@ -836,7 +836,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Micro-interaction",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/hamburger-menu",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/hamburger-menu.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -851,7 +851,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Data Visualization",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/interactive-area-chart",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/interactive-area-chart.json",
     "createdAt": "2026-10-13",
     "featured": true
   },
@@ -866,7 +866,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Deployment Track",
       "Spring Physics"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/interactive-timeline",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/interactive-timeline.json",
     "createdAt": "2026-08-19"
   },
   {
@@ -882,7 +882,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Ore Loading Bar",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/intro-loader",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/intro-loader.json",
     "createdAt": "2026-08-28"
   },
   {
@@ -897,7 +897,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Search",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ios-search-bar",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/ios-search-bar.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -911,7 +911,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Pointer Feedback",
       "Reduced Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/liquid-ripple-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/liquid-ripple-button.json",
     "createdAt": "2026-08-28"
   },
   {
@@ -925,7 +925,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Spring",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/liquid-toggle",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/liquid-toggle.json",
     "createdAt": "2026-09-02",
     "featured": true
   },
@@ -942,7 +942,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Data Visualization",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/live-line-chart",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/live-line-chart.json",
     "createdAt": "2026-10-23"
   },
   {
@@ -957,7 +957,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Zero Deps",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/loader",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/loader.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -972,7 +972,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/lock-input",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/lock-input.json",
     "createdAt": "2026-09-03",
     "featured": true
   },
@@ -980,7 +980,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
     "id": "login",
     "name": "Login",
     "tagline": "Refined authentication card with validation & social SSO",
-    "description": "A production-ready authentication card built with the EasyUI form system, featuring password show/hide, remember me, validation states, and social logins.",
+    "description": "A production-ready authentication card built with the Vantablack UI form system, featuring password show/hide, remember me, validation states, and social logins.",
     "category": "Auth",
     "badges": [
       "Authentication",
@@ -988,7 +988,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Responsive",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/login",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/login.json",
     "createdAt": "2026-08-19",
     "featured": true
   },
@@ -1004,7 +1004,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Expandable",
       "Minimal"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/mac-os-folder-cards",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/mac-os-folder-cards.json",
     "createdAt": "2026-08-28"
   },
   {
@@ -1018,7 +1018,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Micro-interaction",
       "Tailwind"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/magnetic-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/magnetic-button.json",
     "createdAt": "2026-08-18",
     "featured": true
   },
@@ -1034,7 +1034,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Card Effect",
       "New"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/meteors",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/meteors.json",
     "createdAt": "2026-09-20"
   },
   {
@@ -1048,7 +1048,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Telemetry HUD",
       "Pointer Scrubbing"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/metric-hud",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/metric-hud.json",
     "createdAt": "2026-08-19"
   },
   {
@@ -1062,7 +1062,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Responsive",
       "Framer Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/model-picker",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/model-picker.json",
     "createdAt": "2026-11-23"
   },
   {
@@ -1077,7 +1077,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive Sheet",
       "Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/money-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/money-card.json",
     "createdAt": "2026-10-14"
   },
   {
@@ -1091,7 +1091,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "SVG",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-blob",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-blob.json",
     "createdAt": "2026-09-09T12:15:29.957Z"
   },
   {
@@ -1105,7 +1105,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Micro-interactions",
       "State Morphing"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-button.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -1119,7 +1119,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Spring Physics",
       "Zero Layout Shift"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-dialog",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-dialog.json",
     "createdAt": "2026-08-14"
   },
   {
@@ -1133,7 +1133,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Micro-interactions",
       "Icon Transition"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-icon",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-icon.json",
     "createdAt": "2026-09-16"
   },
   {
@@ -1148,7 +1148,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Spring Physics",
       "Keyboard Nav"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-mega-menu",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-mega-menu.json",
     "createdAt": "2026-10-13"
   },
   {
@@ -1162,7 +1162,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Configurable",
       "Loop"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-shape-loader",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-shape-loader.json",
     "createdAt": "2026-09-02"
   },
   {
@@ -1176,7 +1176,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Ore UI",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/neon-edge-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/neon-edge-button.json",
     "createdAt": "2026-08-28",
     "featured": true
   },
@@ -1191,7 +1191,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Pointer Tracking",
       "Layered Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/nimbu-mirchi",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/nimbu-mirchi.json",
     "createdAt": "2026-08-31"
   },
   {
@@ -1207,7 +1207,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Micro-interactions",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/not-found",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/not-found.json",
     "createdAt": "2026-09-23",
     "featured": true
   },
@@ -1223,7 +1223,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Feedback",
       "Overlays"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/notification-bell",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/notification-bell.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -1237,7 +1237,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Elevation Stacking",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/notification-stack",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/notification-stack.json",
     "createdAt": "2026-08-04"
   },
   {
@@ -1251,7 +1251,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Lightweight"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/orbital-loading-ring",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/orbital-loading-ring.json",
     "createdAt": "2026-08-28"
   },
   {
@@ -1266,7 +1266,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/origin-dropdown",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/origin-dropdown.json",
     "createdAt": "2026-09-03",
     "featured": true
   },
@@ -1281,7 +1281,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Tailwind",
       "Forms"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/otp-input",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/otp-input.json",
     "createdAt": "2026-09-09T12:15:29.957Z"
   },
   {
@@ -1295,7 +1295,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Motion",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/package-box",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/package-box.json",
     "createdAt": "2026-10-15"
   },
   {
@@ -1310,7 +1310,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "High-DPI",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/particle-delete",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/particle-delete.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -1324,7 +1324,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Feedback",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/payment-receipt-printer",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/payment-receipt-printer.json",
     "createdAt": "2026-08-20"
   },
   {
@@ -1338,7 +1338,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Feedback",
       "SVG Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/payment-status",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/payment-status.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -1352,7 +1352,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Overlays",
       "Context Preview"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/peek-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/peek-card.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -1368,7 +1368,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Motion",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/photo-box",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/photo-box.json",
     "createdAt": "2026-10-14"
   },
   {
@@ -1383,7 +1383,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Minimal"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pill-navigation",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/pill-navigation.json",
     "createdAt": "2026-08-28",
     "featured": true
   },
@@ -1399,14 +1399,14 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/press-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/press-button.json",
     "createdAt": "2026-09-03"
   },
   {
     "id": "pricing",
     "name": "Pricing",
-    "tagline": "Minimal two-tier pricing that belongs in EasyUI",
-    "description": "A minimal two-tier pricing component for EasyUI. Native to the existing design system, fully theme-aware, with a quiet Free tier and a slightly more attractive Pro tier — without resorting to SaaS marketing tropes.",
+    "tagline": "Minimal two-tier pricing that belongs in Vantablack UI",
+    "description": "A minimal two-tier pricing component for Vantablack UI. Native to the existing design system, fully theme-aware, with a quiet Free tier and a slightly more attractive Pro tier — without resorting to SaaS marketing tropes.",
     "category": "Motion",
     "badges": [
       "Light + Dark",
@@ -1415,7 +1415,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Reduced Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pricing",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/pricing.json",
     "createdAt": "2026-09-03"
   },
   {
@@ -1431,7 +1431,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Keyboard Nav",
       "Portal"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/product-tour",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/product-tour.json",
     "createdAt": "2026-10-13"
   },
   {
@@ -1446,7 +1446,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Painted Artwork",
       "Responsive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/profile-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/profile-card.json",
     "createdAt": "2026-08-31"
   },
   {
@@ -1461,7 +1461,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Attachments",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/prompt-input",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/prompt-input.json",
     "createdAt": "2026-11-11"
   },
   {
@@ -1476,7 +1476,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Light & Dark",
       "Touch & Pointer"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/pull-to-refresh",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/pull-to-refresh.json",
     "createdAt": "2026-09-24"
   },
   {
@@ -1491,7 +1491,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive",
       "New"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/rainbow-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/rainbow-button.json",
     "createdAt": "2026-09-20"
   },
   {
@@ -1506,7 +1506,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Audit Log",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/recovery-ledger",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/recovery-ledger.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -1520,7 +1520,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Dynamic Glare",
       "Micro-interaction"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/reveal-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/reveal-card.json",
     "createdAt": "2026-08-06"
   },
   {
@@ -1535,7 +1535,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive Motion",
       "Milestones"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/rocket-party-popper",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/rocket-party-popper.json",
     "createdAt": "2026-08-28"
   },
   {
@@ -1549,7 +1549,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Tailwind",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/schedule-planner",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/schedule-planner.json",
     "createdAt": "2026-11-29T07:41:12.926Z"
   },
   {
@@ -1563,7 +1563,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Scroll Physics",
       "Floating"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/scroll-progress-nav",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/scroll-progress-nav.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -1578,7 +1578,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessibility",
       "Zero Overhead"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/scrollvelocitytext",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/scrollvelocitytext.json",
     "createdAt": "2026-09-20"
   },
   {
@@ -1592,7 +1592,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Toolbars",
       "Overlays"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/selection-basket",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/selection-basket.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -1607,7 +1607,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/settle-modal",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/settle-modal.json",
     "createdAt": "2026-09-03"
   },
   {
@@ -1622,7 +1622,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sheet",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sheet.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -1638,7 +1638,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive",
       "Background"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/shooting-stars",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/shooting-stars.json",
     "createdAt": "2026-09-20"
   },
   {
@@ -1653,7 +1653,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Light & Dark",
       "Mobile Drawer"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sidebar",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sidebar.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -1668,7 +1668,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Password Strength",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sign-up",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sign-up.json",
     "createdAt": "2026-08-19",
     "featured": true
   },
@@ -1684,7 +1684,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Avatar & Text",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/skeleton",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/skeleton.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -1699,7 +1699,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/slide-pagination",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/slide-pagination.json",
     "createdAt": "2026-09-03",
     "featured": true
   },
@@ -1715,7 +1715,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Navigation",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/small-floating-dock",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/small-floating-dock.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -1729,7 +1729,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "SaaS Pricing",
       "Diff Filter"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/smart-comparison",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/smart-comparison.json",
     "createdAt": "2026-08-19"
   },
   {
@@ -1743,7 +1743,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Zero Layout Shift",
       "Multi or Single"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/smooth-accordion",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/smooth-accordion.json",
     "createdAt": "2026-08-05"
   },
   {
@@ -1758,7 +1758,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive",
       "Background"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sparkles-core",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sparkles-core.json",
     "createdAt": "2026-09-20"
   },
   {
@@ -1772,7 +1772,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Background Effect",
       "3D Perspective"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/speed-warp",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/speed-warp.json",
     "createdAt": "2026-09-16"
   },
   {
@@ -1785,7 +1785,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Framer Motion",
       "Floating UI"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/split-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/split-button.json",
     "createdAt": "2026-09-16"
   },
   {
@@ -1799,7 +1799,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Pointer Physics",
       "Dark Elevation"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spotlight-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/spotlight-card.json",
     "createdAt": "2026-08-15"
   },
   {
@@ -1813,7 +1813,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Search",
       "Overlays"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spotlight-search",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/spotlight-search.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -1828,7 +1828,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spring-select",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/spring-select.json",
     "createdAt": "2026-09-03"
   },
   {
@@ -1843,7 +1843,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accordion",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stack-unfold-panel",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stack-unfold-panel.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -1858,7 +1858,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Scroll-Driven",
       "Sticky"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stacked-cards",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stacked-cards.json",
     "createdAt": "2026-09-12T11:29:47.829Z"
   },
   {
@@ -1874,7 +1874,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive",
       "SVG"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stat-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stat-card.json",
     "createdAt": "2026-10-23"
   },
   {
@@ -1889,7 +1889,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Directional Panels",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stepper",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stepper.json",
     "createdAt": "2026-10-11"
   },
   {
@@ -1904,7 +1904,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Scroll",
       "New"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sticky-pages",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sticky-pages.json",
     "createdAt": "2026-09-20"
   },
   {
@@ -1918,7 +1918,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Tailwind",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/story-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/story-card.json",
     "createdAt": "2026-09-12T10:03:04.539Z"
   },
   {
@@ -1933,7 +1933,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stretch-switch",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stretch-switch.json",
     "createdAt": "2026-09-03"
   },
   {
@@ -1947,7 +1947,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Reduced Motion",
       "Interactive"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/text-scramble-decoder",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/text-scramble-decoder.json",
     "createdAt": "2026-08-28"
   },
   {
@@ -1963,7 +1963,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Reduced Motion",
       "AI Indicator"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/thinking-orb",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/thinking-orb.json",
     "createdAt": "2026-09-11"
   },
   {
@@ -1978,7 +1978,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Precision Control",
       "Forms"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/torque-dial",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/torque-dial.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -1994,7 +1994,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Interactive",
       "SVG"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/traffic-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/traffic-card.json",
     "createdAt": "2026-11-17"
   },
   {
@@ -2009,7 +2009,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Tactile Audio",
       "Accessible"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/typewriter-button",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/typewriter-button.json",
     "createdAt": "2026-08-24"
   },
   {
@@ -2023,7 +2023,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Feedback",
       "Timer Physics"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/undo-toast",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/undo-toast.json",
     "createdAt": "2026-08-21"
   },
   {
@@ -2038,7 +2038,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/unfold-accordion",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/unfold-accordion.json",
     "createdAt": "2026-09-03",
     "featured": true
   },
@@ -2054,7 +2054,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Accessible",
       "Light & Dark"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/velocity-toast",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/velocity-toast.json",
     "createdAt": "2026-09-03"
   },
   {
@@ -2069,7 +2069,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Privacy Eye",
       "Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wallet-balance",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/wallet-balance.json",
     "createdAt": "2026-10-14"
   },
   {
@@ -2083,7 +2083,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Spring Tap",
       "Painted Surface"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wallet-card",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/wallet-card.json",
     "createdAt": "2026-08-31"
   },
   {
@@ -2097,7 +2097,7 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
       "Motion",
       "Reduced Motion"
     ],
-    "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wave-transition",
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/wave-transition.json",
     "createdAt": "2026-11-18"
   }
 ];

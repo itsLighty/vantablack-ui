@@ -15,7 +15,7 @@ A comprehensive user registration card with live password strength telemetry, pa
 ## Installation
 
 ```bash
-npx shadcn@latest add Surajmaurya1/easyui/sign-up
+npx shadcn add https://ui.vantablack4.com/r/sign-up.json
 ```
 
 ## Basic Usage
@@ -45,7 +45,7 @@ export function SignUpPage() {
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `title` | `string` | `'Create an account'` | Card header title text. |
-| `description` | `string` | `'Join EasyUI to access components and templates'` | Subtitle description text. |
+| `description` | `string` | `'Join Vantablack UI to access components and templates'` | Subtitle description text. |
 | `logo` | `React.ReactNode` | `<SparklesIcon />` | Custom logo/icon displayed at top. |
 | `error` | `string \| null` | `null` | Server-side registration error message. |
 | `isLoading` | `boolean` | `false` | Submitting state with button loader. |

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "dynamic-island",
   "name": "Dynamic Island",
   "tagline": "Continuous physical morphing island with spring layout physics",
@@ -15,15 +15,15 @@ const component: EasyComponentMeta = {
     "Spring Physics",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dynamic-island",
-  "installPromptHash": "09f997ab896b17ee6c39b01b98bc40249a373d0c060dfb5130145cff7256e155",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/dynamic-island.json",
+  "installPromptHash": "708a5bad1da92659cde50a4488893edc04ce2bd0f1a8df0c443ed192ba6613d0",
   "features": [
     "Continuous physical morphing between collapsed, expanded, profile, and share states",
     "Spring-based layout-aware geometry and radius interpolation with no abrupt snapping",
     "Persistent spatial continuity for the avatar across collapsed and profile states",
     "Fully accessible keyboard navigation with Escape key dismissal and click-outside collapse",
     "Configurable social dock supporting predefined platform detection and custom links",
-    "Light and dark mode compatibility adhering strictly to the EasyUI design token system",
+    "Light and dark mode compatibility adhering strictly to the Vantablack UI design token system",
     "Respects prefers-reduced-motion media query with instant fallback states"
   ],
   "props": [

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "rocket-party-popper",
   "name": "Rocket Party Popper",
   "tagline": "Lift-off milestone celebration with colorful confetti blast",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Interactive Motion",
     "Milestones"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/rocket-party-popper",
-  "installPromptHash": "f92f68db9df657fc55e8a0ec5d11e024a2bdbf7200beafe3a6d33579d2787b78",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/rocket-party-popper.json",
+  "installPromptHash": "ed92607d2b17c9f3a2a088cf58a6c6a4bd17a690ddf8e77247ca562ba2ae5013",
   "features": [
     "Sleek matte black rocket capsule with thruster ember anticipation",
     "Smooth lift-off acceleration trailing thruster flame and smoke",

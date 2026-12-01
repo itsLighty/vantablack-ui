@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "split-button",
   "name": "Split Button",
   "tagline": "A primary action with a chevron trigger for related actions.",
@@ -13,8 +13,8 @@ const component: EasyComponentMeta = {
     "Framer Motion",
     "Floating UI"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/split-button",
-  "installPromptHash": "6b3a9c83ed9e86c3b0df9433216aee0979dfaae26038458be40cc4403ceff1db",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/split-button.json",
+  "installPromptHash": "7ebe3e87d7e40c0c11d010deb28418ff0a99ebd594e95fe9eafda7c1fb5c3bf5",
   "features": [
     "Primary action and chevron trigger share a single rounded pill silhouette",
     "Chevron rotates with a snappy spring on open/close",

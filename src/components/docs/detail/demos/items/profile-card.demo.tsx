@@ -18,10 +18,10 @@ return (
             key={demoKey}
             name="Suraj"
             username="@surajmaurya_m"
-            description="Building EasyUI. Engineer."
+            description="Building Vantablack UI. Engineer."
             followers="200K"
             posts="72"
-            website="easyui.site"
+            website="ui.vantablack4.com"
           />
         </div>
       );

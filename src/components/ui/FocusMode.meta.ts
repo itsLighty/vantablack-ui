@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Focus Mode',
   description: 'An atmospheric focus-mode interaction that isolates selected cards or sections by smoothly dimming surrounding distractions with zero layout shift, tactile spring scaling, and Escape key dismissal.',
   category: 'Motion',
@@ -22,7 +22,7 @@ const meta: EasyUIComponentMeta = {
   ],
   accessibility: [
     'Escape key listener automatically dismisses focus mode and restores full viewport opacity',
-    'Focus rings remain strictly compliant with EasyUI sky-400 tokens',
+    'Focus rings remain strictly compliant with Vantablack UI sky-400 tokens',
   ],
   usageCode: `import { FocusMode } from "@/components/ui/focus-mode";
 

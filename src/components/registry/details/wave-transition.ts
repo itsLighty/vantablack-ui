@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "wave-transition",
   "name": "Wave Transition",
   "tagline": "Carry the interface forward on a smooth wave of color",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Motion",
     "Reduced Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wave-transition",
-  "installPromptHash": "35e64afd03b868e49b1cc96039c0ec4dd506e68dc81523f7369b49ca48bbf5c2",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/wave-transition.json",
+  "installPromptHash": "e0612656d391f938d003c3e9ced6d16f0d2f7b4e182f640ef71b50f53f7a6688",
   "features": [
     "Vertical, horizontal, and center-origin wave geometry",
     "Optional source element anchors the reveal to its measured center",

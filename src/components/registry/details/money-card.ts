@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "money-card",
   "name": "Money Card",
   "tagline": "Interactive financial wallet card with quick-send contacts and animated transfer sheets",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Interactive Sheet",
     "Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/money-card",
-  "installPromptHash": "afb3a00f7bdc5bcd52417484b3c9eb68608c87c49b453970ce377352cc7dd843",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/money-card.json",
+  "installPromptHash": "a85f54d9c4174a358c32523da95bd899079cadf30db189d6531d11c10fa0b51a",
   "features": [
     "Animated balance counter utilizing MotionValue and custom formatters for fluid number interpolation",
     "Interactive send and receive sheets with built-in keypad, contact selector, note input, and error handling",

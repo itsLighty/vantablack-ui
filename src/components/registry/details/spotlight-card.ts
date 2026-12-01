@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "spotlight-card",
   "name": "Spotlight Card",
   "tagline": "Radial pointer tracking over dark layered surface",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Pointer Physics",
     "Dark Elevation"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/spotlight-card",
-  "installPromptHash": "996d6d6627e8129094eaff0237a29ca63244d5001073915b2e25a7cdcf253f5a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/spotlight-card.json",
+  "installPromptHash": "2eabfcf2dc8d02e6e67356f1894e2149e08afa888f553517734a7e38dca7d8ea",
   "features": [
     "Hardware-accelerated dynamic radial mask",
     "Dual illumination (border beam + ambient inner glow)",

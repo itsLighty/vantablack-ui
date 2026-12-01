@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Text Scramble Decoder component into my project.
+Install and integrate the Vantablack UI Text Scramble Decoder component into my project.
 
 A controlled text reveal that resolves scrambled glyphs into readable copy without changing the text semantics.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/text-scramble-decoder
+npx shadcn add https://ui.vantablack4.com/r/text-scramble-decoder.json
 
 Dependencies (install only those missing): lucide-react.
 
@@ -30,7 +30,7 @@ import { TextScrambleDecoder } from "@/components/ui/text-scramble-decoder";
 export function Demo() {
   return (
     <TextScrambleDecoder
-      text="EASYUI.REGISTRY.SYNCED"
+      text="VANTABLACK.REGISTRY.SYNCED"
       trigger="manual"
       duration={1000}
     />
@@ -46,7 +46,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/text-scramble-decoder.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/text-scramble-decoder.json
 
 ## Rules for you (the agent)
 

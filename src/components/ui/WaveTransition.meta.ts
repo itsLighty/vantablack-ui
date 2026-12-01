@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Wave Transition',
   description: 'A source-aware view transition with a soft rainbow light wave, refracted color, and theme-friendly edge glow.',
   category: 'Motion',

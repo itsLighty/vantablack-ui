@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Bookshelf',
   description: 'An interactive 3D bookshelf with animated book covers, keyboard navigation, and expandable reading details.',
   category: 'Motion',

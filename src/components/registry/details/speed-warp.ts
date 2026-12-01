@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "speed-warp",
   "name": "Speed Warp",
   "tagline": "High-velocity 3D perspective starfield tunnel with canvas streaks.",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Background Effect",
     "3D Perspective"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/speed-warp",
-  "installPromptHash": "3e783f5fbaaf9c51fa3dd6fd408d29a6950ce6b345fa5099544be167c065895f",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/speed-warp.json",
+  "installPromptHash": "3e61725dab31fb50a858892479c353765ddd7b309245c9c0c3ba16718ee00e9d",
   "features": [
     "Real-time 3D perspective projection with focal length scaling",
     "Dynamic depth-alpha fading and velocity-driven streak lines",

@@ -6,9 +6,9 @@ import {
   getSortedComponents,
   getNewestComponent,
 } from './components';
-import type { EasyComponentMeta } from '../types/component';
+import type { VantablackComponentEntry } from '../types/component';
 
-const createMockComponent = (id: string, name: string, createdAt: string): EasyComponentMeta => ({
+const createMockComponent = (id: string, name: string, createdAt: string): VantablackComponentEntry => ({
   id,
   name,
   tagline: 'Test Tagline',
@@ -24,7 +24,7 @@ const createMockComponent = (id: string, name: string, createdAt: string): EasyC
 });
 
 describe('getPaginatedComponents', () => {
-  const mockComponents: EasyComponentMeta[] = Array.from({ length: 25 }, (_, i) =>
+  const mockComponents: VantablackComponentEntry[] = Array.from({ length: 25 }, (_, i) =>
     createMockComponent(`comp-${i + 1}`, `Component ${i + 1}`, `2026-08-${String(i + 1).padStart(2, '0')}`)
   );
 

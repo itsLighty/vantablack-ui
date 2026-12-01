@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "sticky-pages",
   "name": "Sticky Pages",
   "tagline": "Static sticky full-page stacking scroll sections with clean physical shadows and natural release",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Scroll",
     "New"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/sticky-pages",
-  "installPromptHash": "24be0e90ab010116562cf06aa11c4665ba2ef32e3d34e3ee736877dfe2934445",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/sticky-pages.json",
+  "installPromptHash": "cac875db5aa9ee4d3c886c0390b1cfd99aa455b003ad38f03c7217d359c1d236",
   "features": [
     "Pure static stacking: zero tilting, zero rotation, zero transform distortion",
     "Native browser scrolling: zero scroll hijacking or wheel locking, built on native CSS position: sticky",

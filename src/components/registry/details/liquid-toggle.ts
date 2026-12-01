@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "liquid-toggle",
   "name": "Liquid Toggle",
   "tagline": "Morphing liquid blob toggle",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Spring",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/liquid-toggle",
-  "installPromptHash": "2e4023aafd57b8d47a0e6155aa4a92ffa15990ddf6592626974126d7ffe3b9cc",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/liquid-toggle.json",
+  "installPromptHash": "07beddddb8ddc50b82704a0ba60751032ad5552c45566f8fb288fa8b1e131d7a",
   "features": [
     "Internal blob shape continuously morphs between states",
     "Transient stretch pulse along the travel axis when toggling",

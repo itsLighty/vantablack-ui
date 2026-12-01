@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { EasyUIComponentMeta } from '../src/types/component';
+import type { VantablackComponentMeta } from '../src/types/component';
 
 export const PROMPT_GENERATOR_VERSION = 1;
 export const PROMPT_LIMIT = 12_000;
@@ -13,9 +13,9 @@ export interface PromptData {
   dependencies: string[];
   registryUrl: string;
   usageCode?: string;
-  props?: EasyUIComponentMeta['props'];
+  props?: VantablackComponentMeta['props'];
   sourceCode: string;
-  meta: EasyUIComponentMeta;
+  meta: VantablackComponentMeta;
 }
 
 const section = (title: string, body: string | undefined | null) => body?.trim() ? `## ${title}\n\n${body.trim()}` : null;
@@ -23,7 +23,7 @@ const section = (title: string, body: string | undefined | null) => body?.trim()
 export function generatePrompt(data: PromptData): string {
   const name = data.name.trim();
   const sections = [
-    section('Task', `Install and integrate the EasyUI ${name} component into my project.\n\n${data.description}${data.category ? `\n\nCategory: ${data.category}.` : ''}`),
+    section('Task', `Install and integrate the Vantablack UI ${name} component into my project.\n\n${data.description}${data.category ? `\n\nCategory: ${data.category}.` : ''}`),
     section('Before you change anything', 'Inspect the framework and version, package manager, TypeScript configuration, styling setup and Tailwind version, UI conventions, animation libraries, path aliases, and existing providers. Reuse what exists. Do not assume a fresh project or overwrite configuration.'),
     section('Compatibility check', 'Compare the project with requirements declared by the component. The available metadata does not declare framework, React, Tailwind, or animation-library version requirements; inspect the source and docs. If incompatible, stop and explain before risky changes. Never silently make major upgrades.'),
     section('Install', `${data.install}\n\n${data.dependencies.length ? `Dependencies (install only those missing): ${data.dependencies.slice().sort((a, b) => a.localeCompare(b)).join(', ')}.` : 'No additional package dependencies were detected by the registry sync.'}`),
@@ -36,7 +36,7 @@ export function generatePrompt(data: PromptData): string {
   const prompt = sections.join('\n\n').replace(/\r\n?/g, '\n') + '\n';
   if (Buffer.byteLength(prompt, 'utf8') <= PROMPT_LIMIT) return prompt;
   return [
-    section('Task', `Install and integrate the EasyUI ${name} component into my project.\n\n${data.description}`),
+    section('Task', `Install and integrate the Vantablack UI ${name} component into my project.\n\n${data.description}`),
     section('Before you change anything', 'Inspect the framework, package manager, TypeScript and styling setup, conventions, aliases, and providers. Reuse existing setup and do not overwrite configuration.'),
     section('Install', data.install),
     section('Source', `This component exceeds the inline prompt size limit. Fetch and inspect its source and docs before integration: ${data.registryUrl}`),

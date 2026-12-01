@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Gravity Particle Burst',
   description: 'A pointer-triggered canvas particle burst with velocity, gravity, friction, and short-lived physical follow-through.',
   category: 'Motion',

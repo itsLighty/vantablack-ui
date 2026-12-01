@@ -46,7 +46,7 @@ return (
                     <Input
                       id={`project-name-${demoKey}`}
                       name="projectName"
-                      defaultValue="EasyUI Studio"
+                      defaultValue="Vantablack Studio"
                       placeholder="Enter project name"
                       aria-required="true"
                       onChange={() => nameError && setNameError(null)}

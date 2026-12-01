@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "stepper",
   "name": "Stepper",
   "tagline": "Animated connector line, gliding focus ring, and step panels",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Directional Panels",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stepper",
-  "installPromptHash": "431cffdd49731fc2985e7f8aa1b93cf03b39d9976b19cba0a542a07fc1b02ad3",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stepper.json",
+  "installPromptHash": "80446e4ff98b028f5a3a211518623ef2bf5aedb514539f8b0850e49228d0816c",
   "features": [
     "Connector line fills smoothly as you advance through steps",
     "A single active indicator ring glides between steps using Framer Motion layoutId",

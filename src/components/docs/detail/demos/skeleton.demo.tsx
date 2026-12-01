@@ -33,7 +33,7 @@ export const SkeletonDemo: React.FC = () => {
               EU
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="truncate text-base font-normal leading-5 text-mc-50">EasyUI Studio</h4>
+              <h4 className="truncate text-base font-normal leading-5 text-mc-50">Vantablack Studio</h4>
               <p className="truncate text-base leading-5 text-mc-300">Lead Design Engineer, Batch 2</p>
               <p className="truncate text-base leading-5 text-mc-400">Loaded state rises in</p>
             </div>

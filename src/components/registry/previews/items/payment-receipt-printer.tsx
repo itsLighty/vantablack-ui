@@ -21,7 +21,7 @@ export default function Preview({ isHovered = false }: ComponentPreviewProps) {
           className="mc-no-shadow w-[88%] bg-mc-50 p-2 text-mc-panel-text space-y-1"
         >
           <div className="flex justify-between gap-2">
-            <span className="truncate">EASYUI PRO</span>
+            <span className="truncate">VANTABLACK PRO</span>
             <span>$200.00</span>
           </div>
           <div

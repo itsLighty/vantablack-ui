@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "cursor-follower",
   "name": "Cursor Follower",
   "tagline": "Spring-damped pointer follower with custom icon content",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Interactive",
     "Micro-Animation"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/cursor-follower",
-  "installPromptHash": "6815f164c02064dbd0f085a2e41528f770ffee4e1bc488b3beb23e4ba302d3e8",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/cursor-follower.json",
+  "installPromptHash": "e909b7c9e3c1da0d0055eadd635949d359f167e812eee2c7634d6c7cdd12414e",
   "features": [
     "Configurable spring dynamics (stiffness, damping, and mass)",
     "Dynamic velocity scaling when pointer is in motion",

@@ -19,7 +19,7 @@ export const DocIntroduction: React.FC<DocIntroductionProps> = ({ onNavigateSect
           Introduction
         </h1>
         <p className="text-base text-mc-300 max-w-2xl">
-          EasyUI is an open-source library of micro-animated React components distributed via the official{' '}
+          Vantablack UI is an open-source library of micro-animated React components distributed via the official{' '}
           <strong className="text-mc-50 font-normal">shadcn GitHub Registry</strong>. It combines realistic spring physics, dark-mode aesthetics, and full source code ownership.
         </p>
       </header>
@@ -40,7 +40,7 @@ export const DocIntroduction: React.FC<DocIntroductionProps> = ({ onNavigateSect
           folder.
         </p>
         <DocCodeBlock
-          code="npx shadcn@latest add Surajmaurya1/easyui/magnetic-button"
+          code="npx shadcn add https://ui.vantablack4.com/r/magnetic-button.json"
           language="bash"
           isTerminal={true}
         />

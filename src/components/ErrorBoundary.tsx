@@ -13,7 +13,7 @@ interface State {
   error: Error | null;
 }
 
-const CHUNK_RELOAD_KEY = 'easyui-chunk-reload-at';
+const CHUNK_RELOAD_KEY = 'vantablack-ui-chunk-reload-at';
 
 function isChunkLoadError(error: Error | null): boolean {
   return /(?:failed to fetch dynamically imported module|importing a module script failed|loading (?:css )?chunk|chunkloaderror)/i.test(error?.message ?? '');

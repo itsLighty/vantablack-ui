@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "hamburger-menu",
   "name": "Hamburger Menu",
   "tagline": "Architectural line morphing & symmetrical spring motion",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Micro-interaction",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/hamburger-menu",
-  "installPromptHash": "a677d5d6308ee6d2475c0fab6a555272fb0e5432615a29b240320c76403a9b9f",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/hamburger-menu.json",
+  "installPromptHash": "1067fb343856ce548fade4b4c700050c6464fe0e8962c6bd7203837b642779b6",
   "features": [
     "Symmetric line rotation and middle line dissolution with zero layout shift",
     "Customizable size, stroke thickness, and color tokens",

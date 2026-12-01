@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Dot Shader component into my project.
+Install and integrate the Vantablack UI Dot Shader component into my project.
 
 A GPU-accelerated interactive dot matrix background shader with magnetic cursor repulsion, proximity illumination glow, dynamic lens scaling, and ambient wave motion.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/dot-shader
+npx shadcn add https://ui.vantablack4.com/r/dot-shader.json
 
 No additional package dependencies were detected by the registry sync.
 
@@ -73,7 +73,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/dot-shader.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/dot-shader.json
 
 ## Rules for you (the agent)
 

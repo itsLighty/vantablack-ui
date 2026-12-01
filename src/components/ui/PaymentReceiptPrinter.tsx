@@ -148,7 +148,7 @@ export interface PaymentReceiptPrinterProps {
 
 export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
   status: controlledStatus,
-  merchant = 'EasyUI Store',
+  merchant = 'Vantablack Store',
   merchantSubtext = 'Official Component Registry',
   merchantLogo,
   orderNumber = '#4821',
@@ -193,7 +193,7 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
     : item
     ? [item]
     : [
-        { name: 'EasyUI Pro Subscription', price: '$200.00', quantity: 1, tag: 'Annual' },
+        { name: 'Vantablack Pro Subscription', price: '$200.00', quantity: 1, tag: 'Annual' },
       ];
 
   // Derive date string
@@ -474,7 +474,7 @@ export const PaymentReceiptPrinter: React.FC<PaymentReceiptPrinterProps> = ({
             {/* Message */}
             <div className="pt-2 text-center">
               <p>{message}</p>
-              <p className={isDarkPaper ? 'text-mc-400' : 'text-[#4d3b45]'}>AUTH #99824 · EASYUI ECOSYSTEM</p>
+              <p className={isDarkPaper ? 'text-mc-400' : 'text-[#4d3b45]'}>AUTH #99824 · VANTABLACK ECOSYSTEM</p>
             </div>
 
             {/* Bottom torn edge */}

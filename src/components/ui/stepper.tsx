@@ -41,8 +41,9 @@ export function Stepper({ steps, current, onStepChange, orientation = "horizonta
 
         const indicator = (
           // Each step is an Ore selectable icon tile (#120c10 frame, #45343d
-          // face, #4d3b45 ledge). The current step's sunk gold face
-          // slides between tiles (layoutId).
+          // face, #4d3b45 ledge). The current step is a full raised gold tile
+          // covering the whole box (#e1be7b face, light top-left, #c9a463
+          // right edge, #8a6a36 ledge) that slides between tiles (layoutId).
           <span className="relative flex size-11 shrink-0 flex-col bg-[#120c10] p-[2px]">
             <span
               className={cn(
@@ -55,13 +56,13 @@ export function Stepper({ steps, current, onStepChange, orientation = "horizonta
               <motion.span
                 layoutId={`${uid}-ring`}
                 transition={spring}
-                className="pointer-events-none absolute bottom-[2px] left-[2px] right-[2px] top-[6px] border-2 border-[#e1be7b] bg-[#c9a463]"
+                className="pointer-events-none absolute inset-[2px] bg-[#e1be7b] shadow-[inset_2px_2px_0_rgb(255_255_255/0.35),inset_0_-4px_0_#8a6a36,inset_0_-6px_0_#c9a463,inset_-2px_0_0_#c9a463]"
               />
             )}
             <span
               className={cn(
                 "absolute inset-x-0 grid place-items-center text-base leading-5 tabular-nums",
-                state === "current" ? "bottom-[2px] top-[6px]" : "bottom-[6px] top-[2px]",
+                "bottom-[6px] top-[2px]",
                 state === "upcoming" ? "text-mc-300" : state === "current" ? "text-[#1e1418]" : "text-mc-50"
               )}
             >

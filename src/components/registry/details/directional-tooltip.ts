@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "directional-tooltip",
   "name": "DirectionalTooltip",
   "tagline": "Appears from its origin direction",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/directional-tooltip",
-  "installPromptHash": "59965ee215a1b5d3491e3eea686992ca43594754eb1d5baba46bd447793db767",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/directional-tooltip.json",
+  "installPromptHash": "1b0c50662a0350db444d951e683cc7d513aeee2ee095bc1e262e6ecef24e7619",
   "features": [
     "Entry motion originates from the chosen side (top/right/bottom/left)",
     "Snappy spring (springSnappy) settles the tooltip into place",

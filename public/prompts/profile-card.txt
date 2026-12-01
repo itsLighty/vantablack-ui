@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Profile Card component into my project.
+Install and integrate the Vantablack UI Profile Card component into my project.
 
 A premium dark social profile card with a painted blue cover-art panel, action row, and a detail panel with avatar, verified name, bio, follower stats, and outbound website link.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/profile-card
+npx shadcn add https://ui.vantablack4.com/r/profile-card.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -33,10 +33,10 @@ export function Demo() {
       <ProfileCard
         name="Suraj"
         username="@surajmaurya_m"
-        description="Building EasyUI. Engineer."
+        description="Building Vantablack UI. Engineer."
         followers="200K"
         posts="72"
-        website="easyui.site"
+        website="ui.vantablack4.com"
         onAction={() => console.log('Follow clicked')}
       />
     </div>
@@ -47,17 +47,17 @@ export function Demo() {
 Declared props:
 - `name` (string); default: 'Suraj' — Display name shown in the detail panel header
 - `username` (string); default: '@surajmaurya_m' — Handle rendered as the small caption under the name
-- `description` (string); default: 'Building EasyUI. Engineer.' — Biographical text shown under the name
+- `description` (string); default: 'Building Vantablack UI. Engineer.' — Biographical text shown under the name
 - `followers` (string); default: '200K' — Pre-formatted follower count
 - `posts` (string); default: '72' — Pre-formatted post count
-- `website` (string); default: 'easyui.site' — Website domain — link href is auto-prefixed with https://
+- `website` (string); default: 'ui.vantablack4.com' — Website domain — link href is auto-prefixed with https://
 - `actionLabel` (string); default: 'Follow' — Label for the primary action button
 - `onAction` (() => void); default: undefined — Click handler for the primary action button
 - `className` (string); default: undefined — Additional Tailwind classes merged into the card root
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/profile-card.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/profile-card.json
 
 ## Rules for you (the agent)
 

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "form",
   "name": "Form",
   "tagline": "Composable, accessible form primitives and controls",
@@ -15,15 +15,15 @@ const component: EasyComponentMeta = {
     "Spring Motion",
     "Tailwind"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/form",
-  "installPromptHash": "7eef2228395877d0dc47cbacb71b18ed84bb1b0025f5a323b1fe7b1af2f51985",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/form.json",
+  "installPromptHash": "f0238be6b41c042b6ea4049ab9d41d2ad1aa6e8e6b5ab643b60d5da66dc8c70f",
   "features": [
     "Modular layout primitives: Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage",
     "Comprehensive controls: Input, Textarea, Select, Checkbox, RadioGroup, Switch",
     "Spring-animated validation errors and password visibility toggle",
     "Tactile check, radio dot, and toggle switch spring physics",
     "Accessible ARIA semantics, required asterisks, and keyboard navigation",
-    "Strict monochrome dark styling matching EasyUI surface elevation tokens"
+    "Strict monochrome dark styling matching Vantablack UI surface elevation tokens"
   ],
   "props": [
     {

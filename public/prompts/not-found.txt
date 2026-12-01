@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Not Found component into my project.
+Install and integrate the Vantablack UI Not Found component into my project.
 
 A minimal, production-ready 404 / route error component featuring floating spring-physics proximity displacement on individual glyphs, clear typography hierarchy, and accessible recovery actions.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/not-found
+npx shadcn add https://ui.vantablack4.com/r/not-found.json
 
 Dependencies (install only those missing): framer-motion.
 
@@ -54,7 +54,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/not-found.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/not-found.json
 
 ## Rules for you (the agent)
 

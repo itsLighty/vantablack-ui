@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI Focus Mode component into my project.
+Install and integrate the Vantablack UI Focus Mode component into my project.
 
 An atmospheric focus-mode interaction that isolates selected cards or sections by smoothly dimming surrounding distractions with zero layout shift, tactile spring scaling, and Escape key dismissal.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/focus-mode
+npx shadcn add https://ui.vantablack4.com/r/focus-mode.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -52,7 +52,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/focus-mode.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/focus-mode.json
 
 ## Rules for you (the agent)
 

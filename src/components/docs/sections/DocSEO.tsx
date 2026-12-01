@@ -19,7 +19,7 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
           Automated SEO System
         </h1>
         <p className="text-base text-mc-300 max-w-2xl">
-          Every component in EasyUI inherits search engine optimization automatically—including dynamic document titles, canonical URLs, XML sitemaps, Open Graph preview cards, and schema.org JSON-LD structured data.
+          Every component in Vantablack UI inherits search engine optimization automatically—including dynamic document titles, canonical URLs, XML sitemaps, Open Graph preview cards, and schema.org JSON-LD structured data.
         </p>
       </header>
 
@@ -46,7 +46,7 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
   activeView,             // 'showcase' | 'components' | 'docs'
   componentPage,          // Page number (1, 2, ...)
   activeDocTopic,         // 'introduction' | 'quick-start' | ...
-  selectedModalComponent, // EasyComponentMeta | null
+  selectedModalComponent, // VantablackComponentEntry | null
 });`}
         />
       </section>
@@ -82,7 +82,7 @@ export const DocSEO: React.FC<DocSEOProps> = ({ onNavigateSection }) => {
             <p className="text-base text-mc-300">
               Generates accurate navigation trails (
               <code className="text-mc-50 [overflow-wrap:anywhere]">
-                EasyUI → Components → Magnetic Button
+                Vantablack UI → Components → Magnetic Button
               </code>
               ) and technical documentation timestamps.
             </p>

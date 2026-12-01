@@ -33,16 +33,13 @@
 /site.webmanifest
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-/og-image.webp
+/vantablack-ui-og.webp
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-/easyui-og-concept-v3.webp
+/vantablack-ui-og.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-/easyui-og-concept-v3.png
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-
-/og-image.png
+/apple-touch-icon.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /icons.svg

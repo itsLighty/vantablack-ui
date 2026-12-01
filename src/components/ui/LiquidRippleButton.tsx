@@ -121,11 +121,11 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
       {...(props as any)}
     >
       <style>{`
-        @keyframes easyui-wave-flow-1 {
+        @keyframes vantablack-wave-flow-1 {
           0% { background-position: 0 0; }
           100% { background-position: -64px 0; }
         }
-        @keyframes easyui-wave-flow-2 {
+        @keyframes vantablack-wave-flow-2 {
           0% { background-position: -64px 0; }
           100% { background-position: 0 0; }
         }
@@ -149,7 +149,7 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
             backgroundRepeat: 'repeat-x',
             backgroundSize: '64px 8px',
             backgroundPosition: '0 0',
-            animation: reducedMotion ? 'none' : 'easyui-wave-flow-2 6s steps(32) infinite',
+            animation: reducedMotion ? 'none' : 'vantablack-wave-flow-2 6s steps(32) infinite',
           }}
         />
         <span
@@ -158,7 +158,7 @@ export const LiquidRippleButton: React.FC<LiquidRippleButtonProps> = ({
             backgroundImage: water.front,
             backgroundRepeat: 'repeat-x',
             backgroundSize: '64px 8px',
-            animation: reducedMotion ? 'none' : 'easyui-wave-flow-1 4s steps(32) infinite',
+            animation: reducedMotion ? 'none' : 'vantablack-wave-flow-1 4s steps(32) infinite',
           }}
         />
       </span>

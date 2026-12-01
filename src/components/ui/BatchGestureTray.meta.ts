@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Batch Gesture Tray',
   description: 'A touch-ready contextual tray that slides into view upon item selection, presenting bulk actions and real-time count telemetry.',
   category: 'Feedback',

@@ -11,11 +11,11 @@ export interface ComponentDetailPageProps {
 }
 
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type { ComponentCatalogIndex, EasyComponentMeta } from '../../../types/component';
+import type { ComponentCatalogIndex, VantablackComponentEntry } from '../../../types/component';
 import type { InlineDemoComponents } from './demo-types';
 
 export interface DetailPartProps {
-  component: EasyComponentMeta;
+  component: VantablackComponentEntry;
   activeTab: MainTab;
   setActiveTab: Dispatch<SetStateAction<MainTab>>;
   loadedSourceCode: string | null;

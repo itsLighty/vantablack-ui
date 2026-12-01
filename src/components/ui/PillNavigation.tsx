@@ -63,8 +63,8 @@ export const PillNavigation: React.FC<PillNavigationProps> = ({
   // Framer layoutIds are global: scope them to this instance so a second
   // (even hidden) PillNavigation on the page can't steal the indicators.
   const uid = useId();
-  const mainIndicatorId = `easyui-pill-main-indicator-${uid}`;
-  const subIndicatorId = `easyui-pill-sub-indicator-${uid}`;
+  const mainIndicatorId = `vantablack-pill-main-indicator-${uid}`;
+  const subIndicatorId = `vantablack-pill-sub-indicator-${uid}`;
 
   const activeItem = items.find((item) => item.id === activeId) || items[0];
   const hasSubmenu = Boolean(activeItem?.children && activeItem.children.length > 0);

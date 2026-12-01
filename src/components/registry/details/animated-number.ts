@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "animated-number",
   "name": "Animated Number Morph",
   "tagline": "Independent column digit rolling physics for metrics and financial dashboards",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Motion Physics",
     "Typography"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/animated-number",
-  "installPromptHash": "102b70dcbe9c95bf5d16bc81bed4bf4d0db5153f1218cd9bb6a29ba7443dbd33",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/animated-number.json",
+  "installPromptHash": "530c6380578c9d71de59f1c04f42455f892e8015e3058dfb69d9b655de28cedb",
   "features": [
     "Independent digit column spring animation preventing layout jitter",
     "Automatic thousand grouping (e.g. 12,450) and fixed decimal formatting",

@@ -81,7 +81,7 @@ export const mcMuted = 'text-mc-300';
 /** Meta and hints (#aba092): dates, counts, captions. */
 export const mcMeta = 'text-mc-400';
 
-/** Eyebrow over a title ("Directory", "Sponsorship"): section-heading tan. */
+/** Eyebrow over a title ("Directory", "Documentation"): section-heading tan. */
 export const mcEyebrow = 'text-base text-mc-heading';
 
 /**

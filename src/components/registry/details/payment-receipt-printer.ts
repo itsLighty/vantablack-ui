@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "payment-receipt-printer",
   "name": "Payment Receipt Printer",
   "tagline": "Animated thermal receipt printer with smooth paper extrusion motion",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Feedback",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/payment-receipt-printer",
-  "installPromptHash": "ce15df67653d9942382552b4fe4fea25589d1f517336f398418e2b5607470916",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/payment-receipt-printer.json",
+  "installPromptHash": "83fb357c7089a9b5dbcc2589d81e12851d5afef301497c6986fcd1b661f408bb",
   "features": [
     "Authentic thermal paper extrusion animation emerging downward from printer slot",
     "Subtle chassis vibration physics during active printing phase",
@@ -35,7 +35,7 @@ const component: EasyComponentMeta = {
     {
       "name": "merchant",
       "type": "string",
-      "default": "'EasyUI Store'",
+      "default": "'Vantablack Store'",
       "description": "Store or company name on receipt header"
     },
     {
@@ -202,7 +202,7 @@ const component: EasyComponentMeta = {
     "Semantic document structure with compliant contrast ratios"
   ],
   "createdAt": "2026-08-20",
-  "usageCode": "import { PaymentReceiptPrinter } from \"@/components/ui/payment-receipt-printer\";\n\nexport function Demo() {\n  return (\n    <PaymentReceiptPrinter\n      merchant=\"EasyUI Store\"\n      orderNumber=\"#4821\"\n      items={[\n        { name: \"EasyUI Pro License\", price: \"$200.00\", quantity: 1 },\n        { name: \"Framer Motion Pack\", price: \"$20.00\", quantity: 1 },\n      ]}\n      subtotal=\"$220.00\"\n      total=\"$220.00\"\n      paymentMethod=\"Apple Pay •••• 4242\"\n      message=\"Thank you for your order!\"\n    />\n  );\n}",
+  "usageCode": "import { PaymentReceiptPrinter } from \"@/components/ui/payment-receipt-printer\";\n\nexport function Demo() {\n  return (\n    <PaymentReceiptPrinter\n      merchant=\"Vantablack Store\"\n      orderNumber=\"#4821\"\n      items={[\n        { name: \"Vantablack Pro License\", price: \"$200.00\", quantity: 1 },\n        { name: \"Framer Motion Pack\", price: \"$20.00\", quantity: 1 },\n      ]}\n      subtotal=\"$220.00\"\n      total=\"$220.00\"\n      paymentMethod=\"Apple Pay •••• 4242\"\n      message=\"Thank you for your order!\"\n    />\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "activity-heatmap",
   "name": "Activity Heatmap",
   "tagline": "Responsive contribution calendar and weekday-by-hour activity grid",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Calendar",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/activity-heatmap",
-  "installPromptHash": "2dba9d40cfe58002aaf89bbcff6c18f4c0673d5c46b5f0e666f9f998a333cc5a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/activity-heatmap.json",
+  "installPromptHash": "1ad1f24a71ddc7ddc374e6086c0b9b4d54707f8d24499a3242522c30f007289e",
   "features": [
     "Calendar mode renders one cell per day in a GitHub-style contribution grid",
     "Hours mode renders a 7 × 24 weekday-by-hour matrix with crosshair bands",

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "interactive-timeline",
   "name": "Interactive Timeline",
   "tagline": "Milestone & pipeline tracker with spring progress physics",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Deployment Track",
     "Spring Physics"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/interactive-timeline",
-  "installPromptHash": "667a306f29afbe40087e6bdc4516d641db63c56d89481ccdde7dc8ddc46c79d5",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/interactive-timeline.json",
+  "installPromptHash": "0d5f802b909ae4f6837e9aa864e0681a0ab53156cfc0f45b17ee5c036eb6a860",
   "features": [
     "Animated continuous progress line with spring physics",
     "Interactive status nodes (completed, in-progress, pending, failed) with breathing aura",

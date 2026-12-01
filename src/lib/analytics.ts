@@ -128,7 +128,7 @@ export function trackEvent(eventName: string, eventParams?: Record<string, any>)
 }
 
 /**
- * Custom React hook for tracking route and view changes across the EasyUI application.
+ * Custom React hook for tracking route and view changes across the Vantablack UI application.
  * Automatically initializes GA and captures page views on mount and URL/view updates.
  */
 export function useAnalyticsTracker(state?: {
@@ -150,17 +150,13 @@ export function useAnalyticsTracker(state?: {
     }
 
     // Set document title according to active section
-    let pageTitle = 'EasyUI — Beautiful UI. Made easy.';
+    let pageTitle = 'Vantablack UI — Minecraft Ore UI components for React.';
     if (state?.activeView === 'docs') {
-      pageTitle = `Documentation - ${state.activeDocTopic || 'Introduction'} | EasyUI`;
+      pageTitle = `Documentation - ${state.activeDocTopic || 'Introduction'} | Vantablack UI`;
     } else if (state?.activeView === 'components') {
-      pageTitle = `Components (Page ${state.componentPage || 1}) | EasyUI`;
-    } else if (state?.activeView === 'sponsors') {
-      pageTitle = 'Sponsor EasyUI — EasyUI';
-    } else if (state?.activeView === 'sponsor-success') {
-      pageTitle = 'Thanks for sponsoring EasyUI — EasyUI';
+      pageTitle = `Components (Page ${state.componentPage || 1}) | Vantablack UI`;
     } else if (state?.activeView === 'skill') {
-      pageTitle = 'Anti-Slop UI Skill — EasyUI';
+      pageTitle = 'Anti-Slop UI Skill — Vantablack UI';
     }
 
     trackPageView(computedPath, pageTitle);

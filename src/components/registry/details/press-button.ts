@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "press-button",
   "name": "PressButton",
   "tagline": "Compresses slightly on press, then settles",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/press-button",
-  "installPromptHash": "500467cee9323cbdf33e17f97f2b92248c8cbba5ae39055878281e296513bdbb",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/press-button.json",
+  "installPromptHash": "0f0b8ec7a69b0e2b06fa786678ce21324fc13f050c7bde44f28adcb1dcbd1644",
   "features": [
     "Layered scaleX + scaleY squash for an organic compression on press",
     "Tunable pressStrength (0-1) to control how much the button compresses",

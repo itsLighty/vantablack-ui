@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "intro-loader",
   "name": "Intro Loader",
   "tagline": "Apple-style multilingual greeting welcome splash",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Ore Loading Bar",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/intro-loader",
-  "installPromptHash": "eb701acaade5b26b3383fa1f0f7ff603beb572eefe1639a24c84c766318184f2",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/intro-loader.json",
+  "installPromptHash": "cece9912784682467af9dc32c888bed35b10dfb07d09d0e9030bb44aec8e795c",
   "features": [
     "Rapid multilingual greeting cycling inspired by Apple OS welcome splash",
     "Short slide + fade entry transitions on the inner content; the stage never blanks",

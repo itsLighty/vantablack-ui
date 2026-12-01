@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "morphing-icon",
   "name": "Morphing Icon",
   "tagline": "Smooth cross-fade rotation morphing between two icons or states.",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Micro-interactions",
     "Icon Transition"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-icon",
-  "installPromptHash": "7782bd25de44f9d65a107cf9e5937b9d303e5bff029d8a40ed5ace56af4520e6",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-icon.json",
+  "installPromptHash": "2e08ce557090df77408dcadf720a81dbf70ca3cff76601698c0990f6f82505d4",
   "features": [
     "Coordinated rotation, scaling, and opacity cross-fade for fluid icon transformations",
     "Supports any icon component (Lucide, Radix, custom SVGs)",

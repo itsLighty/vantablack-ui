@@ -46,7 +46,7 @@ export function getCanonicalUrl(pathOrHash = ''): string {
 }
 
 /**
- * Formats a page title with the standardized EasyUI suffix.
+ * Formats a page title with the standardized Vantablack UI suffix.
  */
 export function formatPageTitle(pageTitle?: string): string {
   if (!pageTitle || pageTitle === SEO_CONFIG.siteName) {
@@ -60,29 +60,29 @@ export function formatPageTitle(pageTitle?: string): string {
  */
 export const DOC_TOPICS_SEO: Record<string, { title: string; description: string; keywords: string[] }> = {
   introduction: {
-    title: 'Introduction to EasyUI — Architecture & Philosophy',
-    description: 'Discover EasyUI: a modern React component library crafted with Tailwind CSS, Framer Motion, and shadcn/ui principles for fluid, high-performance UI.',
-    keywords: ['EasyUI introduction', 'React UI library', 'Framer Motion components', 'Tailwind CSS system', 'Modern web components'],
+    title: 'Introduction to Vantablack UI — Architecture & Philosophy',
+    description: 'Discover Vantablack UI: a modern React component library crafted with Tailwind CSS, Framer Motion, and shadcn/ui principles for fluid, high-performance UI.',
+    keywords: ['Vantablack UI introduction', 'React UI library', 'Framer Motion components', 'Tailwind CSS system', 'Modern web components'],
   },
   'quick-start': {
-    title: 'Quick Start Guide — EasyUI',
-    description: 'Get started with EasyUI in minutes. Learn how to install dependencies, copy components via CLI or registry, and integrate motion tokens into your project.',
-    keywords: ['EasyUI installation', 'Quick start', 'CLI setup', 'React setup', 'Tailwind CSS config'],
+    title: 'Quick Start Guide — Vantablack UI',
+    description: 'Get started with Vantablack UI in minutes. Learn how to install dependencies, copy components via CLI or registry, and integrate motion tokens into your project.',
+    keywords: ['Vantablack UI installation', 'Quick start', 'CLI setup', 'React setup', 'Tailwind CSS config'],
   },
   architecture: {
-    title: 'Architecture & Design Tokens — EasyUI',
-    description: 'Deep dive into EasyUI design system architecture, monochrome color tokens, typography scales, elevation surfaces, and spring physics tokens.',
-    keywords: ['Design tokens', 'EasyUI architecture', 'Spring physics', 'Monochrome design system', 'UI token specification'],
+    title: 'Architecture & Design Tokens — Vantablack UI',
+    description: 'Deep dive into Vantablack UI design system architecture, monochrome color tokens, typography scales, elevation surfaces, and spring physics tokens.',
+    keywords: ['Design tokens', 'Vantablack UI architecture', 'Spring physics', 'Monochrome design system', 'UI token specification'],
   },
   collaboration: {
-    title: 'Collaboration & Contribution Guide — EasyUI',
-    description: 'Learn how to build, test, document, and contribute new components to EasyUI using automated registry generation and design tokens.',
-    keywords: ['Contribute to EasyUI', 'Component creation', 'Registry generator', 'UI development workflow'],
+    title: 'Collaboration & Contribution Guide — Vantablack UI',
+    description: 'Learn how to build, test, document, and contribute new components to Vantablack UI using automated registry generation and design tokens.',
+    keywords: ['Contribute to Vantablack UI', 'Component creation', 'Registry generator', 'UI development workflow'],
   },
   seo: {
-    title: 'Automated SEO & Audit System — EasyUI',
-    description: 'Explore EasyUI automated SEO engine: single source of truth metadata, dynamic sitemaps, canonicals, schema.org JSON-LD, and 44-point CLI health audit.',
-    keywords: ['EasyUI SEO', 'Automated SEO', 'Schema.org JSON-LD', 'Dynamic Sitemap', 'SEO health audit', 'React SEO'],
+    title: 'Automated SEO & Audit System — Vantablack UI',
+    description: 'Explore Vantablack UI automated SEO engine: single source of truth metadata, dynamic sitemaps, canonicals, schema.org JSON-LD, and 44-point CLI health audit.',
+    keywords: ['Vantablack UI SEO', 'Automated SEO', 'Schema.org JSON-LD', 'Dynamic Sitemap', 'SEO health audit', 'React SEO'],
   },
 };
 
@@ -102,39 +102,9 @@ export function getDocTopicSEO(topicId = 'introduction'): PageSEOMeta {
     ogType: 'article',
     keywords: [...topic.keywords, ...SEO_CONFIG.keywords],
     breadcrumbs: [
-      { name: 'EasyUI', item: SEO_CONFIG.siteUrl },
+      { name: 'Vantablack UI', item: SEO_CONFIG.siteUrl },
       { name: 'Documentation', item: getCanonicalUrl('docs') },
       { name: topic.title.split('—')[0].trim(), item: canonical },
-    ],
-  };
-}
-
-/**
- * Generates SEO metadata for the sponsorship page.
- */
-export function getSponsorsPageSEO(): PageSEOMeta {
-  const title = 'Sponsor EasyUI — Reach React Developers';
-  const description =
-    'Put your logo in front of developers actively browsing animated React components. One sponsor slot, one month, one-time payment.';
-  const canonical = getCanonicalUrl('sponsors');
-
-  return {
-    title,
-    description,
-    canonical,
-    ogTitle: title,
-    ogDescription: description,
-    ogType: 'website',
-    keywords: [
-      'sponsor EasyUI',
-      'React component sponsorship',
-      'developer audience',
-      'open source sponsorship',
-      ...SEO_CONFIG.keywords,
-    ],
-    breadcrumbs: [
-      { name: 'EasyUI', item: SEO_CONFIG.siteUrl },
-      { name: 'Sponsors', item: canonical },
     ],
   };
 }
@@ -143,7 +113,7 @@ export function getSponsorsPageSEO(): PageSEOMeta {
  * Generates metadata for the Anti-Slop UI skill page.
  */
 export function getSkillPageSEO(): PageSEOMeta {
-  const title = 'Anti-Slop UI — A Design Skill for AI Coding Agents | EasyUI';
+  const title = 'Anti-Slop UI — A Design Skill for AI Coding Agents | Vantablack UI';
   const description =
     'A design skill for AI coding agents that helps build interfaces with intention, consistency, and personality. Install Anti-Slop UI with the Skills CLI.';
   const canonical = getCanonicalUrl('skill');
@@ -165,51 +135,31 @@ export function getSkillPageSEO(): PageSEOMeta {
       ...SEO_CONFIG.keywords,
     ],
     breadcrumbs: [
-      { name: 'EasyUI', item: SEO_CONFIG.siteUrl },
+      { name: 'Vantablack UI', item: SEO_CONFIG.siteUrl },
       { name: 'Anti-Slop UI', item: canonical },
     ],
   };
 }
 
-/**
- * Generates metadata for the Dodo redirect target. This page is deliberately
- * excluded from search results.
- */
-export function getSponsorSuccessSEO(): PageSEOMeta {
-  const title = 'Thanks for sponsoring EasyUI';
-  const description = 'One last step: send us your sponsor details.';
-  const canonical = getCanonicalUrl('sponsor/success');
-
-  return {
-    title,
-    description,
-    canonical,
-    ogTitle: title,
-    ogDescription: description,
-    ogType: 'website',
-    noindex: true,
-  };
-}
-
 function getComponentSEOTitle(componentName: string): string {
   const candidates = [
-    `${componentName} React Component Library for Tailwind CSS | EasyUI`,
-    `${componentName} React Component Library for Tailwind UI | EasyUI`,
-    `${componentName} React Component for Tailwind CSS | EasyUI`,
-    `${componentName} React Component for Tailwind UI | EasyUI`,
-    `${componentName} Component for React Apps with Tailwind CSS | EasyUI`,
-    `${componentName} Component for React Apps | EasyUI`,
-    `${componentName} Component for Tailwind UI | EasyUI`,
-    `${componentName} React UI Component | Tailwind CSS | EasyUI`,
-    `${componentName} React UI Component for Apps | EasyUI`,
-    `${componentName} React UI Component | EasyUI`,
-    `${componentName} Component | Tailwind UI | EasyUI`,
+    `${componentName} React Component Library for Tailwind CSS | Vantablack UI`,
+    `${componentName} React Component Library for Tailwind UI | Vantablack UI`,
+    `${componentName} React Component for Tailwind CSS | Vantablack UI`,
+    `${componentName} React Component for Tailwind UI | Vantablack UI`,
+    `${componentName} Component for React Apps with Tailwind CSS | Vantablack UI`,
+    `${componentName} Component for React Apps | Vantablack UI`,
+    `${componentName} Component for Tailwind UI | Vantablack UI`,
+    `${componentName} React UI Component | Tailwind CSS | Vantablack UI`,
+    `${componentName} React UI Component for Apps | Vantablack UI`,
+    `${componentName} React UI Component | Vantablack UI`,
+    `${componentName} Component | Tailwind UI | Vantablack UI`,
   ];
 
   const title = candidates.find((candidate) => candidate.length >= 50 && candidate.length <= 60);
   if (title) return title;
 
-  const suffix = ' React UI Component | EasyUI';
+  const suffix = ' React UI Component | Vantablack UI';
   const availableNameLength = 60 - suffix.length;
   const shortenedName = `${componentName.slice(0, availableNameLength - 1).trimEnd()}…`;
   return `${shortenedName}${suffix}`;
@@ -238,7 +188,7 @@ function getComponentSEODescription(description: string): string {
 }
 
 /**
- * Generates SEO metadata for any EasyUI component.
+ * Generates SEO metadata for any Vantablack UI component.
  * Accepts the lightweight ComponentCatalogIndex type so that
  * metadata can be computed without loading the full component catalog.
  */
@@ -247,7 +197,7 @@ export function getComponentSEO(component: ComponentCatalogIndex): PageSEOMeta {
   const canonical = getCanonicalUrl(`components/${component.id}`);
   const sourceDescription =
     component.description ||
-    `A responsive, accessible React ${component.name.toLowerCase()} component from EasyUI with customizable styles, states, and spring physics animations.`;
+    `A responsive, accessible React ${component.name.toLowerCase()} component from Vantablack UI with customizable styles, states, and spring physics animations.`;
   const description = getComponentSEODescription(sourceDescription);
 
   const keywords = Array.from(
@@ -258,7 +208,7 @@ export function getComponentSEO(component: ComponentCatalogIndex): PageSEOMeta {
       ...component.badges,
       'Framer Motion',
       'Tailwind CSS',
-      'EasyUI',
+      'Vantablack UI',
     ])
   );
 
@@ -271,7 +221,7 @@ export function getComponentSEO(component: ComponentCatalogIndex): PageSEOMeta {
     ogType: 'website',
     keywords,
     breadcrumbs: [
-      { name: 'EasyUI', item: SEO_CONFIG.siteUrl },
+      { name: 'Vantablack UI', item: SEO_CONFIG.siteUrl },
       { name: 'Components', item: getCanonicalUrl('components') },
       { name: component.name, item: canonical },
     ],

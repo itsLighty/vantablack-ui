@@ -5,7 +5,7 @@ export type ComponentCategory = 'All' | 'Recent' | 'Motion' | 'Buttons' | 'Navig
  *
  * Contains only the fields required by the homepage, routing, and card previews.
  * Heavy fields (usageCode, props, accessibility, features, files) are omitted
- * to keep the entry chunk small. The full EasyComponentMeta is available only
+ * to keep the entry chunk small. The full VantablackComponentEntry is available only
  * in lazy-loaded route chunks that actually need it.
  */
 export interface ComponentCatalogIndex {
@@ -28,10 +28,10 @@ export interface ComponentProp {
 }
 
 /**
- * Human-written metadata for an EasyUI component.
+ * Human-written metadata for an Vantablack UI component.
  * Slugs, dependencies, source paths, and CLI commands are auto-derived.
  */
-export interface EasyUIComponentMeta {
+export interface VantablackComponentMeta {
   title: string;
   description: string;
   category?: Exclude<ComponentCategory, 'All'>;
@@ -46,10 +46,10 @@ export interface EasyUIComponentMeta {
 }
 
 /**
- * Complete component catalog entry used across the EasyUI website.
+ * Complete component catalog entry used across the Vantablack UI website.
  * Contains human-written metadata + auto-derived attributes.
  */
-export interface EasyComponentMeta {
+export interface VantablackComponentEntry {
   id: string;
   name: string;
   tagline: string;

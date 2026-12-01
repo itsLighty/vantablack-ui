@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "stacked-cards",
   "name": "Stacked Cards",
   "tagline": "Scroll-driven sticky stacking cards",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Scroll-Driven",
     "Sticky"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/stacked-cards",
-  "installPromptHash": "af9e1f63e8e5b75d671a1cb75207be888e8c8f5ec05b52b9d19f3e51788e37e7",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/stacked-cards.json",
+  "installPromptHash": "b6c76d4b745def72623f857814d7f4bb591eac79a65a582366afe05c71f34f73",
   "features": [
     "Naturally aligned column layout in the initial view",
     "Scroll-driven sticky stacking where cards stack one above another on scroll",

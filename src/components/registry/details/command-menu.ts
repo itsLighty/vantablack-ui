@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "command-menu",
   "name": "Command Menu",
   "tagline": "Global ⌘K fuzzy palette with category grouping",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "⌘K / Ctrl+K",
     "Fuzzy Filtering"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/command-menu",
-  "installPromptHash": "8266411d7627e0bb4c476bfedde8cfdfe7ddfe2a4e609fa88827e243efde5ea6",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/command-menu.json",
+  "installPromptHash": "29d5789001d66860a62738566137d1f4f6d96019389f9c4f32a0008fd7f2680e",
   "features": [
     "Global hotkey listener (⌘K / Ctrl+K)",
     "Arrow key navigation with wrapping",

@@ -1,7 +1,7 @@
 import type { ComponentPreviewProps } from '../types';
 
 const DETAILS = [
-  ['Plan', 'Sponsor'],
+  ['Plan', 'Pro'],
   ['Total', '$49.00'],
 ] as const;
 

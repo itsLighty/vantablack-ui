@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "smooth-accordion",
   "name": "Smooth Accordion",
   "tagline": "Zero-jank spring collapsible content panels",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Zero Layout Shift",
     "Multi or Single"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/smooth-accordion",
-  "installPromptHash": "9b468d373c170b54c748030065e282ab1603291669669e5660d91d6fc6da52b5",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/smooth-accordion.json",
+  "installPromptHash": "c63a080f6224563e4f105e9ce16d1dc60b7d89ffd8fd7206e1f6b1a16b17961f",
   "features": [
     "Spring physics height interpolation",
     "Zero content clipping or layout jumps",

@@ -1,7 +1,7 @@
 import { SEO_CONFIG } from './config';
 import type { PageSEOMeta } from './helpers';
 
-const JSONLD_SCRIPT_ID = 'easyui-seo-jsonld';
+const JSONLD_SCRIPT_ID = 'vantablack-seo-jsonld';
 
 /**
  * Sets or updates a <meta> tag in document.head.
@@ -107,7 +107,7 @@ export function updatePageMetadata(seo: PageSEOMeta): void {
 
   // Twitter / X
   setMetaTag('name', 'twitter:card', SEO_CONFIG.twitterCard);
-  setMetaTag('name', 'twitter:site', SEO_CONFIG.twitterHandle);
+  if (SEO_CONFIG.twitterHandle) setMetaTag('name', 'twitter:site', SEO_CONFIG.twitterHandle);
   setMetaTag('name', 'twitter:title', ogTitle);
   setMetaTag('name', 'twitter:description', ogDesc);
   setMetaTag('name', 'twitter:image', ogImg);

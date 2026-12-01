@@ -139,7 +139,7 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
              when the button is pressed (--_p / --_s are the mc-button press
              offset and ledge height) and marches one unit per step, so every
              frame stays on the 2px grid. */
-          .easyui-rainbow-active::after {
+          .vantablack-rainbow-active::after {
             content: '';
             position: absolute;
             left: calc(3 * var(--op, 2px));
@@ -152,22 +152,22 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
             background-size: ${STRIP_PERIOD}px 100%;
             image-rendering: pixelated;
             opacity: 0;
-            animation: easyui-rainbow-pan var(--rainbow-speed, 3s) steps(${STRIP_PERIOD / 2}) infinite;
+            animation: vantablack-rainbow-pan var(--rainbow-speed, 3s) steps(${STRIP_PERIOD / 2}) infinite;
           }
           /* glow: the strip is always lit; without it the strip lights only on
              hover / keyboard focus. No blur, no perimeter halo. */
-          .easyui-rainbow-glow::after,
-          .easyui-rainbow-active:hover::after,
-          .easyui-rainbow-active:focus-visible::after { opacity: 1; }
-          @keyframes easyui-rainbow-pan {
+          .vantablack-rainbow-glow::after,
+          .vantablack-rainbow-active:hover::after,
+          .vantablack-rainbow-active:focus-visible::after { opacity: 1; }
+          @keyframes vantablack-rainbow-pan {
             from { background-position: 0 0; }
             to { background-position: ${STRIP_PERIOD}px 0; }
           }
-          .easyui-rainbow-active:disabled::after,
-          .easyui-rainbow-active[aria-disabled='true']::after { display: none; }
-          .easyui-rainbow-active.easyui-rainbow-held::after { animation: none !important; }
+          .vantablack-rainbow-active:disabled::after,
+          .vantablack-rainbow-active[aria-disabled='true']::after { display: none; }
+          .vantablack-rainbow-active.vantablack-rainbow-held::after { animation: none !important; }
           @media (prefers-reduced-motion: reduce) {
-            .easyui-rainbow-active::after { animation: none !important; }
+            .vantablack-rainbow-active::after { animation: none !important; }
           }
         `}</style>
 
@@ -175,9 +175,9 @@ export const RainbowButton = forwardRef<HTMLButtonElement, RainbowButtonProps>(
           data-slot="button"
           ref={ref as any}
           className={cn(
-            "easyui-rainbow-active",
-            glow && "easyui-rainbow-glow",
-            hold && "easyui-rainbow-held",
+            "vantablack-rainbow-active",
+            glow && "vantablack-rainbow-glow",
+            hold && "vantablack-rainbow-held",
             rainbowButtonVariants({ variant, size, className })
           )}
           style={customCssVars}

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "morphing-mega-menu",
   "name": "Morphing Mega Menu",
   "tagline": "Stripe-style morphing navigation panel with spring physics and cursor tracking",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Spring Physics",
     "Keyboard Nav"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-mega-menu",
-  "installPromptHash": "e8f3504bdd7cb9beb205f64d667a020ae7fb2ebf4174456cbe69b7e220360481",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-mega-menu.json",
+  "installPromptHash": "44f09ac6af16e6644476a375eb3bfee3e6dbc1f850606bddd5da42f0641a66da",
   "features": [
     "Single morphing surface that smoothly animates width, height, and x-position",
     "Spring-tracked arrow indicator following pointer movement along the navigation triggers",

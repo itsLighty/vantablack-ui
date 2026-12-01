@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "ai-agent-activity",
   "name": "AI Agent Activity",
   "tagline": "Real-time AI agent tool call execution trace and reasoning timeline",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Timeline",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/ai-agent-activity",
-  "installPromptHash": "c4bba808fb334630cfa67835ad1aed378640005057e41fcbef104832a2e0e6b3",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/ai-agent-activity.json",
+  "installPromptHash": "a0e42b05bdd2451db84766967e88a12d17d400cc8a5f2e922f4658d5d63f251a",
   "features": [
     "Real-time execution timeline supporting thinking, searching, reading, tool execution, API calls, and code running",
     "Interactive status indicators for pending, running (with active spinner), completed, error, and cancelled states",

@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "book-call-button",
   "name": "Book Call Button",
   "tagline": "Expanding accent pill with phone hover state",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Reduced Motion",
     "Responsive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/book-call-button",
-  "installPromptHash": "17da38e96d711a4accd41b507e0c7dee1e4eaf9f4c541d3806b67fa56ef43edb",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/book-call-button.json",
+  "installPromptHash": "c7e3dc2de97434b7edd79bc7b5ec7ea71746b5a1fa1102a3a04cc7d595db3754",
   "features": [
     "Three independently-timed motion layers: expanding capsule, label/arrow, and phone icon",
     "Capsule grows from \"left center\" so the expansion feels directional, not scale-from-middle",

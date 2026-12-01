@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "wallet-balance",
   "name": "Wallet Balance",
   "tagline": "Interactive payment cards tucked into a leather pouch with eye-toggle balance obscuring",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Privacy Eye",
     "Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/wallet-balance",
-  "installPromptHash": "2c49f760db129583b07d5bd2a46350c5eabcb6e9c996c65b53bffe43fdce328e",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/wallet-balance.json",
+  "installPromptHash": "5879d1f659fccba7be7978a056b3b881a2a11e8027bc29ae56a31df4eb1218c3",
   "features": [
     "Interactive eye-toggle button to reveal or mask balances with blur-crossfade and popLayout transitions",
     "Staggered spring animations for fanning out and tucking cards into the pouch",

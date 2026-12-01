@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from "../../types/component";
+import type { VantablackComponentMeta } from "../../types/component";
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: "Rainbow Button",
   description:
     "An Ore UI button with a marching rainbow strip of solid Ore colours inset on its face, clear of the outline and focus ring.",

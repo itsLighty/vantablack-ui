@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "faq",
   "name": "FAQ",
   "tagline": "Expandable spring-physics accordion with search & category filtering",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Searchable",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/faq",
-  "installPromptHash": "808ef9d7816ba4cd5fd57d563edf3497e3754c9e3e992910a7ab2f62f9a68b85",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/faq.json",
+  "installPromptHash": "c1e29506ac4c987cfc8d7844d6d1852ddec0607fa3f418c113df42ff9607372a",
   "features": [
     "Smooth height calculation and rotation via Framer Motion springGentle",
     "Single-open accordion or multi-open simultaneous expansion modes",
@@ -89,7 +89,7 @@ const component: EasyComponentMeta = {
     "Respects prefers-reduced-motion media query"
   ],
   "createdAt": "2026-08-19",
-  "usageCode": "import { FAQ } from \"@/components/ui/faq\";\n\nexport function Demo() {\n  return (\n    <FAQ\n      allowMultiple\n      searchable\n      items={[\n        {\n          id: \"1\",\n          question: \"What makes EasyUI different?\",\n          answer: \"EasyUI is distributed directly into your codebase via the official shadcn CLI, powered by spring physics rather than rigid ease-in-out transitions.\"\n        },\n        {\n          id: \"2\",\n          question: \"Can I customize the styling?\",\n          answer: \"Yes! All components are built with standard Tailwind CSS utility classes and clean React TypeScript code with zero proprietary wrappers.\"\n        }\n      ]}\n    />\n  );\n}",
+  "usageCode": "import { FAQ } from \"@/components/ui/faq\";\n\nexport function Demo() {\n  return (\n    <FAQ\n      allowMultiple\n      searchable\n      items={[\n        {\n          id: \"1\",\n          question: \"What makes Vantablack UI different?\",\n          answer: \"Vantablack UI is distributed directly into your codebase via the official shadcn CLI, powered by spring physics rather than rigid ease-in-out transitions.\"\n        },\n        {\n          id: \"2\",\n          question: \"Can I customize the styling?\",\n          answer: \"Yes! All components are built with standard Tailwind CSS utility classes and clean React TypeScript code with zero proprietary wrappers.\"\n        }\n      ]}\n    />\n  );\n}",
   "dependencies": [
     "framer-motion",
     "lucide-react"

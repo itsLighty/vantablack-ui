@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { useTheme } from '../../../lib/theme/useTheme';
 import { CATALOG_INDEX } from '../../registry/catalog-index';
-import type { ComponentCatalogIndex, EasyComponentMeta } from '../../../types/component';
+import type { ComponentCatalogIndex, VantablackComponentEntry } from '../../../types/component';
 import type { MainTab, PkgManager } from './types';
 
 export function useDetailUiState(
@@ -59,7 +59,7 @@ export function useDetailUiState(
   return { copiedCode, setCopiedCode, pkgManager, setPkgManager, installMode, setInstallMode, isFullscreenPreview, setIsFullscreenPreview, sidebarFilter, setSidebarFilter, mobileSidebarOpen, setMobileSidebarOpen, isDesktopSidebarOpen, setIsDesktopSidebarOpen, demoKey, previewMenuOpen, setPreviewMenuOpen, previewMenuRef, theme };
 }
 
-export function useSidebarComponents(sidebarFilter: string, component: EasyComponentMeta | undefined) {
+export function useSidebarComponents(sidebarFilter: string, component: VantablackComponentEntry | undefined) {
   // Filtered components list for the sidebar
   const filteredComponents = useMemo<ComponentCatalogIndex[]>(() => {
     return CATALOG_INDEX.filter(

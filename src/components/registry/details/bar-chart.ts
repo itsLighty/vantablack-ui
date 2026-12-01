@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "bar-chart",
   "name": "Bar Chart",
   "tagline": "Animated grouped and stacked SVG bar chart with legend filtering",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Data Visualization",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/bar-chart",
-  "installPromptHash": "d001792048469f0201c463f1e858fba1567ec9f401e8ab951d56256f74b89abd",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/bar-chart.json",
+  "installPromptHash": "803f9758f492932bedad49c9d03c76a777d01991df1cbc60be253a08814afdca",
   "features": [
     "Grouped and stacked layouts with interruptible, morphing bar transitions",
     "Zero charting library dependencies — every bar is generated with hand-written SVG paths",

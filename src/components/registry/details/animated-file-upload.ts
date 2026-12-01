@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "animated-file-upload",
   "name": "Animated File Upload",
   "tagline": "Physical drag-and-drop file uploader with per-file progress morphing",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Forms",
     "Spring Physics"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/animated-file-upload",
-  "installPromptHash": "2c585bff78d55b5215ab065ac4e3926a5a1baaa54ce16a92ed5cb5376ad08b05",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/animated-file-upload.json",
+  "installPromptHash": "a67e97ab2ab19c7fafef600d6ed6df59942206be57da566dabf6a03e1c52fd1d",
   "features": [
     "Subtle physical dropzone scaling and border reaction without exaggerated AI glow",
     "Automatic mime-type detection and contextual file icon attribution",

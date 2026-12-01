@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "particle-delete",
   "name": "Particle Delete",
   "tagline": "Physics-driven pixel particle dissolution delete animation",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "High-DPI",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/particle-delete",
-  "installPromptHash": "97de26a6c24f0568829c7fbfb5c32c78c1bdc609d496f7d097e6de0873e38267",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/particle-delete.json",
+  "installPromptHash": "b354b04f9aa0e7dd342c7dbcc906e2d559800fc8dc5869824d68a290b57bcc27",
   "features": [
     "Authentic pixel capture inherits real component colors and typography",
     "Hardware-accelerated 60 FPS Canvas rendering with zero DOM overhead",

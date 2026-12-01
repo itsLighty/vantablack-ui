@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "unfold-accordion",
   "name": "UnfoldAccordion",
   "tagline": "Content unfolds with chevron and spacing",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Light & Dark"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/unfold-accordion",
-  "installPromptHash": "c2913f644c431f2cea173888541010a66167a3a7478885578e040bb3a37ac156",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/unfold-accordion.json",
+  "installPromptHash": "da5a07b1be04b5c8adfd12881d97c318fca49eb2533dbd1be4126e0924b78c8e",
   "features": [
     "Chevron rotation, content height, and inner content slide are tuned to overlap",
     "Inner content uses a slightly faster ease so it \"leads\" the chevron by a hair",

@@ -1,5 +1,5 @@
 /**
- * Shared math for the EasyUI dashboard charts.
+ * Shared math for the Vantablack UI dashboard charts.
  *
  * Kept in `src/lib` so the registry generator ships it as a `registry:lib`
  * dependency for StatCard, FunnelChart and LiveLineChart.

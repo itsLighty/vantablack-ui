@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "expandable-search",
   "name": "Expandable Search",
   "tagline": "Compact spring width morphing search input",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Shortcuts",
     "Compact"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/expandable-search",
-  "installPromptHash": "c399fd7dbb4c91bc089109d3cce3f44239e303bc25d2d39d8ae2496d8980690f",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/expandable-search.json",
+  "installPromptHash": "5de6659f9a81093d2d0f893b4816d91a5aa99d0d7fa6124e166cb7ba283e5d0a",
   "features": [
     "Spring physics width expansion",
     "Shortcut badge hint",

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-export const SpeedWarpMeta: EasyUIComponentMeta = {
+export const SpeedWarpMeta: VantablackComponentMeta = {
   title: 'Speed Warp',
   tagline: 'High-velocity 3D perspective starfield tunnel with canvas streaks.',
   description: 'A 3D perspective canvas starfield simulation that projects relativistic light streaks toward the viewer, creating an intense hyperspace or warp drive velocity effect.',

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Cursor Follower',
   description:
     'A smooth spring-based cursor follower with customizable physics, velocity scaling, and custom child icons or badges.',

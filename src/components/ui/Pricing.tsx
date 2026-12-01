@@ -53,7 +53,7 @@ export interface PricingProps extends Omit<React.HTMLAttributes<HTMLElement>, 'c
   className?: string;
 }
 
-// Default tier data — matches the EasyUI pricing story so the component
+// Default tier data — matches the Vantablack UI pricing story so the component
 // renders meaningful content out of the box.
 const DEFAULT_FREE_TIER: PricingTier = {
   name: 'Free',

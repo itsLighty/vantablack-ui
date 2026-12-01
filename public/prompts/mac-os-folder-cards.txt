@@ -1,6 +1,6 @@
 ## Task
 
-Install and integrate the EasyUI macOS Folder Cards component into my project.
+Install and integrate the Vantablack UI macOS Folder Cards component into my project.
 
 An authentic porcelain-white macOS Finder folder icon that unrolls interactive cards with fluid Apple spring physics.
 
@@ -16,7 +16,7 @@ Compare the project with requirements declared by the component. The available m
 
 ## Install
 
-npx shadcn@latest add Surajmaurya1/easyui/mac-os-folder-cards
+npx shadcn add https://ui.vantablack4.com/r/mac-os-folder-cards.json
 
 Dependencies (install only those missing): framer-motion, lucide-react.
 
@@ -49,7 +49,7 @@ Declared props:
 
 ## Unverified items
 
-Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://easyui.site/r/mac-os-folder-cards.json
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/mac-os-folder-cards.json
 
 ## Rules for you (the agent)
 

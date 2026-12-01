@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Morphing Button',
   description: 'A layout-stable interactive action button that smoothly transitions between Idle, Loading, Success, and Error states without jarring jumps or dimension shifts.',
   category: 'Buttons',
@@ -24,7 +24,7 @@ const meta: EasyUIComponentMeta = {
   ],
   accessibility: [
     'ARIA live role="button" with dynamic aria-busy during loading',
-    'Focus-visible ring conforming to EasyUI accessibility tokens',
+    'Focus-visible ring conforming to Vantablack UI accessibility tokens',
     'Screen readers announce state changes without losing focus target',
   ],
   usageCode: `import { MorphingButton } from "@/components/ui/morphing-button";

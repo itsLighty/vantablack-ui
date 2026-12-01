@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-export const MorphingIconMeta: EasyUIComponentMeta = {
+export const MorphingIconMeta: VantablackComponentMeta = {
   title: 'Morphing Icon',
   tagline: 'Smooth cross-fade rotation morphing between two icons or states.',
   description: 'An animated micro-interaction wrapper that smoothly morphs between two icon states with coordinated rotation, scale, and cross-fade transitions.',

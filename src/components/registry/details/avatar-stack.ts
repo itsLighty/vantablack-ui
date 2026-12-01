@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "avatar-stack",
   "name": "Avatar Stack",
   "tagline": "Overlapping avatar pile with spring-animated hover elevation and tooltips.",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Interactive",
     "Micro-interactions"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/avatar-stack",
-  "installPromptHash": "3a2088065763e2e6b708d5eb2c41d1a280809e8e8749b75f0c689d8c255e3d91",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/avatar-stack.json",
+  "installPromptHash": "84eea954ae61363d09131870a894b71f858bfcfa618c8013c5ec510d9237198f",
   "features": [
     "Dynamic z-index elevation on hover so the hovered avatar is 100% visible and unclipped",
     "Spring-animated scale and lift transition powered by Framer Motion",

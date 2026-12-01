@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "torque-dial",
   "name": "Torque Dial",
   "tagline": "Rotational control knob with physical spin momentum",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Precision Control",
     "Forms"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/torque-dial",
-  "installPromptHash": "49808404490df5820943394968aa5414cbb424d8c18bca8b0c5176f53311fcd2",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/torque-dial.json",
+  "installPromptHash": "fedbbacfe189f19f6ac6c6fa26b2db352fe30c459081419bd6145c6e0a2b99c2",
   "features": [
     "Natural angular momentum release with exponential friction deceleration decay",
     "Supports drag rotation, mouse wheel fine-tuning, keyboard arrow adjustments, and double-click centering",

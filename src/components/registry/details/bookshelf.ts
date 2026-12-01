@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "bookshelf",
   "name": "Bookshelf",
   "tagline": "A shelf of interactive 3D books",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Reduced Motion",
     "Responsive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/bookshelf",
-  "installPromptHash": "7e824fbb4077c90fd952153c6cd9c3f468f4f4f15f5d6796f9864869e10ab1ec",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/bookshelf.json",
+  "installPromptHash": "825057fb6a0ee0a8668147652233d50f370cee6522c9d4d1a444a87c7df17d75",
   "features": [
     "CSS 3D book covers with generated typography or optional cover images",
     "Hover and keyboard focus previews a book; activation opens its cover and details",

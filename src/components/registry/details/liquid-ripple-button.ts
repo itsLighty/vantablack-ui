@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "liquid-ripple-button",
   "name": "Liquid Ripple Button",
   "tagline": "Pointer-origin liquid press feedback",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Pointer Feedback",
     "Reduced Motion"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/liquid-ripple-button",
-  "installPromptHash": "1d93c5d0d5ef89e33988db9b94647a18a795a12d74c37b9a1c51eec297f465e5",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/liquid-ripple-button.json",
+  "installPromptHash": "ea65d6bef31769fc5da0d1328344991c8896fd8d3f99afef366ce65b121a40e7",
   "features": [
     "Ripple originates from the actual press point",
     "Stepped pixel water (2px steps) in an inset strip along the bottom of the Ore face, clear of the frame",

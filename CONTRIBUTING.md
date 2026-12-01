@@ -1,6 +1,6 @@
-# Contributing to EasyUI
+# Contributing to Vantablack UI
 
-Thank you for your interest in contributing to EasyUI! We welcome contributions, whether it's adding new micro-animated components, fixing bugs, or improving documentation.
+Thank you for your interest in contributing to Vantablack UI! We welcome contributions, whether it's adding new micro-animated components, fixing bugs, or improving documentation.
 
 ---
 
@@ -9,8 +9,8 @@ Thank you for your interest in contributing to EasyUI! We welcome contributions,
 1. **Fork the repository** on GitHub.
 2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/<your-username>/easyui.git
-   cd easyui
+   git clone https://github.com/<your-username>/vantablack-ui.git
+   cd vantablack-ui
    ```
 3. **Install dependencies**:
    ```bash
@@ -25,7 +25,7 @@ Thank you for your interest in contributing to EasyUI! We welcome contributions,
 
 ## Developer Workflow: Adding New Components
 
-Adding a component to EasyUI is fully automated and takes 3 simple steps:
+Adding a component to Vantablack UI is fully automated and takes 3 simple steps:
 
 ### Step 1: Scaffold the Component
 
@@ -81,9 +81,9 @@ export const AuroraCard: React.FC<AuroraCardProps> = ({ children, className, ...
 
 #### Metadata Example (`src/components/ui/AuroraCard.meta.ts`):
 ```typescript
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Aurora Card',
   description: 'An elevated dark surface with subtle ambient aurora glow interaction.',
   category: 'Motion',

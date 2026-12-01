@@ -12,8 +12,7 @@ const PROMPTS_DIR = path.join(ROOT_DIR, 'public', 'prompts');
 const PACKAGE_JSON_PATH = path.join(ROOT_DIR, 'package.json');
 const UI_DIR = path.join(ROOT_DIR, 'src', 'components', 'ui');
 
-const REPO_SLUG = 'Surajmaurya1/easyui';
-const REGISTRY_HOMEPAGE = 'https://easyui.site';
+const REGISTRY_HOMEPAGE = 'https://ui.vantablack4.com';
 
 interface RegistryFile {
   path: string;
@@ -39,7 +38,7 @@ interface RegistrySchema {
 }
 
 function validateRegistry(): void {
-  console.log('🔍 EasyUI Registry & Catalog Validator');
+  console.log('🔍 Vantablack UI Registry & Catalog Validator');
   console.log('---------------------------------------');
 
   const errors: string[] = [];
@@ -78,8 +77,8 @@ function validateRegistry(): void {
     errors.push(`Invalid or missing "$schema" in registry.json. Expected "https://ui.shadcn.com/schema/registry.json", got "${registry.$schema}"`);
   }
 
-  if (registry.name !== 'easyui') {
-    errors.push(`Invalid registry "name". Expected "easyui", got "${registry.name}"`);
+  if (registry.name !== 'vantablack-ui') {
+    errors.push(`Invalid registry "name". Expected "vantablack-ui", got "${registry.name}"`);
   }
 
   if (registry.homepage !== REGISTRY_HOMEPAGE) {

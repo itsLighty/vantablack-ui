@@ -340,7 +340,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
     return items;
   }, [socials]);
 
-  // Spring physics matching EasyUI motion philosophy
+  // Spring physics matching Vantablack UI motion philosophy
   const springTransition = shouldReduceMotion
     ? { duration: 0 }
     : {
@@ -354,7 +354,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
     ? { duration: 0 }
     : { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const };
 
-  const effectiveGreeting = greeting || (name ? `Hello, I'm ${name}` : 'Welcome to EasyUI');
+  const effectiveGreeting = greeting || (name ? `Hello, I'm ${name}` : 'Welcome to Vantablack UI');
 
   // Ore UI: icon buttons are 44px dark Ore buttons with 2px-grid pixel glyphs;
   // the avatar sits in a sunken Ore tile; the island itself is an Ore toast

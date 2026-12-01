@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "dot-field",
   "name": "Dot Field",
   "tagline": "Lightweight static Canvas particle matrix background",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Static Visual",
     "Zero Overhead"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dot-field",
-  "installPromptHash": "51b27a5f538289b512841dd5b7fe467f7decf4c4d1615e22abda928d3f767867",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/dot-field.json",
+  "installPromptHash": "b741304a540b037215d6c49a1ae91f5a0edd0eb38f8fe461cc5bc860e711913d",
   "features": [
     "Hardware-accelerated HTML5 Canvas rendering",
     "Zero CPU overhead — renders once and updates only on resize",

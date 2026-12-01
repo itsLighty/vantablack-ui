@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 export type Theme = 'light' | 'dark';
 
-const STORAGE_KEY = 'easyui-theme';
+const STORAGE_KEY = 'vantablack-ui-theme';
 
 function applyTheme(theme: Theme) {
   if (typeof document === 'undefined') return;

@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Car Smoke Page Transition',
   description:
     'A cinematic page transition where a speeding car crosses the screen, leaving a smoke trail before transitioning to the next page.',
@@ -33,7 +33,7 @@ const meta: EasyUIComponentMeta = {
   accessibility: [
     'The trigger is keyboard accessible via Enter and Space keys',
     'Reduced motion preference automatically disables the fast car animation and smoke effects',
-    'The overlay background respects the current EasyUI theme (light/dark)',
+    'The overlay background respects the current Vantablack UI theme (light/dark)',
   ],
   usageCode: `import { CarSmokePageTransition } from "@/components/ui/car-smoke-page-transition";
 

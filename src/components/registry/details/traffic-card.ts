@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "traffic-card",
   "name": "Traffic Card",
   "tagline": "Traffic total with a Day / Week switcher and stacked capsule columns",
@@ -16,8 +16,8 @@ const component: EasyComponentMeta = {
     "Interactive",
     "SVG"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/traffic-card",
-  "installPromptHash": "d2cd99245b146b9d80d925e07d5466cb468cf3d11a925cd9b048ec65b72a85fb",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/traffic-card.json",
+  "installPromptHash": "d44b70300f43c18668c14eab14599bca6a780aa69db940561002ab54ffe590f5",
   "features": [
     "Big visit count that counts up on mount and on every range change",
     "Day / Week segmented control with a spring-sliding active indicator",

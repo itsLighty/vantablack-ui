@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Dynamic Island',
   description: 'A physical morphing island component that smoothly transitions between a compact indicator, interactive summary, profile card, and social dock with spring physics.',
   category: 'Navigation',
@@ -13,7 +13,7 @@ const meta: EasyUIComponentMeta = {
     'Persistent spatial continuity for the avatar across collapsed and profile states',
     'Fully accessible keyboard navigation with Escape key dismissal and click-outside collapse',
     'Configurable social dock supporting predefined platform detection and custom links',
-    'Light and dark mode compatibility adhering strictly to the EasyUI design token system',
+    'Light and dark mode compatibility adhering strictly to the Vantablack UI design token system',
     'Respects prefers-reduced-motion media query with instant fallback states',
   ],
   props: [

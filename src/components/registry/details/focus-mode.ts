@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "focus-mode",
   "name": "Focus Mode",
   "tagline": "Atmospheric UI isolation dimming background distractions without layout shifts",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Motion Physics",
     "Overlays"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/focus-mode",
-  "installPromptHash": "db5b912525d4e6bf39414bcf4519192b33d56961782c566fd821fd1c7fcc2b6a",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/focus-mode.json",
+  "installPromptHash": "f3f6fc94b62677dd1820316e7887b2aebf2c803c9300719f68b7576b3909433d",
   "features": [
     "Subtle background opacity dampening bringing selected components into focus",
     "Zero layout shift architecture keeping existing dashboard grid geometry intact",
@@ -51,7 +51,7 @@ const component: EasyComponentMeta = {
   ],
   "accessibility": [
     "Escape key listener automatically dismisses focus mode and restores full viewport opacity",
-    "Focus rings remain strictly compliant with EasyUI sky-400 tokens"
+    "Focus rings remain strictly compliant with Vantablack UI sky-400 tokens"
   ],
   "createdAt": "2026-08-21",
   "usageCode": "import { FocusMode } from \"@/components/ui/focus-mode\";\n\nexport function Demo() {\n  return (\n    <FocusMode\n      items={[\n        {\n          id: \"mrr\",\n          title: \"Monthly Recurring Revenue\",\n          metric: \"$148,290\",\n          delta: \"+18.4%\",\n          content: <p>Enterprise plan renewals</p>\n        }\n      ]}\n    />\n  );\n}",

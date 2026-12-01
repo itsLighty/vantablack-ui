@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "mac-os-folder-cards",
   "name": "macOS Folder Cards",
   "tagline": "macOS folder icon with fluid spring card reveal",
@@ -15,13 +15,13 @@ const component: EasyComponentMeta = {
     "Expandable",
     "Minimal"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/mac-os-folder-cards",
-  "installPromptHash": "156f2ddfab51381cde18a541c663cbc18715ee9a001c9402462f9aa3b3ca8c97",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/mac-os-folder-cards.json",
+  "installPromptHash": "789589192977a6840ae6586bd7948ce6bd81e3570e5c5730a0aec64fe79ac9fb",
   "features": [
     "Porcelain-white macOS folder silhouette with 3D flap hinge and cards peeking from pocket",
     "Interactive hover parallax lifts cards and tilts folder flap in 3D perspective",
     "Opens into a minimal, seamless card grid with Apple fluid spring easing",
-    "Crisp pure white icons and EasyUI dark surface harmony"
+    "Crisp pure white icons and Vantablack UI dark surface harmony"
   ],
   "props": [
     {

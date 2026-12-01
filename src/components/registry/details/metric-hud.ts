@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "metric-hud",
   "name": "Metric HUD",
   "tagline": "Interactive telemetry & sparkline HUD with live scrubbing",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Telemetry HUD",
     "Pointer Scrubbing"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/metric-hud",
-  "installPromptHash": "16f2d258b619aa440360a7e3d4719e3f3003bdd7856e65a65448a1756cdca706",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/metric-hud.json",
+  "installPromptHash": "b9fa957574e3cbfd8820d82be5d3d5266bed8719e6cef1b6c731d87488650a67",
   "features": [
     "Zero-dependency hardware-accelerated SVG sparkline rendering",
     "Interactive pointer crosshair scrubbing with dynamic coordinate inspection",

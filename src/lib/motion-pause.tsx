@@ -28,7 +28,7 @@ import { MotionConfig, MotionGlobalConfig, frameData } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
 import { cn } from './utils';
 
-const STORAGE_KEY = 'easyui:motion-paused';
+const STORAGE_KEY = 'vantablack-ui:motion-paused';
 const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
 
 /* ------------------------------------------------------------------------ */

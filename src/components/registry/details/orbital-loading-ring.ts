@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "orbital-loading-ring",
   "name": "Orbital Loading Ring",
   "tagline": "Layered orbital processing indicator",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "Accessible",
     "Lightweight"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/orbital-loading-ring",
-  "installPromptHash": "9c3656ca71660731ba55e0c4484f597dffc514693df084ff08205c6e766f7281",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/orbital-loading-ring.json",
+  "installPromptHash": "deaea87ad694374a8d3038bb16db939715e8ab9fc9553d3bca79984bd23e840c",
   "features": [
     "Two coordinated orbital rhythms with a subtle center pulse, drawn as Ore spinner arcs stepping cell by cell on the 2px grid",
     "Size, speed, and density variants",

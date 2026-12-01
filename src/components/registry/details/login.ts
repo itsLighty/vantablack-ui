@@ -1,13 +1,13 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "login",
   "name": "Login",
   "tagline": "Refined authentication card with validation & social SSO",
-  "description": "A production-ready authentication card built with the EasyUI form system, featuring password show/hide, remember me, validation states, and social logins.",
+  "description": "A production-ready authentication card built with the Vantablack UI form system, featuring password show/hide, remember me, validation states, and social logins.",
   "category": "Auth",
   "badges": [
     "Authentication",
@@ -15,10 +15,10 @@ const component: EasyComponentMeta = {
     "Responsive",
     "Accessible"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/login",
-  "installPromptHash": "b49d5f284eaffa240ccca0ffc6fee84546b8487b07fde34b2027631bdc6609ed",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/login.json",
+  "installPromptHash": "3ccee4b09cdc58b6bfc2c0fe4b2511bff33b3b2ef0ff872826cd7a0625d58733",
   "features": [
-    "Built with EasyUI Form & Button architecture",
+    "Built with Vantablack UI Form & Button architecture",
     "Interactive password visibility toggle with Lucide icons",
     "Form validation for required fields & email regex format",
     "Spring-animated error banners and inline field alerts",
@@ -36,7 +36,7 @@ const component: EasyComponentMeta = {
     {
       "name": "description",
       "type": "string",
-      "default": "'Sign in to access your EasyUI workspace'",
+      "default": "'Sign in to access your Vantablack UI workspace'",
       "description": "Subtitle description below the title"
     },
     {

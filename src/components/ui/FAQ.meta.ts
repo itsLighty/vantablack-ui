@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'FAQ',
   description: 'An expandable accordion FAQ component with smooth spring height calculation, single/multi-open modes, category filtering, search, and full ARIA keyboard accessibility.',
   category: 'Feedback',
@@ -43,8 +43,8 @@ export function Demo() {
       items={[
         {
           id: "1",
-          question: "What makes EasyUI different?",
-          answer: "EasyUI is distributed directly into your codebase via the official shadcn CLI, powered by spring physics rather than rigid ease-in-out transitions."
+          question: "What makes Vantablack UI different?",
+          answer: "Vantablack UI is distributed directly into your codebase via the official shadcn CLI, powered by spring physics rather than rigid ease-in-out transitions."
         },
         {
           id: "2",

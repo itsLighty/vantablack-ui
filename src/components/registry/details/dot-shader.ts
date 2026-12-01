@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "dot-shader",
   "name": "Dot Shader",
   "tagline": "Interactive GPU dot matrix background with cursor proximity shader dynamics",
@@ -15,8 +15,8 @@ const component: EasyComponentMeta = {
     "Interactive",
     "Background"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/dot-shader",
-  "installPromptHash": "34fa1cf4c32f31d76ed19f8ecf6f61c503e13e716b90ef0c55787d6dbf190846",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/dot-shader.json",
+  "installPromptHash": "bc51b29a977e074f94641b5a2d9e34ca404dc2e440d7c414cad42d530a83b7b2",
   "features": [
     "Hardware-accelerated WebGL point primitive vertex & fragment shader with Canvas 2D fallback",
     "Interactive cursor proximity illumination transitioning smoothly to accent color",

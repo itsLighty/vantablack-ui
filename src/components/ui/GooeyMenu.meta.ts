@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Gooey Menu',
   description: 'A tactile liquid dropdown menu with organic SVG metaball fusion filter and spring-driven extrusion animation.',
   category: 'Navigation',

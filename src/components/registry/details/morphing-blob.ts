@@ -1,9 +1,9 @@
 // AUTO-GENERATED — DO NOT EDIT MANUALLY.
 // Run "npm run component:sync" to regenerate this file.
 
-import type { EasyComponentMeta } from '../../../types/component';
+import type { VantablackComponentEntry } from '../../../types/component';
 
-const component: EasyComponentMeta = {
+const component: VantablackComponentEntry = {
   "id": "morphing-blob",
   "name": "Morphing Blob",
   "tagline": "Fluid spring-physics blob with cursor interaction",
@@ -14,8 +14,8 @@ const component: EasyComponentMeta = {
     "SVG",
     "Interactive"
   ],
-  "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/morphing-blob",
-  "installPromptHash": "b100cc66f3b6d3870a12865c5213c7b6f172a4435526ccf15b12c5c0a089be81",
+  "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/morphing-blob.json",
+  "installPromptHash": "f3a3e1a54f50b73b6691d652710886be2003b01a8827e517fa46a6f8efee045c",
   "features": [
     "Spring-physics anchor points with Catmull-Rom smoothing for a fluid, organic shape",
     "Smooth cursor-follow interaction with configurable strength and responsiveness",

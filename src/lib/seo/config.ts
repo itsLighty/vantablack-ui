@@ -1,27 +1,28 @@
 /**
- * EasyUI — Global SEO Configuration
+ * Vantablack UI — Global SEO Configuration
  * Central single source of truth for site metadata, Open Graph, Twitter/X, and indexing policies.
  */
 
 export const SEO_CONFIG = {
-  siteName: 'EasyUI',
-  titleTemplate: '%s — EasyUI',
-  defaultTitle: 'EasyUI: Open-Source Animated React UI Library for Tailwind',
+  siteName: 'Vantablack UI',
+  titleTemplate: '%s — Vantablack UI',
+  defaultTitle: 'Vantablack UI: Minecraft Ore UI Components for React & Tailwind',
   defaultDescription:
-    'An open-source React UI library with copy-paste Tailwind components, Framer Motion animations, live demos, and TypeScript source for modern apps.',
-  componentsTitle: 'React Component Library: Tailwind UI Components | EasyUI',
+    'Open-source Minecraft Ore UI components for React and Tailwind in a plum and gold palette, with live demos, TypeScript source, and shadcn registry installs.',
+  componentsTitle: 'React Component Library: Tailwind UI Components | Vantablack UI',
   componentsDescription:
-    "Explore EasyUI's open-source React component library with copy-paste Tailwind components, live demos, TypeScript source, and shadcn registry installs.",
-  siteUrl: 'https://easyui.site',
-  ogImage: 'https://easyui.site/og-image.webp',
+    "Explore Vantablack UI's open-source React component library with copy-paste Tailwind components, live demos, TypeScript source, and shadcn registry installs.",
+  siteUrl: 'https://ui.vantablack4.com',
+  ogImage: 'https://ui.vantablack4.com/vantablack-ui-og.webp',
   ogImageType: 'image/webp',
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: 'EasyUI — Beautiful UI. Made easy.',
+  ogImageAlt: 'Vantablack UI — Minecraft Ore UI components for React.',
   twitterCard: 'summary_large_image',
-  twitterHandle: '@easyui',
-  author: 'Suraj Maurya',
-  repository: 'https://github.com/Surajmaurya1/easyui',
+  /** Optional X/Twitter handle; twitter:site is omitted while this is empty. */
+  twitterHandle: '',
+  author: 'Vantablack',
+  repository: 'https://github.com/itsLighty/vantablack-ui',
   locale: 'en_US',
   themeColor: '#120c10',
   keywords: [
@@ -35,7 +36,7 @@ export const SEO_CONFIG = {
     'shadcn/ui compatible',
     'Modern React UI',
     'Interactive components',
-    'EasyUI'
+    'Vantablack UI'
   ],
   robots: {
     index: true,
@@ -53,8 +54,6 @@ export const SEO_CONFIG = {
     docsArchitecture: '/docs/architecture',
     docsCollaboration: '/docs/collaboration',
     docsSEO: '/docs/seo',
-    sponsors: '/sponsors',
-    sponsorSuccess: '/sponsor/success',
     skill: '/skill',
   }
 } as const;

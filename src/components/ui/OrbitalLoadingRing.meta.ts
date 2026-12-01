@@ -1,6 +1,6 @@
-import type { EasyUIComponentMeta } from '../../types/component';
+import type { VantablackComponentMeta } from '../../types/component';
 
-const meta: EasyUIComponentMeta = {
+const meta: VantablackComponentMeta = {
   title: 'Orbital Loading Ring',
   description: 'A lightweight loading indicator with layered rings and orbiting particles that communicate active processing.',
   category: 'Feedback',

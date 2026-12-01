@@ -15,12 +15,12 @@ function Tile({ current, children, dim = false }: { current: boolean; children: 
         <motion.span
           layoutId="stepper-preview-ring"
           transition={spring}
-          className="absolute bottom-[2px] left-[2px] right-[2px] top-[6px] border-2 border-[#e1be7b] bg-[#c9a463]"
+          className="absolute inset-[2px] bg-[#e1be7b] shadow-[inset_2px_2px_0_rgb(255_255_255/0.35),inset_0_-4px_0_#8a6a36,inset_0_-6px_0_#c9a463,inset_-2px_0_0_#c9a463]"
         />
       )}
       <span
         className={`absolute inset-x-0 grid place-items-center text-base leading-5 ${
-          current ? 'bottom-[2px] top-[6px]' : 'bottom-[6px] top-[2px]'
+          'bottom-[6px] top-[2px]'
         } ${current ? 'text-[#1e1418]' : dim ? 'text-mc-300' : 'text-mc-50'}`}
       >
         {children}
