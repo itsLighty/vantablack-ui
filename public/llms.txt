@@ -12,7 +12,7 @@
 
 ## Components Directory
 
-- [All Components Catalog](https://ui.vantablack4.com/components): Browse the full catalog of 141 animated React components.
+- [All Components Catalog](https://ui.vantablack4.com/components): Browse the full catalog of 144 animated React components.
 
 ### Component Index
 
@@ -42,6 +42,7 @@
 - [Chat](https://ui.vantablack4.com/components/chat): A production-grade conversational chat component with thread history sidebar, rich message rendering, status indicators, file attachments, and auto-expanding composer.
 - [Circular Orbit](https://ui.vantablack4.com/components/circular-orbit): A circular gallery of image tiles orbiting around a centered title. All motion runs on a single MotionValue driven by useAnimationFrame, so no React renders per frame.
 - [Code Snippet Deck](https://ui.vantablack4.com/components/code-snippet-deck): An interactive multi-runtime developer code snippet deck with runtime switching (cURL, TypeScript, Python, Go, Rust), live dynamic parameter customizations, and line highlighting.
+- [Color Picker](https://ui.vantablack4.com/components/color-picker): An Ore-styled colour picker: a stepped pixel saturation and brightness well, Ore hue and alpha sliders, hex, RGB and HSL fields with validation, preset and recent swatch slots, and an EyeDropper button.
 - [Combobox](https://ui.vantablack4.com/components/combobox): A searchable select where one highlight glides between options as you move (keyboard or mouse), the match underlines as you type, and the check pops in on selection.
 - [Command Menu](https://ui.vantablack4.com/components/command-menu): A global keyboard-first command palette with fuzzy filtering, category badges, and keyboard arrow controls.
 - [Cursor Follower](https://ui.vantablack4.com/components/cursor-follower): A smooth spring-based cursor follower with customizable physics, velocity scaling, and custom child icons or badges.
@@ -122,6 +123,7 @@
 - [Schedule Planner](https://ui.vantablack4.com/components/schedule-planner): A responsive, interactive calendar task scheduler with Day, Week, and Month views, drag-and-drop time blocks, reorderable agenda list, and weekly task overview.
 - [Scroll Progress Navigation](https://ui.vantablack4.com/components/scroll-progress-nav): A floating table-of-contents navigation pill that tracks scroll depth, dynamically morphs between resting and floating states, highlights active sections, and enables smooth scrolling.
 - [Scroll Velocity Text](https://ui.vantablack4.com/components/scrollvelocitytext): A direction-aware kinetic typography component that smoothly expands letter-spacing and scale on downward scroll, and winds back on upward scroll, with zero per-frame React re-renders.
+- [Scrollbar](https://ui.vantablack4.com/components/scrollbar): An Ore-styled scroll area: native scrolling in a focusable viewport with custom Minecraft scrollbars, a dark framed track and a raised plum thumb that turns gold on hover and drag.
 - [Selection Basket](https://ui.vantablack4.com/components/selection-basket): A floating bulk-action toolbar that smoothly rises from the bottom of the screen when multiple dataset items are selected, supporting batch operations, horizontal scrolling, and clear triggers.
 - [SettleModal](https://ui.vantablack4.com/components/settle-modal): A modal whose content has a tiny scale/settle instead of a generic fade. The panel scales 0.94 -> 1.02 -> 1.0 with a small y travel, then the inner content layers its own gentle settle on top.
 - [Sheet](https://ui.vantablack4.com/components/sheet): A draggable sheet / drawer that slides in from any side and can be dragged away to dismiss — swipe left/right sheets anywhere on touch, top/bottom sheets via the grab handle. Springs back if you let go early.
@@ -154,6 +156,7 @@
 - [Undo Toast](https://ui.vantablack4.com/components/undo-toast): An advanced undo notification toast featuring an interactive progress countdown, pause-on-hover mechanics, action reversal animation, and versatile position anchoring.
 - [UnfoldAccordion](https://ui.vantablack4.com/components/unfold-accordion): An accordion whose content unfolds with the chevron and spacing moving together. The chevron rotates 180° while the content height expands and the inner content slides up to close the gap, producing a single, fluid motion.
 - [VelocityToast](https://ui.vantablack4.com/components/velocity-toast): A toast that enters with velocity and settles, with a progress indicator that responds naturally — pauses on hover, resumes with no jump, and eases slightly in the final 10% so dismissal feels intentional.
+- [Video Player](https://ui.vantablack4.com/components/video-player): An Ore-styled HTML5 video player with pixel controls: a gold play button, an Ore slider seek bar with buffered range and time tooltip, volume, a playback speed popup, captions in the pixel font and fullscreen.
 - [Wallet Balance](https://ui.vantablack4.com/components/wallet-balance): An interactive wallet balance component where branded cards tuck neatly into an embossed leather pouch with spring physics. Tap the eye button to reveal or mask balances with smooth blur-crossfade transitions.
 - [Wallet Card](https://ui.vantablack4.com/components/wallet-card): A premium dark wallet card with a blue radial-gradient surface, live balance display, iOS-style toggle, and a primary action button. The card surface responds to the pointer with a soft cyan shine driven entirely by MotionValues.
 - [Wave Transition](https://ui.vantablack4.com/components/wave-transition): A source-aware view transition with a soft rainbow light wave, refracted color, and theme-friendly edge glow.

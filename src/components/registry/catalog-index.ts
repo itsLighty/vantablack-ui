@@ -390,6 +390,21 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
     "createdAt": "2026-08-19"
   },
   {
+    "id": "color-picker",
+    "name": "Color Picker",
+    "tagline": "Pixel colour picker with Ore sliders and swatch slots",
+    "description": "An Ore-styled colour picker: a stepped pixel saturation and brightness well, Ore hue and alpha sliders, hex, RGB and HSL fields with validation, preset and recent swatch slots, and an EyeDropper button.",
+    "category": "Forms",
+    "badges": [
+      "Ore UI",
+      "Forms",
+      "Accessible",
+      "Tailwind"
+    ],
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/color-picker.json",
+    "createdAt": "2026-12-01"
+  },
+  {
     "id": "combobox",
     "name": "Combobox",
     "tagline": "Gliding highlight & type-to-match underline",
@@ -1567,6 +1582,21 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
     "createdAt": "2026-08-21"
   },
   {
+    "id": "scrollbar",
+    "name": "Scrollbar",
+    "tagline": "Ore scroll area with draggable pixel scrollbars",
+    "description": "An Ore-styled scroll area: native scrolling in a focusable viewport with custom Minecraft scrollbars, a dark framed track and a raised plum thumb that turns gold on hover and drag.",
+    "category": "Navigation",
+    "badges": [
+      "Ore UI",
+      "Scroll",
+      "Accessible",
+      "Tailwind"
+    ],
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/scrollbar.json",
+    "createdAt": "2026-12-01"
+  },
+  {
     "id": "scrollvelocitytext",
     "name": "Scroll Velocity Text",
     "tagline": "Direction-aware kinetic text that expands and contracts with scroll",
@@ -2056,6 +2086,21 @@ export const CATALOG_INDEX: ComponentCatalogIndex[] = [
     ],
     "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/velocity-toast.json",
     "createdAt": "2026-09-03"
+  },
+  {
+    "id": "video-player",
+    "name": "Video Player",
+    "tagline": "HTML5 video with Minecraft Ore controls",
+    "description": "An Ore-styled HTML5 video player with pixel controls: a gold play button, an Ore slider seek bar with buffered range and time tooltip, volume, a playback speed popup, captions in the pixel font and fullscreen.",
+    "category": "Feedback",
+    "badges": [
+      "Ore UI",
+      "Media",
+      "Accessible",
+      "Tailwind"
+    ],
+    "cliCommand": "npx shadcn add https://ui.vantablack4.com/r/video-player.json",
+    "createdAt": "2026-12-01"
   },
   {
     "id": "wallet-balance",

@@ -1,0 +1,67 @@
+## Task
+
+Install and integrate the Vantablack UI Color Picker component into my project.
+
+An Ore-styled colour picker: a stepped pixel saturation and brightness well, Ore hue and alpha sliders, hex, RGB and HSL fields with validation, preset and recent swatch slots, and an EyeDropper button.
+
+Category: Forms.
+
+## Before you change anything
+
+Inspect the framework and version, package manager, TypeScript configuration, styling setup and Tailwind version, UI conventions, animation libraries, path aliases, and existing providers. Reuse what exists. Do not assume a fresh project or overwrite configuration.
+
+## Compatibility check
+
+Compare the project with requirements declared by the component. The available metadata does not declare framework, React, Tailwind, or animation-library version requirements; inspect the source and docs. If incompatible, stop and explain before risky changes. Never silently make major upgrades.
+
+## Install
+
+npx shadcn add https://ui.vantablack4.com/r/color-picker.json
+
+No additional package dependencies were detected by the registry sync.
+
+## Usage
+
+Import path and example from component metadata:
+
+```tsx
+import { useState } from "react";
+import { ColorPicker, MINECRAFT_DYE_COLORS } from "@/components/ui/color-picker";
+
+export function AccentPicker() {
+  const [accent, setAccent] = useState("#e1be7b");
+
+  return <ColorPicker value={accent} onChange={(hex) => setAccent(hex)} presets={MINECRAFT_DYE_COLORS} />;
+}
+```
+
+Declared props:
+- `value` (string); default: undefined — Controlled colour (#rgb, #rrggbb or #rrggbbaa)
+- `defaultValue` (string); default: '#e1be7b' — Starting colour when uncontrolled
+- `onChange` ((hex: string, detail: { rgb, hsl, hsv, alpha }) => void); default: undefined — Fires on every change
+- `onChangeComplete` ((hex: string, detail) => void); default: undefined — Fires when a pick settles (pointer up, Enter, swatch, eyedropper)
+- `alpha` (boolean); default: false — Show the alpha slider and field; hex gains alpha digits below 100%
+- `presets` ({ name: string; value: string }[]); default: palette + dyes — Preset swatches
+- `showRecent` (boolean); default: true — Show the recent colours row
+- `defaultRecent` (string[]); default: [] — Starting recent colours
+- `maxRecent` (number); default: 8 — How many recent colours to keep
+- `eyedropper` (boolean); default: true — Offer the EyeDropper button where supported
+- `defaultFormat` ('hex' | 'rgb' | 'hsl'); default: 'hex' — Field mode shown first
+- `label` (string); default: 'Colour' — Name used in the picker's labels
+- `areaHeight` (number); default: 160 — Height of the saturation/brightness well in px
+
+## Unverified items
+
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/color-picker.json
+
+## Rules for you (the agent)
+
+Keep the diff minimal, follow the project code style, avoid unrelated refactors, and do not claim success without running checks.
+
+## Verify
+
+Run the project typecheck, lint, and build commands. Confirm imports resolve, the component renders, and key interactions work. Fix errors.
+
+## Report
+
+Report files created or modified, dependencies installed, configuration changes, commands run and results, and remaining manual steps.

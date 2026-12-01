@@ -1,0 +1,72 @@
+## Task
+
+Install and integrate the Vantablack UI Scrollbar component into my project.
+
+An Ore-styled scroll area: native scrolling in a focusable viewport with custom Minecraft scrollbars, a dark framed track and a raised plum thumb that turns gold on hover and drag.
+
+Category: Navigation.
+
+## Before you change anything
+
+Inspect the framework and version, package manager, TypeScript configuration, styling setup and Tailwind version, UI conventions, animation libraries, path aliases, and existing providers. Reuse what exists. Do not assume a fresh project or overwrite configuration.
+
+## Compatibility check
+
+Compare the project with requirements declared by the component. The available metadata does not declare framework, React, Tailwind, or animation-library version requirements; inspect the source and docs. If incompatible, stop and explain before risky changes. Never silently make major upgrades.
+
+## Install
+
+npx shadcn add https://ui.vantablack4.com/r/scrollbar.json
+
+No additional package dependencies were detected by the registry sync.
+
+## Usage
+
+Import path and example from component metadata:
+
+```tsx
+import { ScrollArea } from "@/components/ui/scrollbar";
+
+export function ServerLog({ lines }: { lines: string[] }) {
+  return (
+    <ScrollArea aria-label="Server log" maxHeight={280} type="hover" steppers viewportClassName="p-3">
+      {lines.map((line, i) => (
+        <p key={i}>{line}</p>
+      ))}
+    </ScrollArea>
+  );
+}
+```
+
+Declared props:
+- `children` (ReactNode) — Scrollable content
+- `orientation` ('vertical' | 'horizontal' | 'both'); default: 'vertical' — Which scrollbars to draw
+- `type` ('always' | 'hover' | 'scroll'); default: 'hover' — When the bars are visible
+- `maxHeight` (number | string); default: undefined — Maximum viewport height (number = px)
+- `height` (number | string); default: undefined — Fixed viewport height (number = px)
+- `steppers` (boolean); default: false — Show Ore step buttons at both ends of each bar
+- `step` (number); default: 40 — Pixels scrolled by one step button press
+- `scrollHideDelay` (number); default: 900 — For type 'scroll': ms the bars stay after scrolling stops
+- `aria-label` (string); default: 'Scrollable content' — Accessible name of the scrollable region
+- `aria-labelledby` (string); default: undefined — Id of an element naming the region
+- `viewportClassName` (string); default: undefined — Classes for the scrolling viewport (put padding here)
+- `viewportRef` (Ref<HTMLDivElement>); default: undefined — Ref to the scrolling viewport
+- `onScroll` (UIEventHandler<HTMLDivElement>); default: undefined — Scroll events of the viewport
+- `paused` (boolean); default: false — Skip the bar fade (automatic with reduced motion or Pause animations)
+- `className` (string); default: undefined — Classes for the outer grid
+
+## Unverified items
+
+Required setup, peer/optional dependencies, registry dependencies, customization hooks, variants, theme tokens, and limitations are not fully declared in the available metadata. Read the component source and docs to resolve only what applies. Source: https://ui.vantablack4.com/r/scrollbar.json
+
+## Rules for you (the agent)
+
+Keep the diff minimal, follow the project code style, avoid unrelated refactors, and do not claim success without running checks.
+
+## Verify
+
+Run the project typecheck, lint, and build commands. Confirm imports resolve, the component renders, and key interactions work. Fix errors.
+
+## Report
+
+Report files created or modified, dependencies installed, configuration changes, commands run and results, and remaining manual steps.

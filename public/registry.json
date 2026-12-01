@@ -665,6 +665,24 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "An Ore-styled colour picker: a stepped pixel saturation and brightness well, Ore hue and alpha sliders, hex, RGB and HSL fields with validation, preset and recent swatch slots, and an EyeDropper button.",
+      "files": [
+        {
+          "path": "src/components/ui/ColorPicker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib",
+          "target": "lib/utils.ts"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
@@ -2660,6 +2678,29 @@
       ]
     },
     {
+      "name": "scrollbar",
+      "type": "registry:ui",
+      "title": "Scrollbar",
+      "description": "An Ore-styled scroll area: native scrolling in a focusable viewport with custom Minecraft scrollbars, a dark framed track and a raised plum thumb that turns gold on hover and drag.",
+      "files": [
+        {
+          "path": "src/components/ui/Scrollbar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/scrollbar.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib",
+          "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
+        }
+      ]
+    },
+    {
       "name": "scrollvelocitytext",
       "type": "registry:ui",
       "title": "Scroll Velocity Text",
@@ -3475,6 +3516,39 @@
           "path": "src/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "lib/motion-tokens.ts"
+        }
+      ]
+    },
+    {
+      "name": "video-player",
+      "type": "registry:ui",
+      "title": "Video Player",
+      "description": "An Ore-styled HTML5 video player with pixel controls: a gold play button, an Ore slider seek bar with buffered range and time tooltip, volume, a playback speed popup, captions in the pixel font and fullscreen.",
+      "files": [
+        {
+          "path": "src/components/ui/VideoPlayer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/video-player.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib",
+          "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/motion-hold.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-hold.ts"
+        },
+        {
+          "path": "src/lib/use-announce.tsx",
+          "type": "registry:lib",
+          "target": "lib/use-announce.tsx"
+        },
+        {
+          "path": "src/lib/mc.tsx",
+          "type": "registry:lib",
+          "target": "lib/mc.tsx"
         }
       ]
     },

@@ -875,6 +875,24 @@ export const PREVIEW_REGISTRY: Record<string, ComponentPreviewDefinition> = {
       description: 'Interactive calendar task scheduler with Day, Week, and Month views',
     },
   },
+  scrollbar: {
+    id: 'scrollbar',
+    componentId: 'scrollbar',
+    load: () => import('./items/scrollbar'),
+    metadata: { type: 'lightweight', description: 'Ore scroll area with a raised plum thumb that turns gold on hover' },
+  },
+  'video-player': {
+    id: 'video-player',
+    componentId: 'video-player',
+    load: () => import('./items/video-player'),
+    metadata: { type: 'static', description: 'Pixel-art poster with the Ore video controls (no video loads)' },
+  },
+  'color-picker': {
+    id: 'color-picker',
+    componentId: 'color-picker',
+    load: () => import('./items/color-picker'),
+    metadata: { type: 'lightweight', description: 'Stepped pixel colour well, Ore hue slider and swatch slots' },
+  },
 };
 
 // Fast lookup map supporting both primary slugs and aliases

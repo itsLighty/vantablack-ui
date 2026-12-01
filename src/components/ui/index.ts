@@ -176,6 +176,15 @@ export type { DensityLensProps } from './DensityLens';
 export { TorqueDial } from './TorqueDial';
 export type { TorqueDialProps } from './TorqueDial';
 
+export { ScrollArea, Scrollbar } from './Scrollbar';
+export type { ScrollAreaProps, ScrollbarProps, ScrollAreaOrientation, ScrollAreaType } from './Scrollbar';
+
+export { VideoPlayer } from './VideoPlayer';
+export type { VideoPlayerProps, VideoPlayerSource, VideoPlayerCaptionTrack } from './VideoPlayer';
+
+export { ColorPicker } from './ColorPicker';
+export type { ColorPickerProps, ColorPickerDetail, ColorSwatch, ColorPickerFormat } from './ColorPicker';
+
 export { StackUnfoldPanel } from './StackUnfoldPanel';
 export type { StackUnfoldPanelProps, StackCard } from './StackUnfoldPanel';
 

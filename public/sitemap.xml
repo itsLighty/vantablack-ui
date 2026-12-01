@@ -295,6 +295,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://ui.vantablack4.com/components/color-picker</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://ui.vantablack4.com/components/combobox</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
@@ -769,6 +775,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://ui.vantablack4.com/components/scrollbar</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://ui.vantablack4.com/components/scrollvelocitytext</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
@@ -962,6 +974,12 @@
   </url>
   <url>
     <loc>https://ui.vantablack4.com/components/velocity-toast</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://ui.vantablack4.com/components/video-player</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
