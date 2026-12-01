@@ -16,7 +16,7 @@ const component: EasyComponentMeta = {
     "Light & Dark"
   ],
   "cliCommand": "npx shadcn@latest add Surajmaurya1/easyui/drag-to-confirm",
-  "installPromptHash": "e28e519328caf6a5108739353649ae61d7ef8978f214ae426344a2fef78236fa",
+  "installPromptHash": "93ea74c365122939219be2047e818889b3f11a4dc7584930f904f0b6ca4bae5a",
   "features": [
     "Clean minimalist pill geometry with seamless light and dark mode theme compatibility",
     "Dynamic progressive track fill that physically tracks the handle as you drag",

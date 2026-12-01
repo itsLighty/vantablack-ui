@@ -153,14 +153,14 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
     };
   }, []);
 
-  // Leading edge of the gold fill = the handle's right edge, on the 2px grid.
-  // The fill runs continuously under the whole handle, so the handle always
-  // sits at the front of the filled track (no dark seam around it, and the
-  // gap above a sunk handle shows gold). At rest (x = 0) there is no fill.
+  // Leading edge of the fill = 2px under the handle's left outline, on the 2px
+  // grid: the coloured fill is the handle's trail and meets it with no seam.
+  // The handle itself always fills the track height (it does not sink while
+  // held). At rest (x = 0) there is no fill.
   // The handle is drawn at whole GUI pixels (2px steps) while the drag itself
   // stays smooth (drag writes to `x`, the handle renders `handleX`).
   const handleX = useTransform(x, (val) => Math.round(Math.max(0, Math.min(dragMax, val)) / 2) * 2);
-  const fillEdge = useTransform(handleX, (hx) => (hx <= 0 ? 0 : hx + currentSize.thumbSize));
+  const fillEdge = useTransform(handleX, (hx) => (hx <= 0 ? 0 : hx + 2));
   const progressFillWidth = useTransform(fillEdge, (edge) => `${edge}px`);
 
   // Label: it lives in the free part of the well, right of the handle (its
@@ -307,14 +307,17 @@ export const DragToConfirm: React.FC<DragToConfirmProps> = ({
           </motion.div>
         )}
 
-        {/* Draggable handle: General (raised plum) Ore block; sinks while held */}
+        {/* Draggable handle: General (raised plum) Ore block, full height at all times; darker face while held */}
         <motion.div
           drag={disabled || isConfirmed ? false : 'x'}
           dragConstraints={{ left: 0, right: dragMax }}
           dragElastic={0.06}
           dragMomentum={false}
           _dragX={x}
-          style={{ x: handleX }}
+          // The handle never sinks into the well: it always fills the track's
+          // full height and leads the coloured trail. Held/pressed is shown by
+          // the darker pressed face only (inline vars beat :active's press offset).
+          style={{ x: handleX, '--_p': '0px', '--_s': 'calc(2 * var(--op))' } as unknown as React.ComponentProps<typeof motion.div>['style']}
           onDragEnd={handleDragEnd}
           transition={motionTransitions.springSnappy}
           className={cn(
